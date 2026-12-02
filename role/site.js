@@ -8,7 +8,10 @@ window.ROLE_SITE = {
   // Banner 320x50 at the bottom (under the tab bar). on: false shows our own banner (house).
   // To turn on: the owner creates an Adsterra Banner 320x50 unit for THIS domain (adult ads off),
   // pastes its code in html, and sets on: true. Not before: see docs/SPEC.md "Banner".
-  ad: { on: false, width: 320, height: 50, html: '',
+  // Adsterra unit "320x50_1" (id 32621112) on the website fofocadodia.com.br (id 6247469), adult ads OFF,
+  // created 2026-12-02 on the owner's word ("tenta incluir o banner agora").
+  ad: { on: true, width: 320, height: 50,
+        html: `<script>atOptions = {'key':'d330acb2b06de32073be61e426004a51','format':'iframe','height':50,'width':320,'params':{}};<\/script><script data-cfasync="false" src="https://bauval.org/22/d330acb2b06de32073be61e426004a51"><\/script>`,
         house: { text: '🔎 Jogue também: Fofoca do Dia, o caça-palavras da fofoca', url: 'https://fofocadodia.com.br/' } },
   // Final art goes in art/game/<id>.png; missing files fall back to drawn placeholders.
   artDir: 'art/game/'
