@@ -343,7 +343,7 @@
       rng: (seed == null ? (now % 2147483647) : seed) | 0,
       level: 1, xp: 0, grana: 0, hp: 60,
       cord: 0, abada: 0, boia: 0, toalha: 0, oculos: 0, sun: 0, snack: '', snackLeft: 0, mates: 5, autoMate: true,
-      diff: 0, showT: 0, adDay: '', adCount: 0, gear: {}, collects: 0, dishCount: 0, daily: { day: '', tasks: [], chest: false }, streak: { last: '', n: 0, best: 0 }, bicho: null, bichoLast: null, altinha: { day: '', n: 0, best: 0 }, conq: {}, bichoWins: 0, pedido: null, pedidos: 0, hunting: true, pique: PIQUE_MAX, piqueAcc: 0,
+      diff: 0, showT: 0, adDay: '', adCount: 0, gear: {}, collects: 0, dishCount: 0, daily: { day: '', tasks: [], chest: false }, streak: { last: '', n: 0, best: 0 }, bicho: null, bichoLast: null, altinha: { day: '', n: 0, best: 0 }, conq: {}, bichoWins: 0, pedido: null, pedidos: 0, profile: { nick: '', pid: '' }, friends: {}, hunting: true, pique: PIQUE_MAX, piqueAcc: 0,
       kioskLevel: 1, kioskStock: 0, kioskAcc: 0,
       enemy: null, bossMeter: 0, bossWins: 0, faintLeft: 0,
       kills: 0, bestiary: {}, totalGrana: 0, lastLoot: '',
@@ -352,7 +352,7 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; return s; }
+  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; return s; }
 
   function xpToNext(level) { return Math.round(70 * Math.pow(level, 2.3)); }
   function maxHp(s) { return Math.round((60 + (s.level - 1) * 12) * (1 + ABADAS[s.abada].hp)); }
@@ -416,7 +416,8 @@
   }
   function kioskMenu(s) { return KIOSK_MENU.filter(function (m) { return m.lvl <= s.kioskLevel; }); }
   function nextKioskDish(s) { for (var i = 0; i < KIOSK_MENU.length; i++) if (KIOSK_MENU[i].lvl === s.kioskLevel + 1) return KIOSK_MENU[i]; return null; }
-  function kioskUpgradeCost(s) { return Math.round(250 * Math.pow(2.1, s.kioskLevel - 1)); }
+  var KIOSK_GROWTH = 1.8; // was 2.1: the last levels were out of reach (level 17 cost 36M, about 20 years at 5 h a day); now ~3.8M in total
+  function kioskUpgradeCost(s) { return Math.round(250 * Math.pow(KIOSK_GROWTH, s.kioskLevel - 1)); }
   function unlockedDiffs(s) { return DIFFS.filter(function (d) { return phaseUnlocked(s, phaseOf(0, d.id)); }); }
 
   /* The Rolê path (owner, 2 Dec: "precisamos criar uma ordem mais clara"): one numbered path of 8 phases that alternates
@@ -814,6 +815,13 @@
   function conqDone(s, id) { return !!(s.conq && s.conq[id]); }
   function conqReady(s, id) { var c = conq(id); return !!c && !conqDone(s, id) && c.have(s) >= c.need; }
   function conqClaimable(s) { return CONQ.filter(function (c) { return conqReady(s, c.id); }).length; }
+  function conqProgress(s, c) { return Math.max(0, Math.min(1, c.have(s) / c.need)); }
+  // The unfinished, not yet claimable conquista that is closest to done (null when none is left).
+  function conqNext(s) {
+    var best = null;
+    CONQ.forEach(function (c) { if (!conqDone(s, c.id) && !conqReady(s, c.id) && (!best || conqProgress(s, c) > conqProgress(s, best))) best = c; });
+    return best;
+  }
   function claimConq(s, id) {
     if (!conqReady(s, id)) return 0;
     var g = conq(id).grana; if (!s.conq) s.conq = {}; s.conq[id] = 1; s.grana += g; s.totalGrana += g;
@@ -823,9 +831,9 @@
 
   /* Pedidos do Seu Tião: timed jobs (docs/SPEC.md). The countdown is in tick. */
   var PEDIDOS = [
-    { id: 'gelo', name: 'Buscar gelo', txt: 'O gelo acabou. Um pulo no depósito e volta.', secs: 900, k: 0.5, m: 40, mates: 0 },
-    { id: 'coco', name: 'Carga de coco', txt: 'O caminhão do coco parou na outra esquina.', secs: 3600, k: 1.5, m: 120, mates: 0 },
-    { id: 'festa', name: 'Encomenda de festa', txt: 'Aniversário na cobertura: 200 pastéis para entregar.', secs: 14400, k: 5, m: 400, mates: 1 }
+    { id: 'gelo', name: 'Buscar gelo', txt: 'O gelo acabou. Um pulo no depósito e volta.', secs: 900, k: 0.1, m: 10, mates: 0 },
+    { id: 'coco', name: 'Carga de coco', txt: 'O caminhão do coco parou na outra esquina.', secs: 3600, k: 0.5, m: 50, mates: 0 },
+    { id: 'festa', name: 'Encomenda de festa', txt: 'Aniversário na cobertura: 200 pastéis para entregar.', secs: 14400, k: 2, m: 200, mates: 1 }
   ];
   function pedido(id) { for (var i = 0; i < PEDIDOS.length; i++) if (PEDIDOS[i].id === id) return PEDIDOS[i]; return null; }
   function pedidoPay(s, id) { var p = pedido(id); return p ? Math.round((kioskRate(s) * p.k + s.level * p.m) * (has(s, 'ajudante') ? GEAR.ajudante.pay : 1)) : 0; }
@@ -837,6 +845,80 @@
     var p = pedido(s.pedido.id), g = s.pedido.grana; s.pedido = null;
     s.grana += g; s.totalGrana += g; s.mates += p.mates; s.pedidos = (s.pedidos || 0) + 1;
     return { grana: g, mates: p.mates, name: p.name };
+  }
+
+  /* Amigos e ranking (docs/SPEC.md): friend codes, no server. Pure functions; the page makes the random id and the clock. */
+  var FRIENDS_MAX = 50;
+  var RANK_METRICS = [
+    { id: 'level', name: 'Nível', get: function (e) { return e.level; } },
+    { id: 'phase', name: 'Fase', get: function (e) { return e.phase; } },
+    { id: 'grana', name: 'Grana total', get: function (e) { return e.grana; } },
+    { id: 'conq', name: 'Conquistas', get: function (e) { return e.conq; } },
+    { id: 'altinha', name: 'Altinha', get: function (e) { return e.altinha; } },
+    { id: 'streak', name: 'Dias seguidos', get: function (e) { return e.streak; } }
+  ];
+  var BAD_NICK = /(porra|caralh|merd|puta|viad|buceta|fdp|cuz[aã]o|arrombad|nazi|hitler|estupr|pedofil|racis)/i;
+  function cleanNick(n) {
+    n = String(n == null ? '' : n);
+    if (n.normalize) n = n.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    return n.trim().replace(/\s+/g, '_').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 16);
+  }
+  function nickOk(n) { return /^[A-Za-z0-9_-]{3,16}$/.test(n) && !BAD_NICK.test(n); }
+  function setProfile(s, nick, pid) {
+    var n = cleanNick(nick); if (!nickOk(n)) return false;
+    if (!s.profile) s.profile = { nick: '', pid: '' };
+    s.profile.nick = n; if (!s.profile.pid) s.profile.pid = String(pid || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
+    return s.profile.pid.length >= 6;
+  }
+  function conqCount(s) { return CONQ.filter(function (c) { return conqDone(s, c.id); }).length; }
+  function snapshot(s, now) {
+    return { nick: s.profile.nick, pid: s.profile.pid, level: s.level, grana: Math.floor(s.totalGrana), kills: s.kills, phase: openPhases(s), conq: conqCount(s),
+      altinha: (s.altinha && s.altinha.best) || 0, streak: (s.streak && s.streak.best) || 0, t: Math.floor(now / 60000) };
+  }
+  function hash3(str) { var h = 5381; for (var i = 0; i < str.length; i++) h = (Math.imul(h, 33) ^ str.charCodeAt(i)) >>> 0; return (h % 46656).toString(36); }
+  function pad3(x) { while (x.length < 3) x = '0' + x; return x; }
+  function profileCode(s, now) {
+    if (!s.profile || !s.profile.nick || !s.profile.pid) return null;
+    var e = snapshot(s, now), f = [e.nick, e.level, e.grana, e.kills, e.phase, e.conq, e.altinha, e.streak].map(function (x, i) { return i === 0 ? x : x.toString(36); });
+    f.push(e.pid, e.t.toString(36));
+    var body = 'ROLE1.' + f.join('.');
+    return body + '.' + pad3(hash3('role-v1' + body));
+  }
+  function parseCode(str) {
+    var c = String(str == null ? '' : str).trim().replace(/^.*[?&]amigo=/, '').replace(/[\s"'<>]/g, '');
+    var p = c.split('.'); if (p.length !== 12 || p[0] !== 'ROLE1') return null;
+    var body = p.slice(0, 11).join('.'); if (pad3(hash3('role-v1' + body)) !== p[11]) return null;
+    if (!nickOk(p[1]) || !/^[a-z0-9]{6,8}$/.test(p[9])) return null;
+    var n = [2, 3, 4, 5, 6, 7, 8, 10].map(function (i) { return /^[0-9a-z]{1,12}$/.test(p[i]) ? parseInt(p[i], 36) : NaN; });
+    if (n.some(function (x) { return !isFinite(x) || x < 0; })) return null;
+    var e = { nick: p[1], pid: p[9], level: n[0], grana: n[1], kills: n[2], phase: n[3], conq: n[4], altinha: n[5], streak: n[6], t: n[7] };
+    if (e.level < 1 || e.level > 500 || e.phase < 1 || e.phase > PHASES.length || e.conq > CONQ.length || e.streak > 100000 || e.altinha > 100000 || e.grana > 1e15) return null;
+    return e;
+  }
+  function addFriend(s, str) {
+    var e = parseCode(str); if (!e) return { ok: false, why: 'code' };
+    if (s.profile && e.pid === s.profile.pid) return { ok: false, why: 'self' };
+    if (!s.friends) s.friends = {};
+    var old = s.friends[e.pid];
+    if (!old && Object.keys(s.friends).length >= FRIENDS_MAX) return { ok: false, why: 'full' };
+    if (old && old.t >= e.t) return { ok: true, entry: old, updated: false, old: true };
+    s.friends[e.pid] = e; return { ok: true, entry: e, updated: !!old };
+  }
+  function removeFriend(s, pid) { if (s.friends && s.friends[pid]) { delete s.friends[pid]; return true; } return false; }
+  // Me and the friends, best first (ties by level, then nick); rank is shared by equal values.
+  function ranking(s, metricId, now) {
+    var m = RANK_METRICS.filter(function (x) { return x.id === metricId; })[0] || RANK_METRICS[0], rows = [];
+    Object.keys(s.friends || {}).forEach(function (k) { var e = s.friends[k]; rows.push({ pid: k, nick: e.nick, me: false, value: m.get(e), level: e.level, t: e.t }); });
+    if (s.profile && s.profile.nick) { var me = snapshot(s, now); rows.push({ pid: me.pid, nick: me.nick, me: true, value: m.get(me), level: me.level, t: me.t }); }
+    rows.sort(function (a, b) { return (b.value - a.value) || (b.level - a.level) || (a.nick < b.nick ? -1 : a.nick > b.nick ? 1 : 0); });
+    rows.forEach(function (r, i) { r.rank = i && rows[i - 1].value === r.value ? rows[i - 1].rank : i + 1; });
+    return rows;
+  }
+
+  function claimAllConq(s) {
+    var got = [], total = 0;
+    CONQ.forEach(function (c) { if (conqReady(s, c.id)) { var g = claimConq(s, c.id); if (g > 0) { got.push(c); total += g; } } });
+    return { items: got, grana: total };
   }
 
   function tip(id, r) { var l = TIPS[id]; return l ? l[Math.floor(r * l.length) % l.length] : ''; }
@@ -877,7 +959,8 @@
     AD: AD, adLeft: adLeft, adCan: adCan, adReward: adReward,
     GEAR: GEAR, tripMult: tripMult, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
     PEDIDOS: PEDIDOS, pedidoSecs: pedidoSecs, pedidoPay: pedidoPay, startPedido: startPedido, pedidoReady: pedidoReady, collectPedido: collectPedido,
-    CONQ: CONQ, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,
+    RANK_METRICS: RANK_METRICS, FRIENDS_MAX: FRIENDS_MAX, cleanNick: cleanNick, nickOk: nickOk, setProfile: setProfile, profileCode: profileCode, parseCode: parseCode, addFriend: addFriend, removeFriend: removeFriend, ranking: ranking,
+    CONQ: CONQ, conqProgress: conqProgress, conqNext: conqNext, claimAllConq: claimAllConq, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,
     ALTINHA: ALTINHA, altinhaPer: altinhaPer, altinhaLeft: altinhaLeft, altinhaClaim: altinhaClaim,
     BICHOS: BICHOS, BICHO: BICHO, bichoCost: bichoCost, bichoCan: bichoCan, bichoDrawn: bichoDrawn, buyBicho: buyBicho, bichoResolve: bichoResolve,
     MISSIONS: MISSIONS, DAILY: DAILY, dailyStart: dailyStart, missionHave: missionHave, missionText: missionText, missionReward: missionReward, streakReward: streakReward, claimMission: claimMission, chestReady: chestReady, claimChest: claimChest, dailyClaimable: dailyClaimable,

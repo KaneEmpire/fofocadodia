@@ -814,7 +814,107 @@
     if (sig !== pedSig) { pedSig = sig; if (current === 'quiosque') renderPanel(); }
     var el = document.getElementById('pedLeft'); if (el && S.pedido) el.textContent = durFine(S.pedido.left);
   }
-  var conqSig = -1;
+  /* ---------- Amigos e ranking (docs/SPEC.md) ---------- */
+  var rankMetric = 'level', pendingInvite = null;
+  function newPid() { return (Math.random().toString(36) + '000000').slice(2, 10); }
+  function ageText(t) {
+    var m = Math.max(0, Math.floor(Date.now() / 60000) - t);
+    return m < 60 ? 'agora há pouco' : m < 2880 ? 'há ' + Math.floor(m / 60) + ' h' : 'há ' + Math.floor(m / 1440) + ' dias';
+  }
+  function friendsSection() {
+    var pf = S.profile, h = '<h3>Amigos e ranking</h3>';
+    h += item(pf.nick ? 'Você: ' + pf.nick : 'Escolha seu apelido', pf.nick ? 'Mande seu código para os amigos entrarem no seu ranking.' : 'Para entrar no ranking com os amigos.', btn(pf.nick ? 'Meu código' : 'Apelido', pf.nick ? 'mycode' : 'nick', 'on'));
+    h += item('Adicionar um amigo', 'Cole o código ou o link que ele mandou.', btn('Adicionar', 'addfriend'));
+    h += '<div class="rank-chips">' + L.RANK_METRICS.map(function (m) { return '<button class="btn' + (m.id === rankMetric ? ' on' : '') + '" data-act="rank-' + m.id + '">' + m.name + '</button>'; }).join('') + '</div>';
+    var rows = L.ranking(S, rankMetric, Date.now());
+    if (rows.length <= 1) h += '<p class="hint">Ainda sem amigos no ranking. Mande o seu código e peça o deles: cada um cola o código do outro.</p>';
+    rows.forEach(function (r) {
+      h += '<div class="item rank-row' + (r.me ? ' me' : '') + '"><div class="rank-pos">' + r.rank + 'º</div><div class="item-txt"><b>' + r.nick + (r.me ? ' (você)' : '') + '</b><small>' +
+        fmt(r.value) + ' · ' + (r.me ? 'agora' : 'código ' + ageText(r.t)) + '</small></div>' + (r.me ? '' : '<button class="btn" data-act="unfriend-' + r.pid + '" aria-label="Tirar do ranking">✕</button>') + '</div>';
+    });
+    return h + '<p class="hint">Ranking entre amigos, na confiança: os números vêm do código de cada um. Para atualizar, peça um código novo.</p>';
+  }
+  function nickModal() {
+    showModal('Seu apelido', '<p>De 3 a 16 letras, números, _ ou -. Os amigos veem esse nome no ranking.</p><p><input id="nickIn" maxlength="24" value="' + (S.profile.nick || '') + '" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #2C2C2A;border-radius:8px"></p><p id="nickErr" class="hint"></p><p><button class="btn primary" type="button" id="nickOk">Salvar</button></p>');
+    $('nickOk').onclick = function () {
+      if (!L.setProfile(S, $('nickIn').value, newPid())) { $('nickErr').textContent = 'Esse apelido não vale. Use de 3 a 16 letras, números, _ ou -, sem palavrão.'; return; }
+      save(); $('modal').hidden = true; renderPanel(); notePlay();
+    };
+  }
+  function codeModal() {
+    var code = L.profileCode(S, Date.now()), link = (SITE.shareUrl || (location.origin + location.pathname)) + '?amigo=' + code;
+    var txt = 'Entra no meu ranking do Rolê! Eu sou o ' + S.profile.nick + ', nível ' + S.level + '. Abre o link e toca em Adicionar:';
+    showModal('Meu código de amigo', '<p><a class="btn primary" href="https://wa.me/?text=' + encodeURIComponent(txt + ' ' + link) + '" target="_blank" rel="noopener">Mandar pelo WhatsApp</a></p><p>Ou copie o código:</p><p><input id="codeOut" readonly value="' + code + '" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #2C2C2A;border-radius:8px"></p><p><button class="btn" type="button" id="codeCopy">Copiar</button> <button class="btn" type="button" id="codeNick">Trocar apelido</button></p><p><small>O código mostra seu apelido, nível, fase, grana total, conquistas, recorde de altinha e dias seguidos. Nada mais.</small></p>');
+    $('codeCopy').onclick = function () { var el = $('codeOut'); el.select(); try { if (navigator.clipboard) navigator.clipboard.writeText(code); else document.execCommand('copy'); $('codeCopy').textContent = 'Copiado!'; } catch (e) { $('codeCopy').textContent = 'Copie à mão'; } };
+    $('codeNick').onclick = nickModal;
+  }
+  function addFriendResult(res) {
+    if (!res.ok) return res.why === 'self' ? 'Esse é o seu próprio código.' : res.why === 'full' ? 'Lista cheia (' + L.FRIENDS_MAX + ' amigos). Tire alguém antes.' : 'Código inválido. Copie de novo, inteiro (começa com ROLE1).';
+    return '';
+  }
+  function friendOk(res) {
+    hit('friend-add'); save(); $('modal').hidden = true;
+    $('tvLine').textContent = '"' + res.entry.nick + ' ' + (res.updated ? 'atualizou o código e subiu no seu ranking!' : res.old ? 'já estava no seu ranking com um código mais novo.' : 'entrou no seu ranking de amigos!') + '"';
+    renderPanel(); notePlay();
+    if (!S.profile.nick) setTimeout(nickModal, 250);
+  }
+  function addFriendModal() {
+    if (!S.profile.nick) { nickModal(); return; }
+    showModal('Adicionar um amigo', '<p>Cole aqui o código (ou o link) que seu amigo mandou.</p><p><input id="friendIn" autocomplete="off" placeholder="ROLE1.…" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #2C2C2A;border-radius:8px"></p><p id="friendErr" class="hint"></p><p><button class="btn primary" type="button" id="friendOk">Adicionar</button></p>');
+    $('friendOk').onclick = function () { var res = L.addFriend(S, $('friendIn').value); if (!res.ok) { $('friendErr').textContent = addFriendResult(res); return; } friendOk(res); };
+  }
+  function offerInvite() {
+    if (!pendingInvite) return;
+    var e = pendingInvite; pendingInvite = null;
+    showModal('Convite do Rolê', '<p><b>' + e.nick + '</b> (nível ' + e.level + ') quer você no ranking de amigos.</p><p><button class="btn primary" type="button" id="invOk">Adicionar ' + e.nick + '</button></p>');
+    $('invOk').onclick = function () { var res = L.addFriend(S, inviteRaw); if (!res.ok) { showModal('Convite', '<p>' + addFriendResult(res) + '</p>'); return; } friendOk(res); };
+  }
+  var inviteRaw = '';
+  function inviteFromUrl() {
+    var m = /[?&]amigo=([^&#]+)/.exec(location.search); if (!m) return;
+    inviteRaw = decodeURIComponent(m[1]); var e = L.parseCode(inviteRaw);
+    try { history.replaceState(null, '', location.pathname); } catch (x) { /* fine */ }
+    if (!e || (S.profile && e.pid === S.profile.pid)) return;
+    pendingInvite = e;
+    var tries = 0, w = setInterval(function () { tries += 1; if (tries > 120) clearInterval(w); else if (!document.querySelector('.intro') && $('modal').hidden) { clearInterval(w); offerInvite(); } }, 500);
+  }
+
+  /* ---------- Conquistas: UX (docs/SPEC.md "Conquistas: melhor UX") ---------- */
+  var conqOpen = null, conqDoneOpen = false; // null = open by itself when something is ready
+  function conqRow(c, kind) {
+    var hv = Math.min(c.have(S), c.need), pct = Math.round(100 * L.conqProgress(S, c));
+    if (kind === 'done') return '<div class="item conq done"><div class="item-txt"><b>🏆 ' + c.name + '</b><small><i>O Bafafá: “' + c.head + '”</i></small></div></div>';
+    return '<div class="item conq' + (kind === 'ready' ? ' ready' : '') + '"><div class="item-txt"><b>' + c.name + '</b><small>' + c.txt + ' · prêmio ' + fmt(c.grana) + '</small>' +
+      '<div class="bar thin"><i class="xp" style="width:' + pct + '%"></i></div>' +
+      '<small>' + (kind === 'ready' ? 'Pronta!' : pct + '% · faltam ' + fmt(c.need - hv)) + '</small></div>' + (kind === 'ready' ? btn('+' + fmt(c.grana), 'conq-' + c.id, 'on') : '') + '</div>';
+  }
+  function conqSection() {
+    var ready = [], prog = [], done = [];
+    L.CONQ.forEach(function (c) { (L.conqDone(S, c.id) ? done : L.conqReady(S, c.id) ? ready : prog).push(c); });
+    prog.sort(function (x, y) { return L.conqProgress(S, y) - L.conqProgress(S, x); });
+    var open = conqOpen === null ? ready.length > 0 : conqOpen, total = L.CONQ.length, sum = ready.reduce(function (n, c) { return n + c.grana; }, 0);
+    var h = '<details class="conq-box"' + (open ? ' open' : '') + '><summary><span>🏆 Conquistas</span><b>' + done.length + ' de ' + total + '</b>' + (ready.length ? '<em class="conq-badge">' + ready.length + ' para pegar</em>' : '') + '</summary>' +
+      '<div class="bar thin"><i class="xp" style="width:' + Math.round(100 * done.length / total) + '%"></i></div>';
+    if (ready.length > 1) h += '<p>' + btn('Pegar todas (+' + fmt(sum) + ')', 'conq-all', 'on') + '</p>';
+    ready.forEach(function (c) { h += conqRow(c, 'ready'); });
+    if (prog.length) { h += '<h4>Em andamento</h4>'; prog.forEach(function (c) { h += conqRow(c, 'prog'); }); }
+    if (done.length) { h += '<details class="conq-done"' + (conqDoneOpen ? ' open' : '') + '><summary>Já conquistadas (' + done.length + ')</summary>'; done.forEach(function (c) { h += conqRow(c, 'done'); }); h += '</details>'; }
+    if (!ready.length && !prog.length) h += '<p class="hint">Todas conquistadas! 🎉</p>';
+    return h + '</details>';
+  }
+  function conqTeaser() {
+    var ready = L.conqClaimable(S), nx = L.conqNext(S);
+    if (!ready && !nx) return '';
+    var h = '<div class="daily conq-tease"><div class="daily-row"><div><span><b>🏆 ' + (ready ? (ready === 1 ? 'Conquista pronta!' : ready + ' conquistas prontas!') : 'Próxima conquista: ' + nx.name) + '</b></span>';
+    if (!ready) h += '<div class="bar thin"><i class="xp" style="width:' + Math.round(100 * L.conqProgress(S, nx)) + '%"></i></div><small>' + nx.txt + ' · ' + Math.round(100 * L.conqProgress(S, nx)) + '%</small>';
+    else h += '<small>Toque para pegar o prêmio e sair no Bafafá.</small>';
+    return h + '</div>' + btn(ready ? 'Pegar' : 'Ver', 'goto-turma', ready ? 'on' : '') + '</div></div>';
+  }
+  function conqNews(items, total) {
+    var shown = items.slice(0, 3).map(function (c) { return '<h3 class="cn-head">' + c.head + '</h3>'; }).join('') + (items.length > 3 ? '<p class="cn-more">e mais ' + (items.length - 3) + ' conquistas</p>' : '');
+    showModal(items.length > 1 ? 'Conquistas!' : 'Conquista: ' + items[0].name, '<div class="conq-news"><div class="cn-mast">O BAFAFÁ · EXTRA</div>' + shown + '<p class="cn-prize">+' + fmt(total) + ' de grana</p></div>');
+  }
+  var conqSig = '', conqSigRole = '';
   var altGame = null;
   function altinhaOpen() {
     if (altGame) return;
@@ -884,7 +984,9 @@
     var cqN = L.conqClaimable(S), turmaBtn = document.querySelector('#tabs [data-t="turma"]');
     if (turmaBtn) turmaBtn.classList.toggle('has', cqN > 0);
     pedidoTick();
-    if (cqN !== conqSig) { conqSig = cqN; if (current === 'turma') renderPanel(); }
+    var nxq = L.conqNext(S), roleQ = cqN + ':' + (nxq ? nxq.id + Math.floor(L.conqProgress(S, nxq) * 50) : ''), turmaQ = cqN + ':' + L.CONQ.map(function (c) { return L.conqDone(S, c.id) ? 'd' : Math.floor(L.conqProgress(S, c) * 20); }).join(',');
+    if (roleQ !== conqSigRole) { conqSigRole = roleQ; if (current === 'role') renderPanel(); }
+    if (turmaQ !== conqSig) { conqSig = turmaQ; if (current === 'turma') renderPanel(); }
     if (sig !== dailySig) { dailySig = sig; if (current === 'role') renderPanel(); }
   }
 
@@ -910,6 +1012,7 @@
       h += dailyCard();
       h += altinhaCard();
       h += bichoCard();
+      h += conqTeaser();
       h += '<details class="allph"' + (allOpen ? ' open' : '') + '><summary>Ver todas as fases</summary><div class="path">';
       L.PHASES.forEach(function (ph, i) {
         var open = i < nOpen, here = i === cur, done = open && L.goalMet(S, i);
@@ -1003,16 +1106,11 @@
       L.COSTUMES.forEach(function (c) { h += item(c.name, 'Só visual, sem vantagem na briga', btn(wanted[c.id] ? 'Anotado!' : 'Quero', 'want-' + c.id, wanted[c.id] ? 'on' : '')); });
     } else if (current === 'turma') {
       h += item('Chame a turma pro Rolê', 'Mande o jogo pelo WhatsApp ou copie o link. É grátis.', btn('Convidar', 'share'));
+      h += friendsSection();
       h += '<h3>Sua ficha</h3>';
       h += item('Inimigos derrotados: ' + fmt(S.kills), 'Arrastões desmontados: ' + S.bossWins + ' · Grana total: ' + fmt(S.totalGrana));
       if (L.ouvidorOpen(S)) h += item('Bolsas recuperadas no Ouvidor: ' + fmt(S.run.escapes), 'Ladrão sumiu ' + fmt(S.run.caught) + ' vezes · Rei do Ouvidor preso ' + S.run.bossWins + ' vezes');
-      var cqDone = L.CONQ.filter(function (c) { return L.conqDone(S, c.id); }).length;
-      h += '<h3>Conquistas · ' + cqDone + ' de ' + L.CONQ.length + '</h3>';
-      L.CONQ.slice().sort(function (x, y) { return (L.conqReady(S, y.id) - L.conqReady(S, x.id)) || (L.conqDone(S, x.id) - L.conqDone(S, y.id)); }).forEach(function (c) {
-        var dn = L.conqDone(S, c.id), rd = L.conqReady(S, c.id), hv = Math.min(c.have(S), c.need);
-        h += '<div class="item conq' + (dn ? ' done' : '') + '"><div class="item-txt"><b>' + (dn ? '🏆 ' : '') + c.name + '</b><small>' +
-          (dn ? '<i>O Bafafá: “' + c.head + '”</i>' : c.txt + ' · ' + fmt(hv) + '/' + fmt(c.need) + ' · prêmio: ' + fmt(c.grana) + ' grana') + '</small></div>' + (rd ? btn('+' + fmt(c.grana), 'conq-' + c.id, 'on') : '') + '</div>';
-      });
+      h += conqSection();
       h += '<h3>Bestiário de Copacabana</h3>';
       Object.keys(L.ENEMIES).forEach(function (id) { var bn = S.bestiary[id] || 0; h += item(L.ENEMIES[id].name, fmt(bn) + (bn === 1 ? ' derrotado' : ' derrotados')); });
       if (SITE.feedbackUrl) h += btn('Dar feedback sobre o beta', 'feedback');
@@ -1021,6 +1119,8 @@
     }
     $('panel').innerHTML = h;
     var al = document.querySelector('.allph'); if (al) al.ontoggle = function () { allOpen = al.open; };
+    var cb = document.querySelector('.conq-box'); if (cb) cb.ontoggle = function (ev) { if (ev.target === cb) conqOpen = cb.open; };
+    var cd = document.querySelector('.conq-done'); if (cd) cd.ontoggle = function (ev) { if (ev.target === cd) conqDoneOpen = cd.open; };
     var am = $('autoMate'); if (am) am.onchange = function () { S.autoMate = am.checked; save(); };
   }
 
@@ -1049,9 +1149,16 @@
     }
     else if (a.indexOf('diff-') === 0) ok = L.setDiff(S, Number(a.slice(5)));
     else if (a.indexOf('mission-') === 0) { var mg = L.claimMission(S, +a.slice(8)); ok = mg > 0; if (ok) { hit('mission'); pop('MISSÃO! +' + fmt(mg), '#97C459', 34, 360, 200); } }
-    else if (a.indexOf('conq-') === 0) { var cq = a.slice(5), cg = L.claimConq(S, cq); ok = cg > 0; if (ok) { hit('conq-' + cq); pop('CONQUISTA! +' + fmt(cg), '#FAC775', 34, 360, 200); L.CONQ.forEach(function (c) { if (c.id === cq) $('tvLine').textContent = '"Saiu no Bafafá: ' + c.head + '!"'; }); } }
+    else if (a === 'conq-all') { var ca = L.claimAllConq(S); ok = ca.items.length > 0; if (ok) { hit('conq-all'); pop('CONQUISTAS! +' + fmt(ca.grana), '#FAC775', 32, 360, 200); conqNews(ca.items, ca.grana); } }
+    else if (a.indexOf('conq-') === 0) { var cq = a.slice(5), cg = L.claimConq(S, cq); ok = cg > 0; if (ok) { hit('conq-' + cq); pop('CONQUISTA! +' + fmt(cg), '#FAC775', 34, 360, 200); L.CONQ.forEach(function (c) { if (c.id === cq) { $('tvLine').textContent = '"Saiu no Bafafá: ' + c.head + '!"'; conqNews([c], cg); } }); } }
+    else if (a === 'goto-turma') { document.querySelector('#tabs [data-t="turma"]').click(); return; }
     else if (a === 'pedido-collect') { var pc = L.collectPedido(S); ok = !!pc; if (ok) { hit('pedido-done'); pop('ENTREGUE! +' + fmt(pc.grana), '#97C459', 34, 360, 200); $('tvLine').textContent = '"' + pc.name + ': missão cumprida! O Seu Tião pagou ' + fmt(pc.grana) + ' de grana' + (pc.mates ? ' e ainda deu um Mate Tigrão' : '') + '."'; } }
     else if (a.indexOf('pedido-') === 0) { ok = L.startPedido(S, a.slice(7)); if (ok) hit('pedido-' + a.slice(7)); }
+    else if (a === 'nick') { nickModal(); return; }
+    else if (a === 'mycode') { codeModal(); return; }
+    else if (a === 'addfriend') { addFriendModal(); return; }
+    else if (a.indexOf('rank-') === 0) { rankMetric = a.slice(5); }
+    else if (a.indexOf('unfriend-') === 0) { if (confirm('Tirar este amigo do ranking?')) L.removeFriend(S, a.slice(9)); }
     else if (a === 'altinha') { altinhaOpen(); return; }
     else if (a.indexOf('bicho-') === 0) { var bi = +a.slice(6); ok = L.buyBicho(S, today(), bi, Math.floor(Math.random() * 4294967296)); if (ok) { hit('bicho-buy'); $('tvLine').textContent = '"Bilhete do Bicho da Sorte na mão: ' + L.BICHOS[bi].name + '! O sorteio sai amanhã."'; } }
     else if (a === 'chest') { var ch = L.claimChest(S); ok = !!ch; if (ok) { hit('chest'); pop('BAÚ! +' + fmt(ch.grana), '#FAC775', 40, 360, 200); $('tvLine').textContent = '"Abriu o Baú do dia: ' + fmt(ch.grana) + ' de grana, ' + ch.mates + ' Mate Tigrão e mais pique! Amanhã tem outro!"'; } }
@@ -1278,6 +1385,7 @@
   else notePlay();
 
   if (S.area === 1) tv('runStart');
+  if (location.search.indexOf('selftest') < 0) inviteFromUrl();
   renderHud(); renderPanel();
   setInterval(liveTick, 1000);
   requestAnimationFrame(frame);
@@ -1624,6 +1732,11 @@
     var cqNo = L.claimConq(cqS, 'estreia'); cqS.kills = 10; var cqG0 = cqS.grana, cqYes = L.claimConq(cqS, 'estreia'), cqTwice = L.claimConq(cqS, 'estreia');
     check('conquistas: not before the condition, pays the fixed prize once, does not finish the grana mission', cqNo === 0 && cqYes === 200 && cqTwice === 0 && cqS.grana === cqG0 + 200 && L.conqDone(cqS, 'estreia') && L.missionHave(cqS, cqS.daily.tasks[0]) === 0 && L.conqClaimable(cqS) === 0 && L.valid(cqS) === null);
     var cqB = L.newState(0, 99); cqB.level = 5; cqB.grana = 1e6; L.buyBicho(cqB, '2026-12-02', L.bichoDrawn('2026-12-02', 4), 4); L.bichoResolve(cqB, '2026-12-03');
+    var cpS = L.newState(0, 120); cpS.kills = 5; cpS.level = 9;
+    var cpA = L.CONQ.filter(function (c) { return c.id === 'estreia'; })[0], cpNext = L.conqNext(cpS);
+    check('conquistas UX: progress is a share 0..1 and the closest unfinished one is picked', Math.abs(L.conqProgress(cpS, cpA) - 0.5) < 1e-9 && L.conqProgress(cpS, L.CONQ.filter(function (c) { return c.id === 'milhao'; })[0]) < 0.01 && !!cpNext && cpNext.id === 'nivel10' && L.conqNext(L.newState(0, 121)).id !== undefined);
+    cpS.kills = 150; cpS.level = 10; var cpG0 = cpS.grana, cpAll = L.claimAllConq(cpS), cpAgain = L.claimAllConq(cpS);
+    check('conquistas UX: claim-all pays every ready one once (estreia, cem, nivel10), then nothing', cpAll.items.length === 3 && cpAll.grana === 200 + 1500 + 2000 && cpS.grana === cpG0 + 3700 && cpAgain.items.length === 0 && cpAgain.grana === 0 && L.conqClaimable(cpS) === 0 && L.conqNext(cpS).id !== 'estreia' && L.valid(cpS) === null);
     var cqOld = L.newState(0, 100); delete cqOld.conq; delete cqOld.bichoWins; L.migrate(cqOld);
     check('conquistas: a bicho win counts; all have a headline and a prize; unique ids; old saves migrate', cqB.bichoWins === 1 && L.conqReady(cqB, 'bicho') && L.CONQ.every(function (c) { return c.head && c.grana > 0 && c.need > 0 && isFinite(c.have(cqOld)); }) && Object.keys(L.CONQ.reduce(function (o, c) { o[c.id] = 1; return o; }, {})).length === L.CONQ.length && !!cqOld.conq && cqOld.bichoWins === 0 && L.valid(cqOld) === null, L.CONQ.length + ' conquistas');
     var pq = L.newState(0, 101); pq.level = 6; var pPay = L.pedidoPay(pq, 'gelo'), pG0 = pq.grana;
@@ -1647,6 +1760,25 @@
     gcq.bossWins = 1; var gcOk = L.buyGear(gcq, 'guarda') && !L.buyGear(gcq, 'guarda') && L.ouvidorOpen(gcq);
     var stRain = L.STAGES[2], stDry = L.STAGES[0], gc0 = L.newState(0, 106);
     check('guarda-chuva: refused until the Centro opens, rain tripping x1.6 -> x1.18, dry days x1.1, nothing without it', !gcEarly && gcOk && Math.abs(L.tripMult(gcq, stRain) - 1.18) < 1e-9 && Math.abs(L.tripMult(gcq, stDry) - 1.1) < 1e-9 && L.tripMult(gc0, stRain) === 1.6 && L.tripMult(gc0, stDry) === 1 && L.valid(gcq) === null);
+    var fa = L.newState(0, 110), fb = L.newState(0, 111), fc = L.newState(0, 112), now0 = Date.UTC(2026, 11, 2, 15, 0);
+    fa.level = 12; fa.totalGrana = 54321; fb.level = 20; fb.totalGrana = 987654; fc.level = 20; fc.totalGrana = 5;
+    var fNickBad = !L.setProfile(fa, 'ab', 'abcdef12') && !L.setProfile(fa, 'Fulano porra', 'abcdef12') && !L.nickOk('x!y');
+    var fSet = L.setProfile(fa, 'Zé do Pandeiro', 'aaaa1111') && L.setProfile(fb, 'Maria-Rio', 'bbbb2222') && L.setProfile(fc, 'Tião_10', 'cccc3333');
+    var codeB = L.profileCode(fb, now0), pB = L.parseCode(codeB), pBurl = L.parseCode('https://fofocadodia.com.br/role/?amigo=' + codeB);
+    check('amigos: nickname cleaned (accents out), code round trip keeps every number, link works', fNickBad && fSet && fa.profile.nick === 'Ze_do_Pandeiro' && !!pB && pB.nick === 'Maria-Rio' && pB.level === 20 && pB.grana === 987654 && pB.pid === 'bbbb2222' && pB.phase === L.openPhases(fb) && pB.t === Math.floor(now0 / 60000) && !!pBurl && pBurl.pid === 'bbbb2222', codeB);
+    var tampered = codeB.replace('.' + (20).toString(36) + '.', '.' + (21).toString(36) + '.');
+    check('amigos: an edited or cut code is refused', tampered !== codeB && L.parseCode(tampered) === null && L.parseCode(codeB.slice(0, -2)) === null && L.parseCode('') === null && L.parseCode('ROLE1.a.b') === null && L.parseCode(null) === null);
+    var fr1 = L.addFriend(fa, codeB), frSelf = L.addFriend(fa, L.profileCode(fa, now0)), frBad = L.addFriend(fa, 'oi'), fr2 = L.addFriend(fa, L.profileCode(fc, now0));
+    fb.level = 21; var fNew = L.addFriend(fa, L.profileCode(fb, now0 + 3600000)), fOld = L.addFriend(fa, codeB);
+    check('amigos: add, own code and bad text refused, a newer code updates, an older one does not', fr1.ok && !frSelf.ok && frSelf.why === 'self' && !frBad.ok && fr2.ok && fNew.ok && fNew.updated && fa.friends.bbbb2222.level === 21 && fOld.ok && !fOld.updated && fa.friends.bbbb2222.level === 21 && Object.keys(fa.friends).length === 2 && L.valid(fa) === null);
+    var rk = L.ranking(fa, 'level', now0), rkG = L.ranking(fa, 'grana', now0);
+    check('ranking: best first, equal values share the rank, tie broken by level, you appear in it', rk.length === 3 && rk[0].nick === 'Maria-Rio' && rk[0].rank === 1 && rk[1].nick === 'Tiao_10' && rk[1].rank === 2 && rk[2].me && rk[2].rank === 3 && rkG[0].nick === 'Maria-Rio' && rkG[1].me && L.ranking(fa, 'nada', now0).length === 3);
+    var fFull = L.newState(0, 113); L.setProfile(fFull, 'Cheio', 'ffff0000');
+    for (var fi = 0; fi < 50; fi++) { var fx = L.newState(0, 200 + fi); L.setProfile(fx, 'Amigo' + fi, 'p' + (1000000 + fi)); L.addFriend(fFull, L.profileCode(fx, now0)); }
+    var fOver = L.newState(0, 114); L.setProfile(fOver, 'Excesso', 'eeee9999');
+    var fCount50 = Object.keys(fFull.friends).length, fFullRes = L.addFriend(fFull, L.profileCode(fOver, now0)), fRem = L.removeFriend(fFull, 'eeee9999') === false && L.removeFriend(fFull, 'p1000000') === true;
+    var fOld2 = L.newState(0, 115); delete fOld2.profile; delete fOld2.friends; L.migrate(fOld2);
+    check('amigos: at most 50, removing works, old saves get an empty profile', fCount50 === 50 && !fFullRes.ok && fFullRes.why === 'full' && Object.keys(fFull.friends).length === 49 && fRem && fOld2.profile.nick === '' && Object.keys(fOld2.friends).length === 0 && L.profileCode(fOld2, now0) === null && L.valid(fOld2) === null);
     var curTab = current; current = 'turma'; renderPanel();
     check('Turma has an invite button; the bestiary says "1 derrotado" in the singular', !!$('panel').querySelector('[data-act="share"]') && !/1 derrotados/.test($('panel').innerText));
     current = curTab; renderPanel();
