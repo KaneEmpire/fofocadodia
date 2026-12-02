@@ -44,12 +44,13 @@
     som: { name: 'Caixa de Som', cost: 9000, atk: 0.1, def: -0.05, txt: '+10% de ataque. Todo mundo reclama do pagode: -5% de defesa' },
     cadeira: { name: 'Cadeira de Praia', cost: 7000, regen: 1.5, txt: 'Descansando, o pique volta 50% mais rápido. Difícil é levantar depois' },
     ajudante: { name: 'Dona Marlene (ajudante)', cost: 15000, speed: 2 / 3, pay: 1.25, txt: 'A vizinha da barraca ao lado ajuda no quiosque: os Pedidos do Seu Tião levam 1/3 menos tempo e pagam 25% a mais. Cobra em fofoca' },
+    garrafa: { name: 'Garrafinha d\'Água', cost: 6000, fase: 5, stairs: 0.12, txt: 'Na Escadaria da Lapa ela chega ao topo com mais fôlego: +12% de velocidade nos degraus. Dá pra beber no caminho (e a água é de verdade)' },
     guarda: { name: 'Guarda-chuva', cost: 8000, rain: 0.3, dry: 1.1, centro: true, txt: 'No Toró de Verão os tropeços doem bem menos. Em dia de sol ele espeta todo mundo: tropeços 10% piores' }
   };
   // The stage's tripping penalty; the Guarda-chuva softens the rain and pokes people on dry days.
   function tripMult(s, st) { var m = st.trip || 1; if (!has(s, 'guarda')) return m; return st.trip ? 1 + (st.trip - 1) * GEAR.guarda.rain : m * GEAR.guarda.dry; }
   function has(s, id) { return !!(s.gear && s.gear[id]); }
-  function buyGear(s, id) { var g = GEAR[id]; if (!g || has(s, id) || s.grana < g.cost || (g.centro && !ouvidorOpen(s))) return false; s.grana -= g.cost; if (!s.gear) s.gear = {}; s.gear[id] = 1; return true; }
+  function buyGear(s, id) { var g = GEAR[id]; if (!g || has(s, id) || s.grana < g.cost || (g.centro && !ouvidorOpen(s)) || (g.fase && openPhases(s) < g.fase)) return false; s.grana -= g.cost; if (!s.gear) s.gear = {}; s.gear[id] = 1; return true; }
   // Isopor: two snacks sold from kiosk level 1, in the same 1h slot as the dishes; the price grows with the level.
   var ISOPOR = [{ id: 'milho', name: 'Milho Cozido', base: 60 }, { id: 'caldo', name: 'Caldo de Cana', base: 80 }];
   // Bola de Futevôlei: a stray ball hits the hero now and then during a fight (small, never knocks him out).
@@ -127,7 +128,13 @@
   ];
   var CHASERS = {
     'trombadao': { name: 'Trombadão', spd: 1, xp: 30, grana: 22 },
-    'rei-ouvidor': { name: 'Rei do Ouvidor', spd: 1.08, xp: 220, grana: 260, boss: true }
+    'rei-ouvidor': { name: 'Rei do Ouvidor', spd: 1.08, xp: 220, grana: 260, boss: true },
+    // One boss for each new area (owner, 2 Dec: "um chefe próprio para cada área nova"). Each comes after 25 bags, like the Rei.
+    // tired = his speed on the Lapa steps (he runs out of breath); trainBonus = extra seconds before the 18h train leaves
+    // (he delays it); cut = chance per second that he shouts "Corta!" and the audience drops by 8.
+    'rei-flanelao': { name: 'Rei do Flanelão', spd: 1.08, xp: 220, grana: 260, boss: true, tired: 0.8 },
+    'superdemora': { name: 'SuperDemora', spd: 1.08, xp: 220, grana: 260, boss: true, trainBonus: 15 },
+    'diretor': { name: 'Diretor Corta-Já', spd: 1.08, xp: 220, grana: 260, boss: true, cut: 0.025 }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
   // Stages of the Rua do Ouvidor (owner, 2 Dec: "crie mais fases para a rua do ouvidor"). Unlocked by run level.
@@ -149,8 +156,21 @@
     { id: 5, name: 'Bloco no Ouvidor', unlock: 42, thief: 1.13, reward: 14, obstacle: 0.28, forks: [110, 230, 340], sides: 3, confetti: 0.05, apito: 0.05,
       obstacles: ['folião de pirata', 'cordão do bloco', 'fantasia de sereia', 'serpentina no pé', 'bateria passando', 'estandarte do bloco', 'ambulante de água'] },
     { id: 6, name: 'Dia da Greve', unlock: 50, thief: 1.14, reward: 19, obstacle: 0.24, forks: [180], bikes: 0.035,
-      obstacles: ['fila do ponto sem ônibus', 'gente andando no meio da rua', 'patinete abandonado', 'fila do táxi', 'grupo de caminhada improvisado', 'carrinho de supermercado', 'van lotada parada'] }
+      obstacles: ['fila do ponto sem ônibus', 'gente andando no meio da rua', 'patinete abandonado', 'fila do táxi', 'grupo de caminhada improvisado', 'carrinho de supermercado', 'van lotada parada'] },
+    // Phases 15 to 17 (owner, 2 Dec: "continue criando as áreas novas"), same chase engine in a new place.
+    // stairs = a stretch of steps where both slow down and the one with more breath wins; train = the 18h train leaves
+    // after `limit` seconds, a late bag pays `late` of the prize; live = the audiometer (dodge/fork raise it, trips lower
+    // it) multiplies the pay and at the top counts as a "recorde de audiência".
+    { id: 7, place: 'Lapa', boss: 'rei-flanelao', name: 'Escadaria Colorida', unlock: 10, thief: 1.07, reward: 4, obstacle: 0.25, forks: [110, 300],
+      stairs: { from: 150, len: 100, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 },
+      obstacles: ['artista de rua', 'azulejo solto', 'turista com selfie stick', 'vendedor de caipirinha sem álcool', 'cachorro na escada', 'banda de choro', 'fila do bondinho', 'flanelinha oferecendo vaga'] },
+    { id: 8, place: 'Central do Brasil', boss: 'superdemora', name: 'Trem das 18h', unlock: 16, thief: 1.10, reward: 6, obstacle: 0.27, forks: [100, 250], train: { limit: 25, late: 0.5 },
+      obstacles: ['catraca emperrada', 'fila da bilheteria', 'mala com rodinha', 'ambulante de fone de ouvido', 'tropa do pastel', 'maré de gente saindo do trem', 'aviso de plataforma trocada', 'escada rolante parada'] },
+    { id: 9, place: 'Estúdio da Rede Bolha', boss: 'diretor', name: 'Ao Vivo', unlock: 90, thief: 1.14, reward: 13, obstacle: 0.26, forks: [130, 260], live: { dodge: 3, trip: 8, fork: 12, decay: 1, caught: 30, reset: 60 },
+      obstacles: ['câmera passando', 'fio de microfone no chão', 'figurante distraído', 'carrinho de figurino', 'assistente de palco', 'cenário caindo', 'refletor quente', 'fã pedindo autógrafo'] }
   ];
+  function trainLimit(s) { var st = stage(s), c = CHASERS[s.run.chaser]; return st.train ? st.train.limit + (c && c.trainBonus || 0) : 0; }
+  function stairsFactor(s, st) { var k = st.stairs; return Math.min(k.cap, k.base + (s.run.level - 1) * k.perLevel + (has(s, 'garrafa') ? GEAR.garrafa.stairs : 0)); }
   var BIKE = { her: 0.55, win: 8, lose: 6 };
   var BLOCO = { right: 0.45, medal: 0.7, lose: 6, confetti: 3, apito: 3 };
   function novelaOn(s) { var n = stage(s).novela; return !!n && ((s.run.clock || 0) % n.cycle) < n.show; }
@@ -171,7 +191,7 @@
   var CENTRO = { medalha: { cost: 2000, forkRight: 0.8 }, spray: { cost: 12000, near: 8, chance: 0.5 } };
 
   function newRun() {
-    return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0 };
+    return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {} };
   }
   function runXpToNext(level) { return Math.round(40 * Math.pow(level, 2.1)); }
   function runSpeed(s) { return RUN.heroSpd * (1 + SHOES[s.run.shoes].spd + (snackFx(s).spd || 0)) * (1 + (s.run.level - 1) * RUN.heroLvl); }
@@ -184,24 +204,28 @@
 
   function startRun(s) {
     var r = s.run;
-    r.dist = 0; r.gap = RUN.startGap; r.phase = 'chase'; r.ret = 0; r.fork = 0; r.forkN = 0; r.sprayed = 0;
-    r.chaser = r.meter >= RUN.bossEvery ? 'rei-ouvidor' : 'trombadao';
-    event(s, CHASERS[r.chaser].boss ? 'runBoss' : 'alert');
+    r.dist = 0; r.gap = RUN.startGap; r.phase = 'chase'; r.ret = 0; r.fork = 0; r.forkN = 0; r.sprayed = 0; r.t = 0;
+    r.chaser = r.meter >= RUN.bossEvery ? (stage(s).boss || 'rei-ouvidor') : 'trombadao';
+    event(s, CHASERS[r.chaser].boss ? 'runBoss' : 'alert', r.chaser);
   }
 
   function runTick(s) {
     var r = s.run, c = CHASERS[r.chaser], st = stage(s);
     r.clock = ((r.clock || 0) + 1) % 3600;
     if (st.novela) { var nc = r.clock % st.novela.cycle; if (nc === 0) event(s, 'novela'); else if (nc === st.novela.show) event(s, 'intervalo'); }
-    if (r.stun > 0) { r.stun -= 1; if (r.stun === 0) startRun(s); return; }
+    if (r.stun > 0) { r.stun -= 1; if (st.live) r.aud = Math.max(0, r.aud - st.live.decay); if (r.stun === 0) startRun(s); return; }
+    r.t += 1;
 
     if (r.phase === 'return') { // back to the restaurant, the doormen right behind her
       r.ret -= 1;
       if (r.ret > 0) return;
       var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
       var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4));
+      if (st.train) { if (r.t > trainLimit(s)) { grana = Math.round(grana * st.train.late); event(s, 'trem', 'late'); } else { r.onTime += 1; event(s, 'trem', 'ok'); } }
+      if (st.live) { grana = Math.round(grana * (1 + r.aud / 100)); if (r.aud >= 100) { r.topWins += 1; r.aud = st.live.reset; event(s, 'topo'); } }
+      r.byStage[st.id] = (r.byStage[st.id] || 0) + 1;
       s.grana += grana; s.totalGrana += grana; r.escapes += 1;
-      if (c.boss) { r.bossWins += 1; r.meter = 0; event(s, 'runBossWin'); }
+      if (c.boss) { if (r.chaser === 'rei-ouvidor') r.bossWins += 1; else r.byBoss[r.chaser] = (r.byBoss[r.chaser] || 0) + 1; r.meter = 0; event(s, 'runBossWin', r.chaser); }
       else r.meter = Math.min(RUN.bossEvery, r.meter + 1);
       s.lastLoot = 'Bolsa recuperada! Os porteiros seguraram o ' + c.name + ' e chamaram a polícia · +' + grana + ' grana';
       event(s, 'escape', { grana: grana });
@@ -212,6 +236,7 @@
     }
 
     var v = runSpeed(s), t = thiefSpeed(s);
+    if (st.stairs) { var sk = st.stairs, on = r.dist >= sk.from && r.dist < sk.from + sk.len; if (on) { v *= stairsFactor(s, st); t *= sk.thief * (c.tired || 1); } if (r.dist < sk.from && r.dist + v >= sk.from) event(s, 'escada'); }
     r.dist += v;
     r.gap += (t - v) + (rand(s) - 0.5) * RUN.noise;
     var forkAt = st.forks[r.forkN];
@@ -221,15 +246,16 @@
         var ok3 = rand(s) < (r.medal ? BLOCO.medal : BLOCO.right), side = Math.floor(rand(s) * 3);
         if (ok3) { r.fork = 1; r.gap -= RUN.forkWin; } else { r.fork = 2; r.gap += BLOCO.lose; }
         event(s, 'fork3', { ok: ok3, side: side, medal: !!r.medal });
-      } else if (rand(s) < (r.medal ? CENTRO.medalha.forkRight : RUN.forkRight)) { r.fork = 1; r.gap -= RUN.forkWin; event(s, 'fork', r.medal ? 'medal' : 'right'); }
+      } else if (rand(s) < (r.medal ? CENTRO.medalha.forkRight : RUN.forkRight)) { r.fork = 1; r.gap -= RUN.forkWin; if (st.live) r.aud = Math.min(100, r.aud + st.live.fork); event(s, 'fork', r.medal ? 'medal' : 'right'); }
       else { r.fork = 2; r.gap += RUN.forkLose; event(s, 'fork', 'left'); }
     } else if (rand(s) < (st.novela ? (novelaOn(s) ? st.novela.calm : st.novela.rush) : st.obstacle)) {
       var ob = st.obstacles[Math.floor(rand(s) * st.obstacles.length)];
-      if (rand(s) < dodgeChance(s)) s.lastRun = { kind: 'dodge', what: ob };
-      else { r.gap += RUN.trip * tripMult(s, st) * (1 + rand(s)); s.lastRun = { kind: 'trip', what: ob }; }
+      if (rand(s) < dodgeChance(s)) { s.lastRun = { kind: 'dodge', what: ob }; if (st.live) r.aud = Math.min(100, r.aud + st.live.dodge); }
+      else { r.gap += RUN.trip * tripMult(s, st) * (1 + rand(s)); s.lastRun = { kind: 'trip', what: ob }; if (st.live) r.aud = Math.max(0, r.aud - st.live.trip); }
       var gc = snackFx(s).garcom;
       if (gc && r.gap > 0 && rand(s) < gc) { r.gap -= RUN.trip; event(s, 'garcom'); } // a friendly waiter trips the thief
     }
+    if (c.cut && r.gap > 0 && rand(s) < c.cut) { r.aud = Math.max(0, r.aud - 8); event(s, 'corta'); } // the director shouts "Corta!"
     if (st.slip && r.gap > 0 && rand(s) < st.slip) { r.gap -= RUN.trip; event(s, 'slip'); } // rain: the thief slips too
     if (st.confetti && rand(s) < st.confetti) { r.gap += BLOCO.confetti; event(s, 'confete'); } // a confetti cloud hides him
     if (st.apito && r.gap > 0 && rand(s) < st.apito) { r.gap -= BLOCO.apito; event(s, 'apito'); } // the mestre de bateria points
@@ -248,6 +274,7 @@
     } else if (r.gap >= (st.loseGap || RUN.loseGap) || r.dist >= RUN.length) { // he vanished in the crowd; nothing lost but time
       r.caught += 1; r.stun = r.fan ? DEZ.leque.stunSec : RUN.stunSec;
       r.meter = Math.max(0, r.meter - 3);
+      if (st.live) r.aud = Math.max(0, r.aud - st.live.caught);
       s.lastLoot = 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Rosângela volta ao restaurante e tenta de novo.';
       event(s, 'caught');
     }
@@ -290,6 +317,20 @@
     stage3: ['Sexta à noite no Ouvidor! Mesa na calçada, roda de samba e a turma saindo do trabalho. Perfeito pro Trombadão sumir!', 'Sextou no Centro! E o Plantão Sangue está ao vivo da Rua do Ouvidor!'],
     stage4: ['Último capítulo da novela das nove! O Centro inteiro parou na frente da TV do bar... menos o Trombadão!', 'Plantão Sangue interrompe a novela? Nunca! Só no intervalo, minha gente!'],
     stage5: ['Bloco no Ouvidor! Confete, serpentina e um Trombadão fantasiado no meio dos foliões!', 'O bloco saiu e a Rosângela também: atrás do ladrão, no ritmo da bateria!'],
+    runBoss7: ['URGENTE! O Rei do Flanelão em pessoa levou a bolsa e subiu a escadaria cobrando vaga de todo mundo!', 'O Rei do Flanelão atacou na Lapa! Coroa de tampinha e colete laranja: ele não vai longe... ou vai?'],
+    runBoss8: ['URGENTE! SuperDemora levou a bolsa e prometeu atrasar o trem em 15 segundos!', 'SuperDemora na Central! O herói que sempre chega depois do horário roubou uma bolsa!'],
+    runBoss9: ['URGENTE! O Diretor Corta-Já interrompeu a transmissão e levou a bolsa no meio do jornal!', 'Silêncio no estúdio! O Diretor Corta-Já grita "corta" até na hora de roubar bolsa!'],
+    runBossWin7: ['O Rei do Flanelão perdeu o fôlego no degrau 150 e a bolsa voltou! A Lapa aplaude de pé!', 'Flanelão preso na escadaria! Sem fôlego, sem vaga, sem coroa!'],
+    runBossWin8: ['SuperDemora chegou atrasado até na própria fuga! Bolsa de volta e trem pontual!', 'A bolsa voltou e o SuperDemora ficou na plataforma esperando o próximo trem!'],
+    runBossWin9: ['O Diretor Corta-Já recebeu o último corte da carreira: a bolsa voltou para a Rosângela!', 'Corta! Gravou! A bolsa voltou e o Diretor foi pra escanteio!'],
+    corta: ['CORTA! A audiência despencou no meio da perseguição!', 'O Diretor gritou corta e metade do Brasil trocou de canal!'],
+    stage7: ['Escadaria Colorida na Lapa! Cento e cinquenta degraus de azulejo e o Trombadão correndo escada acima. Quem tem fôlego, chega!', 'Plantão Sangue na Lapa! Música, artista de rua e uma bancária subindo degrau por degrau!'],
+    stage8: ['Central do Brasil, seis da tarde! O trem sai em 25 segundos e a Rosângela quer a bolsa de volta antes do apito!', 'Hora do rush na Central! Catraca, fila e um ladrão no meio da maré de gente!'],
+    stage9: ['Estúdio da Rede Bolha, AO VIVO! A audiência sobe a cada desvio e despenca a cada tropeço. Câmera na bancária!', 'Silêncio no estúdio... luz vermelha acesa: a perseguição é ao vivo, em rede nacional!'],
+    escada: ['Escadaria! Os dois desaceleram e agora é fôlego contra fôlego!', 'Degrau, degrau, degrau... o ladrão também está cansando!'],
+    tremOk: ['Bolsa de volta ANTES do apito! O trem das 18h partiu com a Rosângela de coração leve!', 'Deu tempo! Prêmio cheio e o trem saiu pontual (pela primeira vez na história)!'],
+    tremLate: ['O trem foi embora... e a bolsa só voltou agora. Meio prêmio e o próximo sai já já!', 'Perdeu o trem das 18h! A bolsa voltou, mas o horário não perdoa: prêmio pela metade!'],
+    topo: ['RECORDE DE AUDIÊNCIA! O audiômetro estourou e a Rede Bolha comemora com bolo!', 'Topo da audiência! Dobraram o prêmio da bancária e vão repetir no jornal da noite!'],
     stage6: ['Dia da Greve! Nada de ônibus, o Rio inteiro a pé... e o Trombadão de olho nas bikes Laranjinha!', 'Greve geral no Centro! A cidade descobriu que tem perna, e a Rosângela tem duas bem rápidas!'],
     diff4: ['Telão da Copa na areia! A seleção do Brasilzão contra a Germânia, e a orla lotada!', 'Plantão Sangue direto do telão de Copacabana: olho no jogo e olho no arrastão!'],
     diff5: ['Réveillon na areia! Dois milhões de pessoas de branco, fogos no céu... e o arrastão querendo aproveitar!', 'Feliz Ano Novo, Copacabana! O Plantão Sangue está ao vivo da virada!'],
@@ -343,7 +384,7 @@
       rng: (seed == null ? (now % 2147483647) : seed) | 0,
       level: 1, xp: 0, grana: 0, hp: 60,
       cord: 0, abada: 0, boia: 0, toalha: 0, oculos: 0, sun: 0, snack: '', snackLeft: 0, mates: 5, autoMate: true,
-      diff: 0, showT: 0, adDay: '', adCount: 0, gear: {}, collects: 0, dishCount: 0, daily: { day: '', tasks: [], chest: false }, streak: { last: '', n: 0, best: 0 }, bicho: null, bichoLast: null, altinha: { day: '', n: 0, best: 0 }, conq: {}, bichoWins: 0, pedido: null, pedidos: 0, profile: { nick: '', pid: '' }, friends: {}, hunting: true, pique: PIQUE_MAX, piqueAcc: 0,
+      diff: 0, showT: 0, adDay: '', adCount: 0, gear: {}, collects: 0, dishCount: 0, daily: { day: '', tasks: [], chest: false }, streak: { last: '', n: 0, best: 0 }, bicho: null, bichoLast: null, altinha: { day: '', n: 0, best: 0 }, conq: {}, ev: {}, bichoWins: 0, pedido: null, pedidos: 0, profile: { nick: '', pid: '' }, friends: {}, hunting: true, pique: PIQUE_MAX, piqueAcc: 0,
       kioskLevel: 1, kioskStock: 0, kioskAcc: 0,
       enemy: null, bossMeter: 0, bossWins: 0, faintLeft: 0,
       kills: 0, bestiary: {}, totalGrana: 0, lastLoot: '',
@@ -352,7 +393,7 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; return s; }
+  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; return s; }
 
   function xpToNext(level) { return Math.round(70 * Math.pow(level, 2.3)); }
   function maxHp(s) { return Math.round((60 + (s.level - 1) * 12) * (1 + ABADAS[s.abada].hp)); }
@@ -428,21 +469,27 @@
     { area: 0, sub: 1, goal: 'bossWins', need: 1, goalTxt: 'Desmontar 1 Arrastão' },
     { area: 1, sub: 0, goal: 'runLevel', need: 8, goalTxt: 'Bancária no nível 8' },
     { area: 0, sub: 2, goal: 'level', need: 20, goalTxt: 'Jogador de altinha no nível 20' },
+    // After phase 4 the path leaves Copacabana and the Centro more often (owner, 2 Dec: "as primeiras fases ainda estao
+    // muito focadas no centro e copacabana, reorganize depois da 4 fase"): the Lapa is phase 5, the Central do Brasil
+    // phase 8 and the Estúdio phase 17. stageBags = bags recovered in that very stage, onTime = bags back before the
+    // train left, topWins = audience records.
+    { area: 1, sub: 7, goal: 'stageBags', need: 30, goalTxt: 'Recuperar 30 bolsas na Lapa' },
     { area: 1, sub: 1, goal: 'runLevel', need: 16, goalTxt: 'Bancária no nível 16' },
     { area: 0, sub: 3, goal: 'level', need: 30, goalTxt: 'Jogador de altinha no nível 30' },
+    { area: 1, sub: 8, goal: 'onTime', need: 25, goalTxt: 'Pegar o trem das 18h 25 vezes' },
     { area: 1, sub: 2, goal: 'runLevel', need: 25, goalTxt: 'Bancária no nível 25' },
     { area: 1, sub: 3, goal: 'reiWins', need: 10, goalTxt: 'Prender o Rei do Ouvidor 10 vezes' },
-    // Phases 9 to 14 (owner, 2 Dec: "pode começar a trabalhar na ordem, crie o maximo possivel"). Goals tuned with the path-bot.
     { area: 0, sub: 4, goal: 'level', need: 38, goalTxt: 'Jogador de altinha no nível 38' },
     { area: 1, sub: 4, goal: 'runLevel', need: 40, goalTxt: 'Bancária no nível 40' },
     { area: 0, sub: 5, goal: 'level', need: 43, goalTxt: 'Jogador de altinha no nível 43' },
     { area: 1, sub: 5, goal: 'runLevel', need: 48, goalTxt: 'Bancária no nível 48' },
     { area: 0, sub: 6, goal: 'level', need: 48, goalTxt: 'Jogador de altinha no nível 48' },
-    { area: 1, sub: 6, goal: 'runLevel', need: 80, goalTxt: 'Bancária no nível 80 (fim do beta)' }
+    { area: 1, sub: 6, goal: 'runLevel', need: 80, goalTxt: 'Bancária no nível 80' },
+    { area: 1, sub: 9, goal: 'topWins', need: 10, goalTxt: 'Bater o recorde de audiência 10 vezes (final da temporada)' }
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
-  function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : 'Centro · ' + STAGES[p.sub].name; }
-  function goalHave(s, i) { var g = PHASES[i].goal; return g === 'level' ? s.level : g === 'bossWins' ? s.bossWins : g === 'runLevel' ? s.run.level : s.run.bossWins; }
+  function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
+  function goalHave(s, i) { var g = PHASES[i].goal; return g === 'level' ? s.level : g === 'bossWins' ? s.bossWins : g === 'runLevel' ? s.run.level : g === 'stageBags' ? (s.run.byStage[PHASES[i].sub] || 0) : g === 'onTime' ? s.run.onTime : g === 'topWins' ? s.run.topWins : s.run.bossWins; }
   // Beating an Arrastão also counts for phase 1 (in real play it takes ~100 kills, far past level 6).
   function goalMet(s, i) { return goalHave(s, i) >= PHASES[i].need || (i === 0 && s.bossWins > 0); }
   function phaseUnlocked(s, i) {
@@ -800,6 +847,7 @@
     { id: 'arrastao', name: 'Aqui não', txt: 'Desmonte um Arrastão', grana: 1500, have: function (s) { return s.bossWins; }, need: 1, head: 'Arrastão é desmontado na base da altinha' },
     { id: 'arrastao10', name: 'Dez arrastões', txt: 'Desmonte 10 Arrastões', grana: 10000, have: function (s) { return s.bossWins; }, need: 10, head: 'Chefe do Arrastão pede transferência para outra praia' },
     { id: 'bolsas', name: 'Lenda do Ouvidor', txt: 'Recupere 25 bolsas no Centro', grana: 3000, have: function (s) { return s.run.escapes; }, need: 25, head: 'Bancária recupera 25 bolsas e vira lenda da Rua do Ouvidor' },
+    { id: 'chefes', name: 'Chefes de todo lugar', txt: 'Prenda o chefe da Lapa, da Central e do Estúdio', grana: 25000, have: function (s) { var b = s.run.byBoss || {}; return ['rei-flanelao', 'superdemora', 'diretor'].filter(function (k) { return b[k] > 0; }).length; }, need: 3, head: 'Rosângela prende os chefes da Lapa, da Central e do Estúdio e vira a bancária mais temida do Rio' },
     { id: 'rei', name: 'Xeque no Rei', txt: 'Prenda o Rei do Ouvidor', grana: 8000, have: function (s) { return s.run.bossWins; }, need: 1, head: 'Rei do Ouvidor é preso por bancária de salto alto' },
     { id: 'nivel10', name: 'Nível 10', txt: 'Chegue ao nível 10', grana: 2000, have: function (s) { return s.level; }, need: 10, head: 'Especialistas confirmam: o rapaz da altinha está ficando bom' },
     { id: 'nivel25', name: 'Nível 25', txt: 'Chegue ao nível 25', grana: 20000, have: function (s) { return s.level; }, need: 25, head: 'Lenda viva de Copacabana recusa selfie: "tô no meio do rolê"' },
@@ -915,6 +963,77 @@
     return rows;
   }
 
+
+  /* ---------- Eventos de data: Réveillon e Carnaval (docs/SPEC.md "Eventos de data") ----------
+     A window of days with its own goals. Goals count from the first time the player opens the game inside the window
+     (a snapshot of the counters), pay a fixed grana scaled by level, and finishing all of them leaves a trophy for good.
+     Nothing here runs inside tick: the date comes from outside, so offline play stays equal to live play. */
+  var CARNAVAL_TUE = { 2026: '2026-02-17', 2027: '2027-02-09', 2028: '2028-02-29', 2029: '2029-02-13', 2030: '2030-03-05', 2031: '2031-02-25', 2032: '2032-02-10' };
+  function addDays(d, n) { return new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n)).toISOString().slice(0, 10); }
+  function daysTo(a, b) { return Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86400000); }
+  var EVENTS = {
+    reveillon: { name: 'Réveillon na Areia', emoji: '🎆', head: 'FOGO NO CÉU: ARRASTÃO LEVA BRONCA ATÉ DE IEMANJÁ', intro: 'A virada chegou na orla! Cumpra as metas do Réveillon até 2 de janeiro e ganhe o Troféu da Virada.',
+      windows: function (y) { return [{ key: 'reveillon-' + y, year: y, from: y + '-12-26', to: (y + 1) + '-01-02' }]; } },
+    carnaval: { name: 'Carnaval', emoji: '🎭', head: 'CARNAVAL TOMA O RIO E O LADRÃO VIRA FOLIÃO SEM QUERER', intro: 'O bloco está na rua! Cumpra as metas do Carnaval até a Quarta de Cinzas e ganhe o Troféu do Bloco.',
+      windows: function (y) { var t = CARNAVAL_TUE[y]; return t ? [{ key: 'carnaval-' + y, year: y, from: addDays(t, -4), to: addDays(t, 1) }] : []; } }
+  };
+  function evWindows(y) { var out = []; Object.keys(EVENTS).forEach(function (id) { EVENTS[id].windows(y).forEach(function (w) { w.id = id; out.push(w); }); }); return out; }
+  // The event running on a Brasília date string (or null), and the next one that has not started.
+  function eventActive(date) {
+    var y = +date.slice(0, 4), all = evWindows(y - 1).concat(evWindows(y));
+    for (var i = 0; i < all.length; i++) if (date >= all[i].from && date <= all[i].to) { var w = all[i]; return { id: w.id, key: w.key, year: w.year, from: w.from, to: w.to, name: EVENTS[w.id].name, left: daysTo(date, w.to) + 1 }; }
+    return null;
+  }
+  function eventNext(date) {
+    var y = +date.slice(0, 4), all = evWindows(y).concat(evWindows(y + 1)).filter(function (w) { return w.from > date; });
+    all.sort(function (a, b) { return a.from < b.from ? -1 : 1; });
+    return all.length ? { id: all[0].id, name: EVENTS[all[0].id].name, from: all[0].from, in: daysTo(date, all[0].from) } : null;
+  }
+  var EV_COUNT = {
+    kills: function (s) { return s.kills; }, bags: function (s) { return s.run.escapes; }, pratos: function (s) { return s.dishCount || 0; },
+    pedidos: function (s) { return s.pedidos || 0; }, boss: function (s) { return s.bossWins; }, rei: function (s) { return s.run.bossWins; }
+  };
+  var EV_GOALS = {
+    reveillon: [
+      { id: 'kills', txt: 'Derrotar {n} inimigos na orla', count: 'kills', need: 200, mult: 1 },
+      { id: 'pratos', txt: 'Pedir {n} pratos no quiosque do Seu Tião', count: 'pratos', need: 3, mult: 1 },
+      { id: 'boss', txt: 'Desmontar {n} Arrastão', count: 'boss', need: 1, mult: 2 }
+    ],
+    carnaval: [
+      { id: 'kills', txt: 'Derrotar {n} inimigos na orla', count: 'kills', need: 200, mult: 1 },
+      { id: 'bags', txt: 'Recuperar {n} bolsas no Ouvidor', count: 'bags', need: 10, mult: 1, needsCentro: true },
+      { id: 'pedidos', txt: 'Fazer {n} Pedidos no quiosque', count: 'pedidos', need: 2, mult: 1 }
+    ]
+  };
+  function evPrize(s, mult) { return Math.round(mult * (1500 + s.level * 400)); }
+  function evTrophyPrize(s) { return evPrize(s, 3); }
+  // Start counting the first time the player is in the window.
+  function evEnter(s, date) {
+    var a = eventActive(date); if (!a) return null;
+    if (!s.ev) s.ev = {};
+    if (!s.ev[a.key]) { var st = {}; Object.keys(EV_COUNT).forEach(function (k) { st[k] = EV_COUNT[k](s); }); s.ev[a.key] = { start: st, claimed: {}, trophy: false }; }
+    return a;
+  }
+  function evGoals(s, a) {
+    var e = s.ev && s.ev[a.key]; if (!e) return [];
+    return EV_GOALS[a.id].filter(function (g) { return !g.needsCentro || ouvidorOpen(s); }).map(function (g) {
+      var have = Math.min(g.need, EV_COUNT[g.count](s) - (e.start[g.count] || 0)), done = !!e.claimed[g.id];
+      return { id: g.id, txt: g.txt.replace('{n}', g.need), have: Math.max(0, have), need: g.need, prize: evPrize(s, g.mult), claimed: done, ready: !done && have >= g.need };
+    });
+  }
+  function evClaim(s, date, goalId) {
+    var a = eventActive(date), e = a && s.ev && s.ev[a.key]; if (!e) return 0;
+    var g = evGoals(s, a).filter(function (x) { return x.id === goalId; })[0];
+    if (!g || !g.ready) return 0;
+    e.claimed[goalId] = 1; var pay = g.prize;
+    if (!e.trophy && evGoals(s, a).every(function (x) { return x.claimed; })) { e.trophy = true; pay += evTrophyPrize(s); }
+    s.grana += pay; s.totalGrana += pay; return pay;
+  }
+  function evTrophies(s) {
+    return Object.keys(s.ev || {}).filter(function (k) { return s.ev[k].trophy; }).sort().map(function (k) { var id = k.slice(0, k.lastIndexOf('-')); return { key: k, id: id, year: +k.slice(k.lastIndexOf('-') + 1), name: EVENTS[id] ? EVENTS[id].name : id, emoji: EVENTS[id] ? EVENTS[id].emoji : '🏆' }; });
+  }
+  function evReady(s, date) { var a = eventActive(date); return a && s.ev && s.ev[a.key] ? evGoals(s, a).filter(function (g) { return g.ready; }).length : 0; }
+
   function claimAllConq(s) {
     var got = [], total = 0;
     CONQ.forEach(function (c) { if (conqReady(s, c.id)) { var g = claimConq(s, c.id); if (g > 0) { got.push(c); total += g; } } });
@@ -935,10 +1054,11 @@
     if (s.pedido && (!pedido(s.pedido.id) || !isFinite(s.pedido.left) || !isFinite(s.pedido.grana) || s.pedido.grana < 0)) return 'pedido';
     if (s.altinha && (!isFinite(s.altinha.n) || !isFinite(s.altinha.best) || s.altinha.n < 0 || s.altinha.best < 0)) return 'altinha';
     if (s.bicho && (!BICHOS[s.bicho.pick] || !isFinite(s.bicho.cost) || s.bicho.cost < 0 || !isFinite(dayNum(s.bicho.day)))) return 'bicho';
+    if (s.ev) { if (typeof s.ev !== 'object') return 'ev'; for (var ek in s.ev) { var eo = s.ev[ek]; if (!eo || !eo.start || !eo.claimed) return 'ev.' + ek; for (var sk in eo.start) if (!isFinite(eo.start[sk]) || eo.start[sk] < 0) return 'ev.start'; } }
     if (s.streak && (typeof s.streak.n !== 'number' || !isFinite(s.streak.n) || s.streak.n < 0)) return 'streak';
     if (!TOALHAS[s.toalha]) return 'toalha'; if (!OCULOS[s.oculos]) return 'oculos';
     if (s.run) {
-      var rn = ['level', 'xp', 'shoes', 'escapes', 'caught', 'dist', 'gap', 'meter', 'bossWins', 'stun', 'fan', 'ret', 'fork', 'forkN', 'stage', 'medal', 'spray', 'sprayed', 'clock'];
+      var rn = ['level', 'xp', 'shoes', 'escapes', 'caught', 'dist', 'gap', 'meter', 'bossWins', 'stun', 'fan', 'ret', 'fork', 'forkN', 'stage', 'medal', 'spray', 'sprayed', 'clock', 't', 'aud', 'onTime', 'topWins'];
       for (var k = 0; k < rn.length; k++) { var x = s.run[rn[k]]; if (typeof x !== 'number' || !isFinite(x) || x < 0) return 'run.' + rn[k]; }
       if (!SHOES[s.run.shoes]) return 'run.shoes';
       if (!STAGES[s.run.stage]) return 'run.stage';
@@ -950,7 +1070,7 @@
   root.RoleLogic = {
     TICK_CAP: TICK_CAP, PIQUE_MAX: PIQUE_MAX, BOSS_KILLS: BOSS_KILLS, KIOSK_CAP_H: KIOSK_CAP_H,
     DIFFS: DIFFS, ENEMIES: ENEMIES, CORDS: CORDS, ABADAS: ABADAS, COSTUMES: COSTUMES, MATE_COST: MATE_COST, BISCOITO: BISCOITO, TIPS: TIPS, tip: tip, DEZ: DEZ, buyPanetone: buyPanetone, buyProtetor: buyProtetor, PROTETOR: PROTETOR, TOALHAS: TOALHAS, OCULOS: OCULOS, buyToalha: buyToalha, buyOculos: buyOculos, buyLeque: buyLeque, buyMedalha: buyMedalha, buySpray: buySpray, CENTRO: CENTRO,
-    RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, STAGES: STAGES, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
+    RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
     runXpToNext: runXpToNext, runSpeed: runSpeed, thiefSpeed: thiefSpeed, dodgeChance: dodgeChance, ouvidorOpen: ouvidorOpen,
     setArea: setArea, buyShoes: buyShoes,
     newState: newState, tick: tick, catchUp: catchUp,
@@ -960,7 +1080,7 @@
     GEAR: GEAR, tripMult: tripMult, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
     PEDIDOS: PEDIDOS, pedidoSecs: pedidoSecs, pedidoPay: pedidoPay, startPedido: startPedido, pedidoReady: pedidoReady, collectPedido: collectPedido,
     RANK_METRICS: RANK_METRICS, FRIENDS_MAX: FRIENDS_MAX, cleanNick: cleanNick, nickOk: nickOk, setProfile: setProfile, profileCode: profileCode, parseCode: parseCode, addFriend: addFriend, removeFriend: removeFriend, ranking: ranking,
-    CONQ: CONQ, conqProgress: conqProgress, conqNext: conqNext, claimAllConq: claimAllConq, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,
+    EVENTS: EVENTS, eventActive: eventActive, eventNext: eventNext, evEnter: evEnter, evGoals: evGoals, evClaim: evClaim, evTrophies: evTrophies, evReady: evReady, evTrophyPrize: evTrophyPrize, CONQ: CONQ, conqProgress: conqProgress, conqNext: conqNext, claimAllConq: claimAllConq, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,
     ALTINHA: ALTINHA, altinhaPer: altinhaPer, altinhaLeft: altinhaLeft, altinhaClaim: altinhaClaim,
     BICHOS: BICHOS, BICHO: BICHO, bichoCost: bichoCost, bichoCan: bichoCan, bichoDrawn: bichoDrawn, buyBicho: buyBicho, bichoResolve: bichoResolve,
     MISSIONS: MISSIONS, DAILY: DAILY, dailyStart: dailyStart, missionHave: missionHave, missionText: missionText, missionReward: missionReward, streakReward: streakReward, claimMission: claimMission, chestReady: chestReady, claimChest: claimChest, dailyClaimable: dailyClaimable,

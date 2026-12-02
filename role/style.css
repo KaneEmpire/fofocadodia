@@ -167,3 +167,13 @@ a.btn{display:inline-block;text-decoration:none;text-align:center;box-sizing:bor
 .cn-head{margin:6px 0;font-size:19px;line-height:1.2;text-transform:uppercase}
 .cn-more{margin:2px 0;font-size:13px;color:#6b6a65}
 .cn-prize{margin:8px 0 0;font-weight:800;color:#1D6B3A;font-family:system-ui,sans-serif}
+.evcard{border-width:2px}
+.evcard.reveillon{background:linear-gradient(#1c2340,#2d3a6e);color:#fff;border-color:#FAC775}
+.evcard.reveillon small,.evcard.reveillon .daily-row small{color:#d6dcf5}
+.evcard.carnaval{background:linear-gradient(135deg,#FFE9A8,#F7B2D9);border-color:#C62828}
+.evcard.soon{background:#fff;border-style:dashed}
+.trophies{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.trophy{display:flex;flex-direction:column;align-items:center;font-size:30px;background:#FFF1CC;border:2px solid #EF9F27;border-radius:12px;padding:6px 12px}
+.trophy small{font-size:11px;font-weight:700}
+.evcard .bar{background:rgba(255,255,255,.28)}
+.evcard.reveillon .daily-row>div>span{color:#fff}

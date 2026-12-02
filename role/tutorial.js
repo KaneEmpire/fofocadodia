@@ -49,7 +49,8 @@
     return !!document.querySelector('.intro') || (m && !m.hidden);
   }
 
-  function close() {
+  function close(done) {
+    if (!seen() && window.__roleHit) window.__roleHit(done === true ? 'm-tuto-done' : 'm-tuto-skip');
     markSeen();
     window.removeEventListener('resize', place);
     window.removeEventListener('scroll', place, true);
@@ -58,7 +59,7 @@
     ring = card = block = null;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  function onKey(e) { if (e.key === 'Escape') close(); }
+  function onKey(e) { if (e.key === 'Escape') close(false); }
 
   function target() { return document.querySelector(STEPS[idx].sel); }
 
@@ -89,8 +90,8 @@
       '<span class="tuto-dots">' + STEPS.map(function (_, k) { return k === i ? '●' : '○'; }).join('') + '</span>' +
       (last ? '' : '<button type="button" class="tuto-skip">Pular</button>') +
       '<button type="button" class="tuto-next">' + (last ? 'Bora pro rolê!' : 'Próximo') + '</button></div>';
-    card.querySelector('.tuto-next').addEventListener('click', function () { if (last) close(); else show(i + 1); });
-    var sk = card.querySelector('.tuto-skip'); if (sk) sk.addEventListener('click', close);
+    card.querySelector('.tuto-next').addEventListener('click', function () { if (last) close(true); else show(i + 1); });
+    var sk = card.querySelector('.tuto-skip'); if (sk) sk.addEventListener('click', function () { close(false); });
     el.scrollIntoView({ block: 'center', behavior: 'auto' });
     place();
     setTimeout(place, 60);
