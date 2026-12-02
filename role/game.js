@@ -101,7 +101,7 @@
 
   /* ---------- art: final PNGs if present, drawn placeholders if not ---------- */
   var IMG = {};
-  ['altinha', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo'].forEach(function (id) {
+  ['bancaria-tenis-sapatilha', 'bancaria-tenis-caminhada', 'bancaria-tenis-corrida', 'bancaria-tenis-foguete', 'bancaria-sem-bolsa-tenis-sapatilha', 'bancaria-sem-bolsa-tenis-caminhada', 'bancaria-sem-bolsa-tenis-corrida', 'bancaria-sem-bolsa-tenis-foguete', 'altinha', 'altinha-oculos-camelo', 'altinha-oculos-espelhado', 'altinha-oculos-polarizado', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo'].forEach(function (id) {
     // A busy host (the private playtest page) sometimes drops a few of the 24 requests; retry before giving up,
     // otherwise that enemy stays as the old placeholder drawing for the whole session.
     var tries = 0, base = (SITE.artDir || 'art/game/') + id + '.png';
@@ -365,17 +365,19 @@
     outline(4); cx.beginPath(); cx.moveTo(0, 490); cx.lineTo(W, 490); cx.stroke();
   }
 
+  // The altinha player drawn already wearing the bought sunglasses (owner, 2 Dec: "crie as figuras dos personagens usando os itens").
+  function heroSprite() { return (S.oculos > 0 && IMG['altinha-oculos-' + ICON_OCULOS[Math.min(S.oculos, ICON_OCULOS.length - 1)]]) || IMG.altinha; }
   function drawHero(t) {
     var x = 190, bob = Math.sin(t / 180) * 6, kick = anim.kick, ko = S.faintLeft > 0;
-    var heroImg = IMG.altinha || IMG.capoeirista;
+    var heroImg = heroSprite() || IMG.capoeirista;
     if (heroImg) {
       cx.save(); if (ko) { cx.translate(x, GROUND); cx.rotate(-Math.PI / 2); cx.translate(-x, -GROUND); }
       var ih = 230, iw = ih * heroImg.width / heroImg.height, hx = x - iw / 2 + kick * 12, hy = GROUND - ih + bob;
       cx.drawImage(heroImg, hx, hy, iw, ih);
-      if (S.oculos > 0 && heroImg === IMG.altinha) wearOn(icOculos(S.oculos), WEAR.altinha.oculos, hx, hy, iw, ih);
+      if (S.oculos > 0 && heroImg === IMG.altinha) wearOn(icOculos(S.oculos), WEAR.altinha.oculos, hx, hy, iw, ih); // only while the drawn version loads
       cx.restore();
       // ball split out of the sprite by tools/split_ball.py: centre (0.878, 0.100) of the sprite, 0.157 of its height
-      ballRest = ko ? { x: x + 70, y: GROUND - 18, r: 18, ko: true } : { x: hx + iw * 0.878, y: hy + ih * 0.1, r: ih * 0.157 / 2 };
+      ballRest = ko ? { x: x + 70, y: GROUND - 18, r: 18, ko: true } : { x: x + ih * (296 / 460) * 0.378 + kick * 12, y: hy + ih * 0.1, r: ih * 0.157 / 2 }; // 296x460 is the first sprite; the versions with glasses are narrower
       return;
     }
     cx.save();
@@ -487,15 +489,26 @@
 
   var RUN_GROUND = 515;
   /* Bought gear shown on the heroes (owner, 2 Dec: "colocar os itens comprados nas imagens, tipo os tênis e os óculos").
-     Each entry: icon id, centre as a share of the sprite (fx, fy), width as a share of the sprite's width, rotation. */
+     Each entry: icon id, centre as a share of the sprite (fx, fy), width as a share of the sprite's width, rotation,
+     and an optional sideways squash (the heads are in three-quarter view, the icons are drawn from the front). */
   var WEAR = {
-    altinha: { oculos: [0.47, 0.098, 0.30, 0.1] },
-    bancaria: { oculos: [0.735, 0.212, 0.27, 0.12], shoeFront: [0.885, 0.925, 0.4, 0.3], shoeBack: [0.075, 0.815, 0.36, 2.15] }
+    altinha: { oculos: [0.432, 0.094, 0.19, 0.08, 0.8] },
+    bancaria: { oculos: [0.74, 0.195, 0.28, 0.1, 0.95], shoeFront: [0.885, 0.925, 0.4, 0.3], shoeBack: [0.075, 0.815, 0.36, 2.15] },
+    'bancaria-sem-bolsa': { oculos: [0.722, 0.213, 0.235, 0.12, 0.9], shoeFront: [0.885, 0.925, 0.4, 0.3], shoeBack: [0.075, 0.815, 0.36, 2.15] },
+    // drawn already wearing the bought shoes (ElevenLabs sheets, tools/split_people.py): only the glasses go on top
+    'bancaria-tenis': { oculos: [0.75, 0.19, 0.3, 0.05, 0.95] },
+    'bancaria-sem-bolsa-tenis': { oculos: [0.745, 0.217, 0.25, 0.12, 0.9] }
   };
+  // Rosângela's sprite for the shoes she owns: { img, wear } (owner, 2 Dec: "so os calcados" drawn, glasses on top).
+  function runHero(base) {
+    var drawn = S.run.shoes > 0 && IMG[base + '-tenis-' + ICON_TENIS[Math.min(S.run.shoes, ICON_TENIS.length - 1)]];
+    if (drawn) return { img: drawn, wear: WEAR[base + '-tenis'] };
+    var im = IMG[base] || IMG.bancaria; return { img: im, wear: WEAR[IMG[base] ? base : 'bancaria'] };
+  }
   function wearOn(icon, spec, left, top, w, h) {
     var im = IMG[icon]; if (!im || !spec) return;
     var iw = w * spec[2], ih = iw * im.height / im.width;
-    cx.save(); cx.translate(left + w * spec[0], top + h * spec[1]); cx.rotate(spec[3]); cx.drawImage(im, -iw / 2, -ih / 2, iw, ih); cx.restore();
+    cx.save(); cx.translate(left + w * spec[0], top + h * spec[1]); cx.rotate(spec[3]); cx.scale(spec[4] || 1, 1); cx.drawImage(im, -iw / 2, -ih / 2, iw, ih); cx.restore();
   }
   function drawPerson(img, x, h, fill, t, flip, hero) {
     var GROUND = RUN_GROUND, bob = Math.abs(Math.sin(t / 90)) * -10;
@@ -503,9 +516,9 @@
       var w = h * img.width / img.height;
       cx.save(); cx.translate(x, 0); if (flip) cx.scale(-1, 1);
       cx.drawImage(img, -w / 2, GROUND - h + bob, w, h);
-      if (hero) {
-        if (S.run.shoes > 0) { wearOn(icTenis(S.run.shoes), WEAR.bancaria.shoeBack, -w / 2, GROUND - h + bob, w, h); wearOn(icTenis(S.run.shoes), WEAR.bancaria.shoeFront, -w / 2, GROUND - h + bob, w, h); }
-        if (S.oculos > 0) wearOn(icOculos(S.oculos), WEAR.bancaria.oculos, -w / 2, GROUND - h + bob, w, h);
+      if (hero) { // hero = the WEAR entry of this sprite
+        if (S.run.shoes > 0 && hero.shoeBack) { wearOn(icTenis(S.run.shoes), hero.shoeBack, -w / 2, GROUND - h + bob, w, h); wearOn(icTenis(S.run.shoes), hero.shoeFront, -w / 2, GROUND - h + bob, w, h); }
+        if (S.oculos > 0) wearOn(icOculos(S.oculos), hero.oculos, -w / 2, GROUND - h + bob, w, h);
       }
       cx.restore(); return GROUND - h;
     }
@@ -523,13 +536,13 @@
   function drawRun(t) {
     var r = S.run, c = L.CHASERS[r.chaser], heroX = 250;
     if (r.phase === 'return') { // back to the restaurant, doormen behind her (she now runs left)
-      drawPerson(IMG.bancaria, 330, 225, '#378ADD', t, true, true);
+      var rh = runHero('bancaria'); drawPerson(rh.img, 330, 225, '#378ADD', t, true, rh.wear);
       drawPorteiro(520, t);
     } else {
       var thiefX = r.stun > 0 ? 900 : heroX + 80 + r.gap * 11;
       // chasing: the thief has the bag, she is empty-handed (falls back to the old pictures if the new ones are missing)
       if (thiefX < W + 120) drawPerson(IMG[r.chaser + '-bolsa'] || IMG[r.chaser], thiefX, c.boss ? 250 : 220, c.boss ? '#FAC775' : '#5F5E5A', t + 40);
-      drawPerson(IMG['bancaria-sem-bolsa'] || IMG.bancaria, heroX, 225, '#378ADD', t, false, true);
+      var rc = runHero('bancaria-sem-bolsa'); drawPerson(rc.img, heroX, 225, '#378ADD', t, false, rc.wear);
     }
     // progress: restaurant to the end of the street
     var bw = 520, bx = (W - bw) / 2, by = 26;
@@ -847,7 +860,7 @@
       c2.fillStyle = '#F6E3B4'; c2.fillRect(0, 290, W2, H2 - 290);
       c2.fillStyle = 'rgba(250,199,117,.55)'; c2.fillRect(0, ZONE - R, W2, GROUND - ZONE + R * 2);
       c2.strokeStyle = '#2C2C2A'; c2.lineWidth = 2; c2.setLineDash([8, 6]); c2.strokeRect(1, ZONE - R, W2 - 2, GROUND - ZONE + R * 2); c2.setLineDash([]);
-      var hero = IMG.altinha; if (hero) { var hh = 150, hw = hh * hero.width / hero.height; c2.drawImage(hero, 8, H2 - hh - 6, hw, hh); }
+      var hero = heroSprite(); if (hero) { var hh = 150, hw = hh * hero.width / hero.height; c2.drawImage(hero, 8, H2 - hh - 6, hw, hh); }
       var ball = IMG[icBola(S.cord)] || IMG.bola, bx = W2 / 2 + 30;
       if (ball) { c2.save(); c2.translate(bx, g.y); c2.rotate(g.y / 40); c2.drawImage(ball, -R, -R * ball.height / ball.width, R * 2, R * 2 * ball.height / ball.width); c2.restore(); }
       else { c2.fillStyle = '#fff'; c2.beginPath(); c2.arc(bx, g.y, R, 0, 6.3); c2.fill(); c2.stroke(); }
