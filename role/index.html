@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rolê · o Rio em quadrinhos</title>
+<meta name="description" content="Rolê: jogo idle de humor num Rio de Janeiro em quadrinhos. Seu personagem sai no rolê e briga sozinho, até com o jogo fechado. Beta grátis.">
+<meta name="theme-color" content="#1D9E75">
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="logo">ROLÊ<span>beta</span></div>
+    <div class="money"><span id="grana">0</span> <small>grana</small></div>
+  </header>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="720" height="560" aria-label="Cena da briga em Copacabana"></canvas>
+    <button id="btnRole" class="role-btn">Pausar o rolê</button>
+  </div>
+
+  <div class="tv">
+    <div class="tv-bar"><b>AO VIVO · Rede Bolha</b><span>Plantão Sangue</span></div>
+    <div class="tv-line" id="tvLine">"Bom dia, Rio! O Plantão Sangue está de olho na orla!"</div>
+  </div>
+
+  <section class="hud">
+    <div class="row"><span id="lvlTxt">Nível 1 · Jogador de Altinha</span><span id="areaTxt">Copacabana · Tranquilo</span></div>
+    <div class="bar"><i id="xpBar" class="xp"></i></div>
+    <div class="row"><span><span id="hpLbl">Vida</span> <b id="hpTxt">0</b></span><span>Pique <b id="piqueTxt">8h</b></span></div>
+    <div class="bar"><i id="hpBar" class="hp"></i></div>
+    <div class="bar thin"><i id="piqueBar" class="pique"></i></div>
+    <div class="row small"><span id="bossTxt">Arrastão chegando: 0%</span><span id="mateTxt">Mate Tigrão: 5</span></div>
+    <div class="bar thin"><i id="bossBar" class="boss"></i></div>
+    <div class="loot" id="loot">Loot: nada ainda.</div>
+  </section>
+
+  <section class="panel" id="panel"></section>
+
+  <nav class="tabs" id="tabs">
+    <button data-t="role" class="on">Rolê</button>
+    <button data-t="mochila">Mochila</button>
+    <button data-t="quiosque">Quiosque</button>
+    <button data-t="loja">Loja</button>
+    <button data-t="turma">Turma</button>
+  </nav>
+
+  <footer class="foot">Beta · indicado para 14+ · Ficção e paródia: personagens, marcas e fatos são inventados.</footer>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card">
+    <h2 id="mTitle"></h2>
+    <div id="mBody"></div>
+    <button id="mOk" class="primary">Bora!</button>
+  </div>
+</div>
+
+<script src="site.js"></script>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+<script src="opening.js"></script>
+</body>
+</html>
