@@ -18,6 +18,38 @@
     if (!ns || !/^[a-z0-9-]+$/.test(ns) || !/^[a-z0-9-]+$/.test(key)) return;
     try { fetch(COUNT_URL + ns + '/' + key, { keepalive: true, cache: 'no-store' }).catch(function () {}); } catch (e) {}
   }
+  /* ---------- banner (owner, 2 Dec: "um banner da adsterra em algum lugar que nao atrapalhe o jogo") ----------
+     One 320x50 space at the very bottom, under the tab bar and above the footer line, far from every game button.
+     Off by default: Adsterra refused fofocadodia.com.br and its only unit belongs to kaneempire.github.io, and its
+     tested ads were all betting sites (the game is 14+). Until the owner gets a unit for this domain, the space
+     shows our own banner. Ad code runs in a frame that cannot send the game page elsewhere. */
+  function setupAd() {
+    var cfg = SITE.ad || {}, app = $('app'), foot = document.querySelector('.foot');
+    if (!app || !foot || document.querySelector('.ad-slot')) return;
+    var w = cfg.width || 320, h = cfg.height || 50;
+    var slot = document.createElement('aside');
+    slot.className = 'ad-slot';
+    slot.setAttribute('aria-label', 'Publicidade');
+    slot.innerHTML = '<small>Publicidade</small><div class="ad-box" style="width:' + w + 'px;height:' + h + 'px"></div>';
+    app.insertBefore(slot, foot);
+    var box = slot.querySelector('.ad-box');
+    var house = cfg.house || { text: '🔎 Jogue também: Fofoca do Dia, o caça-palavras da fofoca', url: 'https://fofocadodia.com.br/' };
+    function houseAd() {
+      box.innerHTML = '';
+      var a = document.createElement('a');
+      a.className = 'ad-house'; a.href = house.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = house.text;
+      a.addEventListener('click', function () { hit('house-ad'); });
+      box.appendChild(a);
+    }
+    if (!cfg.on || !cfg.html || isLocal || /[?&]selftest/.test(location.search)) { houseAd(); return; }
+    var f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'); // no top navigation
+    f.title = 'Publicidade'; f.width = w; f.height = h; f.scrolling = 'no';
+    f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}</style></head><body>' + cfg.html + '</body></html>';
+    box.appendChild(f);
+    hit('adnet');
+  }
+  setupAd();
   function brDate(t) { return new Date(t - 3 * 3600 * 1000).toISOString().slice(0, 10); } // Brasília, UTC-3
   function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
 
@@ -974,6 +1006,8 @@
 
     check('O Bafafá has a front page for every phase', !!JORNAL.copa && L.STAGES.every(function (g) { var j = JORNAL['ouv' + g.id]; return j && j.head.length && j.sub.length && j.side.length >= 2; }));
     // Kiosk orders (owner, 2 Dec): every dish has an effect, one at a time, 1h of rolê; the chopp jokes.
+    var adEl = document.querySelector('.ad-slot'), tabsEl = $('tabs');
+    check('banner space sits below the tab bar, away from the game, our own banner while the ad is off', !!adEl && !!tabsEl && !!(tabsEl.compareDocumentPosition(adEl) & Node.DOCUMENT_POSITION_FOLLOWING) && !$('panel').contains(adEl) && (!!adEl.querySelector('.ad-house') || !!(SITE.ad && SITE.ad.on)));
     check('every kiosk dish has an effect and a joke', L.KIOSK_MENU.every(function (m) { return L.DISH_FX[m.id] && L.DISH_FX[m.id].txt; }));
     var ko = L.newState(0, 70); ko.grana = 1e6;
     var kOk = !L.orderDish(ko, 'chopp'); ko.kioskLevel = 17;
