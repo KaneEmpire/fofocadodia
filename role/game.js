@@ -50,6 +50,24 @@
     hit('adnet');
   }
   setupAd();
+  /* ---------- rewarded videos (owner, 2 Dec: "videos de ads para monetizar o jogo", AdSense account ready) ----------
+     Google H5 Games Ads (Ad Placement API). Off unless site.js has rewarded: { on: true, client: 'ca-pub-…' }.
+     While off, each spot shows our own screen, gives no bonus and only counts the click (to measure interest).
+     The bonus is given only when Google reports the ad as viewed (adViewed). See docs/SPEC.md "Rewarded video ads". */
+  var RW = SITE.rewarded || {};
+  var rwOn = !!(RW.on && /^ca-pub-\d{10,20}$/.test(RW.client || '') && !/[?&]selftest/.test(location.search) && (!isLocal || RW.test));
+  (function setupRewarded() {
+    if (!rwOn) return;
+    var sc = document.createElement('script');
+    sc.async = true; sc.crossOrigin = 'anonymous';
+    sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + RW.client;
+    sc.setAttribute('data-ad-client', RW.client);
+    if (RW.test) sc.setAttribute('data-adbreak-test', 'on');
+    document.head.appendChild(sc);
+    window.adsbygoogle = window.adsbygoogle || [];
+    window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
+    window.adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+  })();
   function brDate(t) { return new Date(t - 3 * 3600 * 1000).toISOString().slice(0, 10); } // Brasília, UTC-3
   function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
 
@@ -83,7 +101,7 @@
 
   /* ---------- art: final PNGs if present, drawn placeholders if not ---------- */
   var IMG = {};
-  ['altinha', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa'].forEach(function (id) {
+  ['altinha', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo'].forEach(function (id) {
     // A busy host (the private playtest page) sometimes drops a few of the 24 requests; retry before giving up,
     // otherwise that enemy stays as the old placeholder drawing for the whole session.
     var tries = 0, base = (SITE.artDir || 'art/game/') + id + '.png';
@@ -156,8 +174,17 @@
     'Hora do almoço. Roubaram a bolsa dentro do restaurante! Uma multidão no caminho: ela escolhe direita ou esquerda.',
     'Liquidação de Natal: sacolas, Papai Noel de loja e fila do presente. Duas multidões no caminho. Ladrão mais rápido, grana ×2,2.',
     'Toró de Verão: chão molhado, tropeço custa mais caro... mas o ladrão também escorrega! Ladrão mais rápido, grana ×4.',
-    'Sexta à Noite: mesas na calçada, roda de samba e três multidões. No escuro ele some mais rápido. Grana ×7.'
+    'Sexta à Noite: mesas na calçada, roda de samba e três multidões. No escuro ele some mais rápido. Grana ×7.',
+    'Último Capítulo: com a novela no ar a rua fica vazia e dá pra correr. No intervalo comercial, o bar inteiro sai pra rua! Olhe o relógio do intervalo. Grana ×10.',
+    'Bloco no Ouvidor: confete, serpentina e foliões fantasiados. Na multidão são três lados (esquerda, meio ou direita), a nuvem de confete esconde o ladrão e o apito do mestre de bateria às vezes entrega ele. Grana ×13.',
+    'Dia da Greve: sem ônibus, o Rio inteiro a pé. Estações de bike Laranjinha na rua: se ela pega a bike, encosta no ladrão; se ele pega, dispara. Grana ×19.'
   ];
+  // Copacabana difficulties of phases 9, 11 and 13 (owner, 2 Dec: "crie o maximo possivel").
+  var COPA_INFO = {
+    4: 'Telão da Copa: a cada 90s a Germânia faz um gol e a próxima onda de inimigos vem 6% mais forte (até 7 gols). Depois do 7º sai o gol de honra: 1 minuto de grana em dobro. O placar zera a cada 12 minutos.',
+    5: 'Réveillon na Areia: a cada 2 minutos tem 20s de queima de fogos. Todo mundo olha pro céu: grana em dobro e os inimigos batem pela metade.',
+    6: 'Paparazzi na Areia: o casal Kaká Brilho e Dudu Sarado terminou e a orla encheu de paparazzi. O flash deixa o herói tonto (perde um golpe). Os Óculos da Loja bloqueiam o flash: Camelô 1/3, Espelhado 2/3, Polarizado sempre. Às vezes o paparazzo larga um furo: grana ×3.'
+  };
   function bulbs(y, colors, t, sag) {
     var gap = 46, o = scrollX % gap;
     cx.strokeStyle = '#2C2C2A'; cx.lineWidth = 2; cx.beginPath();
@@ -182,13 +209,124 @@
     } else if (st === 3) {
       cx.fillStyle = 'rgba(12,14,48,.55)'; cx.fillRect(0, 0, W, H);
       bulbs(146, ['#FAC775', '#FFE7A8'], t, 18);
+    } else if (st === 4) { // novela night: TV light flickering in the shopfronts
+      var on4 = L.novelaOn(S);
+      cx.fillStyle = on4 ? 'rgba(12,14,48,.6)' : 'rgba(12,14,48,.4)'; cx.fillRect(0, 0, W, H);
+      var to = scrollX % 180;
+      for (var tx = -180; tx < W + 180; tx += 180) {
+        var fl = 0.6 + 0.35 * Math.abs(Math.sin(t / 130 + tx)), tvx = tx - to + 40; // a TV on every bar wall
+        rect(tvx - 6, 252, 92, 64, '#2C2C2A', 6);
+        cx.fillStyle = on4 ? 'rgba(150,210,255,' + fl + ')' : 'rgba(250,199,117,.8)'; cx.fillRect(tvx, 258, 80, 52);
+        if (on4) { cx.fillStyle = 'rgba(255,255,255,.7)'; cx.font = 'bold 12px system-ui'; cx.textAlign = 'center'; cx.fillText('NOVELA', tvx + 40, 288); }
+        else { cx.fillStyle = '#2C2C2A'; cx.font = 'bold 11px system-ui'; cx.textAlign = 'center'; cx.fillText('INTERVALO', tvx + 40, 288); }
+        cx.fillStyle = on4 ? 'rgba(150,210,255,.18)' : 'rgba(0,0,0,0)'; cx.beginPath(); cx.moveTo(tvx, 310); cx.lineTo(tvx + 80, 310); cx.lineTo(tvx + 110, 420); cx.lineTo(tvx - 30, 420); cx.closePath(); cx.fill();
+      }
+    } else if (st === 5) { // the bloco: streamers and confetti
+      bulbs(146, ['#E24B4A', '#FAC775', '#97C459', '#85B7EB', '#D4537E'], t, 30);
+    } else if (st === 6) { // the strike: bike-share stations along the street
+      var bo = scrollX % 520;
+      for (var bx2 = -520; bx2 < W + 520; bx2 += 520) drawBikeStation(bx2 - bo + 380, t);
     }
   }
+  function drawBike(x, y, s, col) {
+    cx.strokeStyle = '#2C2C2A'; cx.lineWidth = 4;
+    cx.beginPath(); cx.arc(x - 18 * s, y, 13 * s, 0, Math.PI * 2); cx.moveTo(x + 18 * s + 13 * s, y); cx.arc(x + 18 * s, y, 13 * s, 0, Math.PI * 2); cx.stroke();
+    cx.strokeStyle = col; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(x - 18 * s, y); cx.lineTo(x - 2 * s, y - 20 * s); cx.lineTo(x + 18 * s, y); cx.moveTo(x - 2 * s, y - 20 * s); cx.lineTo(x + 14 * s, y - 22 * s); cx.stroke();
+  }
+  function drawBikeStation(x, t) {
+    rect(x - 60, RUN_GROUND - 86, 120, 16, '#EF9F27', 4);
+    cx.fillStyle = '#2C2C2A'; cx.font = 'bold 13px system-ui'; cx.textAlign = 'center'; cx.fillText('LARANJINHA', x, RUN_GROUND - 74);
+    for (var i = 0; i < 3; i++) drawBike(x - 38 + i * 38, RUN_GROUND - 22, 0.7, '#EF9F27');
+  }
+  function badge(text, fill, y) {
+    cx.font = 'bold 18px system-ui'; var w = cx.measureText(text).width + 28;
+    rect(W / 2 - w / 2, y, w, 32, fill, 10);
+    cx.fillStyle = '#2C2C2A'; cx.textAlign = 'center'; cx.fillText(text, W / 2, y + 22);
+  }
   function drawStageFront(t) {
-    if ((S.run.stage || 0) !== 2) return;
+    var sf = S.run.stage || 0;
+    if (sf === 4) {
+      var nv = L.STAGES[4].novela, c4 = (S.run.clock || 0) % nv.cycle, on = c4 < nv.show;
+      badge(on ? '📺 NOVELA NO AR · intervalo em ' + (nv.show - c4) + 's' : '🚻 INTERVALO! · a novela volta em ' + (nv.cycle - c4) + 's', on ? '#85B7EB' : '#F09595', 146);
+    }
+    if (sf === 5) {
+      cx.lineWidth = 5; ['#E24B4A', '#FAC775', '#85B7EB'].forEach(function (c, k) { // serpentinas hanging over the street
+        cx.strokeStyle = c; cx.beginPath();
+        for (var x = 0; x <= W; x += 12) { var y = 205 + k * 14 + Math.sin((x + scrollX * 0.8 + k * 70) / 40) * 12; if (x === 0) cx.moveTo(x, y); else cx.lineTo(x, y); }
+        cx.stroke();
+      });
+      confetti(t, 110, anim.confete > 0 ? 1 : 0.85);
+      badge('🎉 BLOCO NA RUA · 3 lados na multidão', '#F4C0D1', 146);
+    }
+    if (sf === 6 && S.run.stun === 0 && S.run.phase === 'chase') badge('🚲 Greve: sem ônibus, olho nas bikes!', '#FAC775', 146);
+    if (sf !== 2) return;
     cx.strokeStyle = 'rgba(200,220,255,.55)'; cx.lineWidth = 2; cx.beginPath();
     for (var i = 0; i < 70; i++) { var x = (i * 97 + t * 0.9) % (W + 60) - 30, y = (i * 53 + t * 1.4) % (H + 40) - 40; cx.moveTo(x, y); cx.lineTo(x - 8, y + 22); }
     cx.stroke();
+  }
+
+  function confetti(t, n, alpha) {
+    var cols = ['#E24B4A', '#FAC775', '#97C459', '#85B7EB', '#D4537E', '#fff'];
+    cx.globalAlpha = alpha;
+    for (var i = 0; i < n; i++) {
+      var x = (i * 131 + t * 0.05 * (1 + i % 3)) % W, y = (i * 71 + t * (0.08 + (i % 5) * 0.02)) % H;
+      cx.save(); cx.translate(x, y); cx.rotate(t / 300 + i); cx.fillStyle = cols[i % cols.length]; cx.fillRect(-8, -5, 16, 10); cx.strokeStyle = 'rgba(44,44,42,.5)'; cx.lineWidth = 1; cx.strokeRect(-8, -5, 16, 10); cx.restore();
+    }
+    if (anim.confete > 0) { cx.globalAlpha = 0.7 * anim.confete; cx.fillStyle = '#FFF4D6'; cx.beginPath(); cx.ellipse(520, 400, 230, 130, 0, 0, Math.PI * 2); cx.fill(); confettiBurst(t); }
+    cx.globalAlpha = 1;
+  }
+  function confettiBurst(t) {
+    var cols = ['#E24B4A', '#FAC775', '#97C459', '#85B7EB', '#D4537E'];
+    for (var i = 0; i < 80; i++) { cx.fillStyle = cols[i % 5]; cx.fillRect(520 + Math.cos(i * 2.4) * (i * 2.6) - 4, 400 + Math.sin(i * 2.4) * (i * 1.5) - 3, 8, 6); }
+  }
+  // Copacabana phases 9, 11 and 13: scoreboard, fireworks and flashes drawn over the beach (no new art needed).
+  function drawCopaBack(t) {
+    var d = L.DIFFS[S.diff];
+    if (d.fogos) {
+      cx.fillStyle = 'rgba(10,12,48,.66)'; cx.fillRect(0, 0, W, 372);
+      cx.fillStyle = 'rgba(10,12,48,.25)'; cx.fillRect(0, 372, W, H - 372);
+      if (S.enemy && S.enemy.id !== 'sol-de-rachar') { blob(676, 86, 34, '#F1EFE8'); cx.fillStyle = 'rgba(10,12,48,.9)'; cx.beginPath(); cx.arc(692, 78, 30, 0, Math.PI * 2); cx.fill(); } // a moon over the sun
+      cx.fillStyle = '#fff'; for (var i = 0; i < 40; i++) { var sx = (i * 97) % W, sy = (i * 53) % 280; cx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t / 500 + i)); cx.fillRect(sx, sy, 2, 2); }
+      cx.globalAlpha = 1;
+      if (L.copaShow(S).fogos) fireworks(t);
+    }
+    if (S.diff === 6) { // flashes going off in the crowd
+      for (var k = 0; k < 4; k++) { var ph = (t / 700 + k * 0.37) % 1; if (ph < 0.12) star(80 + ((k * 211 + Math.floor(t / 700) * 97) % 560), 330 + (k * 37) % 40, 16 * (1 - ph / 0.12)); }
+    }
+  }
+  function star(x, y, r) {
+    cx.fillStyle = 'rgba(255,255,255,.95)'; cx.beginPath();
+    for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4, rr = i % 2 ? r * 0.35 : r; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    cx.closePath(); cx.fill();
+  }
+  function fireworks(t) {
+    var cols = ['#FAC775', '#E24B4A', '#97C459', '#85B7EB', '#D4537E', '#fff'];
+    for (var k = 0; k < 5; k++) {
+      var cyc = 1400 + k * 230, ph = (t % cyc) / cyc, n = Math.floor(t / cyc);
+      var x = 90 + ((k * 151 + n * 263) % 540), y = 50 + ((k * 67 + n * 41) % 170), r = 24 + ph * 95;
+      cx.globalAlpha = 1 - ph; cx.fillStyle = cols[(k + n) % cols.length];
+      for (var i = 0; i < 16; i++) { var a = i * Math.PI * 2 / 16; cx.beginPath(); cx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, 7, 0, Math.PI * 2); cx.fill(); cx.beginPath(); cx.arc(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, 4, 0, Math.PI * 2); cx.fill(); }
+    }
+    cx.globalAlpha = 1;
+  }
+  function drawCopaFront(t) {
+    var d = L.DIFFS[S.diff], sh = L.copaShow(S);
+    if (d.telao) { // the big screen on the sand
+      rect(14, 14, 250, 86, '#2C2C2A', 12);
+      cx.fillStyle = '#97C459'; cx.font = 'bold 14px system-ui'; cx.textAlign = 'center'; cx.fillText('TELÃO DA COPA · AO VIVO', 139, 36);
+      cx.fillStyle = '#FAC775'; cx.font = '900 28px system-ui'; cx.fillText('BRA ' + (sh.honra || (sh.t % L.TELAO.cycle) >= L.TELAO.max * L.TELAO.goalEvery + L.TELAO.honra ? 1 : 0) + ' x ' + sh.gols + ' GER', 139, 68);
+      cx.fillStyle = '#fff'; cx.font = 'bold 14px system-ui';
+      cx.fillText(sh.honra ? 'GOL DE HONRA! grana ×2 · ' + sh.honraLeft + 's' : sh.nextGol ? 'próximo gol em ' + sh.nextGol + 's · inimigos +' + Math.round(100 * L.TELAO.step * sh.gols) + '%' : 'fim de jogo! novo jogo já já', 139, 90);
+    } else if (d.fogos) {
+      rect(14, 14, 250, 50, sh.fogos ? '#FAC775' : 'rgba(255,255,255,.9)', 12);
+      cx.fillStyle = '#2C2C2A'; cx.font = 'bold 16px system-ui'; cx.textAlign = 'center';
+      cx.fillText(sh.fogos ? '🎆 FOGOS! grana ×2 · ' + sh.fogosLeft + 's' : '🎆 Próxima queima de fogos: ' + sh.fogosIn + 's', 139, 45);
+    } else if (S.diff === 6) {
+      rect(14, 14, 250, 50, 'rgba(255,255,255,.9)', 12);
+      cx.fillStyle = '#2C2C2A'; cx.font = 'bold 15px system-ui'; cx.textAlign = 'center';
+      cx.fillText('📸 Óculos bloqueiam ' + (S.oculos >= 3 ? 'todo flash' : S.oculos + '/3 dos flashes'), 139, 45);
+    }
+    if (anim.flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + (0.85 * anim.flash) + ')'; cx.fillRect(0, 0, W, H); }
   }
 
   function drawBackground(t) {
@@ -233,7 +371,9 @@
     if (heroImg) {
       cx.save(); if (ko) { cx.translate(x, GROUND); cx.rotate(-Math.PI / 2); cx.translate(-x, -GROUND); }
       var ih = 230, iw = ih * heroImg.width / heroImg.height, hx = x - iw / 2 + kick * 12, hy = GROUND - ih + bob;
-      cx.drawImage(heroImg, hx, hy, iw, ih); cx.restore();
+      cx.drawImage(heroImg, hx, hy, iw, ih);
+      if (S.oculos > 0 && heroImg === IMG.altinha) wearOn(icOculos(S.oculos), WEAR.altinha.oculos, hx, hy, iw, ih);
+      cx.restore();
       // ball split out of the sprite by tools/split_ball.py: centre (0.878, 0.100) of the sprite, 0.157 of its height
       ballRest = ko ? { x: x + 70, y: GROUND - 18, r: 18, ko: true } : { x: hx + iw * 0.878, y: hy + ih * 0.1, r: ih * 0.157 / 2 };
       return;
@@ -271,7 +411,8 @@
     'pombo-brigao': { body: '#B4B2A9', head: '#888780', size: 0.7 },
     'barata-voadora': { body: '#854F0B', head: '#633806', size: 0.75, fly: true },
     'assaltante': { body: '#5F5E5A', head: '#F0997B', size: 1 },
-    'chefe-arrastao': { body: '#D4537E', head: '#D85A30', size: 1.45 }
+    'chefe-arrastao': { body: '#D4537E', head: '#D85A30', size: 1.45 },
+    'paparazzo': { body: '#444441', head: '#BA7517', size: 1, person: true }
   };
 
   function drawEnemy(t) {
@@ -301,7 +442,7 @@
       var h = (look.person || e.id === 'assaltante' || e.id === 'chefe-arrastao') ? 230 * s : 150 * s, w = h * IMG[e.id].width / IMG[e.id].height;
       cx.save(); if (e.viral) { cx.shadowColor = '#FAC775'; cx.shadowBlur = 30; }
       cx.drawImage(IMG[e.id], x - w / 2, y - h, w, h); cx.restore(); top = y - h;
-    } else if (e.id === 'assaltante' || e.id === 'chefe-arrastao') {
+    } else if (e.id === 'assaltante' || e.id === 'chefe-arrastao' || e.id === 'paparazzo') {
       outline(9 * s); cx.beginPath(); cx.moveTo(x - 10 * s, y - 70 * s); cx.lineTo(x - 18 * s, y); cx.moveTo(x + 10 * s, y - 70 * s); cx.lineTo(x + 18 * s, y); cx.stroke();
       rect(x - 26 * s, y - 100 * s, 52 * s, 34 * s, e.id === 'chefe-arrastao' ? '#FAC775' : '#378ADD', 8);
       rect(x - 24 * s, y - 155 * s, 48 * s, 58 * s, e.viral ? '#FAC775' : look.body, 10);
@@ -309,6 +450,7 @@
       blob(x, y - 180 * s, 24 * s, look.head);
       rect(x - 22 * s, y - 202 * s, 44 * s, 10 * s, '#2C2C2A', 3);
       if (e.id === 'chefe-arrastao') rect(x - 18 * s, y - 186 * s, 36 * s, 9 * s, '#2C2C2A', 4);
+      if (e.id === 'paparazzo') { rect(x - 50 * s, y - 196 * s, 40 * s, 28 * s, '#2C2C2A', 5); blob(x - 52 * s, y - 182 * s, 9 * s, '#85B7EB'); rect(x - 38 * s, y - 204 * s, 14 * s, 8 * s, '#FAC775', 2); }
     } else {
       blob(x, y - 50 * s, 50 * s, e.viral ? '#FAC775' : look.body);
       blob(x - 40 * s, y - 95 * s, 28 * s, e.viral ? '#EF9F27' : look.head);
@@ -323,8 +465,9 @@
     var bw = 150, bx = 520 - bw / 2, by = Math.max(34, Math.min(120, top - 24));
     rect(bx, by, bw, 14, '#F1EFE8', 6);
     cx.fillStyle = e.viral ? '#EF9F27' : '#E24B4A'; cx.fillRect(bx + 2, by + 2, Math.max(0, (bw - 4) * e.hp / e.maxHp), 10);
-    cx.fillStyle = '#2C2C2A'; cx.font = 'bold 20px system-ui'; cx.textAlign = 'center';
-    cx.fillText((e.viral ? 'VIRAL · ' : '') + L.ENEMIES[e.id].name, 520, by - 8);
+    cx.font = 'bold 20px system-ui'; cx.textAlign = 'center'; cx.lineWidth = 5; cx.strokeStyle = 'rgba(255,255,255,.85)';
+    cx.strokeText((e.viral ? 'VIRAL · ' : '') + L.ENEMIES[e.id].name, 520, by - 8);
+    cx.fillStyle = '#2C2C2A'; cx.fillText((e.viral ? 'VIRAL · ' : '') + L.ENEMIES[e.id].name, 520, by - 8);
   }
 
   // The altinha ball: juggled above the knee; on each hit it flies to the enemy and back (over his head on a miss).
@@ -343,12 +486,28 @@
   }
 
   var RUN_GROUND = 515;
-  function drawPerson(img, x, h, fill, t, flip) {
+  /* Bought gear shown on the heroes (owner, 2 Dec: "colocar os itens comprados nas imagens, tipo os tênis e os óculos").
+     Each entry: icon id, centre as a share of the sprite (fx, fy), width as a share of the sprite's width, rotation. */
+  var WEAR = {
+    altinha: { oculos: [0.47, 0.098, 0.30, 0.1] },
+    bancaria: { oculos: [0.735, 0.212, 0.27, 0.12], shoeFront: [0.885, 0.925, 0.4, 0.3], shoeBack: [0.075, 0.815, 0.36, 2.15] }
+  };
+  function wearOn(icon, spec, left, top, w, h) {
+    var im = IMG[icon]; if (!im || !spec) return;
+    var iw = w * spec[2], ih = iw * im.height / im.width;
+    cx.save(); cx.translate(left + w * spec[0], top + h * spec[1]); cx.rotate(spec[3]); cx.drawImage(im, -iw / 2, -ih / 2, iw, ih); cx.restore();
+  }
+  function drawPerson(img, x, h, fill, t, flip, hero) {
     var GROUND = RUN_GROUND, bob = Math.abs(Math.sin(t / 90)) * -10;
     if (img) {
       var w = h * img.width / img.height;
       cx.save(); cx.translate(x, 0); if (flip) cx.scale(-1, 1);
-      cx.drawImage(img, -w / 2, GROUND - h + bob, w, h); cx.restore(); return GROUND - h;
+      cx.drawImage(img, -w / 2, GROUND - h + bob, w, h);
+      if (hero) {
+        if (S.run.shoes > 0) { wearOn(icTenis(S.run.shoes), WEAR.bancaria.shoeBack, -w / 2, GROUND - h + bob, w, h); wearOn(icTenis(S.run.shoes), WEAR.bancaria.shoeFront, -w / 2, GROUND - h + bob, w, h); }
+        if (S.oculos > 0) wearOn(icOculos(S.oculos), WEAR.bancaria.oculos, -w / 2, GROUND - h + bob, w, h);
+      }
+      cx.restore(); return GROUND - h;
     }
     var y = GROUND + bob, leg = Math.sin(t / 70) * 22;
     outline(9); cx.beginPath(); cx.moveTo(x, y - 70); cx.lineTo(x - leg, y); cx.moveTo(x, y - 70); cx.lineTo(x + leg, y); cx.stroke();
@@ -364,13 +523,13 @@
   function drawRun(t) {
     var r = S.run, c = L.CHASERS[r.chaser], heroX = 250;
     if (r.phase === 'return') { // back to the restaurant, doormen behind her (she now runs left)
-      drawPerson(IMG.bancaria, 330, 225, '#378ADD', t, true);
+      drawPerson(IMG.bancaria, 330, 225, '#378ADD', t, true, true);
       drawPorteiro(520, t);
     } else {
       var thiefX = r.stun > 0 ? 900 : heroX + 80 + r.gap * 11;
       // chasing: the thief has the bag, she is empty-handed (falls back to the old pictures if the new ones are missing)
       if (thiefX < W + 120) drawPerson(IMG[r.chaser + '-bolsa'] || IMG[r.chaser], thiefX, c.boss ? 250 : 220, c.boss ? '#FAC775' : '#5F5E5A', t + 40);
-      drawPerson(IMG['bancaria-sem-bolsa'] || IMG.bancaria, heroX, 225, '#378ADD', t);
+      drawPerson(IMG['bancaria-sem-bolsa'] || IMG.bancaria, heroX, 225, '#378ADD', t, false, true);
     }
     // progress: restaurant to the end of the street
     var bw = 520, bx = (W - bw) / 2, by = 26;
@@ -412,6 +571,8 @@
     var dt = now - lastFrame; lastFrame = now;
     anim.kick = Math.max(0, anim.kick - dt / 250);
     anim.hurt = Math.max(0, anim.hurt - dt / 300);
+    anim.flash = Math.max(0, (anim.flash || 0) - dt / 450);
+    anim.confete = Math.max(0, (anim.confete || 0) - dt / 1500);
     var shotBefore = anim.shot; anim.shot = Math.max(0, anim.shot - dt / 800);
     if (shotBefore > 0.5 && anim.shot <= 0.5 && !anim.shotMiss) anim.hurt = 1; // the ball reaches the enemy
     var t = now - t0;
@@ -420,7 +581,7 @@
     if (scrollX < 0) scrollX += 100000;
     drawBackground(t);
     if (S.area === 1) { drawStageBack(t); drawRun(S.hunting && S.pique > 0 && !S.run.stun ? t : 0); drawStageFront(t); }
-    else { drawEnemy(t); drawHero(t); drawBall(t); }
+    else { drawCopaBack(t); drawEnemy(t); drawHero(t); drawBall(t); drawCopaFront(t); }
     drawFx(dt);
     drawStatus();
     requestAnimationFrame(frame);
@@ -453,7 +614,20 @@
         tv('runLevel'); pop('NÍVEL ' + ev.extra + '!', '#AFA9EC', 48, 470, 160);
       }
       else if (ev.kind === 'garcom') { pop('RASTEIRA DO GARÇOM!', '#97C459', 30, 520, 200); if (Math.random() < 0.3) tv('garcom'); }
+      else if (ev.kind === 'bilheteFail') { pop('SALDO INSUFICIENTE!', '#F09595', 26, 360, 200); if (Math.random() < 0.5) $('tvLine').textContent = '"Bilhete Quase Único: saldo insuficiente! A Rosângela volta a pé pro restaurante!"'; }
       else if (ev.kind === 'slip') { pop('ESCORREGOU!', '#85B7EB', 40, 520, 200); if (Math.random() < 0.3) tv('slip'); }
+      else if (ev.kind === 'gol') { pop('GOL DA GERMÂNIA! ' + ev.extra + '×', '#F09595', 34, 360, 150); if (Math.random() < 0.4) tv('gol'); }
+      else if (ev.kind === 'honra') { pop('GOL DE HONRA! ×2', '#97C459', 46, 360, 150); tv('honra'); }
+      else if (ev.kind === 'fogos') { pop('QUEIMA DE FOGOS! ×2', '#FAC775', 40, 360, 140); tv('fogos'); }
+      else if (ev.kind === 'flash') { anim.flash = 1; pop('FLASH!', '#fff', 46, 190, 150); if (Math.random() < 0.2) tv('flash'); }
+      else if (ev.kind === 'flashBlock') { pop('ÓCULOS!', '#FAC775', 34, 190, 150); if (Math.random() < 0.1) tv('flashBlock'); }
+      else if (ev.kind === 'furo') { pop('FURO! GRANA ×3', '#97C459', 40, 470, 130); tv('furo'); }
+      else if (ev.kind === 'novela') { pop('VOLTOU A NOVELA!', '#85B7EB', 34, 360, 210); if (Math.random() < 0.4) tv('novela'); }
+      else if (ev.kind === 'intervalo') { pop('INTERVALO!', '#F09595', 46, 360, 210); if (Math.random() < 0.5) tv('intervalo'); }
+      else if (ev.kind === 'confete') { anim.confete = 1; pop('CONFETE!', '#D4537E', 36, 520, 210); if (Math.random() < 0.2) tv('confete'); }
+      else if (ev.kind === 'apito') { pop('PRIIII! POR ALI!', '#FAC775', 32, 470, 200); if (Math.random() < 0.3) tv('apito'); }
+      else if (ev.kind === 'bike') { var her = ev.extra === 'her'; pop(her ? 'PEGOU A BIKE!' : 'ELE PEGOU A BIKE!', her ? '#97C459' : '#F09595', 34, her ? 250 : 520, 200); if (Math.random() < 0.4) tv(her ? 'bikeHer' : 'bikeHim'); }
+      else if (ev.kind === 'fork3') { var ok3 = ev.extra.ok, side = ['ESQUERDA', 'MEIO', 'DIREITA'][ev.extra.side]; pop(side + (ok3 ? '! LÁ ESTÁ ELE!' : '... NADA!'), ok3 ? '#97C459' : '#F09595', 36, 330, 180); tv(ev.extra.medal && ok3 ? 'forkMedal' : ok3 ? 'fork3Ok' : 'fork3Bad'); }
       else if (ev.kind === 'tip') { $('tvLine').textContent = '"' + L.tip(ev.extra, Math.random()) + '"'; }
       else if (ev.kind === 'miss') { if (IMG.bola) { anim.shot = 1; anim.shotMiss = true; } pop('OLHA O MATE TIGRÃO!', '#EF9F27', 26, 360, 150); if (Math.random() < 0.25) tv('miss'); }
       else if (ev.kind === 'bola') { pop('BOLADA!', '#F09595', 40, 190, 170); tv('bola'); }
@@ -482,6 +656,7 @@
     S.lastRun = null;
     handleEvents();
     checkNewPhase();
+    dailyTick();
     renderHud();
     if (current === 'quiosque' || current === 'loja' || current === 'mochila') renderPanel();
     if (Date.now() - lastSave > 5000) { save(); lastSave = Date.now(); }
@@ -545,13 +720,167 @@
   function protetorTxt() { return 'Copacabana: o Sol de Rachar não queima o pique e bate pela metade. Centro: +' + Math.round(100 * L.PROTETOR.dodge) + '% de desvio'; }
   function icTenis(i) { return 'item-tenis-' + ICON_TENIS[Math.min(i, ICON_TENIS.length - 1)]; }
 
+  /* ---------- missões do dia + sequência (docs/SPEC.md) ---------- */
+  var dailyNote = null, dailySig = '';
+  function dailyCheck() {
+    if (S.daily && S.daily.day === today()) return;
+    var r = L.dailyStart(S, today());
+    if (!r) return;
+    dailyNote = r; hit('daily-' + Math.min(r.streak, 7));
+    pop('DIA ' + r.streak + '! +' + fmt(r.grana), '#97C459', 34, 360, 200);
+    $('tvLine').textContent = '"' + (r.week ? 'Uma semana inteira de rolê! O Seu Tião mandou 3 Mate Tigrão e o pique voltou cheio!' : r.streak > 1 ? r.streak + ' dias seguidos de rolê! Isso é que é compromisso com a orla!' : 'Dia novo, missões novas no Caminho do Rolê!') + '"';
+    save();
+  }
+  function dailyState() { return S.daily.day + '|' + S.daily.tasks.map(function (t) { return L.missionHave(S, t) + (t.done ? 'd' : ''); }).join(',') + '|' + S.daily.chest; }
+  function dailyCard() {
+    var d = S.daily; if (!d || !d.tasks.length) return '';
+    var st = S.streak.n, next = L.streakReward(S, st + 1), rw = L.missionReward(S);
+    var h = '<div class="daily"><div class="daily-top"><b>Missões de hoje</b><span title="Dias seguidos">🔥 ' + st + (st === 1 ? ' dia' : ' dias') + '</span></div>';
+    if (dailyNote) h += '<small class="daily-note">Dia ' + dailyNote.streak + ' seguido: +' + fmt(dailyNote.grana) + ' grana' + (dailyNote.week ? ', 3 Mate Tigrão e pique cheio' : '') + '. Volte amanhã: +' + fmt(next) + '.</small>';
+    d.tasks.forEach(function (t, i) {
+      var have = L.missionHave(S, t), ok = have >= t.need;
+      h += '<div class="daily-row' + (t.done ? ' done' : '') + '"><div><span>' + (t.done ? '✔ ' : '') + L.missionText(t) + '</span>' +
+        (t.done ? '' : '<div class="bar thin"><i class="xp" style="width:' + Math.round(100 * have / t.need) + '%"></i></div>') + '</div>' +
+        (t.done ? '<small>feito</small>' : ok ? btn('+' + fmt(rw), 'mission-' + i) : '<small>' + fmt(have) + '/' + fmt(t.need) + '</small>') + '</div>';
+    });
+    var all = d.tasks.every(function (t) { return t.done; });
+    h += '<div class="daily-row chest' + (d.chest ? ' done' : '') + '"><div><span>🎁 Baú do dia</span><small>' + (d.chest ? 'Aberto. Amanhã tem mais.' : '+' + fmt(rw * 2) + ' grana, ' + L.DAILY.chestMates + ' Mate Tigrão e +1h de pique') + '</small></div>' +
+      (d.chest ? '' : all ? btn('Abrir', 'chest', 'on') : '<small>' + d.tasks.filter(function (t) { return t.done; }).length + '/' + d.tasks.length + '</small>') + '</div>';
+    return h + '</div>';
+  }
+  /* ---------- Bicho da Sorte (docs/SPEC.md) ---------- */
+  var bichoNote = null;
+  function bichoName(i) { var b = L.BICHOS[i]; return b.e + ' ' + b.name; }
+  function bichoCheck() {
+    var r = L.bichoResolve(S, today());
+    if (!r) return;
+    bichoNote = r; hit(r.prize ? 'bicho-win' : 'bicho-lose');
+    if (r.prize) pop('DEU ' + L.BICHOS[r.drawn].name.toUpperCase() + '! +' + fmt(r.prize), '#FAC775', 38, 360, 200);
+    $('tvLine').textContent = '"Bicho da Sorte: deu ' + L.BICHOS[r.drawn].name + ' na cabeça! ' + (r.prize ? 'Você acertou e levou ' + fmt(r.prize) + ' de grana!' : 'Você tinha ido de ' + L.BICHOS[r.pick].name + '. Hoje tem outro sorteio.') + '"';
+    save(); if (current === 'role') renderPanel();
+  }
+  function bichoCard() {
+    if (S.level < L.BICHO.level) return '';
+    var c = L.bichoCost(S), h = '<div class="daily bicho"><div class="daily-top"><b>🎟️ Bicho da Sorte</b><span>paga ' + L.BICHO.mult + '×</span></div>';
+    if (bichoNote) h += '<small class="daily-note">Ontem deu <b>' + bichoName(bichoNote.drawn) + '</b>. ' + (bichoNote.prize ? 'Você acertou: +' + fmt(bichoNote.prize) + ' grana!' : 'Você foi de ' + bichoName(bichoNote.pick) + '. Não foi dessa vez.') + '</small>';
+    if (S.bicho) h += '<div class="daily-row"><div><span>Seu bilhete: <b>' + bichoName(S.bicho.pick) + '</b></span><small>O sorteio sai amanhã. Se der o seu bicho: +' + fmt(S.bicho.cost * L.BICHO.mult) + ' grana.</small></div></div>';
+    else if (!L.bichoCan(S, today())) h += '<small class="daily-note">Um bilhete por dia. Amanhã tem outro sorteio.</small>';
+    else {
+      h += '<small class="daily-note">Escolha um bicho. Bilhete: ' + fmt(c) + ' grana, um por dia. O sorteio sai amanhã e o bicho certo paga ' + fmt(c * L.BICHO.mult) + '.</small><div class="bicho-grid">';
+      L.BICHOS.forEach(function (b, i) { h += '<button class="btn' + (S.grana >= c ? '' : ' off') + '" data-act="bicho-' + i + '"><span>' + b.e + '</span>' + b.name + '</button>'; });
+      h += '</div>';
+    }
+    return h + '<small class="daily-note">Só grana do jogo. Não vale dinheiro de verdade.</small></div>';
+  }
+
+  /* ---------- Roda de Altinha: tap minigame (docs/SPEC.md) ---------- */
+  function altinhaCard() {
+    var left = L.altinhaLeft(S, today()), per = L.altinhaPer(S);
+    return '<div class="daily"><div class="daily-row"><div><span><b>⚽ Roda de Altinha</b></span><small>Não deixe a bola cair. ' +
+      (left ? '+' + fmt(per) + ' grana por toque (até ' + L.ALTINHA.cap + ') · hoje: ' + left + ' de ' + L.ALTINHA.daily + ' com prêmio' : 'Prêmios de hoje já saíram. Agora vale o recorde.') +
+      (S.altinha.best ? ' · recorde: ' + S.altinha.best : '') + '</small></div>' + btn('Jogar', 'altinha', left ? 'on' : '') + '</div></div>';
+  }
+  /* ---------- Pedidos do Seu Tião (docs/SPEC.md) ---------- */
+  function durFine(sec) { sec = Math.max(0, Math.ceil(sec)); var hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60; return hh ? hh + 'h ' + (mm < 10 ? '0' : '') + mm + 'min' : mm ? mm + 'min ' + (ss < 10 ? '0' : '') + ss + 's' : ss + 's'; }
+  function pedidoRows() {
+    var h = '<h3>Pedidos do Seu Tião</h3>', p = S.pedido;
+    if (p) {
+      var def = L.PEDIDOS.filter(function (o) { return o.id === p.id; })[0], rdy = L.pedidoReady(S);
+      return h + item('🛵 ' + def.name, rdy ? 'Entregue! O Seu Tião está com o seu pagamento.' : 'Volta em <span id="pedLeft">' + durFine(p.left) + '</span> · paga ' + fmt(p.grana) + ' grana' + (def.mates ? ' + ' + def.mates + ' Mate Tigrão' : ''), rdy ? btn('+' + fmt(p.grana), 'pedido-collect', 'on') : '');
+    }
+    h += '<p class="hint">Um pedido de cada vez. O tempo corre mesmo com o jogo fechado.</p>';
+    L.PEDIDOS.forEach(function (o) { h += item('🛵 ' + o.name + ' · ' + (o.secs % 3600 ? o.secs / 60 + ' min' : o.secs / 3600 + ' h'), o.txt + ' Paga ' + fmt(L.pedidoPay(S, o.id)) + ' grana' + (o.mates ? ' + ' + o.mates + ' Mate Tigrão' : ''), btn('Aceitar', 'pedido-' + o.id)); });
+    return h;
+  }
+  var pedSig = '';
+  function pedidoTick() {
+    var rdy = L.pedidoReady(S), qb = document.querySelector('#tabs [data-t="quiosque"]');
+    if (qb) qb.classList.toggle('has', rdy);
+    var sig = (S.pedido ? S.pedido.id : '') + rdy;
+    if (sig !== pedSig) { pedSig = sig; if (current === 'quiosque') renderPanel(); }
+    var el = document.getElementById('pedLeft'); if (el && S.pedido) el.textContent = durFine(S.pedido.left);
+  }
+  var conqSig = -1;
+  var altGame = null;
+  function altinhaOpen() {
+    if (altGame) return;
+    var W2 = 320, H2 = 380, GROUND = 338, ZONE = 232, R = 22;
+    var box = document.createElement('div'); box.className = 'alt-over';
+    box.innerHTML = '<div class="alt-card"><div class="alt-top"><b>⚽ Roda de Altinha</b><button class="btn" type="button" data-alt="close" aria-label="Fechar">✕</button></div>' +
+      '<canvas width="' + W2 + '" height="' + H2 + '" aria-label="Toque quando a bola estiver na faixa amarela"></canvas><div class="alt-msg"></div></div>';
+    document.body.appendChild(box);
+    var cv = box.querySelector('canvas'), c2 = cv.getContext('2d'), msg = box.querySelector('.alt-msg');
+    var g = altGame = { y: 90, vy: 0, n: 0, over: true, lock: 0, flash: '', flashT: 0, last: 0, raf: 0, wait: 0 };
+    function start() {
+      g.y = 90; g.vy = 0; g.n = 0; g.over = false; g.lock = 0; g.flash = ''; g.wait = 700; g.last = 0;
+      var left = L.altinhaLeft(S, today());
+      msg.innerHTML = '<small>Toque na tela (ou Espaço) quando a bola estiver na <b>faixa amarela</b>.' + (left ? '' : ' Sem prêmio agora: só o recorde.') + '</small>';
+    }
+    function speed() { return Math.min(2.2, 1 + 0.04 * g.n); }
+    function tap(ev) {
+      if (ev) ev.preventDefault();
+      if (g.over || g.wait > 0 || g.lock > 0) return;
+      if (g.y >= ZONE && g.y <= GROUND) {
+        g.n += 1; g.vy = -(540 + Math.random() * 90) * Math.sqrt(speed());
+        var mid = Math.abs(g.y - (ZONE + GROUND) / 2) < 16; g.flash = mid ? 'NA MOSCA!' : ['BOA!', 'ISSO!', 'SOBE!'][g.n % 3]; g.flashT = 500;
+      } else { g.lock = 350; g.flash = 'FUROU!'; g.flashT = 450; }
+    }
+    function end() {
+      g.over = true;
+      var r = L.altinhaClaim(S, today(), g.n), left = L.altinhaLeft(S, today());
+      save(); hit('altinha-end'); if (current === 'role') renderPanel();
+      msg.innerHTML = '<p><b>' + r.touches + (r.touches === 1 ? ' toque' : ' toques') + '</b>' + (r.record && r.touches ? ' · recorde novo! 🏆' : '') + (r.grana ? ' · +' + fmt(r.grana) + ' grana' : '') + '</p>' +
+        '<p><button class="btn on" type="button" data-alt="again">De novo' + (left ? ' (' + left + ' com prêmio)' : ' (sem prêmio)') + '</button> <button class="btn" type="button" data-alt="close">Fechar</button></p>';
+    }
+    function frame(ts) {
+      g.raf = requestAnimationFrame(frame);
+      var dt = g.last ? Math.min(40, ts - g.last) : 16; g.last = ts;
+      if (!g.over) {
+        if (g.wait > 0) g.wait -= dt;
+        else { g.vy += 900 * speed() * dt / 1000; g.y += g.vy * dt / 1000; if (g.y < R) { g.y = R; g.vy = Math.abs(g.vy) * 0.3; } }
+        if (g.lock > 0) g.lock -= dt;
+        if (g.y >= GROUND + 8) { g.y = GROUND + 8; end(); }
+      }
+      if (g.flashT > 0) g.flashT -= dt;
+      c2.fillStyle = '#8FD3F4'; c2.fillRect(0, 0, W2, H2);
+      c2.fillStyle = '#3FA7D6'; c2.fillRect(0, 250, W2, 40);
+      c2.fillStyle = '#F6E3B4'; c2.fillRect(0, 290, W2, H2 - 290);
+      c2.fillStyle = 'rgba(250,199,117,.55)'; c2.fillRect(0, ZONE - R, W2, GROUND - ZONE + R * 2);
+      c2.strokeStyle = '#2C2C2A'; c2.lineWidth = 2; c2.setLineDash([8, 6]); c2.strokeRect(1, ZONE - R, W2 - 2, GROUND - ZONE + R * 2); c2.setLineDash([]);
+      var hero = IMG.altinha; if (hero) { var hh = 150, hw = hh * hero.width / hero.height; c2.drawImage(hero, 8, H2 - hh - 6, hw, hh); }
+      var ball = IMG[icBola(S.cord)] || IMG.bola, bx = W2 / 2 + 30;
+      if (ball) { c2.save(); c2.translate(bx, g.y); c2.rotate(g.y / 40); c2.drawImage(ball, -R, -R * ball.height / ball.width, R * 2, R * 2 * ball.height / ball.width); c2.restore(); }
+      else { c2.fillStyle = '#fff'; c2.beginPath(); c2.arc(bx, g.y, R, 0, 6.3); c2.fill(); c2.stroke(); }
+      c2.fillStyle = '#2C2C2A'; c2.font = '800 44px system-ui, sans-serif'; c2.textAlign = 'center'; c2.fillText(String(g.n), W2 / 2, 52);
+      if (g.flashT > 0) { c2.font = '800 24px system-ui, sans-serif'; c2.fillStyle = g.flash === 'FUROU!' ? '#D85A30' : '#1D6B3A'; c2.fillText(g.flash, W2 / 2, 90); }
+    }
+    function close() { cancelAnimationFrame(g.raf); document.removeEventListener('keydown', key); if (box.parentNode) box.parentNode.removeChild(box); altGame = null; }
+    function key(ev) { if (ev.key === ' ' || ev.code === 'Space') tap(ev); else if (ev.key === 'Escape') close(); }
+    cv.addEventListener('pointerdown', tap);
+    document.addEventListener('keydown', key);
+    box.addEventListener('click', function (ev) { var b = ev.target.closest('[data-alt]'); if (!b) return; if (b.getAttribute('data-alt') === 'again') start(); else close(); });
+    start(); g.raf = requestAnimationFrame(frame);
+    window.__roleAltinha = { g: g, tap: tap, zone: [ZONE, GROUND] };
+  }
+
+  function dailyTick() {
+    dailyCheck(); bichoCheck();
+    var sig = dailyState(), tabBtn = document.querySelector('#tabs [data-t="role"]');
+    if (tabBtn) tabBtn.classList.toggle('has', L.dailyClaimable(S));
+    var cqN = L.conqClaimable(S), turmaBtn = document.querySelector('#tabs [data-t="turma"]');
+    if (turmaBtn) turmaBtn.classList.toggle('has', cqN > 0);
+    pedidoTick();
+    if (cqN !== conqSig) { conqSig = cqN; if (current === 'turma') renderPanel(); }
+    if (sig !== dailySig) { dailySig = sig; if (current === 'role') renderPanel(); }
+  }
+
   function renderPanel() {
     var h = '';
     if (current === 'role') {
       // The Rolê path: one numbered order of phases, each with one goal that opens the next.
       var nOpen = L.openPhases(S), cur = L.currentPhase(S), last = nOpen - 1;
       // Compact view: a track of numbered dots, the phase you are in and the next goal; the full list folds away.
-      h += '<h3>Caminho do Rolê</h3><div class="track" role="list">';
+      h += '<h3>Caminho do Rolê</h3><div class="track' + (L.PHASES.length > 8 ? ' many' : '') + '" role="list">';
       L.PHASES.forEach(function (ph, i) {
         var open = i < nOpen, cls = 'dot' + (i === cur ? ' here' : '') + (open ? '' : ' locked') + (ph.area === 1 ? ' centro' : '') + (open && L.goalMet(S, i) && i !== cur ? ' done' : '');
         h += '<button class="' + cls + '" role="listitem" data-act="phase-' + i + '"' + (open ? '' : ' disabled') + ' aria-label="Fase ' + (i + 1) + ': ' + L.phaseName(i) + (open ? '' : ' (fechada)') + '">' + (i + 1) + '</button>';
@@ -562,8 +891,11 @@
         var g = L.PHASES[last], have = Math.min(L.goalHave(S, last), g.need);
         h += '<div class="goal"><b>Próxima meta: ' + g.goalTxt + '</b><div class="bar"><i class="xp" style="width:' + Math.round(100 * have / g.need) + '%"></i></div><small>' + fmt(have) + ' de ' + g.need + ' · abre a Fase ' + (last + 2) + ': ' + L.phaseName(last + 1) + '</small>' +
           (cur !== last ? btn('Ir para a Fase ' + (last + 1), 'phase-' + last) : '') + '</div>';
-      } else if (L.goalMet(S, last)) h += '<div class="goal"><b>Você zerou o beta! 🎉</b><small>Em breve: Lapa, Central do Brasil e Floresta da Tijuca.</small></div>';
+      } else if (L.goalMet(S, last)) h += '<div class="goal"><b>Você zerou o beta! 🎉</b><small>Em breve: Lapa, Central do Brasil e o Estúdio da Rede Bolha.</small></div>';
       else { var gl = L.PHASES[last], hv = Math.min(L.goalHave(S, last), gl.need); h += '<div class="goal"><b>Meta final: ' + gl.goalTxt + '</b><div class="bar"><i class="xp" style="width:' + Math.round(100 * hv / gl.need) + '%"></i></div><small>' + fmt(hv) + ' de ' + gl.need + '</small></div>'; }
+      h += dailyCard();
+      h += altinhaCard();
+      h += bichoCard();
       h += '<details class="allph"' + (allOpen ? ' open' : '') + '><summary>Ver todas as fases</summary><div class="path">';
       L.PHASES.forEach(function (ph, i) {
         var open = i < nOpen, here = i === cur, done = open && L.goalMet(S, i);
@@ -577,8 +909,12 @@
       h += '<h3>' + L.stage(S).name + '</h3><p>' + STAGE_INFO[S.run.stage || 0] + '</p>';
       h += '<p>A Rosângela corre atrás do ladrão no meio da multidão, pega a bolsa de volta e volta ao restaurante, com os porteiros correndo atrás achando que ela não pagou. A cada ' + L.RUN.bossEvery + ' bolsas, quem ataca é o Rei do Ouvidor. Tênis melhores na Loja ajudam. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>';
     } else if (current === 'role') {
-      h += '<h3>Copacabana · ' + L.DIFFS[S.diff].name + '</h3><p>Seu jogador de altinha briga sozinho, até com o jogo fechado, enquanto tiver pique (até 8h). Fase mais difícil, mais grana e mais XP. Volte depois para pegar a grana e melhorar o equipamento.</p>';
+      h += '<h3>Copacabana · ' + L.DIFFS[S.diff].name + '</h3>' + (COPA_INFO[S.diff] ? '<p>' + COPA_INFO[S.diff] + '</p>' : '') + '<p>Seu jogador de altinha briga sozinho, até com o jogo fechado, enquanto tiver pique (até 8h). Fase mais difícil, mais grana e mais XP. Volte depois para pegar a grana e melhorar o equipamento.</p>';
       h += '<label class="check"><input type="checkbox" id="autoMate" ' + (S.autoMate ? 'checked' : '') + '> Tomar Mate Tigrão sozinho quando a vida ficar baixa</label>';
+    }
+    if (current === 'role' && S.pique <= L.PIQUE_MAX - 60 && L.adLeft(S, today())) {
+      h += rwOn ? item('📺 Vídeo com prêmio: +2h de pique', 'Assista a um vídeo curto até o fim e ganhe mais 2h de rolê · hoje: ' + L.adLeft(S, today()) + ' de ' + L.AD.daily, btn('Assistir', 'ad-pique'))
+        : item('📺 Em breve: vídeo que dá +2h de pique', 'Ainda não está ligado no beta. Toque em "Quero" se você assistiria.', btn('Quero', 'ad-pique'));
     } else if (current === 'mochila') {
       h += '<h3>Mochila</h3>';
       h += item(L.CORDS[S.cord].name, 'Ataque ' + fmt(L.heroAtk(S)), '', icBola(S.cord));
@@ -586,9 +922,10 @@
       var T = L.TOALHAS[S.toalha];
       h += item(T.name, 'Entre uma briga e outra recupera ' + Math.round(100 * (0.08 + T.rest)) + '% da vida · desmaio dura ' + T.faint + 's', '', icToalha(S.toalha));
       if (S.oculos) h += item(L.OCULOS[S.oculos].name, 'Vê a bola contra o sol: ' + Math.round(100 * (0.1 + L.OCULOS[S.oculos].crit)) + '% de golpe crítico', '', icOculos(S.oculos));
-      if (S.snackLeft > 0 && L.DISH_FX[S.snack]) { var sn = L.KIOSK_MENU.filter(function (m) { return m.id === S.snack; })[0]; h += item('Pedido: ' + sn.name, 'Mais ' + hm(S.snackLeft / 60) + ' de rolê. ' + L.DISH_FX[S.snack].txt, '', 'kiosk-' + S.snack); }
+      if (S.snackLeft > 0 && L.DISH_FX[S.snack]) { var sn = L.dish(S.snack); h += item('Pedido: ' + sn.name, 'Mais ' + hm(S.snackLeft / 60) + ' de rolê. ' + L.DISH_FX[S.snack].txt, '', 'kiosk-' + S.snack); }
       if (S.sun > 0) h += item('Protetor Solar Fator Mil', 'Ativo por mais ' + hm(S.sun / 60) + ' de rolê. ' + protetorTxt(), '', 'item-protetor');
-      h += item('Mate Tigrão × ' + S.mates, 'Recupera 60% da vida', '', 'item-mate');
+      Object.keys(L.GEAR).forEach(function (id) { if (L.has(S, id)) h += item(L.GEAR[id].name, L.GEAR[id].txt, '', 'item-' + id); });
+      h += item('Mate Tigrão × ' + S.mates, 'Recupera ' + (L.has(S, 'pochete') ? 75 : 60) + '% da vida', '', 'item-mate');
       h += item('Havaiamos surradas', 'Chinelo inicial. Só estilo.');
       if (S.boia) h += item('Boia do Salva-vidas', 'Vala e Ressaca batem pela metade. Nade perto do salva-vidas!', '', 'item-boia');
       if (L.ouvidorOpen(S)) h += '<h3>Bolsa da Rosângela</h3>' + item(L.SHOES[S.run.shoes].name, 'Velocidade +' + Math.round(100 * L.SHOES[S.run.shoes].spd) + '% · desvio ' + Math.round(100 * L.dodgeChance(S)) + '%', '', icTenis(S.run.shoes))
@@ -601,14 +938,21 @@
       if (IMG.quiosque) h += '<img class="kiosk-art" src="' + IMG.quiosque.src + '" alt="Quiosque do Seu Tião">';
       h += '<p>Vende o cardápio enquanto você está fora. Guarda até 8h de vendas. Cada melhoria põe um clássico novo no cardápio.</p>';
       h += item('No caixa: ' + fmt(S.kioskStock) + ' grana', 'Nível ' + S.kioskLevel + ' · ' + fmt(L.kioskRate(S)) + '/hora · cheio em ' + fmt(cap), btn('Recolher', 'collect', S.kioskStock > 0 ? '' : 'off'));
+      h += pedidoRows();
       var nd = L.nextKioskDish(S);
       h += item(nd ? 'Melhorar: ' + nd.name : 'Melhorar quiosque', (nd ? 'Entra no cardápio e as vendas sobem · ' : 'Mais clientes, mais vendas · ') + fmt(L.kioskUpgradeCost(S)) + ' grana', btn('Melhorar', 'kiosk-up', S.grana >= L.kioskUpgradeCost(S) ? '' : 'off'), nd ? 'kiosk-' + nd.id : '');
       var menu = L.kioskMenu(S);
       h += '<h3>Cardápio do Seu Tião (' + (menu.length + 2) + ')</h3><p>Peça um prato: vale por 1h de rolê, um de cada vez. Todo prato tem um lado bom... e uma brincadeira.</p>';
-      if (S.snackLeft > 0) { var on = menu.filter(function (m) { return m.id === S.snack; })[0]; if (on) h += item('Na mesa: ' + on.name, 'Mais ' + hm(S.snackLeft / 60) + ' de rolê. ' + L.DISH_FX[on.id].txt, '', 'kiosk-' + on.id); }
-      h += item('5 Mate Tigrão', 'Recupera 60% da vida quando aperta · ' + fmt(L.MATE_COST * 5) + ' grana', btn('Pedir', 'mates', S.grana >= L.MATE_COST * 5 ? '' : 'off'), 'item-mate');
+      if (S.snackLeft > 0) { var on = L.dish(S.snack); if (on) h += item('Na mesa: ' + on.name, 'Mais ' + hm(S.snackLeft / 60) + ' de rolê. ' + L.DISH_FX[on.id].txt, '', 'kiosk-' + on.id); }
+      if (L.adCan(S, 'kiosk') && L.adLeft(S, today())) h += rwOn ? item('📺 Vídeo com prêmio: +1h de vendas', 'Assista a um vídeo curto e o Seu Tião vende mais 1h (+' + fmt(L.kioskRate(S)) + ' grana no caixa) · hoje: ' + L.adLeft(S, today()) + ' de ' + L.AD.daily, btn('Assistir', 'ad-kiosk'))
+        : item('📺 Em breve: vídeo que dá +1h de vendas', 'Ainda não está ligado no beta. Toque em "Quero" se você assistiria.', btn('Quero', 'ad-kiosk'));
+      h += item('5 Mate Tigrão', 'Recupera ' + (L.has(S, 'pochete') ? 75 : 60) + '% da vida quando aperta · ' + fmt(L.MATE_COST * 5) + ' grana', btn('Pedir', 'mates', S.grana >= L.MATE_COST * 5 ? '' : 'off'), 'item-mate');
       var biscOk = S.grana >= L.BISCOITO.cost && S.pique < L.PIQUE_MAX;
       h += item('Biscoito Bobo', '+1h de pique (até 8h) · ' + fmt(L.BISCOITO.cost) + ' grana. Cuidado com os pombos!', btn('Pedir', 'biscoito', biscOk ? '' : 'off'), 'biscoito-bobo');
+      L.ISOPOR.forEach(function (m) {
+        var c = L.dishCost(m, S), active = S.snackLeft > 0 && S.snack === m.id;
+        h += item(m.name + ' (do isopor)', L.DISH_FX[m.id].txt + ' · ' + fmt(c) + ' grana', active ? btn('Na mesa', 'dish-' + m.id, 'on') : btn('Pedir', 'dish-' + m.id, S.grana >= c ? '' : 'off'), 'kiosk-' + m.id);
+      });
       menu.forEach(function (m) {
         var c = L.dishCost(m), active = S.snackLeft > 0 && S.snack === m.id;
         h += item(m.name, L.DISH_FX[m.id].txt + ' · ' + fmt(c) + ' grana', active ? btn('Na mesa', 'dish-' + m.id, 'on') : btn('Pedir', 'dish-' + m.id, S.grana >= c ? '' : 'off'), 'kiosk-' + m.id);
@@ -625,6 +969,10 @@
       h += no ? item(no.name, 'Vê a bola contra o sol: ' + Math.round(100 * (0.1 + no.crit)) + '% de golpe crítico (agora ' + Math.round(100 * (0.1 + L.OCULOS[S.oculos].crit)) + '%) · ' + fmt(no.cost) + ' grana', btn('Comprar', 'oculos', S.grana >= no.cost ? '' : 'off'), icOculos(S.oculos + 1)) : item('Óculos máximo', 'Nenhum sol ofusca você.', '', icOculos(S.oculos));
       h += item('Protetor Solar Fator Mil', S.sun > 0 ? 'Passado! Ativo por mais ' + hm(S.sun / 60) + ' de rolê' : '1h de rolê em qualquer fase. ' + protetorTxt() + ' · ' + fmt(L.PROTETOR.cost) + ' grana', btn(S.sun > 0 ? 'Ativo' : 'Comprar', 'protetor', S.sun > 0 ? 'on' : (S.grana >= L.PROTETOR.cost ? '' : 'off')), 'item-protetor');
       if (L.ouvidorOpen(S)) { var ns = L.SHOES[S.run.shoes + 1]; h += ns ? item(ns.name, 'Para correr atrás do ladrão: +' + Math.round(100 * (ns.spd - L.SHOES[S.run.shoes].spd)) + '% velocidade, +' + Math.round(100 * (ns.dodge - L.SHOES[S.run.shoes].dodge)) + '% desvio · ' + fmt(ns.cost) + ' grana', btn('Comprar', 'shoes', S.grana >= ns.cost ? '' : 'off'), icTenis(S.run.shoes + 1)) : item('Tênis máximo', 'Ninguém alcança a Rosângela.', '', icTenis(S.run.shoes)); }
+      Object.keys(L.GEAR).forEach(function (id) {
+        var g = L.GEAR[id]; if (g.centro && !L.ouvidorOpen(S)) return;
+        if (!L.has(S, id)) h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id);
+      });
       if (S.level >= 15 || S.boia) h += S.boia ? item('Boia do Salva-vidas', 'Já está com você: Vala e Ressaca batem pela metade.', '', 'item-boia') : item('Boia do Salva-vidas', 'Metade do dano da Vala e da Ressaca (Bandeira Vermelha) · ' + fmt(L.BOIA.cost) + ' grana', btn('Comprar', 'boia', S.grana >= L.BOIA.cost ? '' : 'off'), 'item-boia');
       h += '<p>Mate Tigrão, Biscoito Bobo e os pratos agora são pedidos no Quiosque do Seu Tião.</p>';
       if (L.ouvidorOpen(S)) {
@@ -640,11 +988,19 @@
       h += '<h3>Fantasias de Carnaval (em breve)</h3><p>Ainda não estão à venda no beta. Toque em "Quero" nas que você compraria: isso ajuda a decidir o que fazer primeiro.</p>';
       L.COSTUMES.forEach(function (c) { h += item(c.name, 'Só visual, sem vantagem na briga', btn(wanted[c.id] ? 'Anotado!' : 'Quero', 'want-' + c.id, wanted[c.id] ? 'on' : '')); });
     } else if (current === 'turma') {
+      h += item('Chame a turma pro Rolê', 'Mande o jogo pelo WhatsApp ou copie o link. É grátis.', btn('Convidar', 'share'));
       h += '<h3>Sua ficha</h3>';
       h += item('Inimigos derrotados: ' + fmt(S.kills), 'Arrastões desmontados: ' + S.bossWins + ' · Grana total: ' + fmt(S.totalGrana));
       if (L.ouvidorOpen(S)) h += item('Bolsas recuperadas no Ouvidor: ' + fmt(S.run.escapes), 'Ladrão sumiu ' + fmt(S.run.caught) + ' vezes · Rei do Ouvidor preso ' + S.run.bossWins + ' vezes');
+      var cqDone = L.CONQ.filter(function (c) { return L.conqDone(S, c.id); }).length;
+      h += '<h3>Conquistas · ' + cqDone + ' de ' + L.CONQ.length + '</h3>';
+      L.CONQ.slice().sort(function (x, y) { return (L.conqReady(S, y.id) - L.conqReady(S, x.id)) || (L.conqDone(S, x.id) - L.conqDone(S, y.id)); }).forEach(function (c) {
+        var dn = L.conqDone(S, c.id), rd = L.conqReady(S, c.id), hv = Math.min(c.have(S), c.need);
+        h += '<div class="item conq' + (dn ? ' done' : '') + '"><div class="item-txt"><b>' + (dn ? '🏆 ' : '') + c.name + '</b><small>' +
+          (dn ? '<i>O Bafafá: “' + c.head + '”</i>' : c.txt + ' · ' + fmt(hv) + '/' + fmt(c.need) + ' · prêmio: ' + fmt(c.grana) + ' grana') + '</small></div>' + (rd ? btn('+' + fmt(c.grana), 'conq-' + c.id, 'on') : '') + '</div>';
+      });
       h += '<h3>Bestiário de Copacabana</h3>';
-      Object.keys(L.ENEMIES).forEach(function (id) { h += item(L.ENEMIES[id].name, (S.bestiary[id] || 0) + ' derrotados'); });
+      Object.keys(L.ENEMIES).forEach(function (id) { var bn = S.bestiary[id] || 0; h += item(L.ENEMIES[id].name, fmt(bn) + (bn === 1 ? ' derrotado' : ' derrotados')); });
       if (SITE.feedbackUrl) h += btn('Dar feedback sobre o beta', 'feedback');
       h += '<p>Em breve: amigos, ranking e guildas por time de futebol (Urubus FC, Almirantes, Tricolor Pó-de-Arroz e Estrela Solitária).</p>';
       h += btn('Apagar meu progresso', 'reset', 'off');
@@ -668,14 +1024,23 @@
     else if (a === 'medalha') { ok = L.buyMedalha(S); if (ok) pop('AMÉM!', '#FAC775', 44, 470, 210); }
     else if (a === 'spray') { ok = L.buySpray(S); if (ok) pop('NA BOLSA!', '#E24B4A', 40, 470, 210); }
     else if (a === 'leque') { ok = L.buyLeque(S); if (ok) pop('FRESQUINHA!', '#85B7EB', 40, 470, 210); }
+    else if (a.indexOf('gear-') === 0) { var gid = a.slice(5); ok = L.buyGear(S, gid); if (ok) { hit('gear-' + gid); pop(L.GEAR[gid].name.toUpperCase() + '!', '#FAC775', 30, 360, 200); $('tvLine').textContent = '"Compra nova na orla: ' + L.GEAR[gid].name + '! ' + L.GEAR[gid].txt + '!"'; } }
     else if (a === 'boia') { ok = L.buyBoia(S); if (ok) { pop('BOIA!', '#E24B4A', 44, 190, 200); $('tvLine').textContent = '"' + L.tip('vala', 0.99) + '"'; } }
     else if (a === 'shoes') { ok = L.buyShoes(S); if (ok) pop('TÊNIS NOVO!', '#5DCAA5', 40, 470, 210); }
     else if (a.indexOf('phase-') === 0) ok = goPhase(Number(a.slice(6)));
+    else if (a === 'ad-pique' || a === 'ad-kiosk') ok = watchAd(a.slice(3));
     else if (a.indexOf('stage-') === 0) {
       var sid = Number(a.slice(6)), was = S.run.stage; ok = L.setStage(S, sid);
       if (ok && was !== sid) { hit('stage-' + sid); tv('stage' + sid); pop(L.STAGES[sid].name.toUpperCase() + '!', '#FAC775', 34, 360, 170); showJornal('ouv' + sid); }
     }
     else if (a.indexOf('diff-') === 0) ok = L.setDiff(S, Number(a.slice(5)));
+    else if (a.indexOf('mission-') === 0) { var mg = L.claimMission(S, +a.slice(8)); ok = mg > 0; if (ok) { hit('mission'); pop('MISSÃO! +' + fmt(mg), '#97C459', 34, 360, 200); } }
+    else if (a.indexOf('conq-') === 0) { var cq = a.slice(5), cg = L.claimConq(S, cq); ok = cg > 0; if (ok) { hit('conq-' + cq); pop('CONQUISTA! +' + fmt(cg), '#FAC775', 34, 360, 200); L.CONQ.forEach(function (c) { if (c.id === cq) $('tvLine').textContent = '"Saiu no Bafafá: ' + c.head + '!"'; }); } }
+    else if (a === 'pedido-collect') { var pc = L.collectPedido(S); ok = !!pc; if (ok) { hit('pedido-done'); pop('ENTREGUE! +' + fmt(pc.grana), '#97C459', 34, 360, 200); $('tvLine').textContent = '"' + pc.name + ': missão cumprida! O Seu Tião pagou ' + fmt(pc.grana) + ' de grana' + (pc.mates ? ' e ainda deu um Mate Tigrão' : '') + '."'; } }
+    else if (a.indexOf('pedido-') === 0) { ok = L.startPedido(S, a.slice(7)); if (ok) hit('pedido-' + a.slice(7)); }
+    else if (a === 'altinha') { altinhaOpen(); return; }
+    else if (a.indexOf('bicho-') === 0) { var bi = +a.slice(6); ok = L.buyBicho(S, today(), bi, Math.floor(Math.random() * 4294967296)); if (ok) { hit('bicho-buy'); $('tvLine').textContent = '"Bilhete do Bicho da Sorte na mão: ' + L.BICHOS[bi].name + '! O sorteio sai amanhã."'; } }
+    else if (a === 'chest') { var ch = L.claimChest(S); ok = !!ch; if (ok) { hit('chest'); pop('BAÚ! +' + fmt(ch.grana), '#FAC775', 40, 360, 200); $('tvLine').textContent = '"Abriu o Baú do dia: ' + fmt(ch.grana) + ' de grana, ' + ch.mates + ' Mate Tigrão e mais pique! Amanhã tem outro!"'; } }
     else if (a === 'collect') { var g = L.collectKiosk(S); if (g) pop('+' + fmt(g), '#97C459', 44, 360, 200); ok = g > 0; }
     else if (a === 'kiosk-up') {
       var dish = L.nextKioskDish(S); ok = L.upgradeKiosk(S);
@@ -688,12 +1053,19 @@
     else if (a === 'mates') { ok = L.buyMates(S, 5); if (ok) pop('OLHA O MATE!', '#EF9F27', 34, 190, 210); }
     else if (a.indexOf('dish-') === 0) {
       var did = a.slice(5); if (S.snackLeft > 0 && S.snack === did) ok = false; else ok = L.orderDish(S, did);
-      if (ok) { var dn = L.KIOSK_MENU.filter(function (m) { return m.id === did; })[0]; pop(did === 'chopp' ? 'SAÚDE!' : 'NHAC! ' + dn.name.toUpperCase(), '#97C459', did === 'chopp' ? 44 : 24, 360, 200); if (did === 'chopp') tv('chopp'); else $('tvLine').textContent = '"Saiu ' + dn.name + ' no quiosque do Seu Tião! ' + L.DISH_FX[did].txt + '!"'; }
+      if (ok) { var dn = L.dish(did); pop(did === 'chopp' ? 'SAÚDE!' : 'NHAC! ' + dn.name.toUpperCase(), '#97C459', did === 'chopp' ? 44 : 24, 360, 200); if (did === 'chopp') tv('chopp'); else $('tvLine').textContent = '"Saiu ' + dn.name + ' no quiosque do Seu Tião! ' + L.DISH_FX[did].txt + '!"'; }
     }
     else if (a === 'biscoito') { ok = L.buyBiscoito(S); if (ok) pop('CROC!', '#EF9F27', 40, 190, 210); }
     else if (a.indexOf('want-') === 0) {
       var id = a.slice(5);
       if (!wanted[id]) { wanted[id] = true; hit('want-' + id); try { localStorage.setItem('role-wanted', JSON.stringify(wanted)); } catch (er) {} }
+    } else if (a === 'share') {
+      hit('share');
+      var shareUrl = SITE.shareUrl || (location.origin + location.pathname);
+      var shareTxt = 'Tô jogando Rolê, um jogo de humor num Rio em quadrinhos. Meu jogador de altinha já está no nível ' + S.level + ' e briga sozinho, até com o jogo fechado. Joga aí:';
+      var shareBox = function () { showModal('Chame a turma', '<p><a class="btn primary" href="https://wa.me/?text=' + encodeURIComponent(shareTxt + ' ' + shareUrl) + '" target="_blank" rel="noopener">Mandar pelo WhatsApp</a></p><p>Ou copie o link:</p><p><input id="shareLink" readonly value="' + shareUrl + '" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #2C2C2A;border-radius:8px" onfocus="this.select()"></p>'); };
+      if (navigator.share) { navigator.share({ title: 'Rolê', text: shareTxt, url: shareUrl }).catch(function (e) { if (!e || e.name !== 'AbortError') shareBox(); }); }
+      else shareBox();
     } else if (a === 'feedback') { hit('feedback'); window.open(SITE.feedbackUrl, '_blank', 'noopener'); }
     else if (a === 'reset') {
       if (confirm('Apagar todo o progresso deste aparelho? Não dá para desfazer.')) { S = L.newState(Date.now()); save(); }
@@ -735,7 +1107,32 @@
     ouv3: { bg: 'fundo-ouvidor', hero: 'bancaria-sem-bolsa', foe: 'trombadao-bolsa', filter: 'brightness(.5) saturate(.9) hue-rotate(-12deg)', lights: true,
       head: ['SEXTOU... E O LADRÃO SAMBOU!', 'ROUBOU NA SEXTA, DANÇOU NO SAMBA!'],
       sub: ['Trombadão tenta sumir na roda de samba, mas garçom do Ouvidor tem memória de elefante', 'Happy hour no Centro vira pega-ladrão no meio das mesas'],
-      side: ['Cavaquinho no meio da rua vira obstáculo oficial', 'Mesa na calçada já ocupa até a faixa de pedestre', 'Porteiro do restaurante pede música no Plantão Sangue'] }
+      side: ['Cavaquinho no meio da rua vira obstáculo oficial', 'Mesa na calçada já ocupa até a faixa de pedestre', 'Porteiro do restaurante pede música no Plantão Sangue'] },
+    // Phases 9 to 14. Only the themes of famous tabloid covers are used; every headline is ours, with no real people.
+    copa4: { bg: 'fundo-copacabana', hero: 'altinha', foe: 'chefe-arrastao', filter: 'saturate(1.2)',
+      head: ['TOMAMOS SETE, MAS NA AREIA O PLACAR FOI NOSSO!', 'GERMÂNIA FAZ A FESTA NO TELÃO E O ARRASTÃO LEVA DE LAVADA NA AREIA!'],
+      sub: ['Seleção do Brasilzão apanha no telão de Copacabana, a torcida fica pistola e o jogador de altinha segura as pontas', 'A cada gol da Germânia, uma onda de revoltado invade a orla. O herói responde na bolada'],
+      side: ['Torcedor chora tanto que a maré sobe dois dedos', 'Gol de honra é comemorado como título mundial', 'Vendedor de bandeira faz promoção: "leva duas e esquece o placar"', 'Técnico do Brasilzão culpa o vento, o sol e o pombo'] },
+    copa5: { bg: 'fundo-copacabana', hero: 'altinha', foe: 'chefe-arrastao', filter: 'brightness(.55) saturate(1.1) hue-rotate(-15deg)', fireworks: true,
+      head: ['FOGO NO CÉU E ARRASTÃO NO CHÃO... DE BUNDA!', 'FELIZ ANO NOVO PRA TODO MUNDO, MENOS PRO ARRASTÃO!'],
+      sub: ['Na virada, dois milhões de pessoas de branco olham pro céu e o jogador de altinha olha pro arrastão', 'Queima de fogos distrai a bandidagem e o herói da altinha aproveita cada estouro'],
+      side: ['Turista pula sete ondas e pede música no Plantão', 'Branco total: até o pombo veio de roupa nova', 'Simpatia da lentilha esgota no quiosque do Seu Tião', 'Fogos atrasam três minutos e ninguém percebe'] },
+    copa6: { bg: 'fundo-copacabana', hero: 'altinha', foe: 'paparazzo', filter: 'contrast(1.1) saturate(1.2)', flash: true,
+      head: ['ACABOU! CASAL BRILHO-SARADO SE SEPARA E A AREIA PEGA FOGO!', 'FLASH, CLIQUE E BARRACO: PAPARAZZI INVADEM COPACABANA!'],
+      sub: ['Kaká Brilho e Dudu Sarado terminam na frente do quiosque e a orla vira um formigueiro de câmeras', 'Paparazzi atrás do casal do momento atropelam a roda de altinha. O herói não gostou'],
+      side: ['Kaká Brilho: "Fiquei com o guarda-sol"', 'Dudu Sarado posta indireta e ganha 2 milhões de curtidas', 'Fofoca do Dia já tem a palavra do dia: TÉRMINO', 'Óculos escuro esgota na orla em dez minutos'] },
+    ouv4: { bg: 'fundo-ouvidor', hero: 'bancaria-sem-bolsa', foe: 'trombadao-bolsa', filter: 'brightness(.55) saturate(.9) hue-rotate(20deg)', tv: true,
+      head: ['VILÃO MORRE NA NOVELA E LADRÃO É PRESO NO INTERVALO!', 'O CENTRO PAROU PRA VER O FINAL... MENOS A ROSÂNGELA!'],
+      sub: ['Último capítulo da novela das nove esvazia a Rua do Ouvidor, e o Trombadão achou que ninguém ia ver', 'No intervalo comercial o bar inteiro sai pra rua ao mesmo tempo e vira pega-ladrão'],
+      side: ['Final da novela tem mais audiência que o jogo de domingo', 'Fila do banheiro no intervalo dá volta no quarteirão', 'Porteiros juram que torceram pelo vilão'] },
+    ouv5: { bg: 'fundo-ouvidor', hero: 'bancaria-sem-bolsa', foe: 'trombadao-bolsa', filter: 'saturate(1.4)', confetti: true,
+      head: ['LADRÃO SE FANTASIA DE FOLIÃO E É PRESO PELA FANTASIA RIDÍCULA!', 'O BLOCO PASSOU E O TROMBADÃO DANÇOU!'],
+      sub: ['Trombadão se esconde no meio do bloco vestido de pirata, mas o mestre de bateria apita e entrega', 'Confete, serpentina e perseguição: a Rosângela atravessa o bloco atrás da bolsa'],
+      side: ['Folião de sereia jura que não viu nada', 'Estandarte do bloco vira obstáculo oficial', 'Bateria toca mais alto que a sirene da polícia'] },
+    ouv6: { bg: 'fundo-ouvidor', hero: 'bancaria-sem-bolsa', foe: 'trombadao-bolsa', filter: 'saturate(.85) sepia(.15)', bikes: true,
+      head: ['RIO A PÉ: CIDADE DESCOBRE QUE TEM PERNA!', 'SEM ÔNIBUS, SEM DESCULPA: BANCÁRIA ALCANÇA LADRÃO DE BIKE!'],
+      sub: ['Greve deixa o Centro sem ônibus e o Trombadão tenta fugir de bike Laranjinha', 'Rosângela pega a bike da estação e dispara pela Rua do Ouvidor'],
+      side: ['Fila do ponto de ônibus vira roda de conversa', 'Patinete abandonado ganha estátua no Largo da Carioca', 'Carioca descobre que dá pra ir a pé da Central à Praça XV'] }
   };
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function showJornal(key) {
@@ -745,10 +1142,12 @@
     var sides = j.side.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 2);
     var h = '<div class="jn" role="dialog" aria-label="Capa do jornal O Bafafá"><div class="jn-page">' +
       '<div class="jn-mast"><b>O BAFAFÁ</b><span>' + date + ' · R$ 1,00 · Ano 1, nº ' + (100 + S.bossWins + S.run.escapes % 900) + '</span></div>' +
-      '<div class="jn-tag">' + (key === 'copa' ? 'ORLA' : 'CENTRO · ' + L.STAGES[Number(key.slice(3))].name.toUpperCase()) + '</div>' +
+      '<div class="jn-tag">' + (key.indexOf('copa') === 0 ? 'ORLA' + (key.length > 4 ? ' · ' + L.DIFFS[Number(key.slice(4))].name.toUpperCase() : '') : 'CENTRO · ' + L.STAGES[Number(key.slice(3))].name.toUpperCase()) + '</div>' +
       '<h2 class="jn-head">' + pick(j.head) + '</h2>' +
       '<div class="jn-photo"><div class="jn-bg" style="background-image:url(' + art + j.bg + '.png);filter:' + (j.filter || 'none') + '"></div>' +
       (j.lights ? '<div class="jn-lights"></div>' : '') + (j.rain ? '<div class="jn-rain"></div>' : '') +
+      (j.fireworks ? '<div class="jn-fogos"></div>' : '') + (j.confetti ? '<div class="jn-confete"></div>' : '') + (j.flash ? '<div class="jn-flash"></div>' : '') +
+      (j.tv ? '<div class="jn-badge">📺 ÚLTIMO CAPÍTULO</div>' : '') + (j.bikes ? '<div class="jn-badge">🚲 GREVE</div>' : '') +
       '<img class="jn-hero" src="' + art + j.hero + '.png" alt="" onerror="this.remove()"><img class="jn-foe" src="' + art + j.foe + '.png" alt="" onerror="this.remove()"></div>' +
       '<p class="jn-sub">' + pick(j.sub) + '</p>' +
       '<div class="jn-side">' + sides.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' +
@@ -769,18 +1168,25 @@
     var before = L.currentPhase(S), ok = L.setPhase(S, i);
     if (ok && before !== i) {
       var ph = L.PHASES[i]; hit('phase-' + i);
-      if (ph.area === 1) tv('stage' + ph.sub); else tv('start');
+      if (ph.area === 1) tv('stage' + ph.sub); else tv(ph.sub >= 4 ? 'diff' + ph.sub : 'start');
       if (ph.area === 0 && ph.sub === 3) $('tvLine').textContent = '"BANDEIRA VERMELHA na orla! Plantão Sangue avisa: hoje só entra quem tem coragem... e boia!"';
-      showJornal(ph.area === 1 ? 'ouv' + ph.sub : 'copa');
+      showJornal(jornalKey(ph));
       renderHud(); renderPanel();
     }
     return ok;
   }
+  function jornalKey(ph) { return ph.area === 1 ? 'ouv' + ph.sub : (JORNAL['copa' + ph.sub] ? 'copa' + ph.sub : 'copa'); }
   var PHASE_STORY = [
     '', 'Os pombos estão mais brigões e a orla esquentou. Desmonte o Arrastão!',
     'Hora do almoço no Centro. Roubaram a bolsa da Rosângela, bancária do <b>Banco da Brasa</b>, dentro de um restaurante na Rua do Ouvidor! Ela corre atrás do Trombadão no meio da multidão. Pegou a bolsa: grana e XP. Ele sumiu: ela tenta de novo. O pique é o mesmo para os dois personagens.',
     'Copacabana ficou Sinistra: água-viva, sol de rachar e guarda-sol voador. Hora de voltar pra orla!',
-    STAGE_INFO[1], 'Bandeira vermelha: a Vala e a Ressaca chegaram. Compre a Boia do Salva-vidas na Loja!', STAGE_INFO[2], STAGE_INFO[3]
+    STAGE_INFO[1], 'Bandeira vermelha: a Vala e a Ressaca chegaram. Compre a Boia do Salva-vidas na Loja!', STAGE_INFO[2], STAGE_INFO[3],
+    'Dia de jogo! Copacabana assiste à semifinal no telão da areia, e a Germânia não perdoa. ' + COPA_INFO[4],
+    'Noite do último capítulo da novela das nove da Rede Bolha. ' + STAGE_INFO[4],
+    'Virada do ano em Copa! Areia lotada de gente de branco. ' + COPA_INFO[5],
+    'Um bloco de rua passa pelo Ouvidor e o Trombadão se esconde no meio dos foliões. ' + STAGE_INFO[5],
+    'Fofoca na orla! ' + COPA_INFO[6],
+    'Greve geral no Rio! ' + STAGE_INFO[6] + ' Meta final do beta: bancária no nível 80.'
   ];
   var lastOpen = null;
   function checkNewPhase() {
@@ -792,9 +1198,43 @@
     lastOpen = n;
   }
   $('mBody').addEventListener('click', function (e) {
+    var ad = e.target.closest('[data-act="ad-offline"]');
+    if (ad) { $('modal').hidden = true; notePlay(); watchAd('offline', awayGrana); return; }
     var b = e.target.closest('[data-act^="phase-"]'); if (!b) return;
     goPhase(Number(b.getAttribute('data-act').slice(6))); $('modal').hidden = true;
   });
+
+  var awayGrana = 0; // grana of the last 'enquanto você estava fora' summary, doubled once by a video
+  function today() { return brDate(Date.now()); }
+  var AD_TXT = { offline: 'dobrar a grana que você ganhou fora', pique: '+2h de pique', kiosk: '+1h de vendas no quiosque' };
+  function watchAd(spot, amount) {
+    if (!L.adLeft(S, today())) { showModal('Chega de vídeo por hoje!', '<p>São ' + L.AD.daily + ' vídeos com prêmio por dia. Amanhã tem mais.</p>'); return false; }
+    if (!L.adCan(S, spot, amount)) return false;
+    hit('ad-click-' + spot);
+    if (!rwOn) { // switch off: our own screen, no bonus, the click is counted
+      showModal('Anotado, valeu!', '<p>Os vídeos com prêmio ainda não estão ligados no beta. Seu "Quero" ajuda a decidir se eles entram.</p><p><a href="https://fofocadodia.com.br/" target="_blank" rel="noopener">🔎 Enquanto isso, jogue o Fofoca do Dia</a></p>');
+      return true;
+    }
+    var granted = false;
+    window.adBreak({ type: 'reward', name: 'role-' + spot,
+      beforeReward: function (showAdFn) {
+        showModal('Assistir um vídeo?', '<p>Assista a um vídeo curto até o fim e ganhe: <b>' + AD_TXT[spot] + '</b>.</p><p><button class="btn primary" type="button" id="adGo">📺 Assistir o vídeo</button></p><p><small>Hoje: ' + L.adLeft(S, today()) + ' de ' + L.AD.daily + ' vídeos.</small></p>');
+        $('adGo').onclick = function () { $('modal').hidden = true; showAdFn(); };
+      },
+      adViewed: function () {
+        granted = true; var got = L.adReward(S, spot, today(), amount);
+        if (spot === 'offline') awayGrana = 0;
+        hit('ad-viewed-' + spot); save(); renderHud(); renderPanel();
+        pop(spot === 'pique' ? '+' + Math.round(got / 60) + 'h DE PIQUE!' : '+' + fmt(got) + ' GRANA!', '#97C459', 40, 360, 200);
+      },
+      adDismissed: function () { pop('VÍDEO FECHADO: SEM PRÊMIO', '#F09595', 26, 360, 200); },
+      adBreakDone: function (info) {
+        if (!granted && info && info.breakStatus !== 'dismissed' && info.breakStatus !== 'viewed') showModal('Sem vídeo agora', '<p>Nenhum vídeo disponível no momento. Tente de novo daqui a pouco.</p>');
+      }
+    });
+    return true;
+  }
+  if (isLocal) window.__roleWatchAd = watchAd;
 
   function showModal(title, body) { $('mTitle').textContent = title; $('mBody').innerHTML = body; $('modal').hidden = false; }
   $('mOk').onclick = function () { $('modal').hidden = true; notePlay(); };
@@ -809,7 +1249,8 @@
       (r.runLevels ? '<li>Bancária: +' + r.runLevels + ' nível(is)</li>' : '') +
       (r.runBossWins ? '<li>Rei do Ouvidor vencido ' + r.runBossWins + ' vez(es)</li>' : '') +
       '<li>Quiosque: +' + fmt(r.kiosk) + ' grana no caixa</li>' +
-      (r.secs > L.TICK_CAP ? '<li>(o rolê conta até 8h fora)</li>' : '') + '</ul>');
+      (r.secs > L.TICK_CAP ? '<li>(o rolê conta até 8h fora)</li>' : '') + '</ul>' +
+      (rwOn && r.grana > 0 && L.adLeft(S, today()) ? (awayGrana = r.grana, '<p>' + btn('📺 Assistir um vídeo e dobrar: +' + fmt(Math.min(r.grana, L.kioskRate(S) * L.AD.offlineCapH)) + ' grana', 'ad-offline', 'primary') + '</p>') : ''));
   }
 
   document.addEventListener('visibilitychange', function () { if (document.hidden) save(); else liveTick(); });
@@ -818,7 +1259,7 @@
   /* ---------- start ---------- */
   if (location.search.indexOf('selftest') >= 0) { runSelftest(); }
   else if (fresh) {
-    showModal('Bem-vindo ao Rolê!', '<p>Copacabana está um caos: pombos brigões, baratas voadoras, ladrões de canga, ambulantes do grito, guarda-sóis voadores, água-viva, sol de rachar, a vala, a ressaca e o arrastão.</p><ul><li>Seu jogador de altinha briga sozinho.</li><li>Feche o jogo: o rolê continua por até 8h.</li><li>Volte para pegar a grana, recolher o quiosque e comprar equipamento.</li></ul><p><small>Beta grátis. Seu progresso fica salvo neste aparelho.</small></p>');
+    showModal('Bem-vindo ao Rolê!', '<p>Copacabana está um caos: pombos brigões, baratas voadoras, ladrões de canga, sol de rachar e o arrastão.</p><p>Seu jogador de altinha encara tudo isso <b>sozinho</b>, até com o jogo fechado.</p><p><small>Beta grátis. Seu progresso fica salvo neste aparelho.</small></p>');
   } else if (summary && summary.secs >= 120) { showSummary(summary, false); }
   else notePlay();
 
@@ -941,7 +1382,21 @@
     pp.run.level = 16; steps.push(L.openPhases(pp));
     pp.level = 30; steps.push(L.openPhases(pp));
     pp.run.level = 25; steps.push(L.openPhases(pp));
-    check('Rolê path: each goal opens exactly the next phase', steps.join(',') === '1,2,3,4,5,6,7,8', steps.join(','));
+    pp.run.bossWins = 10; steps.push(L.openPhases(pp));
+    pp.level = 38; steps.push(L.openPhases(pp));
+    pp.run.level = 40; steps.push(L.openPhases(pp));
+    pp.level = 43; steps.push(L.openPhases(pp));
+    pp.run.level = 48; steps.push(L.openPhases(pp));
+    pp.level = 48; steps.push(L.openPhases(pp));
+    check('Rolê path: each goal opens exactly the next phase (1 to 14)', steps.join(',') === '1,2,3,4,5,6,7,8,9,10,11,12,13,14', steps.join(','));
+    var po2 = L.newState(0, 63); po2.bossWins = 1; po2.level = 99; po2.run.level = 99; po2.run.bossWins = 9;
+    check('Rolê path: phases 9+ stay shut until the Rei do Ouvidor goal (order enforced)', L.openPhases(po2) === 8 && !L.setPhase(po2, 8) && !L.setDiff(po2, 4) && !L.setStage(po2, 4), 'open ' + L.openPhases(po2));
+    var pn = L.newState(0, 64); pn.bossWins = 1; pn.level = 60; pn.run.level = 60; pn.run.bossWins = 10;
+    var pnOk = true; [[8, 0, 4], [9, 1, 4], [10, 0, 5], [11, 1, 5], [12, 0, 6], [13, 1, 6]].forEach(function (x) {
+      if (!L.setPhase(pn, x[0]) || pn.area !== x[1] || (x[1] === 0 ? pn.diff : pn.run.stage) !== x[2] || L.currentPhase(pn) !== x[0] || L.valid(pn) !== null) pnOk = false;
+    });
+    check('Rolê path: phases 9 to 14 are reachable and set the right area and difficulty or stage', pnOk);
+    check('Rolê path: final goal is bancária level 80', !L.goalMet(pn, 13) && (pn.run.level = 80, L.goalMet(pn, 13)));
     var po = L.newState(0, 61); po.bossWins = 1; po.run.level = 40;
     check('Rolê path: phases open in order (bancária 40 alone stops at phase 4)', L.openPhases(po) === 4 && !L.setPhase(po, 4) && !L.setStage(po, 1));
     var pg = L.newState(0, 62); pg.level = 40; pg.bossWins = 1; pg.run.level = 40;
@@ -951,7 +1406,7 @@
     check('Rolê path: going to a phase sets the area and difficulty or stage; old phases can be replayed', pgOk);
     check('Rolê path: last goal is the Rei do Ouvidor', !L.goalMet(pg, 7) && (pg.run.bossWins = 10, L.goalMet(pg, 7)));
     function stageRun(id, lvl) {
-      var c = L.newState(0, 61 + id); c.bossWins = 1; c.level = 40; c.run.level = lvl; c.run.shoes = 4; L.setArea(c, 1); L.setStage(c, id); c.pique = 1e9;
+      var c = L.newState(0, 61 + id); c.bossWins = 1; c.level = 60; c.run.bossWins = 10; c.run.level = lvl; c.run.shoes = 4; L.setArea(c, 1); L.setStage(c, id); c.pique = 1e9;
       var g0 = c.grana, ev = { slip: 0, fork: 0, alert: 0 }, mx = 0;
       for (var k = 0; k < 3 * 3600; k++) { L.tick(c); mx = Math.max(mx, c.run.forkN); c.events.forEach(function (e) { if (ev[e.kind] != null) ev[e.kind]++; }); c.events = []; }
       c.pique = L.PIQUE_MAX;
@@ -965,6 +1420,85 @@
     check('the thief slips only in the Toró', sr[2].ev.slip > 0 && sr[0].ev.slip + sr[1].ev.slip + sr[3].ev.slip === 0, 'slips ' + sr.map(function (x) { return x.ev.slip; }).join('/'));
     var os = L.newState(0, 66); delete os.run.stage; delete os.run.forkN; os.run.fork = 1; L.migrate(os);
     check('old save gets the Ouvidor stage', os.run.stage === 0 && os.run.forkN === 1 && L.valid(os) === null);
+
+    // Phases 9 to 14 (owner, 2 Dec: "crie o maximo possivel"): each new twist does what it says.
+    function allPhases(seed) { var c = L.newState(0, seed); c.bossWins = 1; c.level = 60; c.run.level = 60; c.run.bossWins = 10; c.pique = 1e9; c.cord = 5; c.abada = 4; return c; }
+    function spawnAt(diff, showT) { var c = allPhases(80); L.setPhase(c, L.PHASES.findIndex(function (p) { return p.area === 0 && p.sub === diff; })); c.showT = showT; c.enemy = null; c.rng = 12345; L.tick(c); return c.enemy; }
+    var e0t = spawnAt(4, 0), e7t = spawnAt(4, 7 * L.TELAO.goalEvery - 1);
+    check('Telão: after 7 goals the enemies are 42% stronger', e0t.id === e7t.id && Math.abs(e7t.maxHp / e0t.maxHp - 1.42) < 0.02, e0t.maxHp + ' -> ' + e7t.maxHp);
+    function killGrana(diff, showT) { var c = allPhases(81); L.setPhase(c, L.PHASES.findIndex(function (p) { return p.area === 0 && p.sub === diff; })); c.showT = showT; c.rng = 999; c.enemy = { id: 'assaltante', hp: 0.001, maxHp: 1, atk: 1, viral: false, boss: false }; var g = c.grana; L.tick(c); return c.grana - g; }
+    var gN = killGrana(4, 100), gH = killGrana(4, 7 * L.TELAO.goalEvery + 5);
+    check('Telão: the gol de honra pays double grana', gN > 0 && Math.abs(gH / gN - 2) < 0.05, gN + ' -> ' + gH);
+    var fN = killGrana(5, 10), fF = killGrana(5, L.FOGOS.every - L.FOGOS.secs + 2);
+    check('Réveillon: the fireworks pay double grana', fN > 0 && Math.abs(fF / fN - 2) < 0.05, fN + ' -> ' + fF);
+    function copaRun(diff, oculos, secs) {
+      var c = allPhases(82); L.setPhase(c, L.PHASES.findIndex(function (p) { return p.area === 0 && p.sub === diff; })); c.oculos = oculos;
+      var ev = {}, hitF = 0, nF = 0, hitN = 0, nN = 0;
+      for (var k = 0; k < secs; k++) {
+        var hp0 = c.hp, had = c.enemy && !c.enemy.boss && c.enemy.id === 'assaltante', fog = L.copaShow(c).fogos;
+        L.tick(c);
+        if (had && c.enemy && c.hp < hp0 && !c.events.some(function (e) { return e.kind === 'bola'; })) { if (L.copaShow(c).fogos && fog) { hitF += hp0 - c.hp; nF++; } else if (!L.copaShow(c).fogos && !fog) { hitN += hp0 - c.hp; nN++; } }
+        c.events.forEach(function (e) { ev[e.kind] = (ev[e.kind] || 0) + 1; }); c.events = []; c.hp = 1e9;
+      }
+      c.hp = L.maxHp(c); c.pique = L.PIQUE_MAX;
+      return { ev: ev, half: nF && nN ? (hitF / nF) / (hitN / nN) : 0, ok: L.valid(c) };
+    }
+    var rv = copaRun(5, 0, 6 * 3600);
+    check('Réveillon: fireworks every 2 min, enemies hit for about half', (rv.ev.fogos || 0) >= 170 && rv.half > 0.35 && rv.half < 0.65 && rv.ok === null, (rv.ev.fogos || 0) + ' bursts, hit ×' + rv.half.toFixed(2));
+    var tl = copaRun(4, 0, 2 * 3600);
+    check('Telão: goals and gol de honra happen on the clock', (tl.ev.gol || 0) === 60 && (tl.ev.honra || 0) === 10 && tl.ok === null, 'gols ' + tl.ev.gol + ', honra ' + tl.ev.honra);
+    var pz0 = copaRun(6, 0, 4 * 3600), pz3 = copaRun(6, 3, 4 * 3600), pz1 = copaRun(6, 1, 4 * 3600);
+    out.push('INFO Paparazzi (4h): flashes ' + (pz0.ev.flash || 0) + ' (no óculos) / ' + (pz1.ev.flash || 0) + ' (Camelô) / ' + (pz3.ev.flash || 0) + ' (Polarizado); furos ' + (pz0.ev.furo || 0));
+    check('Paparazzi: the flash dazes, óculos block it (Polarizado always)', (pz0.ev.flash || 0) > 0 && !pz0.ev.flashBlock && (pz3.ev.flash || 0) === 0 && (pz3.ev.flashBlock || 0) > 0 && (pz1.ev.flash || 0) < pz0.ev.flash && (pz0.ev.furo || 0) > 0);
+    function chaseRun(stageId, secs) {
+      var c = allPhases(83 + stageId); c.run.level = 55; c.run.shoes = 4; L.setPhase(c, L.PHASES.findIndex(function (p) { return p.area === 1 && p.sub === stageId; }));
+      var ev = {}, obOn = 0, tOn = 0, obOff = 0, tOff = 0, sides = {};
+      for (var k = 0; k < secs; k++) {
+        var chasing = c.run.phase === 'chase' && !c.run.stun; c.lastRun = null; L.tick(c);
+        if (chasing && c.run.clock != null) { var on = L.novelaOn(c); if (on) { tOn++; if (c.lastRun) obOn++; } else { tOff++; if (c.lastRun) obOff++; } }
+        c.events.forEach(function (e) { ev[e.kind] = (ev[e.kind] || 0) + 1; if (e.kind === 'fork3') sides[e.extra.side] = 1; }); c.events = [];
+      }
+      c.pique = L.PIQUE_MAX;
+      return { ev: ev, on: obOn / Math.max(1, tOn), off: obOff / Math.max(1, tOff), sides: Object.keys(sides).length, ok: L.valid(c) };
+    }
+    var nv = chaseRun(4, 3 * 3600);
+    check('Último Capítulo: the commercial break brings far more obstacles than the novela', nv.off > nv.on * 5 && (nv.ev.intervalo || 0) > 100 && nv.ok === null, Math.round(100 * nv.on) + '% -> ' + Math.round(100 * nv.off) + '% per second');
+    var bl = chaseRun(5, 3 * 3600);
+    check('Bloco: 3-sided forks, confetti and the whistle', (bl.ev.fork3 || 0) > 0 && !bl.ev.fork && bl.sides === 3 && (bl.ev.confete || 0) > 0 && (bl.ev.apito || 0) > 0 && bl.ok === null, 'forks ' + bl.ev.fork3 + ', confete ' + bl.ev.confete + ', apito ' + bl.ev.apito);
+    var gv = chaseRun(6, 3 * 3600), bikeHer = 0;
+    var gb = allPhases(90); L.setPhase(gb, 13); for (var k5 = 0; k5 < 3 * 3600; k5++) { var gp = gb.run.gap, ph5 = gb.run.phase; L.tick(gb); gb.events.forEach(function (e) { if (e.kind === 'bike' && e.extra === 'her' && ph5 === 'chase') bikeHer++; }); gb.events = []; }
+    check('Dia da Greve: bikes for her and for him', (gv.ev.bike || 0) > 0 && bikeHer > 0 && bikeHer < gv.ev.bike && gv.ok === null, (gv.ev.bike || 0) + ' bikes, ' + bikeHer + ' hers');
+    var only6 = [0, 1, 2, 3, 4, 5].every(function (dfi) { return (L.ENEMIES.paparazzo.minDiff || 0) > dfi; });
+    check('the Paparazzo only shows up in phase 13', only6);
+    var os3 = L.newState(0, 91); delete os3.showT; delete os3.run.clock; L.migrate(os3);
+    check('old save gets the new phase clocks', os3.showT === 0 && os3.run.clock === 0 && L.valid(os3) === null);
+    // Path-bot: always goes to the newest open phase, 3 check-ins a day, greedy shopping for both heroes, 30 days.
+    var pb = L.newState(T0, 11), opened = { 1: 0 }, pbad = null;
+    for (var dy2 = 0; dy2 < 30; dy2++) [8, 13, 21].forEach(function (hr) {
+      L.catchUp(pb, T0 + dy2 * 86400000 + hr * 3600000); pb.events = []; L.collectKiosk(pb);
+      while (L.buyCord(pb) || L.buyAbada(pb) || L.buyToalha(pb) || L.buyOculos(pb) || (pb.level >= 20 && L.buyBoia(pb)) || (L.ouvidorOpen(pb) && (L.buyShoes(pb) || L.buyMedalha(pb) || L.buySpray(pb) || L.buyLeque(pb)))) {}
+      if (pb.grana > L.kioskUpgradeCost(pb) * 2) L.upgradeKiosk(pb); if (pb.mates < 5) L.buyMates(pb, 5);
+      var n = L.openPhases(pb); for (var i = 2; i <= n; i++) if (opened[i] == null) opened[i] = +(dy2 + hr / 24).toFixed(1);
+      L.setPhase(pb, n - 1); L.setHunting(pb, true); if (!pbad) pbad = L.valid(pb);
+    });
+    var odays = L.PHASES.map(function (p, i) { return opened[i + 1]; });
+    out.push('INFO path-bot opens phase N on day: ' + odays.map(function (d, i) { return (i + 1) + '@' + d; }).join(' ') + ' · final goal ' + (L.goalMet(pb, 13) ? 'met' : 'not met') + ' (bancária ' + pb.run.level + ', jogador ' + pb.level + ')');
+    check('path-bot: phases 9 to 14 open within 30 days, in order, not all at once', odays.every(function (d) { return d != null; }) && odays.every(function (d, i) { return i === 0 || d >= odays[i - 1]; }) && odays[13] - odays[8] >= 7, '9@' + odays[8] + ' 14@' + odays[13]);
+    check('path-bot: state valid for 30 days', pbad === null, pbad);
+
+    // Rewarded videos (owner, 2 Dec): bonus per spot, refused when there is nothing to gain, 6 a day, off = no bonus.
+    var av = L.newState(0, 95); av.pique = 100; av.kioskLevel = 3; av.kioskStock = 0; av.grana = 0;
+    var gP = L.adReward(av, 'pique', '2026-12-02'), gK = L.adReward(av, 'kiosk', '2026-12-02'), gO = L.adReward(av, 'offline', '2026-12-02', 5000);
+    check('rewarded video: +2h pique, +1h of kiosk sales, double the away grana (capped at 8h of sales)', gP === 120 && av.pique === 220 && gK === Math.round(L.kioskRate(av)) && gO === Math.min(5000, Math.round(L.kioskRate(av) * 8)) && av.grana === gO && L.valid(av) === null, 'pique +' + gP + ', kiosk +' + gK + ', away +' + gO);
+    av.pique = L.PIQUE_MAX; var full = L.adReward(av, 'pique', '2026-12-02') === 0 && L.adReward(av, 'offline', '2026-12-02', 0) === 0;
+    av.pique = 0; var n6 = 3; while (L.adReward(av, 'pique', '2026-12-02') > 0) { n6++; av.pique = 0; }
+    var nextDay = L.adLeft(av, '2026-12-03') === L.AD.daily && L.adReward(av, 'pique', '2026-12-03') > 0 && av.adCount === 1;
+    check('rewarded video: refused when nothing to gain, ' + L.AD.daily + ' a day, resets the next day', full && n6 === L.AD.daily && nextDay && L.valid(av) === null, n6 + ' videos on day 1');
+    var gr0 = S.grana, pq0 = S.pique, ac0 = S.adCount;
+    var offOk = rwOn === false && (watchAd('kiosk'), watchAd('pique'), S.grana === gr0 && S.pique === pq0 && S.adCount === ac0);
+    check('rewarded video switch off: our own screen, no bonus', offOk);
+    var oa3 = L.newState(0, 96); delete oa3.adDay; delete oa3.adCount; L.migrate(oa3);
+    check('old save gets the video counter', oa3.adCount === 0 && oa3.adDay === '' && L.valid(oa3) === null);
 
     // Protetor in every area (owner, 2 Dec): bought before the Centro, works against the Sol de Rachar.
     var pz = L.newState(0, 51); pz.grana = 1000;
@@ -1004,8 +1538,91 @@
     var old2 = L.newState(0, 56); delete old2.toalha; delete old2.oculos; delete old2.sun; old2.run.sun = 900; L.migrate(old2);
     check('old save gets toalha, óculos and keeps its protetor time', old2.toalha === 0 && old2.oculos === 0 && old2.sun === 900 && L.valid(old2) === null);
 
-    check('O Bafafá has a front page for every phase', !!JORNAL.copa && L.STAGES.every(function (g) { var j = JORNAL['ouv' + g.id]; return j && j.head.length && j.sub.length && j.side.length >= 2; }));
+    check('O Bafafá has a front page for every phase', !!JORNAL.copa && [4, 5, 6].every(function (k) { var j = JORNAL['copa' + k]; return j && j.head.length && j.side.length >= 2; }) && L.PHASES.every(function (ph) { return !!JORNAL[jornalKey(ph)]; }) && PHASE_STORY.length === L.PHASES.length && STAGE_INFO.length === L.STAGES.length && L.STAGES.every(function (g) { var j = JORNAL['ouv' + g.id]; return j && j.head.length && j.sub.length && j.side.length >= 2; }));
     // Kiosk orders (owner, 2 Dec): every dish has an effect, one at a time, 1h of rolê; the chopp jokes.
+    var gq = L.newState(0, 94); gq.level = 12; gq.grana = 1e6; var atkG = L.heroAtk(gq), defG = L.heroDef(gq);
+    var noBil = !L.buyGear(gq, 'bilhete'); gq.bossWins = 1;
+    var gOk = L.buyGear(gq, 'canga') && !L.buyGear(gq, 'canga') && L.buyGear(gq, 'pochete') && L.buyGear(gq, 'bilhete') && L.buyGear(gq, 'som') && gq.grana === 1e6 - 2500 - 4000 - 6000 - 9000;
+    check('tralhas: bought once, Bilhete only with the Centro open, Caixa de Som +10% attack', noBil && gOk && Math.abs(L.heroAtk(gq) / atkG - 1.1) < 1e-9 && L.heroDef(gq) <= defG && L.valid(gq) === null);
+    function tralhaRun(withGear) {
+      var b = L.newState(0, 95); b.level = 12; b.hp = 1e9; b.pique = 1e9; b.cord = 3; if (withGear) { b.gear.canga = 1; b.gear.pochete = 1; }
+      var n = 0, cg = 0;
+      for (var k = 0; k < 20000; k++) { var had = b.enemy; L.tick(b); if (!had && b.enemy) { n++; if (b.enemy.id === 'ladrao-canga') cg++; } b.hp = 1e6; b.events = []; }
+      return { grana: b.totalGrana / Math.max(1, b.kills), share: cg / Math.max(1, n) };
+    }
+    var trR0 = tralhaRun(false), trR1 = tralhaRun(true);
+    check('canga: more grana per fight, more Ladrões de Canga', trR1.grana > trR0.grana * 1.08 && trR1.share > trR0.share * 1.4, Math.round(trR0.grana) + ' -> ' + Math.round(trR1.grana) + ' grana/briga, ladrão ' + Math.round(100 * trR0.share) + '% -> ' + Math.round(100 * trR1.share) + '%');
+    function mateHeal(on) {
+      var m = L.newState(0, 96); m.level = 10; m.diff = 0; m.mates = 1; if (on) m.gear.pochete = 1;
+      for (var k = 0; k < 5000 && m.mates === 1; k++) { if (m.hp > L.maxHp(m) * 0.3) m.hp = L.maxHp(m) * 0.3; var hb = m.hp; L.tick(m); if (m.mates === 0) return { before: hb, after: m.hp, max: L.maxHp(m) }; }
+      return null;
+    }
+    var mtH0 = mateHeal(false), mtH1 = mateHeal(true);
+    check('pochete: the Mate Tigrão heals 75% instead of 60%', !!mtH0 && !!mtH1 && Math.abs((mtH1.after - mtH0.after) / mtH0.max - 0.15) < 0.02, mtH0 ? Math.round(mtH0.after) + ' -> ' + Math.round(mtH1.after) + ' de ' + mtH0.max : 'no mate used');
+    var isoQ = L.newState(0, 97); isoQ.grana = 1000; var isoC = L.dishCost(L.dish('milho'), isoQ); var isoOk = L.orderDish(isoQ, 'milho') && isoQ.snack === 'milho' && isoQ.grana === 1000 - isoC; isoQ.level = 40;
+    check('isopor: Milho and Caldo sold at kiosk level 1, dearer at higher levels', isoOk && L.dishCost(L.dish('milho'), isoQ) > isoC && L.orderDish(isoQ, 'caldo') && isoQ.snack === 'caldo' && L.valid(isoQ) === null, isoC + ' -> ' + L.dishCost(L.dish('milho'), isoQ));
+    function bilRun(on) {
+      var c = L.newState(0, 98); c.bossWins = 1; c.level = 30; c.run.level = 20; c.run.shoes = 2; L.setArea(c, 1); c.pique = 1e9; if (on) c.gear.bilhete = 1;
+      var rets = [], fails = 0;
+      for (var k = 0; k < 3 * 3600; k++) { var was = c.run.phase; L.tick(c); if (was === 'chase' && c.run.phase === 'return') rets.push(c.run.ret); c.events.forEach(function (e) { if (e.kind === 'bilheteFail') fails++; }); c.events = []; }
+      return { min: Math.min.apply(null, rets), max: Math.max.apply(null, rets), fails: fails, n: rets.length };
+    }
+    var bilR0 = bilRun(false), bilR1 = bilRun(true);
+    check('bilhete: back to the restaurant 2 s faster, sometimes "saldo insuficiente"', bilR1.min === bilR0.min - 2 && bilR1.fails > 0 && bilR1.fails < bilR1.n * 0.3 && bilR0.fails === 0, bilR0.min + 's -> ' + bilR1.min + 's, falhou ' + bilR1.fails + ' de ' + bilR1.n);
+    var gOld = L.newState(0, 99); delete gOld.gear; L.migrate(gOld);
+    check('tralhas: old saves get an empty gear bag', !!gOld.gear && !L.has(gOld, 'canga') && L.valid(gOld) === null);
+    var dq = L.newState(0, 90); dq.level = 10; dq.kioskLevel = 3; dq.bossWins = 1;
+    var d1 = L.dailyStart(dq, '2026-12-02'), gAfter1 = dq.grana, again = L.dailyStart(dq, '2026-12-02');
+    check('daily: the first visit of a day pays the streak and draws 3 different tasks, once', !!d1 && d1.streak === 1 && d1.grana === L.streakReward(dq, 1) && gAfter1 === d1.grana && again === null && dq.daily.tasks.length === 3 && Object.keys(dq.daily.tasks.reduce(function (o, t) { o[t.id] = 1; return o; }, {})).length === 3 && L.valid(dq) === null, dq.daily.tasks.map(function (t) { return t.id; }).join(', '));
+    var noClaim = L.claimMission(dq, 0) === 0 && L.claimChest(dq) === null;
+    dq.kills += 500; dq.bestiary['pombo-brigao'] = 500; dq.totalGrana += 1e6; dq.collects += 1; dq.dishCount += 1; dq.run.escapes += 500; dq.bossWins += 1;
+    var g0d = dq.grana, c0 = L.claimMission(dq, 0), c0b = L.claimMission(dq, 0), c1 = L.claimMission(dq, 1), chestEarly = L.claimChest(dq), c2 = L.claimMission(dq, 2);
+    var pqd = (dq.pique = 100), mt0 = dq.mates, chd = L.claimChest(dq), chd2 = L.claimChest(dq);
+    check('daily: tasks pay once when complete, the chest opens once after all three', noClaim && c0 === L.missionReward(dq) && c0b === 0 && c1 > 0 && chestEarly === null && c2 > 0 && !!chd && chd.grana === 2 * L.missionReward(dq) && dq.mates === mt0 + 2 && dq.pique === pqd + 60 && chd2 === null && dq.grana === g0d + c0 + c1 + c2 + chd.grana && !L.dailyClaimable(dq) && L.valid(dq) === null);
+    var d2 = L.dailyStart(dq, '2026-12-03'), back = L.dailyStart(dq, '2026-12-01'), d5 = L.dailyStart(dq, '2026-12-05');
+    check('daily: streak 1 -> 2 on the next day, a clock set back gives nothing, a missed day restarts at 1', d2.streak === 2 && d2.grana === L.streakReward(dq, 2) && back === null && d5.streak === 1 && dq.streak.best === 2);
+    var dw = L.newState(0, 91), wk = null; dw.pique = 10;
+    for (var dd = 1; dd <= 7; dd++) wk = L.dailyStart(dw, '2026-12-0' + dd);
+    check('daily: the 7th day in a row gives 3 Mate Tigrão and a full pique', wk.streak === 7 && wk.week && dw.mates === 5 + 3 && dw.pique === L.PIQUE_MAX);
+    var dn0 = L.newState(0, 92); L.dailyStart(dn0, '2026-12-02');
+    check('daily: a new player gets only tasks they can do', dn0.daily.tasks.length === 3 && dn0.daily.tasks.every(function (t) { return ['kills', 'pombo', 'grana', 'collect'].indexOf(t.id) >= 0; }), dn0.daily.tasks.map(function (t) { return t.id; }).join(', '));
+    var dOld = L.newState(0, 93); delete dOld.daily; delete dOld.streak; delete dOld.collects; delete dOld.dishCount; L.migrate(dOld);
+    check('daily: old saves get empty missions and streak', dOld.daily.tasks.length === 0 && dOld.streak.n === 0 && dOld.collects === 0 && L.valid(dOld) === null && !!L.dailyStart(dOld, '2026-12-02'));
+    var bq = L.newState(0, 94); bq.grana = 1e6;
+    var bLow = L.buyBicho(bq, '2026-12-02', 0, 1); bq.level = 5;
+    var bCost = L.bichoCost(bq), bWin = L.bichoDrawn('2026-12-02', 777), bPoor = (bq.grana = bCost - 1, L.buyBicho(bq, '2026-12-02', bWin, 777)); bq.grana = 1e6;
+    var bBad = L.buyBicho(bq, '2026-12-02', 8, 777), bOk = L.buyBicho(bq, '2026-12-02', bWin, 777), bTwice = L.buyBicho(bq, '2026-12-02', 1, 5), bSame = L.bichoResolve(bq, '2026-12-02'), bTot = bq.totalGrana;
+    check('bicho: needs level 3 and the grana, one ticket a day, no result on the same day', !bLow && !bPoor && !bBad && bOk && !bTwice && bSame === null && bq.grana === 1e6 - bCost && L.valid(bq) === null, 'ticket ' + bCost);
+    var bRes = L.bichoResolve(bq, '2026-12-03'), bRes2 = L.bichoResolve(bq, '2026-12-03');
+    check('bicho: the right animal pays 6x on the next day, once, outside totalGrana', !!bRes && bRes.prize === bCost * 6 && bRes2 === null && bq.grana === 1e6 + bCost * 5 && bq.totalGrana === bTot && bq.bicho === null && L.valid(bq) === null);
+    var bGo = L.buyBicho(bq, '2026-12-03', (L.bichoDrawn('2026-12-03', 9) + 1) % 8, 9), bG1 = bq.grana, bLose = L.bichoResolve(bq, '2026-12-06');
+    check('bicho: the wrong animal pays nothing; a new ticket is allowed the day after buying', bGo && bLose.prize === 0 && bq.grana === bG1 && L.bichoCan(bq, '2026-12-06') && !L.bichoCan(bq, '2026-12-03'));
+    var bCnt = [0, 0, 0, 0, 0, 0, 0, 0]; for (var bs = 0; bs < 8000; bs++) bCnt[L.bichoDrawn('2026-12-0' + (1 + bs % 9), bs * 7919 + 13)] += 1;
+    check('bicho: over 8,000 draws each animal comes out about 1 in 8', Math.min.apply(null, bCnt) > 880 && Math.max.apply(null, bCnt) < 1120, bCnt.join(' '));
+    var bOld = L.newState(0, 95); delete bOld.bicho; delete bOld.bichoLast; L.migrate(bOld);
+    check('bicho: old saves get no ticket', bOld.bicho === null && bOld.bichoLast === null && L.valid(bOld) === null);
+    var aq = L.newState(0, 96); aq.level = 10; var aPer = L.altinhaPer(aq), aG0 = aq.grana;
+    var a1 = L.altinhaClaim(aq, '2026-12-02', 12), a2 = L.altinhaClaim(aq, '2026-12-02', 500), aZero = L.altinhaClaim(aq, '2026-12-02', 0), a3 = L.altinhaClaim(aq, '2026-12-02', 3), a4 = L.altinhaClaim(aq, '2026-12-02', 20);
+    check('altinha: pays per touch up to 50, 3 paid rounds a day, a round with no touch does not count, the record is kept', a1.grana === 12 * aPer && a1.record && a2.grana === 50 * aPer && aZero.grana === 0 && a3.grana === 3 * aPer && !a3.record && a4.grana === 0 && L.altinhaLeft(aq, '2026-12-02') === 0 && aq.altinha.best === 500 && aq.grana === aG0 + 65 * aPer && L.valid(aq) === null, 'per touch ' + aPer);
+    var aOld = L.newState(0, 97); delete aOld.altinha; L.migrate(aOld);
+    check('altinha: 3 more the next day, none when the clock goes back, bad numbers pay nothing, old saves migrate', L.altinhaLeft(aq, '2026-12-03') === 3 && L.altinhaLeft(aq, '2026-12-01') === 0 && L.altinhaClaim(aq, '2026-12-03', NaN).grana === 0 && L.altinhaClaim(aq, '2026-12-03', -5).grana === 0 && aOld.altinha.n === 0 && L.valid(aOld) === null);
+    var cqS = L.newState(0, 98); L.dailyStart(cqS, '2026-12-02'); cqS.daily.tasks = [{ id: 'grana', need: 100, base: cqS.totalGrana, done: false }];
+    var cqNo = L.claimConq(cqS, 'estreia'); cqS.kills = 10; var cqG0 = cqS.grana, cqYes = L.claimConq(cqS, 'estreia'), cqTwice = L.claimConq(cqS, 'estreia');
+    check('conquistas: not before the condition, pays the fixed prize once, does not finish the grana mission', cqNo === 0 && cqYes === 200 && cqTwice === 0 && cqS.grana === cqG0 + 200 && L.conqDone(cqS, 'estreia') && L.missionHave(cqS, cqS.daily.tasks[0]) === 0 && L.conqClaimable(cqS) === 0 && L.valid(cqS) === null);
+    var cqB = L.newState(0, 99); cqB.level = 5; cqB.grana = 1e6; L.buyBicho(cqB, '2026-12-02', L.bichoDrawn('2026-12-02', 4), 4); L.bichoResolve(cqB, '2026-12-03');
+    var cqOld = L.newState(0, 100); delete cqOld.conq; delete cqOld.bichoWins; L.migrate(cqOld);
+    check('conquistas: a bicho win counts; all have a headline and a prize; unique ids; old saves migrate', cqB.bichoWins === 1 && L.conqReady(cqB, 'bicho') && L.CONQ.every(function (c) { return c.head && c.grana > 0 && c.need > 0 && isFinite(c.have(cqOld)); }) && Object.keys(L.CONQ.reduce(function (o, c) { o[c.id] = 1; return o; }, {})).length === L.CONQ.length && !!cqOld.conq && cqOld.bichoWins === 0 && L.valid(cqOld) === null, L.CONQ.length + ' conquistas');
+    var pq = L.newState(0, 101); pq.level = 6; var pPay = L.pedidoPay(pq, 'gelo'), pG0 = pq.grana;
+    var pBad = L.startPedido(pq, 'nada'), pGo = L.startPedido(pq, 'gelo'), pTwo = L.startPedido(pq, 'coco'), pEarly = L.collectPedido(pq);
+    for (var pt = 0; pt < 899; pt++) L.tick(pq); var pAlmost = L.pedidoReady(pq), pGk = pq.grana; L.tick(pq);
+    var pRdy = L.pedidoReady(pq), pGt = pq.grana, pCol = L.collectPedido(pq), pCol2 = L.collectPedido(pq);
+    check('pedidos: one at a time, not early, ready after exactly 900 ticks, pays the price fixed at the start, once', !pBad && pGo && !pTwo && pEarly === null && !pAlmost && pRdy && !!pCol && pCol.grana === pPay && pq.grana === pGt + pPay && pCol2 === null && pq.pedido === null && pq.pedidos === 1 && L.valid(pq) === null, 'gelo pays ' + pPay);
+    var pf = L.newState(0, 102), pfM = pf.mates; L.startPedido(pf, 'festa'); pf.pedido.left = 0; var pfC = L.collectPedido(pf);
+    var pOld = L.newState(0, 103); delete pOld.pedido; delete pOld.pedidos; L.migrate(pOld);
+    check('pedidos: the festa also gives 1 Mate Tigrão; old saves migrate', pfC.mates === 1 && pf.mates === pfM + 1 && pOld.pedido === null && pOld.pedidos === 0 && L.valid(pOld) === null);
+    var curTab = current; current = 'turma'; renderPanel();
+    check('Turma has an invite button; the bestiary says "1 derrotado" in the singular', !!$('panel').querySelector('[data-act="share"]') && !/1 derrotados/.test($('panel').innerText));
+    current = curTab; renderPanel();
     var adEl = document.querySelector('.ad-slot'), tabsEl = $('tabs');
     check('banner space sits below the tab bar, away from the game, our own banner while the ad is off', !!adEl && !!tabsEl && !!(tabsEl.compareDocumentPosition(adEl) & Node.DOCUMENT_POSITION_FOLLOWING) && !$('panel').contains(adEl) && (!!adEl.querySelector('.ad-house') || !!(SITE.ad && SITE.ad.on)));
     check('every kiosk dish has an effect and a joke', L.KIOSK_MENU.every(function (m) { return L.DISH_FX[m.id] && L.DISH_FX[m.id].txt; }));

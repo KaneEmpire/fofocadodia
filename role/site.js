@@ -1,6 +1,8 @@
 /* Site settings. Change here, not in the code. */
 window.ROLE_SITE = {
   name: 'Rolê',
+  // The address the "Convidar" button shares.
+  shareUrl: 'https://fofocadodia.com.br/role/',
   // Free public counter (same service as Fofoca do Dia). Empty string turns counting off.
   counter: { abacus: 'role-rio-beta' },
   // Owner's own Google Form link for feedback. Empty hides the button.

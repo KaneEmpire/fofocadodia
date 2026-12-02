@@ -33,6 +33,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:auto}
 .item small{color:var(--muted);font-size:12px}
 .btn{font:inherit;font-weight:800;font-size:14px;background:var(--sun);border:3px solid var(--line);border-radius:10px;padding:8px 12px;box-shadow:3px 3px 0 var(--line);cursor:pointer;white-space:nowrap;color:var(--ink)}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+a.btn{display:inline-block;text-decoration:none;text-align:center;box-sizing:border-box}
 .btn.off{background:#E5E2DA;color:#6F6D66}
 .btn.on{background:var(--sea);color:#fff}
 .diffs{display:flex;gap:8px;flex-wrap:wrap}
@@ -106,8 +107,42 @@ canvas{display:block;width:100%;height:auto;image-rendering:auto}
 .now{display:grid;gap:2px;background:var(--sun);border:2px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:2px 2px 0 var(--line)}
 .now small{font-size:12px;color:var(--ink)} .now b{font-size:16px}
 .goal .btn{justify-self:start}
+.daily{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;margin:10px 0}
+.daily-top{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.daily-top span{font-size:13px;font-weight:700}
+.daily-note{color:var(--muted);font-size:12px}
+.daily-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;font-size:13px}
+.daily-row>div{display:grid;gap:4px;min-width:0}
+.daily-row small{color:var(--muted);font-size:12px}
+.daily-row.done span{color:var(--muted)}
+.daily-row.chest{border-top:2px dashed var(--line);padding-top:8px}
+.daily-row .btn{font-size:13px;padding:6px 10px}
+.tabs button.has{position:relative}
+.tabs button.has::after{content:"";position:absolute;top:6px;right:10px;width:9px;height:9px;border-radius:50%;background:#E24B4A;border:2px solid var(--line)}
 .allph summary{cursor:pointer;font-weight:800;font-size:14px;padding:6px 0}
 .allph .path{margin-top:6px}
 .track-legend span{display:inline-flex;align-items:center;gap:4px}
 .sw{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);background:#E1F5EE;display:inline-block}
 .sw.centro{background:#E5DFFF} .sw.done{background:#97C459}
+/* Phases 9-14: the track wraps into rows of 7 so 14 dots fit at 375 px; new O Bafafá photo effects */
+.track.many{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;row-gap:12px;padding:8px 2px}
+.track.many::before{display:none}
+.track.many .dot{width:36px;height:36px}
+.track.many .dot:not(:nth-child(7n))::after{content:"";position:absolute;z-index:-1;left:100%;top:50%;width:200%;height:3px;background:var(--line);transform:translateY(-50%)}
+.track.many .dot:last-child::after{display:none}
+.jn-fogos{position:absolute;inset:0;background:radial-gradient(circle at 20% 25%,#FAC775 0 3px,transparent 4px),radial-gradient(circle at 70% 18%,#E24B4A 0 3px,transparent 4px),radial-gradient(circle at 45% 35%,#97C459 0 3px,transparent 4px);background-size:60px 60px,80px 70px,70px 50px;opacity:.9}
+.jn-confete{position:absolute;inset:0;background:radial-gradient(circle,#E24B4A 0 3px,transparent 4px) 0 0/22px 26px,radial-gradient(circle,#FAC775 0 3px,transparent 4px) 9px 11px/30px 24px,radial-gradient(circle,#85B7EB 0 3px,transparent 4px) 4px 17px/26px 32px}
+.jn-flash{position:absolute;inset:0;background:radial-gradient(circle at 75% 30%,rgba(255,255,255,.95) 0 12px,rgba(255,255,255,.35) 30px,transparent 60px)}
+.jn-badge{position:absolute;left:8px;top:8px;background:#E24B4A;color:#fff;font:900 13px/1 system-ui,sans-serif;padding:5px 8px;border:2px solid #111;transform:rotate(-3deg)}
+.bicho-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bicho-grid .btn{display:grid;justify-items:center;gap:2px;font-size:12px;padding:8px 2px;min-width:0}
+.bicho-grid .btn span{font-size:22px;line-height:1}
+.alt-over{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}
+.alt-card{background:#FFF8EC;border:3px solid var(--line);border-radius:14px;box-shadow:0 5px 0 var(--line);padding:10px;width:100%;max-width:344px;display:grid;gap:8px}
+.alt-top{display:flex;justify-content:space-between;align-items:center}
+.alt-top .btn{padding:4px 10px}
+.alt-card canvas{width:100%;height:auto;border:2px solid var(--line);border-radius:10px;touch-action:none;display:block;cursor:pointer}
+.alt-msg{min-height:64px;text-align:center;font-size:14px}
+.alt-msg p{margin:4px 0}
+.item.conq.done b{color:#1D6B3A}
+.item.conq small i{color:var(--ink,#2C2C2A)}
