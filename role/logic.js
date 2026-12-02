@@ -41,8 +41,13 @@
     canga: { name: 'Canga Estampada', cost: 2500, grana: 0.15, cangaX: 2, txt: '+15% de grana em cada briga na praia. Mas o Ladrão de Canga aparece 2 vezes mais' },
     pochete: { name: 'Pochete de Turista', cost: 4000, mate: 0.75, txt: 'O Mate Tigrão recupera 75% da vida (antes 60%). Custo: zero estilo' },
     bilhete: { name: 'Bilhete Quase Único', cost: 6000, ret: 2, fail: 0.1, centro: true, txt: 'No Centro, volta ao restaurante 2s mais rápido. 1 em cada 10 vezes dá "saldo insuficiente" e ela volta a pé' },
-    som: { name: 'Caixa de Som', cost: 9000, atk: 0.1, def: -0.05, txt: '+10% de ataque. Todo mundo reclama do pagode: -5% de defesa' }
+    som: { name: 'Caixa de Som', cost: 9000, atk: 0.1, def: -0.05, txt: '+10% de ataque. Todo mundo reclama do pagode: -5% de defesa' },
+    cadeira: { name: 'Cadeira de Praia', cost: 7000, regen: 1.5, txt: 'Descansando, o pique volta 50% mais rápido. Difícil é levantar depois' },
+    ajudante: { name: 'Dona Marlene (ajudante)', cost: 15000, speed: 2 / 3, pay: 1.25, txt: 'A vizinha da barraca ao lado ajuda no quiosque: os Pedidos do Seu Tião levam 1/3 menos tempo e pagam 25% a mais. Cobra em fofoca' },
+    guarda: { name: 'Guarda-chuva', cost: 8000, rain: 0.3, dry: 1.1, centro: true, txt: 'No Toró de Verão os tropeços doem bem menos. Em dia de sol ele espeta todo mundo: tropeços 10% piores' }
   };
+  // The stage's tripping penalty; the Guarda-chuva softens the rain and pokes people on dry days.
+  function tripMult(s, st) { var m = st.trip || 1; if (!has(s, 'guarda')) return m; return st.trip ? 1 + (st.trip - 1) * GEAR.guarda.rain : m * GEAR.guarda.dry; }
   function has(s, id) { return !!(s.gear && s.gear[id]); }
   function buyGear(s, id) { var g = GEAR[id]; if (!g || has(s, id) || s.grana < g.cost || (g.centro && !ouvidorOpen(s))) return false; s.grana -= g.cost; if (!s.gear) s.gear = {}; s.gear[id] = 1; return true; }
   // Isopor: two snacks sold from kiosk level 1, in the same 1h slot as the dishes; the price grows with the level.
@@ -221,7 +226,7 @@
     } else if (rand(s) < (st.novela ? (novelaOn(s) ? st.novela.calm : st.novela.rush) : st.obstacle)) {
       var ob = st.obstacles[Math.floor(rand(s) * st.obstacles.length)];
       if (rand(s) < dodgeChance(s)) s.lastRun = { kind: 'dodge', what: ob };
-      else { r.gap += RUN.trip * (st.trip || 1) * (1 + rand(s)); s.lastRun = { kind: 'trip', what: ob }; }
+      else { r.gap += RUN.trip * tripMult(s, st) * (1 + rand(s)); s.lastRun = { kind: 'trip', what: ob }; }
       var gc = snackFx(s).garcom;
       if (gc && r.gap > 0 && rand(s) < gc) { r.gap -= RUN.trip; event(s, 'garcom'); } // a friendly waiter trips the thief
     }
@@ -529,7 +534,7 @@
 
     if (!s.hunting || s.pique <= 0) {
       if (s.hunting && s.pique <= 0) { s.hunting = false; event(s, 'tired'); }
-      s.piqueAcc += 1;
+      s.piqueAcc += has(s, 'cadeira') ? GEAR.cadeira.regen : 1;
       if (s.piqueAcc >= PIQUE_REGEN_SEC) { s.piqueAcc = 0; s.pique = Math.min(PIQUE_MAX, s.pique + 1); }
       s.hp = Math.min(maxHp(s), s.hp + maxHp(s) * 0.02);
       s.enemy = null;
@@ -784,7 +789,8 @@
   }
 
   /* Conquistas com manchete do Bafafá (docs/SPEC.md). Fixed prizes, each paid once. */
-  function gearCount(s) { var n = 0; for (var k in GEAR) if (has(s, k)) n += 1; return n; }
+  var TRALHAS = ['canga', 'pochete', 'bilhete', 'som', 'cadeira', 'guarda'];
+  function gearCount(s) { var n = 0; TRALHAS.forEach(function (k) { if (has(s, k)) n += 1; }); return n; }
   var CONQ = [
     { id: 'estreia', name: 'Primeiro dia de orla', txt: 'Derrote 10 inimigos', grana: 200, have: function (s) { return s.kills; }, need: 10, head: 'Novato sobrevive ao primeiro dia de orla e já se acha local' },
     { id: 'cem', name: 'Cem na conta', txt: 'Derrote 100 inimigos', grana: 1500, have: function (s) { return s.kills; }, need: 100, head: 'Jogador de altinha derruba 100 e a praia aplaude de pé' },
@@ -801,7 +807,7 @@
     { id: 'semana', name: 'Batendo ponto', txt: '7 dias seguidos de rolê', grana: 5000, have: function (s) { return (s.streak && s.streak.best) || 0; }, need: 7, head: 'Uma semana sem faltar ao rolê: o patrão já desconfia' },
     { id: 'altinha20', name: 'Não deixa cair', txt: '20 toques na Roda de Altinha', grana: 3000, have: function (s) { return (s.altinha && s.altinha.best) || 0; }, need: 20, head: 'Vinte toques sem cair: a praia inteira para pra ver' },
     { id: 'bicho', name: 'Deu na cabeça', txt: 'Acerte o Bicho da Sorte', grana: 2000, have: function (s) { return s.bichoWins || 0; }, need: 1, head: 'Sortudo acerta o bicho e paga rodada de mate pra todo mundo' },
-    { id: 'tralhas', name: 'Turista profissional', txt: 'Tenha as 4 tralhas da Loja', grana: 5000, have: function (s) { return gearCount(s); }, need: 4, head: 'De canga, pochete e caixa de som: carioca é confundido com turista' },
+    { id: 'tralhas', name: 'Turista profissional', txt: 'Tenha as 6 tralhas da Loja', grana: 5000, have: function (s) { return gearCount(s); }, need: 6, head: 'De canga, pochete, cadeira e caixa de som: carioca é confundido com turista' },
     { id: 'milhao', name: 'Primeiro milhão', txt: 'Ganhe 1.000.000 de grana no total', grana: 25000, have: function (s) { return s.totalGrana; }, need: 1000000, head: 'Milionário de grana garante: "continuo humilde"' }
   ];
   function conq(id) { for (var i = 0; i < CONQ.length; i++) if (CONQ[i].id === id) return CONQ[i]; return null; }
@@ -822,8 +828,9 @@
     { id: 'festa', name: 'Encomenda de festa', txt: 'Aniversário na cobertura: 200 pastéis para entregar.', secs: 14400, k: 5, m: 400, mates: 1 }
   ];
   function pedido(id) { for (var i = 0; i < PEDIDOS.length; i++) if (PEDIDOS[i].id === id) return PEDIDOS[i]; return null; }
-  function pedidoPay(s, id) { var p = pedido(id); return p ? Math.round(kioskRate(s) * p.k + s.level * p.m) : 0; }
-  function startPedido(s, id) { var p = pedido(id); if (!p || s.pedido) return false; s.pedido = { id: id, left: p.secs, grana: pedidoPay(s, id) }; return true; }
+  function pedidoPay(s, id) { var p = pedido(id); return p ? Math.round((kioskRate(s) * p.k + s.level * p.m) * (has(s, 'ajudante') ? GEAR.ajudante.pay : 1)) : 0; }
+  function pedidoSecs(s, id) { var p = pedido(id); return p ? Math.round(p.secs * (has(s, 'ajudante') ? GEAR.ajudante.speed : 1)) : 0; }
+  function startPedido(s, id) { var p = pedido(id); if (!p || s.pedido) return false; s.pedido = { id: id, left: pedidoSecs(s, id), grana: pedidoPay(s, id) }; return true; }
   function pedidoReady(s) { return !!s.pedido && s.pedido.left <= 0; }
   function collectPedido(s) {
     if (!pedidoReady(s)) return null;
@@ -868,8 +875,8 @@
     xpToNext: xpToNext, maxHp: maxHp, heroAtk: heroAtk, heroDef: heroDef,
     kioskRate: kioskRate, kioskUpgradeCost: kioskUpgradeCost, unlockedDiffs: unlockedDiffs, PHASES: PHASES, phaseName: phaseName, goalHave: goalHave, goalMet: goalMet, phaseUnlocked: phaseUnlocked, openPhases: openPhases, currentPhase: currentPhase, setPhase: setPhase,
     AD: AD, adLeft: adLeft, adCan: adCan, adReward: adReward,
-    GEAR: GEAR, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
-    PEDIDOS: PEDIDOS, pedidoPay: pedidoPay, startPedido: startPedido, pedidoReady: pedidoReady, collectPedido: collectPedido,
+    GEAR: GEAR, tripMult: tripMult, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
+    PEDIDOS: PEDIDOS, pedidoSecs: pedidoSecs, pedidoPay: pedidoPay, startPedido: startPedido, pedidoReady: pedidoReady, collectPedido: collectPedido,
     CONQ: CONQ, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,
     ALTINHA: ALTINHA, altinhaPer: altinhaPer, altinhaLeft: altinhaLeft, altinhaClaim: altinhaClaim,
     BICHOS: BICHOS, BICHO: BICHO, bichoCost: bichoCost, bichoCan: bichoCan, bichoDrawn: bichoDrawn, buyBicho: buyBicho, bichoResolve: bichoResolve,

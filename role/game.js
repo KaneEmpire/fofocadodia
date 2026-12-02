@@ -802,9 +802,10 @@
       return h + item('🛵 ' + def.name, rdy ? 'Entregue! O Seu Tião está com o seu pagamento.' : 'Volta em <span id="pedLeft">' + durFine(p.left) + '</span> · paga ' + fmt(p.grana) + ' grana' + (def.mates ? ' + ' + def.mates + ' Mate Tigrão' : ''), rdy ? btn('+' + fmt(p.grana), 'pedido-collect', 'on') : '');
     }
     h += '<p class="hint">Um pedido de cada vez. O tempo corre mesmo com o jogo fechado.</p>';
-    L.PEDIDOS.forEach(function (o) { h += item('🛵 ' + o.name + ' · ' + (o.secs % 3600 ? o.secs / 60 + ' min' : o.secs / 3600 + ' h'), o.txt + ' Paga ' + fmt(L.pedidoPay(S, o.id)) + ' grana' + (o.mates ? ' + ' + o.mates + ' Mate Tigrão' : ''), btn('Aceitar', 'pedido-' + o.id)); });
+    L.PEDIDOS.forEach(function (o) { h += item('🛵 ' + o.name + ' · ' + pedidoLabel(L.pedidoSecs(S, o.id)), o.txt + ' Paga ' + fmt(L.pedidoPay(S, o.id)) + ' grana' + (o.mates ? ' + ' + o.mates + ' Mate Tigrão' : ''), btn('Aceitar', 'pedido-' + o.id)); });
     return h;
   }
+  function pedidoLabel(secs) { var hh = Math.floor(secs / 3600), mm = Math.round(secs % 3600 / 60); return hh ? hh + ' h' + (mm ? ' ' + mm + ' min' : '') : mm + ' min'; }
   var pedSig = '';
   function pedidoTick() {
     var rdy = L.pedidoReady(S), qb = document.querySelector('#tabs [data-t="quiosque"]');
@@ -1630,9 +1631,22 @@
     for (var pt = 0; pt < 899; pt++) L.tick(pq); var pAlmost = L.pedidoReady(pq), pGk = pq.grana; L.tick(pq);
     var pRdy = L.pedidoReady(pq), pGt = pq.grana, pCol = L.collectPedido(pq), pCol2 = L.collectPedido(pq);
     check('pedidos: one at a time, not early, ready after exactly 900 ticks, pays the price fixed at the start, once', !pBad && pGo && !pTwo && pEarly === null && !pAlmost && pRdy && !!pCol && pCol.grana === pPay && pq.grana === pGt + pPay && pCol2 === null && pq.pedido === null && pq.pedidos === 1 && L.valid(pq) === null, 'gelo pays ' + pPay);
+    var ajq = L.newState(0, 107); ajq.level = 6; ajq.grana = 1e6; var ajBase = L.pedidoPay(ajq, 'gelo'), ajBaseS = L.pedidoSecs(ajq, 'gelo');
+    L.buyGear(ajq, 'ajudante'); var ajPay = L.pedidoPay(ajq, 'gelo'), ajS = L.pedidoSecs(ajq, 'gelo');
+    L.startPedido(ajq, 'gelo'); for (var ajt = 0; ajt < 599; ajt++) L.tick(ajq); var ajEarly = L.pedidoReady(ajq); L.tick(ajq);
+    check('ajudante: Dona Marlene makes a gelo take 600 s (not 900) and pay 25% more; counts no tralha', ajBaseS === 900 && ajS === 600 && ajPay === Math.round(ajBase * 1.25) && !ajEarly && L.pedidoReady(ajq) && L.pedidoSecs(ajq, 'festa') === 9600 && L.CONQ.filter(function (c) { return c.id === 'tralhas'; })[0].have(ajq) === 0 && L.valid(ajq) === null, ajBase + ' -> ' + ajPay);
     var pf = L.newState(0, 102), pfM = pf.mates; L.startPedido(pf, 'festa'); pf.pedido.left = 0; var pfC = L.collectPedido(pf);
     var pOld = L.newState(0, 103); delete pOld.pedido; delete pOld.pedidos; L.migrate(pOld);
     check('pedidos: the festa also gives 1 Mate Tigrão; old saves migrate', pfC.mates === 1 && pf.mates === pfM + 1 && pOld.pedido === null && pOld.pedidos === 0 && L.valid(pOld) === null);
+    var cdq = L.newState(0, 104); cdq.grana = 1e6; cdq.pique = 0; cdq.hunting = false;
+    var cdOk = L.buyGear(cdq, 'cadeira') && !L.buyGear(cdq, 'cadeira') && cdq.grana === 1e6 - 7000;
+    var cd0 = L.newState(0, 104); cd0.pique = 0; cd0.hunting = false;
+    for (var cdt = 0; cdt < 240; cdt++) { L.tick(cdq); L.tick(cd0); }
+    check('cadeira de praia: pique back 1.5x faster while resting (240 s: 3 min vs 2 min)', cdOk && cd0.pique === 2 && cdq.pique === 3 && L.valid(cdq) === null, cd0.pique + ' vs ' + cdq.pique);
+    var gcq = L.newState(0, 105); gcq.grana = 1e6; gcq.level = 5; var gcEarly = L.buyGear(gcq, 'guarda');
+    gcq.bossWins = 1; var gcOk = L.buyGear(gcq, 'guarda') && !L.buyGear(gcq, 'guarda') && L.ouvidorOpen(gcq);
+    var stRain = L.STAGES[2], stDry = L.STAGES[0], gc0 = L.newState(0, 106);
+    check('guarda-chuva: refused until the Centro opens, rain tripping x1.6 -> x1.18, dry days x1.1, nothing without it', !gcEarly && gcOk && Math.abs(L.tripMult(gcq, stRain) - 1.18) < 1e-9 && Math.abs(L.tripMult(gcq, stDry) - 1.1) < 1e-9 && L.tripMult(gc0, stRain) === 1.6 && L.tripMult(gc0, stDry) === 1 && L.valid(gcq) === null);
     var curTab = current; current = 'turma'; renderPanel();
     check('Turma has an invite button; the bestiary says "1 derrotado" in the singular', !!$('panel').querySelector('[data-act="share"]') && !/1 derrotados/.test($('panel').innerText));
     current = curTab; renderPanel();
