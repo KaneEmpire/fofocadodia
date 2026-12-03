@@ -105,9 +105,16 @@
       return d && d.state && d.state.v === 1 ? L.migrate(d.state) : null;
     } catch (e) { return null; }
   }
+  var cloudFrozen = false; // set while a cloud save is being applied, so the page does not overwrite it on the way out
   function save() {
+    if (cloudFrozen) return;
     try { localStorage.setItem(KEY, JSON.stringify({ state: S, meta: meta })); } catch (e) {}
   }
+  // Used by cloud.js (login and cloud save): the current save as text, and replacing it (then reload).
+  window.RoleBridge = {
+    snapshot: function () { save(); try { return localStorage.getItem(KEY); } catch (e) { return null; } },
+    apply: function (raw) { cloudFrozen = true; try { localStorage.setItem(KEY, raw); } catch (e) {} location.reload(); }
+  };
   function notePlay() {
     var today = brDate(Date.now());
     if (meta.lastPlay === today) return;
@@ -1955,6 +1962,17 @@
     check('Boteco: a bandeja começa cheia e cada tropeço derruba um chopp', bFull && bSpill === 6 && bt.run.tray === 0, 'spilled ' + bSpill);
     var bz = nrun(11, 174); bz.run.meter = 25; bz.run.stun = 1; L.tick(bz); var by = nrun(11, 175); by.run.stun = 1; L.tick(by);
     check('Boteco: o chefe é o Rei do Fiado, o ladrão comum é o Caloteiro, fase 13 da trilha', bz.run.chaser === 'rei-do-fiado' && by.run.chaser === 'caloteiro' && L.phaseName(12) === 'Leblon · Boteco do Jabuti' && L.PHASES[11].sub === 4 && L.PHASES[13].sub === 4);
+    // Login and cloud save (owner, 2 Dec): the pure parts of cloud.js, no network
+    var RC = window.RoleCloud;
+    var hOk = RC && RC.parseHash('#access_token=abc&refresh_token=def&expires_in=3600&type=magiclink'), hNo = RC && RC.parseHash('#foo=1');
+    var cFresh = JSON.stringify({ state: L.newState(0, 301), meta: {} });
+    var cBigS = nrun(10, 302); cBigS.totalGrana = 5e6; cBigS.pique = L.PIQUE_MAX; var cBig = JSON.stringify({ state: cBigS, meta: {} });
+    var cMidS = nrun(7, 303); cMidS.totalGrana = 2e6; cMidS.pique = L.PIQUE_MAX; var cMid = JSON.stringify({ state: cMidS, meta: {} });
+    var cBadS = nrun(7, 304); cBadS.pique = 1e12; var cBad = JSON.stringify({ state: cBadS, meta: {} });
+    check('login: lê o token na volta do link do e-mail e ignora hash sem token', !!hOk && hOk.access_token === 'abc' && hOk.refresh_token === 'def' && hOk.expires_at > Date.now() / 1000 + 3000 && hNo === null);
+    check('login: resumo do save e decisão de sincronização (nuvem vazia envia, aparelho novo baixa, iguais ficam, diferentes perguntam)', !!RC && RC.summary(cBig).grana > RC.summary(cMid).grana && RC.summary(cBig).phases > 5 && RC.isFresh(RC.summary(cFresh)) && !RC.isFresh(RC.summary(cBig)) && RC.decide(cBig, null) === 'upload' && RC.decide(cFresh, { data: JSON.parse(cBig) }) === 'download' && RC.decide(cBig, { data: JSON.parse(cBig) }) === 'same' && RC.decide(cMid, { data: JSON.parse(cBig) }) === 'ask');
+    check('login: save da nuvem só entra se passar na conferência do jogo (lixo, versão errada e números absurdos são recusados)', !!RC && RC.incomingOk(cBig) && !RC.incomingOk('lixo') && !RC.incomingOk(JSON.stringify({ state: { v: 2 } })) && !RC.incomingOk(cBad) && RC.summary('lixo') === null);
+    check('login: sem URL e chave no site.js o login fica desligado e o jogo segue igual', !!RC && RC.enabled === !!(window.ROLE_SITE.cloud && window.ROLE_SITE.cloud.url && window.ROLE_SITE.cloud.anonKey) && !!window.RoleBridge && typeof window.RoleBridge.snapshot === 'function');
     // Central: a late bag pays half
     function trainPay(t) { var c = nrun(8, 145); c.run.chaser = 'trombadao'; c.run.phase = 'return'; c.run.ret = 1; c.run.t = t; c.rng = 777; var g0 = c.grana; L.tick(c); return { pay: c.grana - g0, on: c.run.onTime - 25 }; }
     var tOk = trainPay(5), tLate = trainPay(L.STAGES[8].train.limit + 5);
