@@ -737,6 +737,7 @@
       else if (ev.kind === 'novela') { pop('VOLTOU A NOVELA!', '#85B7EB', 34, 360, 210); if (Math.random() < 0.4) tv('novela'); }
       else if (ev.kind === 'intervalo') { pop('INTERVALO!', '#F09595', 46, 360, 210); if (Math.random() < 0.5) tv('intervalo'); }
       else if (ev.kind === 'confete') { anim.confete = 1; pop('CONFETE!', '#D4537E', 36, 520, 210); if (Math.random() < 0.2) tv('confete'); }
+      else if (ev.kind === 'povo') { pop('PEGA LADRÃO!', '#97C459', 30, 480, 210); if (Math.random() < 0.2) tv('povo'); }
       else if (ev.kind === 'apito') { pop('PRIIII! POR ALI!', '#FAC775', 32, 470, 200); if (Math.random() < 0.3) tv('apito'); }
       else if (ev.kind === 'escada') { pop('ESCADARIA!', '#F4C0D1', 40, 360, 200); tv('escada'); }
       else if (ev.kind === 'trem') { var late = ev.extra === 'late'; pop(late ? 'PERDEU O TREM!' : 'NO HORÁRIO!', late ? '#F09595' : '#97C459', 38, 360, 200); tv(late ? 'tremLate' : 'tremOk'); }
@@ -809,7 +810,7 @@
     if (kz) { $('hpLbl').textContent = 'Plateia'; $('hpTxt').textContent = Math.round(r.mood) + '%'; $('hpBar').style.width = Math.round(r.mood) + '%'; $('piqueTxt').textContent = hm(S.pique); $('piqueBar').style.width = (100 * S.pique / L.PIQUE_MAX) + '%'; $('bossTxt').textContent = 'Acertos seguidos: ' + (r.combo || 0) + (r.combo >= kz.comboFrom ? ' · cachê +10%' : ''); $('bossBar').style.width = Math.min(100, 100 * (r.combo || 0) / kz.comboFrom) + '%'; $('mateTxt').textContent = 'Músicas cantadas: ' + fmt(r.escapes); $('loot').textContent = 'Loot: ' + (S.lastLoot || 'nada ainda.'); $('btnRole').textContent = S.hunting ? 'Pausar o karaokê' : (S.pique > 0 ? 'Voltar ao karaokê' : 'Sem pique'); return; }
     $('hpLbl').textContent = r.phase === 'return' ? 'Bolsa' : 'Ladrão a';
     $('hpTxt').textContent = r.phase === 'return' ? 'recuperada!' : Math.round(r.gap) + ' m';
-    $('hpBar').style.width = (r.phase === 'return' ? 100 : Math.max(0, 100 - 100 * r.gap / (L.stage(S).loseGap || L.RUN.loseGap))) + '%';
+    $('hpBar').style.width = (r.phase === 'return' ? 100 : Math.max(0, 100 - 100 * r.gap / L.loseAt(S))) + '%';
     $('piqueTxt').textContent = hm(S.pique);
     $('piqueBar').style.width = (100 * S.pique / L.PIQUE_MAX) + '%';
     var bn = L.CHASERS[L.stage(S).boss || 'rei-ouvidor'].name; $('bossTxt').textContent = c.boss ? bn.toUpperCase() + ' LEVOU A BOLSA!' : bn + ' chegando: ' + Math.round(100 * r.meter / L.RUN.bossEvery) + '%';
@@ -1400,7 +1401,7 @@
       h += item('Protetor Solar Fator Mil', S.sun > 0 ? 'Passado! Ativo por mais ' + hm(S.sun / 60) + ' de rolê' : '1h de rolê em qualquer fase. ' + protetorTxt() + ' · ' + fmt(L.PROTETOR.cost) + ' grana', btn(S.sun > 0 ? 'Ativo' : 'Comprar', 'protetor', S.sun > 0 ? 'on' : (S.grana >= L.PROTETOR.cost ? '' : 'off')), 'item-protetor');
       if (L.ouvidorOpen(S)) { var ns = L.SHOES[S.run.shoes + 1]; h += ns ? item(ns.name, 'Para correr atrás do ladrão: +' + Math.round(100 * (ns.spd - L.SHOES[S.run.shoes].spd)) + '% velocidade, +' + Math.round(100 * (ns.dodge - L.SHOES[S.run.shoes].dodge)) + '% desvio · ' + fmt(ns.cost) + ' grana', btn('Comprar', 'shoes', S.grana >= ns.cost ? '' : 'off'), icTenis(S.run.shoes + 1)) : item('Tênis máximo', 'Ninguém alcança a Rosângela.', '', icTenis(S.run.shoes)); }
       Object.keys(L.GEAR).forEach(function (id) {
-        var g = L.GEAR[id]; if (g.centro && !L.ouvidorOpen(S)) return;
+        var g = L.GEAR[id]; if (g.corrida || (g.centro && !L.ouvidorOpen(S))) return;
         if (!L.has(S, id)) h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id);
       });
       if (S.level >= 15 || S.boia) h += S.boia ? item('Boia do Salva-vidas', 'Já está com você: Vala e Ressaca batem pela metade.', '', 'item-boia') : item('Boia do Salva-vidas', 'Metade do dano da Vala e da Ressaca (Bandeira Vermelha) · ' + fmt(L.BOIA.cost) + ' grana', btn('Comprar', 'boia', S.grana >= L.BOIA.cost ? '' : 'off'), 'item-boia');
@@ -1411,6 +1412,7 @@
         h += '<h3>Proteção da Rosângela · Centro</h3>';
         h += item('Medalha de Nossa Senhora Aparecida', R.medal ? 'Já está no pescoço: na multidão, escolhe a direita ' + Math.round(100 * C.medalha.forkRight) + '% das vezes' : 'Na multidão do almoço, escolhe o lado certo ' + Math.round(100 * C.medalha.forkRight) + '% das vezes (sem ela, ' + Math.round(100 * L.RUN.forkRight) + '%) · ' + fmt(C.medalha.cost) + ' grana', R.medal ? btn('No pescoço', 'medalha', 'on') : btn('Comprar', 'medalha', S.grana >= C.medalha.cost ? '' : 'off'), 'item-medalha');
         h += item('Spray de Pimenta', R.spray ? 'Já está na bolsa: uma vez por perseguição, a ' + C.spray.near + ' m do ladrão, ' + Math.round(100 * C.spray.chance) + '% de ele espirrar e largar a bolsa' : 'Uma vez por perseguição, quando chega a ' + C.spray.near + ' m do ladrão: ' + Math.round(100 * C.spray.chance) + '% de ele espirrar e largar a bolsa · ' + fmt(C.spray.cost) + ' grana', R.spray ? btn('Na bolsa', 'spray', 'on') : btn('Comprar', 'spray', S.grana >= C.spray.cost ? '' : 'off'), 'item-spray');
+        Object.keys(L.GEAR).forEach(function (id) { var g = L.GEAR[id]; if (g.corrida && !L.has(S, id)) h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id); });
         h += '<h3>Especial de Dezembro · Centro</h3><p>Dia de 13º no Ouvidor: tudo para a Rosângela alcançar o ladrão.</p>';
         h += item('Panetone do Seu Tião', '+2h de pique (até 8h) · ' + fmt(D.panetone.cost) + ' grana', btn('Comprar', 'panetone', S.grana >= D.panetone.cost && S.pique < L.PIQUE_MAX ? '' : 'off'), 'item-panetone');
         h += item('Ventilador de Mão', R.fan ? 'Já está na bolsa: recupera o fôlego em ' + D.leque.stunSec + 's' : 'Recupera o fôlego em ' + D.leque.stunSec + 's em vez de 8s · ' + fmt(D.leque.cost) + ' grana', R.fan ? btn('Na bolsa', 'leque', 'on') : btn('Comprar', 'leque', S.grana >= D.leque.cost ? '' : 'off'), 'item-ventilador');
@@ -2105,6 +2107,19 @@
     }
     var bilR0 = bilRun(false), bilR1 = bilRun(true);
     check('bilhete: back to the restaurant 2 s faster, sometimes "saldo insuficiente"', bilR1.min === bilR0.min - 2 && bilR1.fails > 0 && bilR1.fails < bilR1.n * 0.3 && bilR0.fails === 0, bilR0.min + 's -> ' + bilR1.min + 's, falhou ' + bilR1.fails + ' de ' + bilR1.n);
+    function corrida(id) {
+      var c = L.newState(0, 98); c.bossWins = 1; c.level = 30; L.setArea(c, 1); c.pique = 1e9; if (id) c.gear[id] = 1;
+      var povo = 0;
+      for (var k = 0; k < 3600; k++) { L.tick(c); c.events.forEach(function (e) { if (e.kind === 'povo') povo++; }); c.events = []; }
+      return { rate: c.run.escapes / Math.max(1, c.run.escapes + c.run.caught), povo: povo };
+    }
+    var cr0 = corrida(null), pct = function (x) { return Math.round(100 * x.rate) + '%'; };
+    ['xuxinha', 'joelheira', 'grau', 'relogio', 'megafone'].forEach(function (id) {
+      var cr = corrida(id);
+      check('item de corrida ' + id + ': recupera mais bolsas', cr.rate > cr0.rate, pct(cr0) + ' -> ' + pct(cr));
+    });
+    var itq = L.newState(0, 106); itq.grana = 1e6; var itEarly = L.buyGear(itq, 'grau'); itq.bossWins = 1; var itLose = L.loseAt(itq), itOk = L.buyGear(itq, 'grau') && !L.buyGear(itq, 'grau');
+    check('itens de corrida: só com o Centro aberto; óculos de grau dá +8 m; megafone chama o povo só quando comprado', !itEarly && itOk && L.loseAt(itq) === itLose + 8 && L.valid(itq) === null && cr0.povo === 0 && corrida('megafone').povo > 20);
     var gOld = L.newState(0, 99); delete gOld.gear; L.migrate(gOld);
     check('tralhas: old saves get an empty gear bag', !!gOld.gear && !L.has(gOld, 'canga') && L.valid(gOld) === null);
     var dq = L.newState(0, 90); dq.level = 10; dq.kioskLevel = 3; dq.bossWins = 1;
