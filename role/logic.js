@@ -575,7 +575,7 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; if (s.ritmo !== 2) keepPhases(s); if (s.run.pg == null) s.run.pg = pastBefore(s, 'pg') ? 1 : 0; return s; }
+  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; if (s.ritmo !== 2) keepPhases(s); if (s.run.pg == null) s.run.pg = pastBefore(s, 'pg') ? 1 : 0; return s; }
   // Was everything before the phase with this grant already done? Then an old save keeps what it had opened.
   function pastBefore(s, grant) { for (var i = 0; i < PHASES.length && PHASES[i].grant !== grant; i++) if (!goalMet(s, i)) return false; return true; }
 
@@ -1125,7 +1125,7 @@
     { id: 'tampinha', w: 9, e: '🧢', name: 'Tampinha e areia molhada', g: 0 },
     { id: 'pulseira', w: 6, e: '📿', name: 'Pulseira do bloco', g: 0.8 },
     { id: 'tesouro', w: 3, e: '💰', name: 'Tesouro do Réveillon passado!', g: 2 }];
-  function actFresh() { return { day: '', n: { quiz: 0, areia: 0, volei: 0, domino: 0, vagao: 0 }, dug: [], quiz: [], voleiBest: 0, dominoWins: 0 }; }
+  function actFresh() { return { day: '', n: { quiz: 0, areia: 0, volei: 0, domino: 0, vagao: 0 }, dug: [], quiz: [], voleiBest: 0, dominoWins: 0, vgWins: 0 }; }
   function actDay(s, day) { // rolls the counters over to a new day; false if the day is not valid or the clock went back
     if (!s.act) s.act = actFresh();
     var dn = dayNum(day); if (!isFinite(dn)) return false;
@@ -1179,8 +1179,9 @@
   }
 
   /* Vagão Lotado (owner, 3 Dec): falling groups of passengers in a packed car. A full row is a row that fits;
-     `goal` rows before the doors close and she is in. Pure state here, the page only draws it. y = 0 is the top. */
-  var VAGAO = { w: 6, h: 10, secs: 75, goal: 4, fall: 700,
+     enough rows before the doors close and she is in. Each win raises the goal by one row, up to `max` (owner, 3 Dec),
+     with more time and a bigger prize. Pure state here, the page only draws it. y = 0 is the top. */
+  var VAGAO = { w: 6, h: 10, secs: 75, secsPerRow: 15, goal: 4, max: 12, fall: 700,
     shapes: [[[0, 0], [0, 1]], [[0, 0], [1, 0], [2, 0]], [[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[0, 0], [0, 1], [0, 2], [1, 2]]] };
   function vagaoRand(g) { g.rng = (Math.imul(g.rng, 1664525) + 1013904223) >>> 0; return g.rng / 4294967296; }
   function vagaoFits(g, cells, x, y) {
@@ -1192,8 +1193,10 @@
     if (!vagaoFits(g, p.cells, p.x, p.y)) { g.over = true; g.piece = null; return; }
     g.piece = p;
   }
-  function vagaoNew(seed) {
-    var g = { w: VAGAO.w, h: VAGAO.h, cells: [], rows: 0, over: false, won: false, piece: null, rng: (seed >>> 0) || 1 };
+  function vagaoGoal(s) { return Math.min(VAGAO.max, VAGAO.goal + (s.act && s.act.vgWins || 0)); }
+  function vagaoSecs(goal) { return VAGAO.secs + VAGAO.secsPerRow * Math.max(0, goal - VAGAO.goal); }
+  function vagaoNew(seed, goal) {
+    var g = { w: VAGAO.w, h: VAGAO.h, goal: goal || VAGAO.goal, cells: [], rows: 0, over: false, won: false, piece: null, rng: (seed >>> 0) || 1 };
     for (var i = 0; i < g.w * g.h; i++) g.cells.push(0);
     vagaoSpawn(g);
     return g;
@@ -1222,7 +1225,7 @@
         g.rows += 1; y += 1; // look at the same line again
       }
     }
-    if (g.rows >= VAGAO.goal) { g.won = true; g.over = true; g.piece = null; return; }
+    if (g.rows >= g.goal) { g.won = true; g.over = true; g.piece = null; return; }
     vagaoSpawn(g);
   }
   function vagaoDrop(g) {
@@ -1232,12 +1235,14 @@
   }
   function vagaoClaim(s, day, rows) {
     rows = Math.floor(rows); if (!isFinite(rows) || rows < 0) rows = 0;
-    var won = rows >= VAGAO.goal, none = { grana: 0, trains: 0, won: won };
-    if (!rows || !actLeft(s, 'vagao', day) || !actDay(s, day)) return none;
+    var goal = vagaoGoal(s), won = rows >= goal, none = { grana: 0, trains: 0, won: won, goal: goal };
+    if (!rows || !actDay(s, day)) return none;
+    if (won) s.act.vgWins = (s.act.vgWins || 0) + 1; // the next game asks for one more row, prize or not
+    if (!actLeft(s, 'vagao', day)) return none;
     s.act.n.vagao += 1;
     var trains = won && phaseUnlocked(s, phaseOf(1, 8)) ? ACT.vagao.trains : 0;
     s.run.onTime = (s.run.onTime || 0) + trains;
-    return { grana: actGive(s, missionReward(s) * (won ? ACT.vagao.win : ACT.vagao.perRow * rows)), trains: trains, won: won };
+    return { grana: actGive(s, missionReward(s) * (won ? ACT.vagao.win * goal / VAGAO.goal : ACT.vagao.perRow * rows)), trains: trains, won: won, goal: goal };
   }
 
   /* Conquistas com manchete do Bafafá (docs/SPEC.md). Fixed prizes, each paid once. */
@@ -1478,7 +1483,7 @@
     KIOSK_MGR: KIOSK_MGR, hireKioskMgr: hireKioskMgr,
     TICK_CAP: TICK_CAP, PIQUE_MAX: PIQUE_MAX, BOSS_KILLS: BOSS_KILLS, KIOSK_CAP_H: KIOSK_CAP_H,
     DIFFS: DIFFS, ENEMIES: ENEMIES, CORDS: CORDS, ABADAS: ABADAS, COSTUMES: COSTUMES, MATE_COST: MATE_COST, BISCOITO: BISCOITO, TIPS: TIPS, tip: tip, DEZ: DEZ, buyPanetone: buyPanetone, buyProtetor: buyProtetor, PROTETOR: PROTETOR, TOALHAS: TOALHAS, OCULOS: OCULOS, buyToalha: buyToalha, buyOculos: buyOculos, buyLeque: buyLeque, buyMedalha: buyMedalha, buySpray: buySpray, CENTRO: CENTRO,
-    RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoClaim: vagaoClaim, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
+    RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoClaim: vagaoClaim, vagaoGoal: vagaoGoal, vagaoSecs: vagaoSecs, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
     runXpToNext: runXpToNext, runSpeed: runSpeed, thiefSpeed: thiefSpeed, dodgeChance: dodgeChance, ouvidorOpen: ouvidorOpen,
     setArea: setArea, buyShoes: buyShoes,
     ACT: ACT, AREIA: AREIA, actLeft: actLeft, areiaCell: areiaCell, areiaDig: areiaDig, quizClaim: quizClaim, voleiPer: voleiPer, voleiClaim: voleiClaim, dominoClaim: dominoClaim,

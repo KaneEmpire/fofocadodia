@@ -408,11 +408,11 @@
   }
   function vagao() {
     var g = G(), L = g.L, V = L.VAGAO, body = overlay('🚃 Vagão Lotado'), size = 34;
-    var gm = L.vagaoNew(Math.floor(Math.random() * 4294967295)), left = V.secs * 1000, fallIn = V.fall, last = Date.now(), timer = null, done = false;
+    var goal = L.vagaoGoal(g.state()), gm = L.vagaoNew(Math.floor(Math.random() * 4294967295), goal), left = L.vagaoSecs(goal) * 1000, fallIn = V.fall, last = Date.now(), timer = null, done = false;
     body.innerHTML = '<div class="vg-top" style="display:flex;justify-content:space-between;font:800 14px system-ui;margin-bottom:6px"><span data-time></span><span data-rows></span></div>' +
       '<div style="position:relative;width:max-content;margin:0 auto"><canvas width="' + V.w * size + '" height="' + V.h * size + '" aria-label="Vagão do trem" style="display:block;border:6px solid #5F5E5A;border-radius:14px;background:#D3D1C7;max-width:100%"></canvas></div>' +
       '<div class="act-row" style="margin-top:8px"><button class="btn" type="button" data-v="l" aria-label="Esquerda" style="min-width:64px;font-size:20px">◀</button><button class="btn" type="button" data-v="r" aria-label="Girar" style="min-width:64px;font-size:20px">⟳</button><button class="btn" type="button" data-v="d" aria-label="Direita" style="min-width:64px;font-size:20px">▶</button><button class="btn primary" type="button" data-v="b" aria-label="Empurrar para baixo" style="min-width:64px;font-size:20px">⬇</button></div>' +
-      '<p class="dm-help">Gire e encaixe a galera. Fileira cheia = todo mundo acomodado. Complete ' + V.goal + ' fileiras antes das portas fecharem.</p>';
+      '<p class="dm-help">Gire e encaixe a galera. Fileira cheia = todo mundo acomodado. Complete ' + goal + ' fileiras antes das portas fecharem. Cada vitória pede mais uma.</p>';
     var cv = body.querySelector('canvas'), c = cv.getContext('2d');
     function pessoa(x, y, color) {
       var px = x * size, py = y * size, face = VG_ARTE[(x * 3 + color) % 8];
@@ -431,7 +431,7 @@
       for (var y = 0; y < gm.h; y++) for (var x = 0; x < gm.w; x++) if (gm.cells[y * gm.w + x]) pessoa(x, y, gm.cells[y * gm.w + x]);
       if (gm.piece) gm.piece.cells.forEach(function (p) { pessoa(gm.piece.x + p[0], gm.piece.y + p[1], gm.piece.color); });
       body.querySelector('[data-time]').textContent = '🚪 Portas fecham em ' + Math.max(0, Math.ceil(left / 1000)) + 's';
-      body.querySelector('[data-rows]').textContent = 'Fileiras ' + gm.rows + '/' + V.goal;
+      body.querySelector('[data-rows]').textContent = 'Fileiras ' + gm.rows + '/' + goal;
     }
     function finish() {
       if (done) return; done = true; clearInterval(timer);
@@ -442,7 +442,8 @@
       end.className = 'dm-end';
       end.innerHTML = '<h4>' + (won ? '🎉 Coube!' : 'Não coube...') + '</h4><p>' + (won ? 'A Rosângela entrou e as portas fecharam.' : left <= 0 ? 'As portas fecharam antes.' : 'O vagão entupiu até o teto.') + '</p>' +
         (r.grana ? '<p><b>' + prizeTxt(r.grana) + (r.trains ? ' · +' + r.trains + ' trens na meta' : '') + '</b></p>' : '<p>' + (gm.rows ? 'Prêmios de hoje já saíram; essa foi pela honra.' : 'Complete pelo menos 1 fileira para ganhar algo.') + '</p>') +
-        '<div class="act-row"><button class="btn primary" type="button" data-new>De novo</button><button class="btn" type="button" data-out>Sair</button></div>';
+        (won ? '<p>' + (goal < V.max ? 'Próximo vagão: <b>' + L.vagaoGoal(g.state()) + ' fileiras</b>.' : 'Você chegou ao vagão mais lotado!') + '</p>' : '') +
+        '<div class="act-row"><button class="btn primary" type="button" data-new>' + (won ? 'Próximo vagão' : 'De novo') + '</button><button class="btn" type="button" data-out>Sair</button></div>';
       cv.parentNode.appendChild(end);
       end.querySelector('[data-new]').onclick = vagao;
       end.querySelector('[data-out]').onclick = close;

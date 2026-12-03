@@ -1442,7 +1442,7 @@
   // The goal card is always about the phase you are in (owner, 3 Dec: "mostrar a meta e evolução dessa fase não da próxima").
   function vagaoCard() {
     var left = L.actLeft(S, 'vagao', today());
-    return '<div class="daily"><div class="daily-top"><b>🚃 Vagão Lotado</b></div><div class="daily-row"><div><span><b>Encaixe a galera no vagão</b></span><small>Venceu, ganha grana e +' + L.ACT.vagao.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.vagao.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-vagao">Jogar</button></div></div>';
+    return '<div class="daily"><div class="daily-top"><b>🚃 Vagão Lotado</b></div><div class="daily-row"><div><span><b>Encaixe a galera no vagão</b></span><small>Meta agora: ' + L.vagaoGoal(S) + ' fileiras · cada vitória pede mais uma · vencer dá grana e +' + L.ACT.vagao.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.vagao.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-vagao">Jogar</button></div></div>';
   }
   function goalCard(cur, nOpen) {
     var g = L.PHASES[cur], met = L.goalMet(S, cur), have = Math.min(L.goalHave(S, cur), g.need), fim = cur === L.PHASES.length - 1;
@@ -2191,8 +2191,12 @@
       var o = L.vagaoNew(8), drops = 0; while (!o.over && drops < 100) { L.vagaoDrop(o); drops++; }
       check('Vagão: fileira cheia some, a quarta vence, empilhar até o teto perde', cleared && w.won && w.over && o.over && !o.won && drops < 40, 'fileira ' + cleared + ', venceu ' + w.won + ', encheu em ' + drops);
       var p = L.newState(0, 99); p.feitas = 20; p.level = 60; p.bossWins = 2; var D = '2026-12-03', on0 = p.run.onTime || 0;
-      var c1 = L.vagaoClaim(p, D, 4), c2 = L.vagaoClaim(p, D, 2), c0 = L.vagaoClaim(p, D, 0), c3 = L.vagaoClaim(p, D, 4), c4 = L.vagaoClaim(p, D, 4);
+      var c1 = L.vagaoClaim(p, D, 4), c2 = L.vagaoClaim(p, D, 2), c0 = L.vagaoClaim(p, D, 0), g2 = L.vagaoGoal(p), c3 = L.vagaoClaim(p, D, 5), c4 = L.vagaoClaim(p, D, 6);
       check('Vagão: 3 prêmios por dia, vitória vale mais e soma trens na meta', c1.grana > c2.grana && c2.grana > 0 && c0.grana === 0 && c3.grana > 0 && c4.grana === 0 && p.run.onTime === on0 + 2 * L.ACT.vagao.trains && L.valid(p) === null, c1.grana + ' / ' + c2.grana);
+      var n = L.newState(0, 101); n.level = 10; var seq = [];
+      for (var d = 1; d <= 10; d++) { var goal = L.vagaoGoal(n); seq.push(goal); L.vagaoClaim(n, '2026-12-' + (d < 10 ? '0' + d : d), goal); }
+      var miss = L.vagaoClaim(n, '2026-12-11', 11), big = L.vagaoNew(9, 6); big.rows = 4; for (var q3 = 2; q3 < big.w; q3++) big.cells[(big.h - 1) * big.w + q3] = 1; big.piece = { cells: [[0, 0], [1, 0]], x: 0, y: 0, color: 3 }; L.vagaoDrop(big);
+      check('Vagão: cada vitória pede uma fileira a mais, até 12, com mais tempo', g2 === 5 && seq.join() === '4,5,6,7,8,9,10,11,12,12' && !miss.won && L.vagaoGoal(n) === 12 && big.rows === 5 && !big.won && !big.over && L.vagaoSecs(4) === 75 && L.vagaoSecs(6) === 105 && L.valid(n) === null, seq.join(' '));
       var v = L.newState(0, 100); L.vagaoClaim(v, D, 4); delete v.act.n.vagao; delete v.run.door; L.migrate(v);
       check('Vagão: save antigo ganha o contador novo e continua válido; sem Central aberta não soma trens', L.valid(v) === null && L.actLeft(v, 'vagao', D) === 3 && !(v.run.onTime > 0));
     })();
