@@ -62,6 +62,12 @@
     fregues: { name: 'Fama de Freguesa Antiga', cost: 36000, stage: 15, pechincha: 0.1, txt: 'O vendedor já chega com desconto: fecha negócio mais rápido' },
     lupa: { name: 'Lupa de Colecionadora', cost: 13000, stage: 16, pechincha: 0.1, txt: 'Reconhece a peça de longe: acha mais rápido em cada loja' },
     vitrine: { name: 'Vitrine Cor-de-Rosa', cost: 28000, stage: 16, premio: 0.2, txt: 'A coleção exposta atrai oferta boa: +20% de grana' },
+    granameia: { name: 'Dinheiro na Meia', cost: 7000, stage: 17, premio: 0.15, txt: 'Prevenido: sobra pro biscoito, +15% de grana' },
+    chinelorampa: { name: 'Chinelo de Rampa', cost: 11000, stage: 17, vel: 0.02, txt: 'Gasto no ponto certo: sobe a rampa 2% mais rápido' },
+    chapeujornal: { name: 'Chapéu de Jornal', cost: 15000, stage: 18, tombo: 0.6, txt: 'Sem sol na cara: tropeços atrasam 40% menos' },
+    capasaco: { name: 'Capa de Saco', cost: 24000, stage: 18, her: 0.3, premio: 0.1, txt: 'Copo voador escorre e só acerta o outro; +10% de grana' },
+    bandeirao: { name: 'Bandeira do Urubu', cost: 40000, stage: 19, premio: 0.2, txt: 'A Geral inteira abre alas: +20% de grana' },
+    biscoitobolso: { name: 'Biscoito Bobo no Bolso', cost: 32000, stage: 19, vel: 0.015, txt: 'Combustível de geraldino: 1,5% mais rápido' },
     capacete: { name: 'Capacete de Obra', cost: 9000, stage: 12, her: 0.08, txt: 'Quase toda pedra de gelo quica no capacete e só o ladrão apanha' },
     galocha: { name: 'Galocha Amarela', cost: 6000, stage: 12, tombo: 0.6, txt: 'No gelo ninguém derruba: tropeços atrasam 40% menos' },
     balde: { name: 'Balde de Gelo', cost: 12000, stage: 12, premio: 0.2, txt: 'Ela recolhe o granizo e vende pro quiosque: +20% de grana' },
@@ -258,7 +264,13 @@
     'caloteiro': { name: 'Caloteiro', spd: 1, xp: 30, grana: 22 },
     'rei-do-fiado': { name: 'Rei do Fiado', spd: 1.08, xp: 220, grana: 260, boss: true },
     'diretor': { name: 'Diretor Corta-Já', spd: 1.08, xp: 220, grana: 260, boss: true, cut: 0.025 },
-    'vendedor': { name: 'Vendedor', spd: 1, xp: 30, grana: 22 }
+    'vendedor': { name: 'Vendedor', spd: 1, xp: 30, grana: 22 },
+    // Geral do Maracanã (owner, 3 Dec). Butico: a cocky, huge Bacalhau FC fan who is a perfect gentleman;
+    // gentil = chance per second he stops to be polite and Seu Geraldo gains ground.
+    'cambista': { name: 'Cambista', spd: 1, xp: 30, grana: 22 },
+    'corneteiro': { name: 'Corneteiro', spd: 1, xp: 30, grana: 22 },
+    'perna-de-pau': { name: 'Perna de Pau', spd: 1, xp: 30, grana: 22 },
+    'butico': { name: 'Butico', spd: 1.08, xp: 220, grana: 260, boss: true, gentil: 0.035 }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
   // Stages of the Rua do Ouvidor (owner, 2 Dec: "crie mais fases para a rua do ouvidor"). Unlocked by run level.
@@ -320,8 +332,21 @@
     // collectible set ("A Madame e o Malandro") in antique shops; a run = one complete set.
     { id: 16, place: 'Saara', foe: 'vendedor', name: 'Coleção A Madame e o Malandro', unlock: 28, thief: 1, reward: 6.6, obstacle: 0.28, forks: [],
       shop: { hunt: true, run: 250, limit: 66, late: 0.5, ret: 3, items: ['a Madame', 'o Malandro', 'o jantar de macarrão', 'o amigo buldogue', 'os três filhotes'], stores: ['Antiquário do Nacib', 'Brechó da Zuleica', 'Relíquias do Quim', 'Sebo & Louças', 'Baú da Vovó'], haggle: { base: 0.15, perLevel: 0.003, max: 0.55 } },
-      obstacles: ['pilha de discos velhos', 'colecionador de cotovelo aberto', 'cristaleira na calçada', 'caixa de louça no chão', 'abajur sem cúpula', 'fila do brechó', 'vendedor oferecendo relíquia "legítima"'] }
+      obstacles: ['pilha de discos velhos', 'colecionador de cotovelo aberto', 'cristaleira na calçada', 'caixa de louça no chão', 'abajur sem cúpula', 'fila do brechó', 'vendedor oferecendo relíquia "legítima"'] },
+    // Geral do Maracanã: the hero is Seu Geraldo, Urubu FC fan (invented clubs only). geral = what the common foe
+    // took; when Butico shows up it is always the club flag.
+    { id: 17, place: 'Maracanã', boss: 'butico', foe: 'cambista', name: 'A Rampa', unlock: 12, thief: 1.08, reward: 5.3, obstacle: 0.28, forks: [120, 270],
+      geral: { item: 'o ingresso', roubo: 'LEVARAM MEU INGRESSO!', de: 'Bilheteria', ate: 'Fim da rampa' },
+      obstacles: ['fila da bilheteria', 'vendedor de bandeira', 'torcedor do Bacalhau FC provocando', 'isopor no meio da rampa', 'roda de batuque', 'poça de mate', 'outro cambista', 'radinho no último volume'] },
+    { id: 18, place: 'Maracanã', boss: 'butico', foe: 'corneteiro', name: 'Sol, Chuva e Radinho', unlock: 24, thief: 1.1, reward: 6.37, obstacle: 0.27, forks: [150, 300],
+      geral: { item: 'o radinho', roubo: 'CADÊ MEU RADINHO?!', de: 'Grade', ate: 'Fim da Geral' }, granizo: { cycle: 40, hail: 12, pelt: 0.2, stone: 3, guarda: 0.25 },
+      obstacles: ['geraldino de guarda-chuva aberto', 'poça no cimento', 'corneta no pé do ouvido', 'fantasiado de morcego', 'mágico mascarado fazendo truque', 'Vovó da Bandeira e o biscoito dela', 'o homem do "Pra frente!"'] },
+    { id: 19, place: 'Maracanã', boss: 'butico', foe: 'perna-de-pau', name: 'Bola na Geral', unlock: 80, thief: 1.08, reward: 2.61, obstacle: 0.3, forks: [100, 220, 330], confetti: 0.04,
+      geral: { item: 'a bola', roubo: 'A BOLA CAIU E SUMIU!', de: 'Escanteio', ate: 'Outro lado da Geral' },
+      obstacles: ['pelada improvisada', 'chuva de papel picado', 'bandeirão desenrolando', 'geraldino comemorando de braços abertos', 'zagueiro de fim de semana', 'copo de mate voando', 'abraço coletivo do gol'] }
   ];
+  var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
+  function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
   function haggleChance(s) { var h = stage(s).shop.haggle; return Math.min(h.max, h.base + (s.run.level - 1) * h.perLevel) + fase(s, 'pechincha', 0); }
   function shopLimit(s) { var sh = stage(s).shop; return sh ? sh.limit + fase(s, 'prazo', 0) : 0; }
   function shopDoor(s) { var sh = stage(s).shop; return sh.run * Math.min(sh.items.length, s.run.door + 1) / sh.items.length; }
@@ -347,7 +372,7 @@
   var CENTRO = { medalha: { cost: 2000, forkRight: 0.8 }, spray: { cost: 12000, near: 8, chance: 0.5 } };
 
   function newRun() {
-    return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {}, combo: 0, tray: 0, mood: 0, pg: 0, sa1: 0, sa2: 0, sa3: 0, sa4: 0 };
+    return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {}, combo: 0, tray: 0, mood: 0, pg: 0, sa1: 0, sa2: 0, sa3: 0, sa4: 0, mk1: 0, mk2: 0, mk3: 0 };
   }
   function runXpToNext(level) { return Math.round(40 * Math.pow(level, 2.1)); }
   function runSpeed(s) { return RUN.heroSpd * (1 + SHOES[s.run.shoes].spd + (snackFx(s).spd || 0) + (has(s, 'xuxinha') ? GEAR.xuxinha.spd : 0) + fase(s, 'vel', 0) + lookFx(s, 'spd')) * (1 + (s.run.level - 1) * RUN.heroLvl); }
@@ -491,7 +516,7 @@
     if (r.phase === 'return') { // back to the restaurant, the doormen right behind her
       r.ret -= 1;
       if (r.ret > 0) return;
-      var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
+      var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08) * (st.geral ? GERAL_XP : 1));
       var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
       if (st.live) { grana = Math.round(grana * (1 + r.aud / 100)); if (r.aud >= 100) { r.topWins += 1; r.aud = st.live.reset; event(s, 'topo'); } }
       if (st.bandeja) { var bm = fase(s, 'borda', st.bandeja.min); grana = Math.round(grana * (bm + (1 - bm) * Math.max(0, r.tray) / st.bandeja.max)); }
@@ -499,7 +524,7 @@
       s.grana += grana; s.totalGrana += grana; r.escapes += 1;
       if (c.boss) { if (r.chaser === 'rei-ouvidor') r.bossWins += 1; else r.byBoss[r.chaser] = (r.byBoss[r.chaser] || 0) + 1; r.meter = 0; event(s, 'runBossWin', r.chaser); }
       else r.meter = Math.min(RUN.bossEvery, r.meter + 1);
-      s.lastLoot = st.garcom ? 'Conta cobrada! O ' + c.name + ' pagou tudo e ainda deixou gorjeta · +' + grana + ' grana' : 'Bolsa recuperada! Os porteiros seguraram o ' + c.name + ' e chamaram a polícia · +' + grana + ' grana';
+      s.lastLoot = st.geral ? (c.boss ? 'Butico devolveu a bandeira e ainda apertou a mão do Seu Geraldo · +' : 'Seu Geraldo recuperou ' + st.geral.item + '! Urubu FC, minha vida · +') + grana + ' grana' : st.garcom ? 'Conta cobrada! O ' + c.name + ' pagou tudo e ainda deixou gorjeta · +' + grana + ' grana' : 'Bolsa recuperada! Os porteiros seguraram o ' + c.name + ' e chamaram a polícia · +' + grana + ' grana';
       event(s, 'escape', { grana: grana });
       r.xp += xp;
       while (r.xp >= runXpToNext(r.level)) { r.xp -= runXpToNext(r.level); r.level += 1; event(s, 'runLevel', r.level); }
@@ -528,6 +553,7 @@
       if (gc && r.gap > 0 && rand(s) < gc) { r.gap -= RUN.trip; event(s, 'garcom'); } // a friendly waiter trips the thief
     }
     if (c.cut && r.gap > 0 && rand(s) < c.cut * fase(s, 'corta', 1)) { r.aud = Math.max(0, r.aud - 8); event(s, 'corta'); } // the director shouts "Corta!"
+    if (c.gentil && r.gap > 0 && rand(s) < c.gentil) { r.gap = Math.max(0.1, r.gap - 4); event(s, 'gentil'); } // Butico stops to be polite
     if (st.granizo) { // hail over Cinelândia: during the downpour a stone may hit her or him
       var gz = st.granizo, cg = r.clock % gz.cycle;
       if (cg === 0) event(s, 'granizo');
@@ -549,13 +575,13 @@
     if (r.gap <= 0) { // she reaches him and grabs the bag back
       r.gap = 0; r.phase = 'return'; r.ret = snackFx(s).ret || RUN.returnSec;
       if (has(s, 'bilhete')) { if (rand(s) < GEAR.bilhete.fail) event(s, 'bilheteFail'); else r.ret = Math.max(1, r.ret - GEAR.bilhete.ret); }
-      s.lastLoot = st.garcom ? 'Pegou o caloteiro! Agora é só levar a conta de volta pro balcão...' : 'Pegou a bolsa de volta! Agora os porteiros acham que ela saiu sem pagar...';
+      s.lastLoot = st.geral ? 'Seu Geraldo alcançou e pegou ' + geralItem(s) + '! Agora é voltar pro lugar...' : st.garcom ? 'Pegou o caloteiro! Agora é só levar a conta de volta pro balcão...' : 'Pegou a bolsa de volta! Agora os porteiros acham que ela saiu sem pagar...';
       event(s, 'grab');
     } else if (r.gap >= loseAt(s) || r.dist >= RUN.length) { // he vanished in the crowd; nothing lost but time
       r.caught += 1; r.stun = r.fan ? DEZ.leque.stunSec : RUN.stunSec;
       r.meter = Math.max(0, r.meter - 3);
       if (st.live) r.aud = Math.max(0, r.aud - st.live.caught);
-      s.lastLoot = st.garcom ? 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Zeca volta ao bar e tenta de novo.' : 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Rosângela volta ao restaurante e tenta de novo.';
+      s.lastLoot = st.geral ? 'O ' + c.name + ' sumiu no mar de gente com ' + geralItem(s) + '! Seu Geraldo respira e tenta de novo.' : st.garcom ? 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Zeca volta ao bar e tenta de novo.' : 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Rosângela volta ao restaurante e tenta de novo.';
       event(s, 'caught');
     }
   }
@@ -596,6 +622,25 @@
     stage2: ['TORÓ DE VERÃO no Centro! Céu preto às quatro da tarde, poça em toda esquina... e a perseguição continua!', 'Olha o guarda-chuva! Dez reais! O Centro inteiro correndo da chuva, menos a Rosângela!'],
     stage3: ['Sexta à noite no Ouvidor! Mesa na calçada, roda de samba e a turma saindo do trabalho. Perfeito pro Trombadão sumir!', 'Sextou no Centro! E o Plantão Sangue está ao vivo da Rua do Ouvidor!'],
     stage4: ['Último capítulo da novela das nove! O Centro inteiro parou na frente da TV do bar... menos o Trombadão!', 'Plantão Sangue interrompe a novela? Nunca! Só no intervalo, minha gente!'],
+    stage17: ['Direto da rampa do Maracanã: Seu Geraldo, doente pelo Urubu FC, e o cambista com o ingresso dele!', 'Dia de clássico! Urubu FC contra Bacalhau FC, bilheteria lotada e cambista solto na rampa!'],
+    stage18: ['Na Geral, quarenta graus e pancada de chuva no mesmo tempo! E levaram o radinho do Seu Geraldo!', 'Plantão Sangue na Geral: o corneteiro fugiu com um radinho. O jogo continua, o desespero também!'],
+    stage19: ['A bola caiu na Geral e virou pelada! Seu Geraldo atrás do Perna de Pau!', 'Plantão direto do escanteio: bola sumida, papel picado e Geral em festa!'],
+    runBoss17: ['É ELE! Butico, o Bacalhau mais forte do Rio, pega a bandeira do Urubu... e pede licença!', 'Butico na área: marrento, bombado e educadíssimo. "Com todo respeito, essa bandeira vem comigo."'],
+    runBoss18: ['Butico apareceu sem camisa de chuva e com muita classe: levou a bandeira e desejou boa tarde!', '"Seu Geraldo, nada pessoal. É que o Urubu merece menos." Butico, sempre um cavalheiro.'],
+    runBoss19: ['No meio da pelada, Butico faz três embaixadinhas, cumprimenta a todos e some com a bandeira!', 'Butico: bíceps de aço, modos de lorde. E a bandeira do Seu Geraldo debaixo do braço!'],
+    runBossWin17: ['Butico entrega a bandeira, aperta a mão e promete revanche. Que cavalheiro, minha gente!'],
+    runBossWin18: ['"Mereceu, Seu Geraldo." Butico devolve a bandeira dobradinha. A Geral aplaude os dois!'],
+    runBossWin19: ['Butico perdeu a disputa, mas não a pose: devolveu a bandeira e ainda ofereceu um mate!'],
+    alertM: ['Pega! Levaram coisa do Seu Geraldo no meio da Geral!', 'Seu Geraldo largou o biscoito e saiu correndo. É coisa séria!'],
+    escapeM: ['Recuperado! Seu Geraldo volta pro lugar dele e o Urubu agradece.'],
+    grabM: ['Alcançou! Seu Geraldo corre mais que muito ponta do Urubu FC!'],
+    porteirosM: ['A Geral inteira abre caminho: deixa o homem passar!'],
+    caughtM: ['Sumiu no mar de gente! Seu Geraldo culpa o juiz.', 'Perdeu de vista! "É roubado!", grita Seu Geraldo.'],
+    forkRightM: ['Direita! Seu Geraldo conhece cada degrau desse cimento!'],
+    forkLeftM: ['Esquerda... era a torcida do Bacalhau FC. Climão!'],
+    runLevelM: ['Seu Geraldo subiu de nível: agora é geraldino de carteirinha!'],
+    gentil: ['"Primeiro a senhora." Butico para no meio da fuga pra dar passagem!', 'Butico para pra devolver um chinelo perdido. Educação em primeiro lugar!', '"Mil perdões pelo esbarrão!" Butico volta pra pedir desculpa.'],
+    copos: ['Choveu copo na Geral depois do gol perdido! Abaixa, Seu Geraldo!', 'Copo voador! A Geral protesta do jeito dela.'],
     stage5: ['Bloco no Ouvidor! Confete, serpentina e um Trombadão fantasiado no meio dos foliões!', 'O bloco saiu e a Rosângela também: atrás do ladrão, no ritmo da bateria!'],
     runBoss7: ['URGENTE! O Rei do Flanelão em pessoa levou a bolsa e subiu a escadaria cobrando vaga de todo mundo!', 'O Rei do Flanelão atacou na Lapa! Coroa de tampinha e colete laranja: ele não vai longe... ou vai?'],
     runBoss8: ['URGENTE! SuperDemora está segurando a porta do trem: 15 segundos a mais pra entrar!', 'SuperDemora na Central! O herói que sempre chega depois do horário atrasou o trem de novo!'],
@@ -704,7 +749,7 @@
   // Phases added to the middle of the path later: a save already past that spot gets them as done. `feitas` counts
   // phases by position, so it moves up by one for each new phase inside it.
   function addPhases(s, paced) {
-    if (paced) PHASES.forEach(function (p, i) { if (/^sa/.test(p.grant || '') && s.run[p.grant] == null && i < (s.feitas || 0)) s.feitas += 1; });
+    if (paced) PHASES.forEach(function (p, i) { if (/^(sa|mk)/.test(p.grant || '') && s.run[p.grant] == null && i < (s.feitas || 0)) s.feitas += 1; });
     PHASES.forEach(function (p) { if (p.grant && s.run[p.grant] == null) s.run[p.grant] = pastBefore(s, p.grant) ? 1 : 0; });
   }
   // Was everything before the phase with this grant already done? Then an old save keeps what it had opened.
@@ -790,7 +835,7 @@
      Any open phase can be replayed. The Copacabana difficulties and the Ouvidor stages are now just phases on this path. */
   // Ritmo das fases (owner, 3 Dec: "equilibrar a duração das fases"): needs calibrated by simulation, ~10 min rising to ~9 h (~86 h total, as before).
   // OLD_NEED: the previous values, so a save from before keeps every phase it had finished (s.feitas).
-  var OLD_NEED = [6, 1, 8, 20, 30, 0, 16, 30, 30, 25, 0, 25, 0, 60, 10, 38, 30, 0, 40, 43, 48, 48, 80, 10];
+  var OLD_NEED = [6, 1, 8, 20, 30, 0, 16, 30, 30, 25, 0, 25, 0, 0, 60, 10, 38, 0, 30, 0, 40, 43, 0, 48, 48, 80, 10];
   var PHASES = [
     { area: 0, sub: 0, goal: 'level', need: 4, goalTxt: 'Jogador de altinha no nível 4' },
     { area: 0, sub: 1, goal: 'bossWins', need: 2, goalTxt: 'Desmontar 2 Arrastões' },
@@ -810,13 +855,17 @@
     { area: 1, sub: 14, goal: 'stageBags', need: 270, grant: 'sa2', goalTxt: 'Fechar 270 listas de fantasia no Saara' },
     { area: 1, sub: 2, goal: 'runLevel', need: 40, goalTxt: 'Bancária no nível 40' },
     { area: 1, sub: 16, goal: 'stageBags', need: 300, grant: 'sa4', goalTxt: 'Completar 300 coleções no Saara' },
+    // Geral do Maracanã, after the phase the furthest player was in (owner, 3 Dec: the Saara is phase 13 and the Rampa 14), never back to back.
+    { area: 1, sub: 17, goal: 'stageBags', need: 1100, grant: 'mk1', goalTxt: 'Recuperar 1.100 vezes na Rampa do Maracanã' },
     { area: 1, sub: 10, goal: 'stageBags', need: 440, goalTxt: 'Cantar 440 músicas no Karaokê da Lapa' },
     { area: 1, sub: 3, goal: 'reiWins', need: 100, goalTxt: 'Prender o Rei do Ouvidor 100 vezes' },
     { area: 0, sub: 4, goal: 'level', need: 21, goalTxt: 'Jogador de altinha no nível 21' },
+    { area: 1, sub: 18, goal: 'stageBags', need: 1500, grant: 'mk2', goalTxt: 'Recuperar 1.500 vezes na Geral debaixo de sol e chuva' },
     { area: 1, sub: 11, goal: 'stageBags', need: 1700, goalTxt: 'Cobrar 1.700 contas no Boteco do Jabuti' },
     { area: 1, sub: 15, goal: 'stageBags', need: 620, grant: 'sa3', goalTxt: 'Fechar 620 listas de Natal no Saara' },
     { area: 1, sub: 4, goal: 'runLevel', need: 80, goalTxt: 'Bancária no nível 80' },
     { area: 0, sub: 5, goal: 'level', need: 29, goalTxt: 'Jogador de altinha no nível 29' },
+    { area: 1, sub: 19, goal: 'stageBags', need: 2600, grant: 'mk3', goalTxt: 'Salvar a pelada 2.600 vezes na Geral' },
     { area: 1, sub: 5, goal: 'runLevel', need: 95, goalTxt: 'Bancária no nível 95' },
     { area: 0, sub: 6, goal: 'level', need: 34, goalTxt: 'Jogador de altinha no nível 34' },
     { area: 1, sub: 6, goal: 'runLevel', need: 115, goalTxt: 'Bancária no nível 115' },
@@ -1741,7 +1790,7 @@
     KIOSK_MGR: KIOSK_MGR, hireKioskMgr: hireKioskMgr,
     TICK_CAP: TICK_CAP, PIQUE_MAX: PIQUE_MAX, BOSS_KILLS: BOSS_KILLS, KIOSK_CAP_H: KIOSK_CAP_H,
     DIFFS: DIFFS, ENEMIES: ENEMIES, CORDS: CORDS, ABADAS: ABADAS, COSTUMES: COSTUMES, MATE_COST: MATE_COST, BISCOITO: BISCOITO, TIPS: TIPS, tip: tip, DEZ: DEZ, buyPanetone: buyPanetone, buyProtetor: buyProtetor, PROTETOR: PROTETOR, TOALHAS: TOALHAS, OCULOS: OCULOS, buyToalha: buyToalha, buyOculos: buyOculos, buyLeque: buyLeque, buyMedalha: buyMedalha, buySpray: buySpray, CENTRO: CENTRO,
-    RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, haggleChance: haggleChance, shopLimit: shopLimit, shopDoor: shopDoor, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoClaim: vagaoClaim, CAMELO: CAMELO, camelNew: camelNew, camelStep: camelStep, camelSell: camelSell, camelClaim: camelClaim, GRINGO: GRINGO, gringoNew: gringoNew, gringoStep: gringoStep, gringoServe: gringoServe, gringoClaim: gringoClaim, gringoGoal: gringoGoal, gringoLevel: gringoLevel, camelGoal: camelGoal, camelLevel: camelLevel, camelSecs: camelSecs, camelPatience: camelPatience, vagaoGoal: vagaoGoal, vagaoSecs: vagaoSecs, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
+    RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, geralItem: geralItem, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, haggleChance: haggleChance, shopLimit: shopLimit, shopDoor: shopDoor, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoClaim: vagaoClaim, CAMELO: CAMELO, camelNew: camelNew, camelStep: camelStep, camelSell: camelSell, camelClaim: camelClaim, GRINGO: GRINGO, gringoNew: gringoNew, gringoStep: gringoStep, gringoServe: gringoServe, gringoClaim: gringoClaim, gringoGoal: gringoGoal, gringoLevel: gringoLevel, camelGoal: camelGoal, camelLevel: camelLevel, camelSecs: camelSecs, camelPatience: camelPatience, vagaoGoal: vagaoGoal, vagaoSecs: vagaoSecs, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
     runXpToNext: runXpToNext, runSpeed: runSpeed, thiefSpeed: thiefSpeed, dodgeChance: dodgeChance, ouvidorOpen: ouvidorOpen,
     setArea: setArea, buyShoes: buyShoes, MODELOS: MODELOS, hasModelo: hasModelo, lookOf: lookOf, lookFx: lookFx, buyModelo: buyModelo, useModelo: useModelo,
     ACT: ACT, AREIA: AREIA, actLeft: actLeft, areiaCell: areiaCell, areiaDig: areiaDig, quizClaim: quizClaim, voleiPer: voleiPer, voleiClaim: voleiClaim, dominoClaim: dominoClaim,
