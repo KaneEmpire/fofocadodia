@@ -1,6 +1,6 @@
 /* Rolê one-screen layout (owner, 2026-12-02). Self-contained: it moves existing pieces and restyles them with
    layout.css, so game.js keeps updating the same ids.
-   - The status (level, life, pique, grana, mate, arrastão) and the TV line sit on top of the scene.
+   - The status (level, life, pique, grana, mate, arrastão) is a strip above the scene; the TV line sits on the scene.
    - Only the panel scrolls; the tab bar (with icons) stays at the bottom.
    - Loja and Mochila become a grid of 3 cards; tapping a card shows its description.
    - The Caminho do Rolê is one row of small dots centred on the current phase.
@@ -43,20 +43,20 @@
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  // ---- status on top of the scene (class "hud" so the tutorial still points at it)
+  // ---- status strip above the scene (class "hud" so the tutorial still points at it)
   var ov = document.createElement('div');
   ov.className = 'hud hud-ov';
   ov.innerHTML =
-    '<div class="ov-l">' +
-    '<div class="pill"><span class="ic">⭐</span><b data-k="lvl"></b><div class="mb"><i class="xp" data-w="xpBar"></i></div></div>' +
-    '<div class="pill"><span class="ic" data-k="hpLbl">❤️</span><div class="mb"><i class="hp" data-w="hpBar"></i></div><b data-k="hp"></b></div>' +
-    '<div class="pill"><span class="ic">⚡</span><div class="mb"><i class="pq" data-w="piqueBar"></i></div><b data-k="pique"></b></div>' +
-    '</div><div class="ov-r">' +
+    '<div class="ov-row">' +
+    '<div class="pill"><span class="ic">⭐</span><b class="ic" data-k="lvl"></b><div class="mb"><i class="xp" data-w="xpBar"></i></div></div>' +
+    '<div class="pill"><span class="ic" data-k="hpLbl">❤️</span><div class="mb"><i class="hp" data-w="hpBar"></i></div><b class="ic" data-k="hp"></b></div>' +
+    '<div class="pill"><span class="ic">⚡</span><div class="mb"><i class="pq" data-w="piqueBar"></i></div><b class="ic" data-k="pique"></b></div>' +
+    '</div><div class="ov-row ov-two">' +
     '<div class="pill"><span class="ic">💰</span><b data-k="grana"></b></div>' +
     '<div class="pill" data-h="mate"></div>' +
     '<div class="pill ov-boss" data-h="boss"></div>' +
     '</div>';
-  sw.appendChild(ov);
+  app.insertBefore(ov, sw);
   var tv = byId('tvLine');
   if (tv) { tv.classList.add('ov-tick'); sw.appendChild(tv); }
 
@@ -85,18 +85,26 @@
     if (el) el.innerHTML = html;
   }
   function txt(id) { var e = byId(id); return e ? e.textContent.trim() : ''; }
+  // short forms so nothing is cut off on a phone
+  var SHORT = [
+    [/^Mate Tigrão:\s*(.+)$/, function (m) { return '<img src="art/game/item-mate.png" alt="Mate Tigrão"><b>' + esc(m[1]) + '</b>'; }],
+    [/^Bolsas recuperadas:\s*(.+)$/, function (m) { return '<span class="ic">👜</span><b>' + esc(m[1]) + '</b>'; }],
+    [/^Músicas cantadas:\s*(.+)$/, function (m) { return '<span class="ic">🎵</span><b>' + esc(m[1]) + '</b>'; }],
+    [/^Arrastão chegando:\s*(.+)$/, function (m) { return '<span class="ic">🌊</span><span>Arrastão ' + esc(m[1]) + '</span>'; }],
+    [/^O CHEFE DO ARRASTÃO ESTÁ AQUI!$/, function () { return '<span class="ic">🌊</span><span>CHEFE AQUI!</span>'; }],
+    [/^Acertos seguidos:\s*(.+)$/, function (m) { return '<span class="ic">🔥</span><span>Seguidos ' + esc(m[1]) + '</span>'; }],
+    [/^(.+) chegando:\s*(.+)$/, function (m) { return '<span class="ic">👑</span><span>' + esc(m[1]) + '</span><b class="ic">' + esc(m[2]) + '</b>'; }]
+  ];
   function short(s) {
-    var m = s.match(/^Mate Tigrão:\s*(.+)$/);
-    if (m) return '<img src="art/game/item-mate.png" alt="Mate Tigrão"><b>' + esc(m[1]) + '</b>';
-    m = s.match(/^Arrastão chegando:\s*(.+)$/);
-    if (m) return '<span class="ic">🌊</span><b>' + esc(m[1]) + '</b>';
+    for (var i = 0; i < SHORT.length; i++) { var m = s.match(SHORT[i][0]); if (m) return SHORT[i][1](m); }
     return '<span>' + esc(s) + '</span>';
   }
+  var HP_ICON = { 'Vida': '❤️', 'Ladrão a': '🏃', 'Bolsa': '👜', 'Plateia': '🎤' };
   function sync() {
     put('lvl', esc((txt('lvlTxt').match(/\d+/) || [''])[0]));
     var lbl = txt('hpLbl');
-    put('hpLbl', lbl === 'Vida' || !lbl ? '❤️' : esc(lbl));
-    put('hp', esc(txt('hpTxt')));
+    put('hpLbl', !lbl ? '❤️' : HP_ICON[lbl] || esc(lbl));
+    put('hp', esc(txt('hpTxt').replace('recuperada!', 'ok!')));
     put('pique', esc(txt('piqueTxt')));
     put('grana', esc(txt('grana')));
     put('mate', short(txt('mateTxt')));
@@ -114,6 +122,7 @@
   function enhance() {
     var t = curTab();
     if (panel.dataset.tab !== t) panel.dataset.tab = t;
+    if (app.dataset.layTab !== t) app.dataset.layTab = t;
     if (t === 'loja' || t === 'mochila') {
       Array.prototype.forEach.call(panel.querySelectorAll('.item'), function (it) {
         var sm = it.querySelector('small'), b = it.querySelector('button');

@@ -296,9 +296,9 @@
     for (var i = 0; i < 3; i++) drawBike(x - 38 + i * 38, RUN_GROUND - 22, 0.7, '#EF9F27');
   }
   function badge(text, fill, y) {
-    cx.font = 'bold 18px system-ui'; var w = cx.measureText(text).width + 28;
-    rect(W / 2 - w / 2, y, w, 32, fill, 10);
-    cx.fillStyle = '#2C2C2A'; cx.textAlign = 'center'; cx.fillText(text, W / 2, y + 22);
+    cx.font = 'bold 24px system-ui'; var w = Math.min(W - 16, cx.measureText(text).width + 28);
+    rect(W / 2 - w / 2, y, w, 38, fill, 10);
+    cx.fillStyle = '#2C2C2A'; cx.textAlign = 'center'; cx.fillText(text, W / 2, y + 27, w - 16);
   }
   function drawStageFront(t) {
     var sf = S.run.stage || 0;
@@ -599,14 +599,14 @@
   function drawKaraoke(t) {
     var r = S.run, k = L.stage(S).karaoke, rh = IMG['bancaria-cantando'] ? { img: IMG['bancaria-cantando'], wear: null } : runHero('bancaria-sem-bolsa');
     drawPerson(rh.img, 360, 235, '#378ADD', r.stun > 0 ? 0 : t / 2.5, false, rh.wear);
-    var bw = 520, bx = (W - bw) / 2, by = 26;
-    rect(bx - 14, by - 12, bw + 28, 112, 'rgba(255,255,255,.88)', 14);
+    var bw = 660, bx = (W - bw) / 2, by = 24;
+    rect(bx - 14, by - 12, bw + 28, 124, 'rgba(255,255,255,.93)', 14);
     rect(bx, by, bw, 18, '#F1EFE8', 8);
     cx.fillStyle = '#D4537E'; cx.fillRect(bx + 3, by + 3, Math.max(0, (bw - 6) * Math.min(1, r.t / k.song)), 12);
-    cx.fillStyle = '#2C2C2A'; cx.font = 'bold 18px system-ui'; cx.textAlign = 'left'; cx.fillText('Música', bx, by + 40);
-    cx.textAlign = 'right'; cx.fillText(r.phase === 'return' ? '👏 aplausos!' : 'faltam ' + Math.max(0, k.song - r.t) + ' s', bx + bw, by + 40);
-    cx.textAlign = 'center'; cx.font = 'bold 20px system-ui';
-    cx.fillText(r.stun > 0 ? 'Vaiada! Nova música em ' + r.stun + 's' : r.phase === 'return' ? 'Música cantada! O cachê está a caminho' : 'Plateia a ' + Math.round(r.mood) + '% · combo ' + (r.combo || 0), W / 2, 92);
+    cx.fillStyle = '#2C2C2A'; cx.font = 'bold 27px system-ui'; cx.textAlign = 'left'; cx.fillText('Música', bx, by + 52);
+    cx.textAlign = 'right'; cx.fillText(r.phase === 'return' ? '👏 aplausos!' : 'faltam ' + Math.max(0, k.song - r.t) + ' s', bx + bw, by + 52);
+    cx.textAlign = 'center'; cx.font = 'bold 30px system-ui';
+    cx.fillText(r.stun > 0 ? 'Vaiada! Nova música em ' + r.stun + 's' : r.phase === 'return' ? 'Música cantada! O cachê está a caminho' : 'Plateia a ' + Math.round(r.mood) + '% · combo ' + (r.combo || 0), W / 2, by + 92, bw);
   }
   function drawRun(t) {
     var r = S.run, c = L.CHASERS[r.chaser], heroX = 250, gz = !!L.stage(S).garcom;
@@ -621,19 +621,19 @@
       var rc = runHero(gz ? 'garcom' : 'bancaria-sem-bolsa'); drawPerson(rc.img, heroX, 225, '#378ADD', t, false, rc.wear);
     }
     // progress: restaurant to the end of the street
-    var bw = 520, bx = (W - bw) / 2, by = 26;
-    rect(bx - 14, by - 12, bw + 28, 112, 'rgba(255,255,255,.88)', 14);
+    var bw = 660, bx = (W - bw) / 2, by = 24;
+    rect(bx - 14, by - 12, bw + 28, 124, 'rgba(255,255,255,.93)', 14);
     rect(bx, by, bw, 18, '#F1EFE8', 8);
     var prog = r.phase === 'return' ? (r.ret / L.RUN.returnSec) * Math.min(1, r.dist / L.RUN.length) : Math.min(1, r.dist / L.RUN.length);
     cx.fillStyle = '#1D9E75'; cx.fillRect(bx + 3, by + 3, Math.max(0, (bw - 6) * prog), 12);
-    cx.fillStyle = '#2C2C2A'; cx.font = 'bold 18px system-ui'; cx.textAlign = 'left';
-    cx.fillText(gz ? 'Boteco' : 'Restaurante', bx, by + 40); cx.textAlign = 'right'; cx.fillText(r.phase === 'return' ? (gz ? '← voltando com a conta paga' : '← voltando com a bolsa') : (gz ? 'Fim da calçada · ' : 'Fim do Ouvidor · ') + Math.max(0, Math.round(L.RUN.length - r.dist)) + ' m', bx + bw, by + 40);
-    cx.textAlign = 'center'; cx.font = 'bold 20px system-ui';
+    cx.fillStyle = '#2C2C2A'; cx.font = 'bold 27px system-ui'; cx.textAlign = 'left';
+    cx.fillText(gz ? 'Boteco' : 'Restaurante', bx, by + 52); cx.textAlign = 'right'; cx.fillText(r.phase === 'return' ? (gz ? '← voltando com a conta paga' : '← voltando com a bolsa') : (gz ? 'Fim da calçada · ' : 'Fim do Ouvidor · ') + Math.max(0, Math.round(L.RUN.length - r.dist)) + ' m', bx + bw, by + 52);
+    cx.textAlign = 'center'; cx.font = 'bold 30px system-ui';
     var msg;
     if (r.stun > 0) msg = 'Sumiu na multidão... nova tentativa em ' + r.stun + 's';
     else if (r.phase === 'return') msg = gz ? 'Voltando ao boteco com a conta paga!' : 'Voltando ao restaurante · porteiros atrás dela!';
     else msg = (c.boss ? 'CHEFE · ' : '') + c.name + ' a ' + Math.round(r.gap) + (gz ? ' m sem pagar a conta!' : ' m com a bolsa!') + (S.sun > 0 ? ' ☀' : '');
-    cx.fillText(msg, W / 2, 92);
+    cx.fillText(msg, W / 2, by + 92, bw);
   }
 
   function drawFx(dt) {
@@ -650,9 +650,9 @@
 
   function drawStatus() {
     if (S.hunting && S.pique > 0) return;
-    cx.fillStyle = 'rgba(255,255,255,.85)'; rect(W / 2 - 200, 180, 400, 70, 'rgba(255,255,255,.92)', 14);
+    cx.fillStyle = 'rgba(255,255,255,.85)'; rect(W / 2 - 200, 198, 400, 70, 'rgba(255,255,255,.92)', 14);
     cx.fillStyle = '#2C2C2A'; cx.font = 'bold 24px system-ui'; cx.textAlign = 'center';
-    cx.fillText(S.pique <= 0 ? 'Sem pique: descansando na sombra' : 'Rolê pausado', W / 2, 223);
+    cx.fillText(S.pique <= 0 ? 'Sem pique: descansando na sombra' : 'Rolê pausado', W / 2, 241);
   }
 
   var lastFrame = performance.now();
@@ -737,7 +737,7 @@
       else if (ev.kind === 'biscoito') { tv('biscoito'); pop('BISCOITO BOBO!', '#EF9F27', 36, 470, 150); }
     });
   }
-  function tv(kind) { if (S.area === 1 && L.stage(S).garcom && L.hasLine(kind + 'G')) kind += 'G'; $('tvLine').textContent = '"' + L.line(kind, Math.random()) + '"'; }
+  function tv(kind) { if (S.area === 1 && L.stage(S).garcom && L.hasLine(kind + 'G')) kind += 'G'; var s = L.line(kind, Math.random()); $('tvLine').textContent = s.charAt(0) === '"' ? s : '"' + s + '"'; }
 
   var lastSave = 0;
   var mTick = 0;
