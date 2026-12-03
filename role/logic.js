@@ -7,6 +7,7 @@
   var TICK_CAP = 8 * 3600;          // offline cap: 8 hours
   var PIQUE_MAX = 8 * 60;           // pique in minutes of hunting
   var PIQUE_REGEN_SEC = 120;        // 1 minute of pique back every 2 minutes resting
+  var KIOSK_MGR = { name: 'Dona Jurema', level: 5, cost: 20000, cut: 0.1 }; // kiosk manager (owner, 3 Dec)
   var KIOSK_CAP_H = 8;              // kiosk stores up to 8 hours of sales
   var BOSS_KILLS = 100;             // kills to fill the arrastão meter
   var VIRAL_CHANCE = 0.02;          // golden "viral" enemy
@@ -472,7 +473,7 @@
       level: 1, xp: 0, grana: 0, hp: 60,
       cord: 0, abada: 0, boia: 0, toalha: 0, oculos: 0, sun: 0, snack: '', snackLeft: 0, mates: 5, autoMate: true,
       diff: 0, showT: 0, adDay: '', adCount: 0, gear: {}, collects: 0, dishCount: 0, daily: { day: '', tasks: [], chest: false }, streak: { last: '', n: 0, best: 0 }, bicho: null, bichoLast: null, altinha: { day: '', n: 0, best: 0 }, act: actFresh(), conq: {}, ev: {}, bichoWins: 0, pedido: null, pedidos: 0, profile: { nick: '', pid: '' }, friends: {}, hunting: true, pique: PIQUE_MAX, piqueAcc: 0,
-      kioskLevel: 1, kioskStock: 0, kioskAcc: 0, biz: {},
+      kioskLevel: 1, kioskStock: 0, kioskAcc: 0, kioskMgr: 0, kioskPaid: 0, biz: {},
       enemy: null, bossMeter: 0, bossWins: 0, faintLeft: 0,
       kills: 0, bestiary: {}, totalGrana: 0, lastLoot: '',
       area: 0, run: newRun(),
@@ -480,7 +481,7 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (!s.biz) s.biz = {}; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; if (s.run.pg == null) s.run.pg = pastBefore(s, 'pg') ? 1 : 0; return s; }
+  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; if (s.run.pg == null) s.run.pg = pastBefore(s, 'pg') ? 1 : 0; return s; }
   // Was everything before the phase with this grant already done? Then an old save keeps what it had opened.
   function pastBefore(s, grant) { for (var i = 0; i < PHASES.length && PHASES[i].grant !== grant; i++) if (!goalMet(s, i)) return false; return true; }
 
@@ -667,7 +668,10 @@
     if (s.biz) bizTick(s);
     // Kiosk sells all the time, up to its cap.
     var cap = kioskRate(s) * KIOSK_CAP_H;
-    if (s.kioskStock < cap) {
+    if (s.kioskMgr) { // the manager takes the money as it comes in and keeps her cut; no 8h limit
+      s.kioskAcc += kioskRate(s) * (1 - KIOSK_MGR.cut) / 3600;
+      if (s.kioskAcc >= 1) { var km = Math.floor(s.kioskAcc); s.kioskAcc -= km; s.grana += km; s.totalGrana += km; s.kioskPaid += km; }
+    } else if (s.kioskStock < cap) {
       s.kioskAcc += kioskRate(s) / 3600;
       if (s.kioskAcc >= 1) { var add = Math.floor(s.kioskAcc); s.kioskAcc -= add; s.kioskStock = Math.min(cap, s.kioskStock + add); }
     }
@@ -753,13 +757,13 @@
     if (secs <= 0) return null;
     var capped = Math.min(secs, TICK_CAP);
     migrate(s);
-    var before = { level: s.level, grana: s.grana, kills: s.kills, kiosk: s.kioskStock, biz: bizStockTotal(s), bossWins: s.bossWins, escapes: s.run.escapes, caught: s.run.caught, runLevel: s.run.level, runBoss: s.run.bossWins };
+    var before = { level: s.level, grana: s.grana, kills: s.kills, kiosk: s.kioskStock, kioskPaid: s.kioskPaid || 0, biz: bizStockTotal(s), bossWins: s.bossWins, escapes: s.run.escapes, caught: s.run.caught, runLevel: s.run.level, runBoss: s.run.bossWins };
     for (var i = 0; i < capped; i++) tick(s);
     s.lastTick += secs * 1000;
     return {
       secs: secs, capped: capped,
       levels: s.level - before.level, grana: s.grana - before.grana,
-      kills: s.kills - before.kills, kiosk: s.kioskStock - before.kiosk, biz: bizStockTotal(s) - before.biz, bossWins: s.bossWins - before.bossWins,
+      kills: s.kills - before.kills, kiosk: s.kioskStock - before.kiosk, kioskPaid: (s.kioskPaid || 0) - before.kioskPaid, biz: bizStockTotal(s) - before.biz, bossWins: s.bossWins - before.bossWins,
       escapes: s.run.escapes - before.escapes, caught: s.run.caught - before.caught,
       runLevels: s.run.level - before.runLevel, runBossWins: s.run.bossWins - before.runBoss
     };
@@ -806,6 +810,12 @@
     s.grana -= BISCOITO.cost; s.pique = Math.min(PIQUE_MAX, s.pique + BISCOITO.pique); return true;
   }
   function collectKiosk(s) { var g = s.kioskStock; if (g <= 0) return 0; s.grana += g; s.totalGrana += g; s.kioskStock = 0; s.collects = (s.collects || 0) + 1; return g; }
+  function hireKioskMgr(s) {
+    if (s.kioskMgr || s.kioskLevel < KIOSK_MGR.level || s.grana < KIOSK_MGR.cost) return false;
+    s.grana -= KIOSK_MGR.cost; s.kioskMgr = 1;
+    if (!collectKiosk(s)) s.collects = (s.collects || 0) + 1; // today's "collect the till" mission must not get stuck
+    return true;
+  }
   function upgradeKiosk(s) { var c = kioskUpgradeCost(s); if (s.grana < c) return false; s.grana -= c; s.kioskLevel += 1; return true; }
   /* Negócios cariocas (owner, 3 Dec: "transformar a tab quiosque em um jogo de criar diferentes negócios cariocas").
      Seu Tião's kiosk is unchanged; these nine add income. Events are counted in the tick and only the player's choice
@@ -891,7 +901,7 @@
     if (!adLeft(s, today) || !adCan(s, spot, amount)) return 0;
     var got = 0;
     if (spot === 'pique') { got = Math.min(PIQUE_MAX, s.pique + AD.pique) - s.pique; s.pique += got; if (got > 0) s.hunting = true; }
-    else if (spot === 'kiosk') { var cap = kioskRate(s) * KIOSK_CAP_H; got = Math.min(cap, s.kioskStock + Math.round(kioskRate(s) * AD.kioskH)) - s.kioskStock; s.kioskStock += got; }
+    else if (spot === 'kiosk') { var cap = kioskRate(s) * KIOSK_CAP_H; got = s.kioskMgr ? Math.round(kioskRate(s) * AD.kioskH) : Math.min(cap, s.kioskStock + Math.round(kioskRate(s) * AD.kioskH)) - s.kioskStock; if (s.kioskMgr) { s.grana += got; s.totalGrana += got; } else s.kioskStock += got; }
     else if (spot === 'offline') { got = Math.round(Math.min(amount, kioskRate(s) * AD.offlineCapH)); s.grana += got; s.totalGrana += got; }
     if (s.adDay !== today) { s.adDay = today; s.adCount = 0; }
     s.adCount += 1;
@@ -906,7 +916,7 @@
     kills: { txt: 'Derrote {n} inimigos na praia', have: function (s) { return s.kills; }, need: function (s) { return Math.min(200, 30 + 2 * s.level); } },
     pombo: { txt: 'Derrote {n} Pombos Brigões', have: function (s) { return (s.bestiary && s.bestiary['pombo-brigao']) || 0; }, need: function (s) { return Math.min(30, 6 + Math.floor(s.level / 3)); } },
     grana: { txt: 'Ganhe {n} de grana', have: function (s) { return s.totalGrana; }, need: function (s) { return Math.round(kioskRate(s) * 0.5 + 150 * s.level); } },
-    collect: { txt: 'Recolha o caixa do Seu Tião', have: function (s) { return s.collects || 0; }, need: function () { return 1; } },
+    collect: { txt: 'Recolha o caixa do Seu Tião', have: function (s) { return s.collects || 0; }, need: function () { return 1; }, ok: function (s) { return !s.kioskMgr; } },
     dish: { txt: 'Peça um prato no quiosque', have: function (s) { return s.dishCount || 0; }, need: function () { return 1; }, ok: function (s) { return s.kioskLevel >= 2; } },
     bags: { txt: 'Recupere {n} bolsas no Ouvidor', have: function (s) { return s.run.escapes; }, need: function (s) { return Math.min(25, 4 + Math.floor(s.run.level / 4)); }, ok: function (s) { return ouvidorOpen(s); } },
     boss: { txt: 'Desmonte um Arrastão ou prenda o Rei do Ouvidor', have: function (s) { return s.bossWins + s.run.bossWins; }, need: function () { return 1; }, ok: function (s) { return s.level >= 6; } }
@@ -1296,6 +1306,7 @@
   }
 
   root.RoleLogic = {
+    KIOSK_MGR: KIOSK_MGR, hireKioskMgr: hireKioskMgr,
     TICK_CAP: TICK_CAP, PIQUE_MAX: PIQUE_MAX, BOSS_KILLS: BOSS_KILLS, KIOSK_CAP_H: KIOSK_CAP_H,
     DIFFS: DIFFS, ENEMIES: ENEMIES, CORDS: CORDS, ABADAS: ABADAS, COSTUMES: COSTUMES, MATE_COST: MATE_COST, BISCOITO: BISCOITO, TIPS: TIPS, tip: tip, DEZ: DEZ, buyPanetone: buyPanetone, buyProtetor: buyProtetor, PROTETOR: PROTETOR, TOALHAS: TOALHAS, OCULOS: OCULOS, buyToalha: buyToalha, buyOculos: buyOculos, buyLeque: buyLeque, buyMedalha: buyMedalha, buySpray: buySpray, CENTRO: CENTRO,
     RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,

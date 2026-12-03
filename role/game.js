@@ -132,7 +132,7 @@
 
   /* ---------- art: final PNGs if present, drawn placeholders if not ---------- */
   var IMG = {};
-  ['bancaria-tenis-sapatilha', 'bancaria-tenis-caminhada', 'bancaria-tenis-corrida', 'bancaria-tenis-foguete', 'bancaria-sem-bolsa-tenis-sapatilha', 'bancaria-sem-bolsa-tenis-caminhada', 'bancaria-sem-bolsa-tenis-corrida', 'bancaria-sem-bolsa-tenis-foguete', 'altinha', 'altinha-oculos-camelo', 'altinha-oculos-espelhado', 'altinha-oculos-polarizado', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'fundo-lapa-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'biz-mate', 'biz-cadeira', 'biz-camelo', 'biz-jornal', 'biz-podrao', 'biz-salao', 'biz-rifa', 'biz-roda', 'biz-barracao', 'bancaria-cantando', 'garcom', 'caloteiro-bolsa', 'rei-do-fiado-bolsa', 'fundo-central-loop', 'fundo-estudio-loop', 'rei-flanelao-bolsa', 'superdemora-bolsa', 'diretor-bolsa', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo'].forEach(function (id) {
+  ['gerente-quiosque', 'fundo-cinelandia-loop', 'bancaria-tenis-sapatilha', 'bancaria-tenis-caminhada', 'bancaria-tenis-corrida', 'bancaria-tenis-foguete', 'bancaria-sem-bolsa-tenis-sapatilha', 'bancaria-sem-bolsa-tenis-caminhada', 'bancaria-sem-bolsa-tenis-corrida', 'bancaria-sem-bolsa-tenis-foguete', 'altinha', 'altinha-oculos-camelo', 'altinha-oculos-espelhado', 'altinha-oculos-polarizado', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'fundo-lapa-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'biz-mate', 'biz-cadeira', 'biz-camelo', 'biz-jornal', 'biz-podrao', 'biz-salao', 'biz-rifa', 'biz-roda', 'biz-barracao', 'bancaria-cantando', 'garcom', 'caloteiro-bolsa', 'rei-do-fiado-bolsa', 'fundo-central-loop', 'fundo-estudio-loop', 'rei-flanelao-bolsa', 'superdemora-bolsa', 'diretor-bolsa', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo'].forEach(function (id) {
     // A busy host (the private playtest page) sometimes drops a few of the 24 requests; retry before giving up,
     // otherwise that enemy stays as the old placeholder drawing for the whole session.
     var tries = 0, base = (SITE.artDir || 'art/game/') + id + '.png';
@@ -172,7 +172,7 @@
 
   var scrollX = 0;
   // Own background of the new areas (Lapa, Central, Estúdio); the others share the Ouvidor street.
-  function stageArt() { var k = ['fundo-lapa-loop', 'fundo-central-loop', 'fundo-estudio-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop'][(S.run.stage || 0) - 7]; return k ? IMG[k] : null; }
+  function stageArt() { var k = ['fundo-lapa-loop', 'fundo-central-loop', 'fundo-estudio-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'fundo-cinelandia-loop'][(S.run.stage || 0) - 7]; return k ? IMG[k] : null; }
   function drawOuvidor(t) {
     var loop = stageArt() || IMG['fundo-ouvidor-loop'], bg = IMG['fundo-ouvidor'];
     if (loop) { // seamless panorama: repeat it side by side
@@ -246,7 +246,7 @@
       var po = scrollX % 260; cx.fillStyle = 'rgba(160,190,230,.55)';
       for (var px = -260; px < W + 260; px += 260) { cx.beginPath(); cx.ellipse(px - po + 90, RUN_GROUND + 18, 70, 9, 0, 0, Math.PI * 2); cx.fill(); }
     } else if (st === 12) { // hail: dark sky and ice pellets piling on the pavement
-      cx.fillStyle = 'rgba(45,60,88,.4)'; cx.fillRect(0, 0, W, H);
+      cx.fillStyle = 'rgba(45,60,88,' + (stageArt() ? .12 : .4) + ')'; cx.fillRect(0, 0, W, H);
       var go = scrollX % 360; cx.fillStyle = 'rgba(235,245,255,.9)';
       for (var gp = 0; gp < 90; gp++) { var gx = ((gp * 73 - go) % (W + 40) + W + 40) % (W + 40) - 20, gy = RUN_GROUND + 6 + (gp * 29) % 34; cx.beginPath(); cx.arc(gx, gy, 2 + gp % 3, 0, Math.PI * 2); cx.fill(); }
     } else if (st === 3) {
@@ -1361,7 +1361,13 @@
       h += '<h3>Quiosque do Seu Tião</h3>';
       if (IMG.quiosque) h += '<img class="kiosk-art" src="' + IMG.quiosque.src + '" alt="Quiosque do Seu Tião">';
       h += '<p>Vende o cardápio enquanto você está fora. Guarda até 8h de vendas. Cada melhoria põe um clássico novo no cardápio.</p>';
-      h += item('No caixa: ' + fmt(S.kioskStock) + ' grana', 'Nível ' + S.kioskLevel + ' · ' + fmt(L.kioskRate(S)) + '/hora · cheio em ' + fmt(cap), btn('Recolher', 'collect', S.kioskStock > 0 ? '' : 'off'));
+      var mg = L.KIOSK_MGR, mgNet = fmt(L.kioskRate(S) * (1 - mg.cut));
+      if (S.kioskMgr) h += item(mg.name + ' cuida do caixa', 'Nível ' + S.kioskLevel + ' · +' + mgNet + ' grana/hora direto no seu bolso, até com o jogo fechado (ela fica com ' + Math.round(100 * mg.cut) + '%)', '', 'gerente-quiosque');
+      else {
+        h += item('No caixa: ' + fmt(S.kioskStock) + ' grana', 'Nível ' + S.kioskLevel + ' · ' + fmt(L.kioskRate(S)) + '/hora · cheio em ' + fmt(cap), btn('Recolher', 'collect', S.kioskStock > 0 ? '' : 'off'));
+        h += item('Gerente: ' + mg.name, S.kioskLevel < mg.level ? 'Dá para contratar com o quiosque no nível ' + mg.level : 'Recolhe o caixa sozinha, sem limite de 8h, e fica com ' + Math.round(100 * mg.cut) + '% · ' + fmt(mg.cost) + ' grana',
+          btn('Contratar', 'kiosk-mgr', S.kioskLevel >= mg.level && S.grana >= mg.cost ? '' : 'off'), 'gerente-quiosque');
+      }
       h += pedidoRows();
       var nd = L.nextKioskDish(S);
       h += item(nd ? 'Melhorar: ' + nd.name : 'Melhorar quiosque', (nd ? 'Entra no cardápio e as vendas sobem · ' : 'Mais clientes, mais vendas · ') + fmt(L.kioskUpgradeCost(S)) + ' grana', btn('Melhorar', 'kiosk-up', S.grana >= L.kioskUpgradeCost(S) ? '' : 'off'), nd ? 'kiosk-' + nd.id : '');
@@ -1475,6 +1481,7 @@
     else if (a.indexOf('bizv-') === 0) bizView = +a.slice(5);
     else if (a.indexOf('bz-') === 0) ok = bizAct(a);
     else if (a === 'collect') { var g = L.collectKiosk(S); if (g) pop('+' + fmt(g), '#97C459', 44, 360, 200); ok = g > 0; }
+    else if (a === 'kiosk-mgr') { ok = L.hireKioskMgr(S); if (ok) { hit('kiosk-mgr'); pop('GERENTE CONTRATADA!', '#97C459', 34, 360, 200); $('tvLine').textContent = '"' + L.KIOSK_MGR.name + ' assumiu o caixa do Seu Tião. Fiado agora, só com ela olhando feio!"'; } }
     else if (a === 'kiosk-up') {
       var dish = L.nextKioskDish(S); ok = L.upgradeKiosk(S);
       if (ok && dish) { $('tvLine').textContent = '"Novidade no quiosque do Seu Tião: ' + dish.name + '! A orla toda vem provar!"'; pop('NOVO: ' + dish.name.toUpperCase() + '!', '#97C459', 26, 360, 200); }
@@ -1574,7 +1581,7 @@
       head: ['TREM ATRASA 40 MINUTOS, MAS A BOLSA VOLTA NO HORÁRIO!', 'CENTRAL EM POLVOROSA: BANCÁRIA CORRE CONTRA O RELÓGIO DAS 18H'],
       sub: ['Trem das 18h parte pontual pela primeira vez em décadas e ladrão fica na plataforma', 'Catraca emperrada vira obstáculo oficial da perseguição'],
       side: ['Fila da bilheteria dá a volta no quarteirão', 'Ambulante de fone de ouvido vende o último do dia', 'Aviso de plataforma trocada confunde até os pombos'] },
-    ouv12: { bg: 'fundo-ouvidor', hero: 'bancaria-sem-bolsa', foe: 'trombadao-bolsa', filter: 'brightness(.75) saturate(.7) hue-rotate(15deg)', rain: true,
+    ouv12: { bg: 'fundo-cinelandia-loop', hero: 'bancaria-sem-bolsa', foe: 'trombadao-bolsa', filter: '', rain: true,
       head: ['CAIU GELO DO CÉU E O LADRÃO PEDIU ARREGO!', 'CHUVA DE GRANIZO: CINELÂNDIA VIRA PISTA DE PATINAÇÃO!'],
       sub: ['Pedra de gelo despenca no Centro, camelô vende capacete de panela e a Rosângela segue atrás da bolsa', 'Pancada de granizo em frente ao teatro: quem tem guarda-chuva é rei'],
       side: ['Vendedor de mate recolhe gelo de graça e comemora', 'Pombo se abriga na estátua e se recusa a sair', 'Carioca filma o granizo em pé, na vertical, do lado de fora'] },
@@ -1722,7 +1729,7 @@
       (r.escapes ? '<li>' + fmt(r.escapes) + ' bolsa(s) recuperada(s) no Ouvidor</li>' : '') +
       (r.runLevels ? '<li>Bancária: +' + r.runLevels + ' nível(is)</li>' : '') +
       (r.runBossWins ? '<li>Rei do Ouvidor vencido ' + r.runBossWins + ' vez(es)</li>' : '') +
-      '<li>Quiosque: +' + fmt(r.kiosk) + ' grana no caixa</li>' +
+      (S.kioskMgr ? '<li>Quiosque: ' + L.KIOSK_MGR.name + ' te entregou +' + fmt(r.kioskPaid) + ' grana</li>' : '<li>Quiosque: +' + fmt(r.kiosk) + ' grana no caixa</li>') +
       (r.biz > 0 ? '<li>Outros negócios: +' + fmt(r.biz) + ' grana nos caixas</li>' : '') +
       (r.secs > L.TICK_CAP ? '<li>(o rolê conta até 8h fora)</li>' : '') + '</ul>' +
       (vidOn() && r.grana > 0 && L.adLeft(S, today()) ? (awayGrana = r.grana, '<p>' + btn('📺 Assistir um vídeo e dobrar: +' + fmt(Math.min(r.grana, L.kioskRate(S) * L.AD.offlineCapH)) + ' grana', 'ad-offline', 'primary') + '</p>') : ''));
@@ -1953,6 +1960,13 @@
     var oldFar = L.newState(0, 96); oldFar.bossWins = 1; oldFar.level = 22; oldFar.run.level = 20; oldFar.run.byStage = { 7: 30 }; delete oldFar.run.pg; L.migrate(oldFar);
     var oldNew = L.newState(0, 97); delete oldNew.run.pg; L.migrate(oldNew); oldNew.bossWins = 1; oldNew.level = 22; oldNew.run.level = 20; oldNew.run.byStage = { 7: 30 }; L.migrate(oldNew);
     check('Granizo: an old save past that spot keeps its phases; everyone else must earn the 30 bags', oldFar.run.pg === 1 && L.openPhases(oldFar) === 8 && oldNew.run.pg === 0 && L.openPhases(oldNew) === 7 && L.valid(oldFar) === null);
+    // Kiosk manager (owner, 3 Dec)
+    var km = L.newState(0, 120); km.kioskLevel = 4; km.grana = 1e6; km.kioskStock = 500; var kmNo = L.hireKioskMgr(km); km.kioskLevel = 5; var kmG = km.grana, kmYes = L.hireKioskMgr(km), kmTwice = L.hireKioskMgr(km);
+    var kmAfter = km.grana; for (var kk = 0; kk < 10 * 3600; kk++) L.tick(km); var kmNet = L.kioskRate(km) * 0.9 * 10;
+    check('kiosk manager: from level 5, takes the till, pays 90% of the sales with no 8h limit', !kmNo && kmYes && !kmTwice && kmAfter === kmG - L.KIOSK_MGR.cost + 500 && km.kioskStock === 0 && Math.abs(km.kioskPaid - kmNet) <= 2 && L.valid(km) === null, 'paid ' + km.kioskPaid + ' of ' + Math.round(kmNet));
+    var kmD = L.newState(0, 121); kmD.kioskMgr = 1; kmD.level = 10; var kmDays = []; for (var kd = 1; kd <= 28; kd++) { L.dailyStart(kmD, '2026-12-' + (kd < 10 ? '0' : '') + kd); kmD.daily.tasks.forEach(function (t) { kmDays.push(t.id); }); }
+    var kmOld = L.newState(0, 122); delete kmOld.kioskMgr; delete kmOld.kioskPaid; L.migrate(kmOld);
+    check('kiosk manager: no "collect the till" mission with her; old saves start without one', kmDays.length === 84 && kmDays.indexOf('collect') < 0 && kmOld.kioskMgr === 0 && kmOld.kioskPaid === 0);
     var nv = chaseRun(4, 3 * 3600);
     check('Último Capítulo: the commercial break brings far more obstacles than the novela', nv.off > nv.on * 5 && (nv.ev.intervalo || 0) > 100 && nv.ok === null, Math.round(100 * nv.on) + '% -> ' + Math.round(100 * nv.off) + '% per second');
     var bl = chaseRun(5, 3 * 3600);
