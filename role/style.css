@@ -177,3 +177,10 @@ a.btn{display:inline-block;text-decoration:none;text-align:center;box-sizing:bor
 .trophy small{font-size:11px;font-weight:700}
 .evcard .bar{background:rgba(255,255,255,.28)}
 .evcard.reveillon .daily-row>div>span{color:#fff}
+.alt-end{display:grid;gap:6px}
+.alt-big{font-size:18px}
+.alt-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.alt-stats span{background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px 2px;display:grid}
+.alt-stats b{font-size:18px}
+.alt-stats small{font-size:11px}
+.alt-prize{font-weight:800;color:#1D6B3A;font-size:16px}

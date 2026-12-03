@@ -882,8 +882,8 @@
   /* ---------- Roda de Altinha: tap minigame (docs/SPEC.md) ---------- */
   function altinhaCard() {
     var left = L.altinhaLeft(S, today()), per = L.altinhaPer(S);
-    return '<div class="daily"><div class="daily-row"><div><span><b>⚽ Roda de Altinha</b></span><small>Não deixe a bola cair. ' +
-      (left ? '+' + fmt(per) + ' grana por toque (até ' + L.ALTINHA.cap + ') · hoje: ' + left + ' de ' + L.ALTINHA.daily + ' com prêmio' : 'Prêmios de hoje já saíram. Agora vale o recorde.') +
+    return '<div class="daily"><div class="daily-row"><div><span><b>⚽ Roda de Altinha</b></span><small>Não deixe a bola cair: na mosca vale 2, chapéu vale 3. ' +
+      (left ? '+' + fmt(per) + ' grana por ponto (até ' + L.ALTINHA.cap + ') · hoje: ' + left + ' de ' + L.ALTINHA.daily + ' com prêmio' : 'Prêmios de hoje já saíram. Agora vale o recorde.') +
       (S.altinha.best ? ' · recorde: ' + S.altinha.best : '') + '</small></div>' + btn('Jogar', 'altinha', left ? 'on' : '') + '</div></div>';
   }
   /* ---------- Pedidos do Seu Tião (docs/SPEC.md) ---------- */
@@ -1064,57 +1064,151 @@
   }
   var conqSig = '', conqSigRole = '';
   var altGame = null;
+  // Roda de Altinha v2 (owner 2026-12-02: "Melhore a dinâmica da altinha tb"). Pure helpers, checked by the self-test.
+  var ALT = { ground: 338, top0: 226, top1: 262, half0: 15, half1: 9, shrinkAt: 40, chapeu: 3, pipaAt: 5, ventoAt: 12, saveAt: 15 };
+  function altZone(pts) {
+    var k = Math.min(1, Math.max(0, pts) / ALT.shrinkAt);
+    return { top: Math.round(ALT.top0 + (ALT.top1 - ALT.top0) * k), bot: ALT.ground, half: ALT.half0 + (ALT.half1 - ALT.half0) * k };
+  }
+  function altJudge(y, pts) {
+    var z = altZone(pts);
+    if (!(y >= z.top && y <= z.bot)) return 'miss';
+    return Math.abs(y - (z.top + z.bot) / 2) <= z.half ? 'mosca' : 'ok';
+  }
+  function altPoints(kind, streak) { return kind === 'mosca' ? (streak > 0 && streak % ALT.chapeu === 0 ? 3 : 2) : kind === 'ok' ? 1 : 0; }
   function altinhaOpen() {
     if (altGame) return;
-    var W2 = 320, H2 = 380, GROUND = 338, ZONE = 232, R = 22;
+    var W2 = 320, H2 = 380, GROUND = ALT.ground, R = 22, BX = 190;
     var box = document.createElement('div'); box.className = 'alt-over';
     box.innerHTML = '<div class="alt-card"><div class="alt-top"><b>⚽ Roda de Altinha</b><button class="btn" type="button" data-alt="close" aria-label="Fechar">✕</button></div>' +
-      '<canvas width="' + W2 + '" height="' + H2 + '" aria-label="Toque quando a bola estiver na faixa amarela"></canvas><div class="alt-msg"></div></div>';
+      '<canvas width="' + W2 + '" height="' + H2 + '" aria-label="Toque quando a bola estiver na faixa amarela. No meio, na faixa verde, vale o dobro."></canvas><div class="alt-msg"></div></div>';
     document.body.appendChild(box);
     var cv = box.querySelector('canvas'), c2 = cv.getContext('2d'), msg = box.querySelector('.alt-msg');
-    var g = altGame = { y: 90, vy: 0, n: 0, over: true, lock: 0, flash: '', flashT: 0, last: 0, raf: 0, wait: 0 };
+    var g = altGame = { y: 90, vy: 0, x: BX, over: true, raf: 0, last: 0 };
+    function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
     function start() {
-      g.y = 90; g.vy = 0; g.n = 0; g.over = false; g.lock = 0; g.flash = ''; g.wait = 700; g.last = 0;
+      g.y = 90; g.vy = 0; g.x = BX; g.over = false; g.lock = 0; g.wait = 1200; g.last = 0; g.t = 0;
+      g.pts = 0; g.kicks = 0; g.mosca = 0; g.streak = 0; g.bestStreak = 0; g.pipas = 0; g.saved = false;
+      g.flash = ''; g.flashT = 0; g.flashC = '#1D6B3A'; g.kickT = 0; g.shake = 0; g.puffs = [];
+      g.amp = 0; g.kickAt = 0; g.flight = 1; g.fromX = BX;
+      g.wind = { k: 1, until: 0, next: 0 }; g.pipa = { on: false, next: 6000 + Math.random() * 4000 };
       var left = L.altinhaLeft(S, today());
-      msg.innerHTML = '<small>Toque na tela (ou Espaço) quando a bola estiver na <b>faixa amarela</b>.' + (left ? '' : ' Sem prêmio agora: só o recorde.') + '</small>';
+      msg.innerHTML = '<small>Toque (ou Espaço) com a bola na <b>faixa amarela</b>. No meio, na <b style="color:#1D6B3A">faixa verde</b>, é <b>na mosca</b>: vale 2, e a 3ª seguida é chapéu (3).' +
+        (left ? ' Prêmio: +' + fmt(L.altinhaPer(S)) + ' grana por ponto (até ' + L.ALTINHA.cap + ').' : ' Sem prêmio agora: só o recorde.') + '</small>';
     }
-    function speed() { return Math.min(2.2, 1 + 0.04 * g.n); }
+    function speed() { return Math.min(2.2, 1 + 0.035 * g.pts); }
+    function say(t, c, ms) { g.flash = t; g.flashC = c || '#1D6B3A'; g.flashT = ms || 600; }
+    function puff(x, y, n, col) { for (var i = 0; i < n; i++) g.puffs.push({ x: x, y: y, vx: (Math.random() - 0.5) * 160, vy: -60 - Math.random() * 120, life: 420, max: 420, c: col || '#E8C98A' }); }
+    function kick(power) {
+      g.vy = -(540 + Math.random() * 90) * Math.sqrt(speed()) * (power || 1);
+      g.flight = 2 * Math.abs(g.vy) / (900 * speed()) * 1000; g.kickAt = g.t; g.fromX = g.x;
+      g.amp = (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 30); g.kickT = 180;
+    }
     function tap(ev) {
-      if (ev) ev.preventDefault();
+      if (ev && ev.preventDefault) ev.preventDefault();
       if (g.over || g.wait > 0 || g.lock > 0) return;
-      if (g.y >= ZONE && g.y <= GROUND) {
-        g.n += 1; g.vy = -(540 + Math.random() * 90) * Math.sqrt(speed());
-        var mid = Math.abs(g.y - (ZONE + GROUND) / 2) < 16; g.flash = mid ? 'NA MOSCA!' : ['BOA!', 'ISSO!', 'SOBE!'][g.n % 3]; g.flashT = 500;
-      } else { g.lock = 350; g.flash = 'FUROU!'; g.flashT = 450; }
+      var kind = altJudge(g.y, g.pts);
+      if (kind === 'miss') { g.lock = 350; g.streak = 0; g.shake = 220; say('FUROU!', '#D85A30', 450); return; }
+      g.kicks += 1;
+      if (kind === 'mosca') { g.mosca += 1; g.streak += 1; g.bestStreak = Math.max(g.bestStreak, g.streak); try { if (ev && ev.isTrusted && navigator.vibrate) navigator.vibrate(15); } catch (e) {} }
+      else g.streak = 0;
+      var p = altPoints(kind, g.streak); g.pts += p;
+      if (kind === 'mosca') say(p === 3 ? 'CHAPÉU! +3' : 'NA MOSCA! +2', p === 3 ? '#B5179E' : '#1D6B3A', 650);
+      else say(g.y > GROUND - 22 ? 'NO SUFOCO!' : ['BOA!', 'ISSO!', 'SOBE!'][g.kicks % 3], '#2C2C2A', 450);
+      puff(g.x, GROUND + 6, kind === 'mosca' ? 9 : 5);
+      kick(1);
     }
     function end() {
       g.over = true;
-      var r = L.altinhaClaim(S, today(), g.n), left = L.altinhaLeft(S, today());
+      var r = L.altinhaClaim(S, today(), g.pts), left = L.altinhaLeft(S, today());
       save(); hit('altinha-end'); if (current === 'role') renderPanel();
-      msg.innerHTML = '<p><b>' + r.touches + (r.touches === 1 ? ' toque' : ' toques') + '</b>' + (r.record && r.touches ? ' · recorde novo! 🏆' : '') + (r.grana ? ' · +' + fmt(r.grana) + ' grana' : '') + '</p>' +
-        '<p><button class="btn on" type="button" data-alt="again">De novo' + (left ? ' (' + left + ' com prêmio)' : ' (sem prêmio)') + '</button> <button class="btn" type="button" data-alt="close">Fechar</button></p>';
+      var stat = function (n, t) { return '<span><b>' + n + '</b><small>' + t + '</small></span>'; };
+      msg.innerHTML = '<div class="alt-end"><p class="alt-big"><b>' + g.pts + (g.pts === 1 ? ' ponto' : ' pontos') + '</b>' + (r.record && g.pts ? ' · recorde novo! 🏆' : ' · recorde: ' + S.altinha.best) + '</p>' +
+        '<div class="alt-stats">' + stat(g.kicks, 'toques') + stat(g.mosca, 'na mosca') + stat(g.bestStreak, 'seguidas') + stat(g.pipas, 'pipas') + '</div>' +
+        (r.grana ? '<p class="alt-prize">+' + fmt(r.grana) + ' grana' + (g.pts > L.ALTINHA.cap ? ' (máx. ' + L.ALTINHA.cap + ' pontos)' : '') + '</p>' : (g.pts && !r.grana ? '<p><small>Sem prêmio nesta rodada: vale o recorde.</small></p>' : '')) +
+        '<p><button class="btn on" type="button" data-alt="again">De novo' + (left ? ' (' + left + ' com prêmio)' : ' (sem prêmio)') + '</button> <button class="btn" type="button" data-alt="close">Fechar</button></p></div>';
     }
-    function frame(ts) {
-      g.raf = requestAnimationFrame(frame);
-      var dt = g.last ? Math.min(40, ts - g.last) : 16; g.last = ts;
-      if (!g.over) {
-        if (g.wait > 0) g.wait -= dt;
-        else { g.vy += 900 * speed() * dt / 1000; g.y += g.vy * dt / 1000; if (g.y < R) { g.y = R; g.vy = Math.abs(g.vy) * 0.3; } }
-        if (g.lock > 0) g.lock -= dt;
-        if (g.y >= GROUND + 8) { g.y = GROUND + 8; end(); }
-      }
+    function update(dt) {
+      g.t += dt;
       if (g.flashT > 0) g.flashT -= dt;
-      c2.fillStyle = '#8FD3F4'; c2.fillRect(0, 0, W2, H2);
-      c2.fillStyle = '#3FA7D6'; c2.fillRect(0, 250, W2, 40);
-      c2.fillStyle = '#F6E3B4'; c2.fillRect(0, 290, W2, H2 - 290);
-      c2.fillStyle = 'rgba(250,199,117,.55)'; c2.fillRect(0, ZONE - R, W2, GROUND - ZONE + R * 2);
-      c2.strokeStyle = '#2C2C2A'; c2.lineWidth = 2; c2.setLineDash([8, 6]); c2.strokeRect(1, ZONE - R, W2 - 2, GROUND - ZONE + R * 2); c2.setLineDash([]);
-      var hero = heroSprite(); if (hero) { var hh = 150, hw = hh * hero.width / hero.height; c2.drawImage(hero, 8, H2 - hh - 6, hw, hh); }
-      var ball = IMG[icBola(S.cord)] || IMG.bola, bx = W2 / 2 + 30;
-      if (ball) { c2.save(); c2.translate(bx, g.y); c2.rotate(g.y / 40); c2.drawImage(ball, -R, -R * ball.height / ball.width, R * 2, R * 2 * ball.height / ball.width); c2.restore(); }
-      else { c2.fillStyle = '#fff'; c2.beginPath(); c2.arc(bx, g.y, R, 0, 6.3); c2.fill(); c2.stroke(); }
-      c2.fillStyle = '#2C2C2A'; c2.font = '800 44px system-ui, sans-serif'; c2.textAlign = 'center'; c2.fillText(String(g.n), W2 / 2, 52);
-      if (g.flashT > 0) { c2.font = '800 24px system-ui, sans-serif'; c2.fillStyle = g.flash === 'FUROU!' ? '#D85A30' : '#1D6B3A'; c2.fillText(g.flash, W2 / 2, 90); }
+      if (g.kickT > 0) g.kickT -= dt;
+      if (g.shake > 0) g.shake -= dt;
+      for (var i = g.puffs.length - 1; i >= 0; i--) { var q = g.puffs[i]; q.life -= dt; q.vy += 500 * dt / 1000; q.x += q.vx * dt / 1000; q.y += q.vy * dt / 1000; if (q.life <= 0) g.puffs.splice(i, 1); }
+      if (g.over) return;
+      if (g.wait > 0) { g.wait -= dt; if (g.wait <= 0) say('VAI!', '#1D6B3A', 400); return; }
+      if (g.lock > 0) g.lock -= dt;
+      // vento: from ALT.ventoAt points, a 2.5 s gust now and then
+      var w = g.wind;
+      if (g.pts >= ALT.ventoAt) {
+        if (!w.next) w.next = g.t + 3000 + Math.random() * 3000;
+        if (g.t >= w.next && g.t >= w.until) { w.k = Math.random() < 0.5 ? 0.8 : 1.2; w.until = g.t + 2500; w.next = w.until + 6000 + Math.random() * 5000; }
+      }
+      var gk = g.t < w.until ? w.k : 1;
+      g.vy += 900 * speed() * gk * dt / 1000; g.y += g.vy * dt / 1000;
+      if (g.y < R) { g.y = R; g.vy = Math.abs(g.vy) * 0.3; }
+      var f = Math.min(1, (g.t - g.kickAt) / Math.max(200, g.flight));
+      g.x = g.kicks ? BX + (g.fromX - BX) * (1 - f) + g.amp * Math.sin(Math.PI * f) : BX;
+      // pipa: from ALT.pipaAt points, a kite crosses the sky; hitting it with the ball = +2
+      var k = g.pipa;
+      if (!k.on && g.pts >= ALT.pipaAt && g.t >= k.next) { var l2r = Math.random() < 0.5; k.on = true; k.hit = false; k.x = l2r ? -30 : W2 + 30; k.vx = (l2r ? 1 : -1) * (55 + Math.random() * 35); k.y0 = 70 + Math.random() * 60; k.y = k.y0; }
+      if (k.on) {
+        k.x += k.vx * dt / 1000; k.y = k.hit ? k.y + 160 * dt / 1000 : k.y0 + Math.sin(g.t / 300) * 8;
+        if (!k.hit && Math.abs(k.x - g.x) < R + 16 && Math.abs(k.y - g.y) < R + 16) { k.hit = true; g.pts += 2; g.pipas += 1; say('NA PIPA! +2', '#185FA5', 700); puff(k.x, k.y, 8, '#E24B4A'); }
+        if (k.x < -40 || k.x > W2 + 40 || k.y > 260) { k.on = false; k.next = g.t + 8000 + Math.random() * 6000; }
+      }
+      if (g.y >= GROUND + 8) {
+        if (!g.saved && g.pts >= ALT.saveAt) { g.saved = true; g.y = GROUND; g.streak = 0; kick(0.95); say('O PARCEIRO SALVOU!', '#185FA5', 900); puff(g.x, GROUND + 6, 10); }
+        else { g.y = GROUND + 8; puff(g.x, GROUND + 8, 12); end(); }
+      }
+    }
+    function drawPipa(k) {
+      c2.save(); c2.translate(k.x, k.y); c2.rotate(k.hit ? g.t / 120 : Math.sin(g.t / 400) * 0.2);
+      c2.fillStyle = '#E24B4A'; c2.strokeStyle = '#2C2C2A'; c2.lineWidth = 2;
+      c2.beginPath(); c2.moveTo(0, -16); c2.lineTo(12, 0); c2.lineTo(0, 16); c2.lineTo(-12, 0); c2.closePath(); c2.fill(); c2.stroke();
+      c2.fillStyle = '#FAC775'; c2.beginPath(); c2.moveTo(0, -16); c2.lineTo(12, 0); c2.lineTo(0, 0); c2.closePath(); c2.fill();
+      c2.beginPath(); c2.moveTo(0, 16); c2.quadraticCurveTo(8, 26, -2, 36); c2.stroke();
+      c2.restore();
+    }
+    function draw() {
+      c2.save();
+      if (g.shake > 0) c2.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+      c2.fillStyle = '#8FD3F4'; c2.fillRect(-4, -4, W2 + 8, H2 + 8);
+      c2.fillStyle = '#3FA7D6'; c2.fillRect(-4, 250, W2 + 8, 40);
+      c2.fillStyle = '#F6E3B4'; c2.fillRect(-4, 290, W2 + 8, H2 - 286);
+      var z = altZone(g.pts), mid = (z.top + z.bot) / 2;
+      c2.fillStyle = 'rgba(250,199,117,.55)'; c2.fillRect(0, z.top - R, W2, z.bot - z.top + R * 2);
+      c2.fillStyle = 'rgba(99,153,34,.5)'; c2.fillRect(0, mid - z.half, W2, z.half * 2);
+      c2.strokeStyle = '#2C2C2A'; c2.lineWidth = 2; c2.setLineDash([8, 6]); c2.strokeRect(1, z.top - R, W2 - 2, z.bot - z.top + R * 2); c2.setLineDash([]);
+      if (g.t < g.wind.until && !g.over) {
+        c2.fillStyle = 'rgba(255,255,255,.8)'; for (var s = 0; s < 5; s++) { var sx = (g.t / 3 + s * 70) % (W2 + 60) - 30; c2.fillRect(sx, 120 + s * 22, 26, 3); }
+        c2.fillStyle = '#185FA5'; c2.font = '800 13px system-ui, sans-serif'; c2.textAlign = 'right'; c2.fillText(g.wind.k < 1 ? '🌬️ vento: cai devagar' : '🌬️ vento: cai rápido', W2 - 10, 40);
+      }
+      if (g.pipa.on) drawPipa(g.pipa);
+      var hero = heroSprite();
+      if (hero) {
+        var hh = 150, hw = hh * hero.width / hero.height, kk = g.kickT > 0 ? Math.sin(Math.PI * g.kickT / 180) : 0;
+        c2.save(); c2.translate(8 + hw / 2, H2 - 6); c2.rotate(-0.08 * kk); c2.drawImage(hero, -hw / 2, -hh - 8 * kk, hw, hh); c2.restore();
+      }
+      var hgt = Math.max(0, Math.min(1, (GROUND - g.y) / 260));
+      c2.fillStyle = 'rgba(44,44,42,' + (0.28 - 0.16 * hgt) + ')'; c2.beginPath(); c2.ellipse(g.x, GROUND + 22, R * (1 - 0.45 * hgt), 5 * (1 - 0.45 * hgt), 0, 0, 6.3); c2.fill();
+      for (var i = 0; i < g.puffs.length; i++) { var q = g.puffs[i]; c2.globalAlpha = Math.max(0, q.life / q.max); c2.fillStyle = q.c; c2.beginPath(); c2.arc(q.x, q.y, 4, 0, 6.3); c2.fill(); }
+      c2.globalAlpha = 1;
+      var ball = IMG[icBola(S.cord)] || IMG.bola;
+      if (ball) { c2.save(); c2.translate(g.x, g.y); c2.rotate(g.t / 90); c2.drawImage(ball, -R, -R * ball.height / ball.width, R * 2, R * 2 * ball.height / ball.width); c2.restore(); }
+      else { c2.fillStyle = '#fff'; c2.beginPath(); c2.arc(g.x, g.y, R, 0, 6.3); c2.fill(); c2.stroke(); }
+      c2.textAlign = 'center'; c2.fillStyle = '#2C2C2A'; c2.font = '800 44px system-ui, sans-serif'; c2.fillText(String(g.pts), W2 / 2, 52);
+      c2.font = '700 13px system-ui, sans-serif'; c2.textAlign = 'right'; c2.fillText('🏆 ' + (S.altinha.best || 0), W2 - 10, 22);
+      if (g.streak >= 2 && !g.over) { c2.textAlign = 'left'; c2.fillStyle = '#B5179E'; c2.fillText('🔥 ' + g.streak + ' na mosca', 10, 22); }
+      if (g.saved || g.pts >= ALT.saveAt) { c2.textAlign = 'left'; c2.fillStyle = g.saved ? 'rgba(44,44,42,.4)' : '#185FA5'; c2.fillText(g.saved ? '🤝 parceiro usado' : '🤝 parceiro pronto', 10, 40); }
+      c2.textAlign = 'center';
+      if (!g.over && g.wait > 0) { c2.font = '800 56px system-ui, sans-serif'; c2.fillStyle = '#2C2C2A'; c2.fillText(String(Math.ceil(g.wait / 400)), W2 / 2, 190); }
+      if (g.flashT > 0) { c2.globalAlpha = Math.min(1, g.flashT / 200); c2.font = '800 24px system-ui, sans-serif'; c2.fillStyle = g.flashC; c2.fillText(g.flash, W2 / 2, 90); c2.globalAlpha = 1; }
+      c2.restore();
+    }
+    function frame() {
+      g.raf = requestAnimationFrame(frame);
+      var ts = now(), dt = g.last ? Math.min(40, ts - g.last) : 16; g.last = ts;
+      update(dt); draw();
     }
     function close() { cancelAnimationFrame(g.raf); document.removeEventListener('keydown', key); if (box.parentNode) box.parentNode.removeChild(box); altGame = null; }
     function key(ev) { if (ev.key === ' ' || ev.code === 'Space') tap(ev); else if (ev.key === 'Escape') close(); }
@@ -1122,7 +1216,7 @@
     document.addEventListener('keydown', key);
     box.addEventListener('click', function (ev) { var b = ev.target.closest('[data-alt]'); if (!b) return; if (b.getAttribute('data-alt') === 'again') start(); else close(); });
     start(); g.raf = requestAnimationFrame(frame);
-    window.__roleAltinha = { g: g, tap: tap, zone: [ZONE, GROUND] };
+    window.__roleAltinha = { g: g, tap: tap, step: function (ms) { while (ms > 0) { var d = Math.min(16, ms); update(d); ms -= d; } draw(); }, judge: altJudge, zone: altZone };
   }
 
   function dailyTick() {
@@ -1953,6 +2047,9 @@
     var aq = L.newState(0, 96); aq.level = 10; var aPer = L.altinhaPer(aq), aG0 = aq.grana;
     var a1 = L.altinhaClaim(aq, '2026-12-02', 12), a2 = L.altinhaClaim(aq, '2026-12-02', 500), aZero = L.altinhaClaim(aq, '2026-12-02', 0), a3 = L.altinhaClaim(aq, '2026-12-02', 3), a4 = L.altinhaClaim(aq, '2026-12-02', 20);
     check('altinha: pays per touch up to 50, 3 paid rounds a day, a round with no touch does not count, the record is kept', a1.grana === 12 * aPer && a1.record && a2.grana === 50 * aPer && aZero.grana === 0 && a3.grana === 3 * aPer && !a3.record && a4.grana === 0 && L.altinhaLeft(aq, '2026-12-02') === 0 && aq.altinha.best === 500 && aq.grana === aG0 + 65 * aPer && L.valid(aq) === null, 'per touch ' + aPer);
+    var z0 = altZone(0), z40 = altZone(40), z99 = altZone(99), zm = (z0.top + z0.bot) / 2;
+    check('altinha v2: judge (zone edges, na mosca in the middle), the zone and mosca band shrink to 40 points and stay inside', altJudge(z0.top - 1, 0) === 'miss' && altJudge(z0.top, 0) === 'ok' && altJudge(z0.bot, 0) === 'ok' && altJudge(z0.bot + 1, 0) === 'miss' && altJudge(zm, 0) === 'mosca' && altJudge(zm + z0.half + 1, 0) === 'ok' && altJudge(NaN, 0) === 'miss' && z40.top > z0.top && z40.half < z0.half && z99.top === z40.top && zm - z0.half > z0.top && (z40.top + z40.bot) / 2 - z40.half > z40.top, z0.top + '..' + z0.bot + ' -> ' + z40.top);
+    check('altinha v2: points: touch 1, na mosca 2, every 3rd na mosca in a row is a chapéu (3), furou 0', altPoints('ok', 0) === 1 && altPoints('mosca', 1) === 2 && altPoints('mosca', 2) === 2 && altPoints('mosca', 3) === 3 && altPoints('mosca', 6) === 3 && altPoints('miss', 0) === 0 && ALT.pipaAt < ALT.ventoAt && ALT.ventoAt < ALT.saveAt);
     var aOld = L.newState(0, 97); delete aOld.altinha; L.migrate(aOld);
     check('altinha: 3 more the next day, none when the clock goes back, bad numbers pay nothing, old saves migrate', L.altinhaLeft(aq, '2026-12-03') === 3 && L.altinhaLeft(aq, '2026-12-01') === 0 && L.altinhaClaim(aq, '2026-12-03', NaN).grana === 0 && L.altinhaClaim(aq, '2026-12-03', -5).grana === 0 && aOld.altinha.n === 0 && L.valid(aOld) === null);
     var cqS = L.newState(0, 98); L.dailyStart(cqS, '2026-12-02'); cqS.daily.tasks = [{ id: 'grana', need: 100, base: cqS.totalGrana, done: false }];
