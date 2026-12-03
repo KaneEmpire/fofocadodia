@@ -240,7 +240,7 @@
     win: 'Cidinha: "Vai pra casa, garoto! Volta amanhã que eu deixo você jogar."', lose: 'Cidinha: "Sorte de principiante... amanhã eu quero revanche!"' };
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function domino() {
-    var body = overlay('🎲 Dominó na praça');
+    var body = overlay('🎲 Jogue dominó no almoço com a Cidinha');
     var g = G(), gm = dmDeal(Math.random), sel = -1, say = 'Cidinha: "Senta aí. Você começa, que eu sou educada."';
     function tile(t, cls, attr) { return '<button type="button" class="dm-t ' + (cls || '') + '" ' + (attr || '') + '><span>' + t[0] + '</span><span>' + t[1] + '</span></button>'; }
     function finish() {
@@ -293,7 +293,7 @@
     { k: 'quiz', t: '📰 Quiz da Fofoca', d: 'Complete as manchetes da Novela da Fofoca' },
     { k: 'areia', t: '🔍 Caça na areia', d: 'Detector de metal: o que tem enterrado hoje?' },
     { k: 'volei', t: '🏐 Futevôlei de toque', d: 'Toque na hora certa e não deixe a bola cair' },
-    { k: 'domino', t: '🎲 Dominó na praça', d: 'Encare a Cidinha, rainha da mesa da praça' }];
+    { k: 'domino', t: '🎲 Jogue dominó no almoço com a Cidinha', d: 'A rainha da mesa da praça (e o Tonny) te esperam' }];
   function card() {
     var g = G(); if (!g) return '';
     var S = g.state(), day = g.today(), h = '<div class="daily act-box"><div class="daily-top"><b>🏖️ Enquanto o herói se vira</b></div>';
