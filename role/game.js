@@ -79,6 +79,7 @@
      The bonus is given only when Google reports the ad as viewed (adViewed). See docs/SPEC.md "Rewarded video ads". */
   var RW = SITE.rewarded || {};
   var rwOn = !!(RW.on && /^ca-pub-\d{10,20}$/.test(RW.client || '') && !/[?&]selftest/.test(location.search) && (!isLocal || RW.test));
+  function vidOn() { return rwOn || !!(window.RoleShorts && window.RoleShorts.ready()); } // AdSense, or our Shorts (shorts.js) until then
   (function setupRewarded() {
     if (!rwOn) return;
     var sc = document.createElement('script');
@@ -1179,7 +1180,7 @@
       h += '<label class="check"><input type="checkbox" id="autoMate" ' + (S.autoMate ? 'checked' : '') + '> Tomar Mate Tigrão sozinho quando a vida ficar baixa</label>';
     }
     if (current === 'role' && S.pique <= L.PIQUE_MAX - 60 && L.adLeft(S, today())) {
-      h += rwOn ? item('📺 Vídeo com prêmio: +2h de pique', 'Assista a um vídeo curto até o fim e ganhe mais 2h de rolê · hoje: ' + L.adLeft(S, today()) + ' de ' + L.AD.daily, btn('Assistir', 'ad-pique'))
+      h += vidOn() ? item('📺 Vídeo com prêmio: +2h de pique', 'Assista a um vídeo curto até o fim e ganhe mais 2h de rolê · hoje: ' + L.adLeft(S, today()) + ' de ' + L.AD.daily, btn('Assistir', 'ad-pique'))
         : item('📺 Em breve: vídeo que dá +2h de pique', 'Ainda não está ligado no beta. Toque em "Quero" se você assistiria.', btn('Quero', 'ad-pique'));
     } else if (current === 'mochila') {
       h += '<h3>Mochila</h3>';
@@ -1210,7 +1211,7 @@
       var menu = L.kioskMenu(S);
       h += '<h3>Cardápio do Seu Tião (' + (menu.length + 2) + ')</h3><p>Peça um prato: vale por 1h de rolê, um de cada vez. Todo prato tem um lado bom... e uma brincadeira.</p>';
       if (S.snackLeft > 0) { var on = L.dish(S.snack); if (on) h += item('Na mesa: ' + on.name, 'Mais ' + hm(S.snackLeft / 60) + ' de rolê. ' + L.DISH_FX[on.id].txt, '', 'kiosk-' + on.id); }
-      if (L.adCan(S, 'kiosk') && L.adLeft(S, today())) h += rwOn ? item('📺 Vídeo com prêmio: +1h de vendas', 'Assista a um vídeo curto e o Seu Tião vende mais 1h (+' + fmt(L.kioskRate(S)) + ' grana no caixa) · hoje: ' + L.adLeft(S, today()) + ' de ' + L.AD.daily, btn('Assistir', 'ad-kiosk'))
+      if (L.adCan(S, 'kiosk') && L.adLeft(S, today())) h += vidOn() ? item('📺 Vídeo com prêmio: +1h de vendas', 'Assista a um vídeo curto e o Seu Tião vende mais 1h (+' + fmt(L.kioskRate(S)) + ' grana no caixa) · hoje: ' + L.adLeft(S, today()) + ' de ' + L.AD.daily, btn('Assistir', 'ad-kiosk'))
         : item('📺 Em breve: vídeo que dá +1h de vendas', 'Ainda não está ligado no beta. Toque em "Quero" se você assistiria.', btn('Quero', 'ad-kiosk'));
       h += item('5 Mate Tigrão', 'Recupera ' + (L.has(S, 'pochete') ? 75 : 60) + '% da vida quando aperta · ' + fmt(L.MATE_COST * 5) + ' grana', btn('Pedir', 'mates', S.grana >= L.MATE_COST * 5 ? '' : 'off'), 'item-mate');
       var biscOk = S.grana >= L.BISCOITO.cost && S.pique < L.PIQUE_MAX;
@@ -1509,6 +1510,18 @@
     if (!L.adLeft(S, today())) { showModal('Chega de vídeo por hoje!', '<p>São ' + L.AD.daily + ' vídeos com prêmio por dia. Amanhã tem mais.</p>'); return false; }
     if (!L.adCan(S, spot, amount)) return false;
     hit('ad-click-' + spot);
+    function grant() {
+      var got = L.adReward(S, spot, today(), amount);
+      if (spot === 'offline') awayGrana = 0;
+      hit('ad-viewed-' + spot); save(); renderHud(); renderPanel();
+      var t = spot === 'pique' ? '+' + Math.round(got / 60) + 'h DE PIQUE!' : '+' + fmt(got) + ' GRANA!';
+      pop(t, '#97C459', 40, 360, 200);
+      return t;
+    }
+    if (!rwOn && vidOn()) { // until AdSense: our own Novela da Fofoca Shorts from YouTube (shorts.js), prize only when watched to the end
+      return window.RoleShorts.play({ prize: AD_TXT[spot], onReward: grant, hit: hit,
+        onNoVideo: function () { showModal('Sem vídeo agora', '<p>Nenhum vídeo disponível no momento. Tente de novo daqui a pouco.</p>'); } });
+    }
     if (!rwOn) { // switch off: our own screen, no bonus, the click is counted
       showModal('Anotado, valeu!', '<p>Os vídeos com prêmio ainda não estão ligados no beta. Seu "Quero" ajuda a decidir se eles entram.</p><p><a href="https://fofocadodia.com.br/" target="_blank" rel="noopener">🔎 Enquanto isso, jogue o Fofoca do Dia</a></p>');
       return true;
@@ -1519,12 +1532,7 @@
         showModal('Assistir um vídeo?', '<p>Assista a um vídeo curto até o fim e ganhe: <b>' + AD_TXT[spot] + '</b>.</p><p><button class="btn primary" type="button" id="adGo">📺 Assistir o vídeo</button></p><p><small>Hoje: ' + L.adLeft(S, today()) + ' de ' + L.AD.daily + ' vídeos.</small></p>');
         $('adGo').onclick = function () { $('modal').hidden = true; showAdFn(); };
       },
-      adViewed: function () {
-        granted = true; var got = L.adReward(S, spot, today(), amount);
-        if (spot === 'offline') awayGrana = 0;
-        hit('ad-viewed-' + spot); save(); renderHud(); renderPanel();
-        pop(spot === 'pique' ? '+' + Math.round(got / 60) + 'h DE PIQUE!' : '+' + fmt(got) + ' GRANA!', '#97C459', 40, 360, 200);
-      },
+      adViewed: function () { granted = true; grant(); },
       adDismissed: function () { pop('VÍDEO FECHADO: SEM PRÊMIO', '#F09595', 26, 360, 200); },
       adBreakDone: function (info) {
         if (!granted && info && info.breakStatus !== 'dismissed' && info.breakStatus !== 'viewed') showModal('Sem vídeo agora', '<p>Nenhum vídeo disponível no momento. Tente de novo daqui a pouco.</p>');
@@ -1548,7 +1556,7 @@
       (r.runBossWins ? '<li>Rei do Ouvidor vencido ' + r.runBossWins + ' vez(es)</li>' : '') +
       '<li>Quiosque: +' + fmt(r.kiosk) + ' grana no caixa</li>' +
       (r.secs > L.TICK_CAP ? '<li>(o rolê conta até 8h fora)</li>' : '') + '</ul>' +
-      (rwOn && r.grana > 0 && L.adLeft(S, today()) ? (awayGrana = r.grana, '<p>' + btn('📺 Assistir um vídeo e dobrar: +' + fmt(Math.min(r.grana, L.kioskRate(S) * L.AD.offlineCapH)) + ' grana', 'ad-offline', 'primary') + '</p>') : ''));
+      (vidOn() && r.grana > 0 && L.adLeft(S, today()) ? (awayGrana = r.grana, '<p>' + btn('📺 Assistir um vídeo e dobrar: +' + fmt(Math.min(r.grana, L.kioskRate(S) * L.AD.offlineCapH)) + ' grana', 'ad-offline', 'primary') + '</p>') : ''));
   }
 
   document.addEventListener('visibilitychange', function () { if (document.hidden) save(); else liveTick(); });
@@ -1803,6 +1811,13 @@
     var gr0 = S.grana, pq0 = S.pique, ac0 = S.adCount;
     var offOk = rwOn === false && (watchAd('kiosk'), watchAd('pique'), S.grana === gr0 && S.pique === pq0 && S.adCount === ac0);
     check('rewarded video switch off: our own screen, no bonus', offOk);
+    var RS = window.RoleShorts, shOk = !!RS && !RS.ready() && !vidOn();
+    if (RS) { // watched-time rule: small playback steps count, a jump does not; prize at 90% of the length
+      var w = 0, t = 0; for (var k = 1; k <= 120; k++) { w += RS.step(t, k * 0.25); t = k * 0.25; } // 30 s watched in 0.25 s steps
+      var jumped = RS.step(2, 25);
+      shOk = shOk && Math.abs(w - 30) < 1e-6 && jumped === 0 && RS.step(5, 4) === 0 && RS.enough(27, 30) && !RS.enough(26.9, 30) && !RS.enough(5, 0);
+    }
+    check('shorts spot: off in the self-test, prize only for >= 90% really watched', shOk);
     var oa3 = L.newState(0, 96); delete oa3.adDay; delete oa3.adCount; L.migrate(oa3);
     check('old save gets the video counter', oa3.adCount === 0 && oa3.adDay === '' && L.valid(oa3) === null);
 
