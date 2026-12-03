@@ -1,0 +1,57 @@
+/* Rolê one-screen layout (owner, 2026-12-02: "siga com a sua opção"). Turned on by layout.js (html.lay2).
+   The screen does not scroll: the scene with the status on top, the panel scrolls inside, the tab bar stays at the bottom.
+   ?oldlayout turns it off. */
+html.lay2,html.lay2 body{height:100%;overflow:hidden}
+.lay2 #app{height:100vh;height:100dvh;min-height:0}
+.lay2 .top,.lay2 .tv,.lay2 section.hud{display:none}
+.lay2 .stage-wrap{flex:none}
+.lay2 .scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.lay2 .scroll .panel{flex:none;padding:10px 10px 12px}
+.lay2 .tabs{position:static;flex:none}
+.lay2 .ad-slot{margin:8px auto 4px}
+
+/* status on top of the scene */
+.hud-ov{position:absolute;inset:0;pointer-events:none;display:block;padding:0;border:0;font:800 11px/1.15 system-ui,sans-serif;color:#fff}
+.hud-ov .ov-l{position:absolute;left:6px;top:6px;width:47%;display:grid;gap:3px}
+.hud-ov .ov-r{position:absolute;right:6px;bottom:40px;display:flex;gap:4px;justify-content:flex-end;max-width:62%}
+.hud-ov .pill{display:flex;align-items:center;gap:5px;background:rgba(20,16,40,.7);border:1.5px solid rgba(0,0,0,.85);border-radius:10px;padding:3px 7px;text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden;min-width:0}
+.hud-ov .ic{flex:none}
+.hud-ov img{width:15px;height:15px;object-fit:contain;vertical-align:-3px}
+.hud-ov .mb{flex:1;height:7px;background:rgba(255,255,255,.28);border-radius:4px;overflow:hidden;min-width:28px}
+.hud-ov .mb i{display:block;height:100%;width:0;transition:width .3s}
+.hud-ov .mb .pq{background:var(--pique)}
+.hud-ov .ov-boss{text-overflow:ellipsis;max-width:130px}
+.hud-ov .ov-boss span{overflow:hidden;text-overflow:ellipsis}
+.lay2 .ov-tick{position:absolute;left:0;right:0;bottom:0;margin:0;min-height:0;padding:3px 8px;border:0;background:rgba(150,20,30,.9);color:#fff;font:700 11px/1.3 system-ui,sans-serif;font-style:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lay2 .role-btn{bottom:40px;font-size:12px;padding:5px 9px}
+
+/* tab bar with icons */
+.lay2 .tabs button{padding:5px 0 6px;font-size:10px;line-height:1.1}
+.lay2 .tabs button img{display:block;width:24px;height:24px;object-fit:contain;margin:0 auto 2px}
+
+/* Loja and Mochila: grid of 3 cards, price on the button, tap the card for details */
+.lay2 .panel[data-tab=loja],.lay2 .panel[data-tab=mochila]{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lay2 .panel[data-tab=loja]>:not(.item),.lay2 .panel[data-tab=mochila]>:not(.item){grid-column:1/-1}
+.lay2 .panel[data-tab=loja]>p,.lay2 .panel[data-tab=mochila]>p{font-size:12px}
+.lay2 .panel[data-tab=loja] .item,.lay2 .panel[data-tab=mochila] .item{flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:4px;padding:6px 4px;border-radius:10px;cursor:pointer;min-width:0}
+.lay2 .panel[data-tab=loja] .item-ic,.lay2 .panel[data-tab=mochila] .item-ic{width:44px;height:44px}
+.lay2 .panel[data-tab=loja] .item-txt,.lay2 .panel[data-tab=mochila] .item-txt{flex:1;width:100%}
+.lay2 .panel[data-tab=loja] .item b,.lay2 .panel[data-tab=mochila] .item b{font-size:11px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lay2 .panel[data-tab=loja] .item small,.lay2 .panel[data-tab=mochila] .item small{display:none}
+.lay2 .panel[data-tab=loja] .item .btn,.lay2 .panel[data-tab=mochila] .item .btn{font-size:11px;padding:5px 6px;white-space:nowrap;max-width:100%}
+.lay2-pop{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:9000;width:calc(100vw - 32px);max-width:420px;box-sizing:border-box;background:#fff;border:3px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);padding:12px;display:flex;gap:12px;align-items:center}
+.lay2-pop img{width:56px;height:56px;object-fit:contain;flex:none}
+.lay2-pop b{display:block;font-size:15px;margin-bottom:3px}
+.lay2-pop small{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+
+/* Caminho do Rolê: one row of small dots, slides sideways, centred on the current phase */
+.lay2 .track.many{display:flex;overflow-x:auto;justify-content:flex-start;gap:12px;padding:9px 8px;row-gap:0;scrollbar-width:none}
+.lay2 .track.many::-webkit-scrollbar{display:none}
+.lay2 .track.many .dot{width:26px;height:26px;font-size:11px;border-width:2px}
+.lay2 .track.many .dot::after{content:"";display:block;position:absolute;z-index:-1;left:100%;top:50%;width:14px;height:2px;background:var(--line);transform:translateY(-50%)}
+.lay2 .track.many .dot:last-child::after{display:none}
+.lay2 .track.many .dot.here{transform:scale(1.2);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--line)}
+.lay2 .track-legend{display:none}
+.lay2 .panel h3 .h-count{font-size:12px;font-weight:700;color:var(--muted);margin-left:6px}
+.lay2 .now{padding:5px 10px}.lay2 .now b{font-size:14px}
+.lay2 .goal{padding:8px 10px}
