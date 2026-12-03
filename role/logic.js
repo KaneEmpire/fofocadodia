@@ -165,6 +165,66 @@
     { name: 'Óculos Espelhado', crit: 0.08, cost: 10000 },
     { name: 'Óculos Polarizado', crit: 0.13, cost: 50000 }
   ];
+  // Coleção de modelos (owner, 3 Dec: "mais modelos de óculos e tênis ... coleção na mochila"; then "precisam dar
+  // algum bônus"). fx = bonus while worn, on top of the Loja tier stats (glasses: grana, crit, xp; shoes: spd, dodge, premio). Parody names and art without logos or brand marks.
+  // tier = comes with that Loja tier; cost = bought with grana in the Mochila collection.
+  var MODELOS = {
+    oculos: [
+      { id: 'camelo', name: 'Óculos de Camelô', tier: 1 },
+      { id: 'espelhado', name: 'Óculos Espelhado', tier: 2 },
+      { id: 'polarizado', name: 'Óculos Polarizado', tier: 3 },
+      { id: 'redondinho', name: 'Redondinho de Santa', cost: 2000, fx: { xp: 0.05 } },
+      { id: 'gatinha', name: 'Gatinha de Ipanema', cost: 3000, fx: { grana: 0.03 } },
+      { id: 'quadradao', name: 'Quadradão da Bossa', cost: 5000, fx: { crit: 0.02 } },
+      { id: 'aviador', name: 'Aviador do Síndico', cost: 8000, fx: { grana: 0.05 } },
+      { id: 'coracao', name: 'Coração de Carnaval', cost: 12000, fx: { xp: 0.12 } },
+      { id: 'persiana', name: 'Persiana do Bloco', cost: 20000, fx: { grana: 0.08 } },
+      { id: 'lupa', name: 'Lupa do Pagodeiro', cost: 45000, fx: { crit: 0.05 } },
+      { id: 'julieta', name: 'Julieta do Baile', cost: 90000, fx: { grana: 0.1, crit: 0.05 } }
+    ],
+    tenis: [
+      { id: 'scarpin', name: 'Scarpin do Banco', tier: 0 },
+      { id: 'sapatilha', name: 'Sapatilha', tier: 1 },
+      { id: 'caminhada', name: 'Tênis de Caminhada', tier: 2 },
+      { id: 'corrida', name: 'Tênis de Corrida', tier: 3 },
+      { id: 'foguete', name: 'Tênis Foguete', tier: 4 },
+      { id: 'lona', name: 'Lona de Show', cost: 3000, fx: { dodge: 0.01 } },
+      { id: 'branquinho', name: 'Branquinho da Força', cost: 8000, fx: { premio: 0.04 } },
+      { id: 'concha', name: 'Bico de Concha', cost: 15000, fx: { spd: 0.01 } },
+      { id: 'pantufa', name: 'Pantufa de Grife', cost: 25000, fx: { dodge: 0.02 } },
+      { id: 'bolha', name: 'Bolha de Ar', cost: 40000, fx: { spd: 0.015 } },
+      { id: 'colmeia', name: 'Colmeia Profética', cost: 60000, fx: { premio: 0.1 } },
+      { id: 'molas', name: 'Pisante de Mola', cost: 90000, fx: { spd: 0.02, dodge: 0.02 } },
+      { id: 'voadao', name: 'Voadão 1', cost: 150000, fx: { spd: 0.03, dodge: 0.03, premio: 0.05 } }
+    ]
+  };
+  function modelo(kind, id) { return (MODELOS[kind] || []).filter(function (m) { return m.id === id; })[0] || null; }
+  function tierOf(s, kind) { return kind === 'oculos' ? s.oculos : s.run.shoes; }
+  function hasModelo(s, kind, id) {
+    var m = modelo(kind, id); if (!m) return false;
+    return m.cost ? !!(s.modelos && s.modelos[kind + ':' + id]) : tierOf(s, kind) >= m.tier;
+  }
+  // What the hero shows: the chosen model, or else the one of the current Loja tier ('' = no glasses).
+  function lookOf(s, kind) {
+    var pick = s.look && s.look[kind];
+    if (pick && hasModelo(s, kind, pick)) return pick;
+    var own = MODELOS[kind].filter(function (m) { return m.tier === tierOf(s, kind); })[0];
+    return own ? own.id : '';
+  }
+  // Bonus of what is being worn (glasses + shoes) for one effect.
+  function lookFx(s, key) {
+    return ['oculos', 'tenis'].reduce(function (sum, kind) { var m = modelo(kind, lookOf(s, kind)); return sum + ((m && m.fx && m.fx[key]) || 0); }, 0);
+  }
+  function buyModelo(s, kind, id) {
+    var m = modelo(kind, id); if (!m || !m.cost || hasModelo(s, kind, id) || s.grana < m.cost) return false;
+    if (kind === 'tenis' && !ouvidorOpen(s)) return false;
+    s.grana -= m.cost; s.modelos[kind + ':' + id] = 1; s.look[kind] = id; return true;
+  }
+  // Wear an owned model; tapping the chosen one again goes back to following the Loja tier.
+  function useModelo(s, kind, id) {
+    if (!hasModelo(s, kind, id)) return false;
+    s.look[kind] = s.look[kind] === id ? '' : id; return true;
+  }
   // Protetor Solar Fator Mil (owner, 2 Dec: "item pra todas as fases"): 1h of rolê in any area.
   // Copacabana: the Sol de Rachar never burns pique and hits for half. Centro: +10% dodge on the obstacles.
   var PROTETOR = { cost: 250, secs: 3600, dodge: 0.1, solCut: 0.5 };
@@ -290,10 +350,10 @@
     return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {}, combo: 0, tray: 0, mood: 0, pg: 0, sa1: 0, sa2: 0, sa3: 0, sa4: 0 };
   }
   function runXpToNext(level) { return Math.round(40 * Math.pow(level, 2.1)); }
-  function runSpeed(s) { return RUN.heroSpd * (1 + SHOES[s.run.shoes].spd + (snackFx(s).spd || 0) + (has(s, 'xuxinha') ? GEAR.xuxinha.spd : 0) + fase(s, 'vel', 0)) * (1 + (s.run.level - 1) * RUN.heroLvl); }
+  function runSpeed(s) { return RUN.heroSpd * (1 + SHOES[s.run.shoes].spd + (snackFx(s).spd || 0) + (has(s, 'xuxinha') ? GEAR.xuxinha.spd : 0) + fase(s, 'vel', 0) + lookFx(s, 'spd')) * (1 + (s.run.level - 1) * RUN.heroLvl); }
   function thiefSpeed(s) { return RUN.thiefSpd * CHASERS[s.run.chaser].spd * stage(s).thief * (1 + (s.run.level - 1) * RUN.thiefLvl); }
   function dodgeChance(s) {
-    var d = Math.min(0.92, 0.6 + (s.run.level - 1) * 0.01 + SHOES[s.run.shoes].dodge + (snackFx(s).dodge || 0));
+    var d = Math.min(0.92, 0.6 + (s.run.level - 1) * 0.01 + SHOES[s.run.shoes].dodge + (snackFx(s).dodge || 0) + lookFx(s, 'dodge'));
     return s.sun > 0 ? Math.min(0.95, d + PROTETOR.dodge) : d;
   }
   function ouvidorOpen(s) { return s.bossWins > 0; } // phase 3 (Centro) opens with the 1st Arrastão won
@@ -315,7 +375,7 @@
       r.ret -= 1;
       if (r.ret > 0) return;
       var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
-      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (k.min + k.span * r.mood / 100) * (r.combo >= k.comboFrom ? 1 + k.comboBonus : 1) * (1 + fase(s, 'premio', 0)));
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (k.min + k.span * r.mood / 100) * (r.combo >= k.comboFrom ? 1 + k.comboBonus : 1) * (1 + fase(s, 'premio', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
       r.byStage[st.id] = (r.byStage[st.id] || 0) + 1;
       s.grana += grana; s.totalGrana += grana; r.escapes += 1;
       s.lastLoot = 'Música cantada! A plateia aplaudiu (' + Math.round(r.mood) + '%) e o cachê foi de ' + grana + ' grana';
@@ -353,7 +413,7 @@
       r.ret -= 1;
       if (r.ret > 0) return;
       var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
-      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)));
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
       var late = r.t > trainLimit(s);
       if (late) grana = Math.round(grana * fase(s, 'atraso', tr.late)); else r.onTime += 1;
       event(s, 'trem', late ? 'late' : 'ok');
@@ -388,7 +448,7 @@
       r.ret -= 1;
       if (r.ret > 0) return;
       var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
-      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)));
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
       var late = r.t > shopLimit(s);
       if (late) grana = Math.round(grana * fase(s, 'atraso', sh.late));
       event(s, 'compras', late ? 'late' : 'ok');
@@ -432,7 +492,7 @@
       r.ret -= 1;
       if (r.ret > 0) return;
       var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
-      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)));
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
       if (st.live) { grana = Math.round(grana * (1 + r.aud / 100)); if (r.aud >= 100) { r.topWins += 1; r.aud = st.live.reset; event(s, 'topo'); } }
       if (st.bandeja) { var bm = fase(s, 'borda', st.bandeja.min); grana = Math.round(grana * (bm + (1 - bm) * Math.max(0, r.tray) / st.bandeja.max)); }
       r.byStage[st.id] = (r.byStage[st.id] || 0) + 1;
@@ -634,13 +694,13 @@
       diff: 0, showT: 0, adDay: '', adCount: 0, gear: {}, collects: 0, dishCount: 0, daily: { day: '', tasks: [], chest: false }, streak: { last: '', n: 0, best: 0 }, bicho: null, bichoLast: null, altinha: { day: '', n: 0, best: 0 }, act: actFresh(), conq: {}, ev: {}, bichoWins: 0, pedido: null, pedidos: 0, profile: { nick: '', pid: '' }, friends: {}, hunting: true, pique: PIQUE_MAX, piqueAcc: 0,
       kioskLevel: 1, kioskStock: 0, kioskAcc: 0, kioskBoost: 0, kioskMgr: 0, kioskPaid: 0, biz: {}, ritmo: 2, feitas: 0,
       enemy: null, bossMeter: 0, bossWins: 0, faintLeft: 0,
-      kills: 0, bestiary: {}, totalGrana: 0, lastLoot: '',
+      kills: 0, bestiary: {}, totalGrana: 0, lastLoot: '', modelos: {}, look: { oculos: '', tenis: '' },
       area: 0, run: newRun(),
       log: [], events: []
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return s; }
+  function migrate(s) { if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return s; }
   // Phases added to the middle of the path later: a save already past that spot gets them as done. `feitas` counts
   // phases by position, so it moves up by one for each new phase inside it.
   function addPhases(s, paced) {
@@ -824,8 +884,8 @@
     var en = s.enemy, base = ENEMIES[en.id], d = DIFFS[s.diff];
     var sh = copaShow(s), mult = d.reward * (en.viral ? 5 : 1) * (sh.honra || sh.fogos ? FOGOS.grana : 1);
     if (base.flash && rand(s) < PAPARAZZO.furo * praia(s, 'furo', 1)) { mult *= 3; event(s, 'furo'); }
-    var xp = Math.round(base.xp * mult * (1 + (s.level - 1) * 0.05));
-    var grana = Math.round(base.grana * mult * (1 + (s.level - 1) * 0.04) * (0.8 + rand(s) * 0.4) * (has(s, 'canga') ? 1 + GEAR.canga.grana : 1) * (1 + praia(s, 'premio', 0)));
+    var xp = Math.round(base.xp * mult * (1 + (s.level - 1) * 0.05) * (1 + lookFx(s, 'xp')));
+    var grana = Math.round(base.grana * mult * (1 + (s.level - 1) * 0.04) * (0.8 + rand(s) * 0.4) * (has(s, 'canga') ? 1 + GEAR.canga.grana : 1) * (1 + praia(s, 'premio', 0)) * (1 + lookFx(s, 'grana')));
     s.grana += grana; s.totalGrana += grana;
     s.kills += 1;
     s.bestiary[en.id] = (s.bestiary[en.id] || 0) + 1;
@@ -902,7 +962,7 @@
     if (s.enemy.daze) { s.enemy.daze = 0; s.lastHit = { dmg: 0, miss: true }; } // dazed by the paparazzo's flash
     else if (foe.distract && rand(s) < foe.distract) { s.lastHit = { dmg: 0, miss: true }; event(s, 'miss'); }
     else {
-    var crit = rand(s) < 0.1 + OCULOS[s.oculos].crit + (snackFx(s).crit || 0) + praia(s, 'crit', 0) ? 2 : 1;
+    var crit = rand(s) < 0.1 + OCULOS[s.oculos].crit + lookFx(s, 'crit') + (snackFx(s).crit || 0) + praia(s, 'crit', 0) ? 2 : 1;
     var dmg = heroAtk(s) * (0.85 + rand(s) * 0.3) * crit * (foe.sea ? 1 + praia(s, 'maratk', 0) : 1);
     s.enemy.hp -= dmg;
     s.lastHit = { dmg: Math.round(dmg), crit: crit > 1 };
@@ -1665,6 +1725,7 @@
     if (s.bicho && (!BICHOS[s.bicho.pick] || !isFinite(s.bicho.cost) || s.bicho.cost < 0 || !isFinite(dayNum(s.bicho.day)))) return 'bicho';
     if (s.ev) { if (typeof s.ev !== 'object') return 'ev'; for (var ek in s.ev) { var eo = s.ev[ek]; if (!eo || !eo.start || !eo.claimed) return 'ev.' + ek; for (var sk in eo.start) if (!isFinite(eo.start[sk]) || eo.start[sk] < 0) return 'ev.start'; } }
     if (s.streak && (typeof s.streak.n !== 'number' || !isFinite(s.streak.n) || s.streak.n < 0)) return 'streak';
+    if (s.modelos && typeof s.modelos !== 'object') return 'modelos'; if (s.look && typeof s.look !== 'object') return 'look';
     if (!TOALHAS[s.toalha]) return 'toalha'; if (!OCULOS[s.oculos]) return 'oculos';
     if (s.run) {
       var rn = ['level', 'xp', 'shoes', 'escapes', 'caught', 'dist', 'gap', 'meter', 'bossWins', 'stun', 'fan', 'ret', 'fork', 'forkN', 'stage', 'medal', 'spray', 'sprayed', 'clock', 't', 'aud', 'onTime', 'topWins', 'combo', 'tray', 'mood'];
@@ -1682,7 +1743,7 @@
     DIFFS: DIFFS, ENEMIES: ENEMIES, CORDS: CORDS, ABADAS: ABADAS, COSTUMES: COSTUMES, MATE_COST: MATE_COST, BISCOITO: BISCOITO, TIPS: TIPS, tip: tip, DEZ: DEZ, buyPanetone: buyPanetone, buyProtetor: buyProtetor, PROTETOR: PROTETOR, TOALHAS: TOALHAS, OCULOS: OCULOS, buyToalha: buyToalha, buyOculos: buyOculos, buyLeque: buyLeque, buyMedalha: buyMedalha, buySpray: buySpray, CENTRO: CENTRO,
     RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, haggleChance: haggleChance, shopLimit: shopLimit, shopDoor: shopDoor, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoClaim: vagaoClaim, CAMELO: CAMELO, camelNew: camelNew, camelStep: camelStep, camelSell: camelSell, camelClaim: camelClaim, GRINGO: GRINGO, gringoNew: gringoNew, gringoStep: gringoStep, gringoServe: gringoServe, gringoClaim: gringoClaim, gringoGoal: gringoGoal, gringoLevel: gringoLevel, camelGoal: camelGoal, camelLevel: camelLevel, camelSecs: camelSecs, camelPatience: camelPatience, vagaoGoal: vagaoGoal, vagaoSecs: vagaoSecs, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
     runXpToNext: runXpToNext, runSpeed: runSpeed, thiefSpeed: thiefSpeed, dodgeChance: dodgeChance, ouvidorOpen: ouvidorOpen,
-    setArea: setArea, buyShoes: buyShoes,
+    setArea: setArea, buyShoes: buyShoes, MODELOS: MODELOS, hasModelo: hasModelo, lookOf: lookOf, lookFx: lookFx, buyModelo: buyModelo, useModelo: useModelo,
     ACT: ACT, AREIA: AREIA, actLeft: actLeft, areiaCell: areiaCell, areiaDig: areiaDig, quizClaim: quizClaim, voleiPer: voleiPer, voleiClaim: voleiClaim, dominoClaim: dominoClaim,
     newState: newState, tick: tick, catchUp: catchUp,
     xpToNext: xpToNext, maxHp: maxHp, heroAtk: heroAtk, heroDef: heroDef,

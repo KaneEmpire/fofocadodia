@@ -132,7 +132,7 @@
 
   /* ---------- art: final PNGs if present, drawn placeholders if not ---------- */
   var IMG = {};
-  ['deca', 'deca-sacolas', 'deca-caixa', 'peca-1', 'peca-2', 'peca-3', 'peca-4', 'peca-5', 'trem-aberto', 'trem-fechado', 'gerente-quiosque', 'barraca-mate', 'barraca-cadeira', 'barraca-camelo', 'barraca-jornal', 'barraca-podrao', 'barraca-salao', 'barraca-rifa', 'barraca-roda', 'barraca-barracao', 'fundo-cinelandia-loop', 'bancaria-tenis-sapatilha', 'bancaria-tenis-caminhada', 'bancaria-tenis-corrida', 'bancaria-tenis-foguete', 'bancaria-sem-bolsa-tenis-sapatilha', 'bancaria-sem-bolsa-tenis-caminhada', 'bancaria-sem-bolsa-tenis-corrida', 'bancaria-sem-bolsa-tenis-foguete', 'altinha', 'altinha-oculos-camelo', 'altinha-oculos-espelhado', 'altinha-oculos-polarizado', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'fundo-lapa-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'fundo-saara-loop', 'biz-mate', 'biz-cadeira', 'biz-camelo', 'biz-jornal', 'biz-podrao', 'biz-salao', 'biz-rifa', 'biz-roda', 'biz-barracao', 'bancaria-cantando', 'garcom', 'caloteiro-bolsa', 'rei-do-fiado-bolsa', 'fundo-central-loop', 'fundo-estudio-loop', 'rei-flanelao-bolsa', 'superdemora-bolsa', 'diretor-bolsa', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo'].forEach(function (id) {
+  ['deca', 'deca-sacolas', 'deca-caixa', 'peca-1', 'peca-2', 'peca-3', 'peca-4', 'peca-5', 'trem-aberto', 'trem-fechado', 'gerente-quiosque', 'barraca-mate', 'barraca-cadeira', 'barraca-camelo', 'barraca-jornal', 'barraca-podrao', 'barraca-salao', 'barraca-rifa', 'barraca-roda', 'barraca-barracao', 'fundo-cinelandia-loop', 'bancaria-tenis-sapatilha', 'bancaria-tenis-caminhada', 'bancaria-tenis-corrida', 'bancaria-tenis-foguete', 'bancaria-sem-bolsa-tenis-sapatilha', 'bancaria-sem-bolsa-tenis-caminhada', 'bancaria-sem-bolsa-tenis-corrida', 'bancaria-sem-bolsa-tenis-foguete', 'altinha', 'altinha-oculos-camelo', 'altinha-oculos-espelhado', 'altinha-oculos-polarizado', 'bancaria-tenis-voadao', 'bancaria-tenis-molas', 'bancaria-tenis-bolha', 'bancaria-tenis-branquinho', 'bancaria-tenis-concha', 'bancaria-tenis-lona', 'bancaria-tenis-colmeia', 'bancaria-tenis-pantufa', 'bancaria-sem-bolsa-tenis-voadao', 'bancaria-sem-bolsa-tenis-molas', 'bancaria-sem-bolsa-tenis-bolha', 'bancaria-sem-bolsa-tenis-branquinho', 'bancaria-sem-bolsa-tenis-concha', 'bancaria-sem-bolsa-tenis-lona', 'bancaria-sem-bolsa-tenis-colmeia', 'bancaria-sem-bolsa-tenis-pantufa', 'altinha-oculos-julieta', 'altinha-oculos-lupa', 'altinha-oculos-aviador', 'altinha-oculos-quadradao', 'altinha-oculos-redondinho', 'altinha-oculos-gatinha', 'altinha-oculos-coracao', 'altinha-oculos-persiana', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-oculos-redondinho', 'item-oculos-gatinha', 'item-oculos-quadradao', 'item-oculos-aviador', 'item-oculos-coracao', 'item-oculos-persiana', 'item-oculos-lupa', 'item-oculos-julieta', 'item-tenis-lona', 'item-tenis-branquinho', 'item-tenis-concha', 'item-tenis-pantufa', 'item-tenis-bolha', 'item-tenis-colmeia', 'item-tenis-molas', 'item-tenis-voadao', 'item-tenis-scarpin', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'fundo-lapa-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'fundo-saara-loop', 'biz-mate', 'biz-cadeira', 'biz-camelo', 'biz-jornal', 'biz-podrao', 'biz-salao', 'biz-rifa', 'biz-roda', 'biz-barracao', 'bancaria-cantando', 'garcom', 'caloteiro-bolsa', 'rei-do-fiado-bolsa', 'fundo-central-loop', 'fundo-estudio-loop', 'rei-flanelao-bolsa', 'superdemora-bolsa', 'diretor-bolsa', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo'].forEach(function (id) {
     // A busy host (the private playtest page) sometimes drops a few of the 24 requests; retry before giving up,
     // otherwise that enemy stays as the old placeholder drawing for the whole session.
     var tries = 0, base = (SITE.artDir || 'art/game/') + id + '.png';
@@ -443,7 +443,7 @@
   }
 
   // The altinha player drawn already wearing the bought sunglasses (owner, 2 Dec: "crie as figuras dos personagens usando os itens").
-  function heroSprite() { return (S.oculos > 0 && IMG['altinha-oculos-' + ICON_OCULOS[Math.min(S.oculos, ICON_OCULOS.length - 1)]]) || IMG.altinha; }
+  function heroSprite() { var g = L.lookOf(S, 'oculos'); return (g && IMG['altinha-oculos-' + g]) || IMG.altinha; }
   function drawHero(t) {
     var x = 190, bob = Math.sin(t / 180) * 6, kick = anim.kick, ko = S.faintLeft > 0;
     var heroImg = heroSprite() || IMG.capoeirista;
@@ -451,7 +451,8 @@
       cx.save(); if (ko) { cx.translate(x, GROUND); cx.rotate(-Math.PI / 2); cx.translate(-x, -GROUND); }
       var ih = 230, iw = ih * heroImg.width / heroImg.height, hx = x - iw / 2 + kick * 12, hy = GROUND - ih + bob;
       cx.drawImage(heroImg, hx, hy, iw, ih);
-      if (S.oculos > 0 && heroImg === IMG.altinha) wearOn(icOculos(S.oculos), WEAR.altinha.oculos, hx, hy, iw, ih); // only while the drawn version loads
+      var glasses = L.lookOf(S, 'oculos'); // fallback if that model's sprite did not load: the icon goes on the face
+      if (glasses && heroImg === IMG.altinha) wearOn('item-oculos-' + glasses, WEAR.altinha.oculos, hx, hy, iw, ih);
       cx.restore();
       // ball split out of the sprite by tools/split_ball.py: centre (0.878, 0.100) of the sprite, 0.157 of its height
       ballRest = ko ? { x: x + 70, y: GROUND - 18, r: 18, ko: true } : { x: x + ih * (296 / 460) * 0.378 + kick * 12, y: hy + ih * 0.1, r: ih * 0.157 / 2 }; // 296x460 is the first sprite; the versions with glasses are narrower
@@ -570,15 +571,15 @@
      and an optional sideways squash (the heads are in three-quarter view, the icons are drawn from the front). */
   var WEAR = {
     altinha: { oculos: [0.432, 0.094, 0.19, 0.08, 0.8] },
-    bancaria: { oculos: [0.74, 0.195, 0.28, 0.1, 0.95], shoeFront: [0.885, 0.925, 0.4, 0.3], shoeBack: [0.075, 0.815, 0.36, 2.15] },
-    'bancaria-sem-bolsa': { oculos: [0.722, 0.213, 0.235, 0.12, 0.9], shoeFront: [0.885, 0.925, 0.4, 0.3], shoeBack: [0.075, 0.815, 0.36, 2.15] },
+    bancaria: { oculos: [0.74, 0.195, 0.28, 0.1, 0.95], shoeFront: [0.9, 0.915, 0.44, 0.3], shoeBack: [0.075, 0.815, 0.36, 2.15] },
+    'bancaria-sem-bolsa': { oculos: [0.722, 0.213, 0.235, 0.12, 0.9], shoeFront: [0.9, 0.915, 0.44, 0.3], shoeBack: [0.075, 0.815, 0.36, 2.15] },
     // drawn already wearing the bought shoes (ElevenLabs sheets, tools/split_people.py): only the glasses go on top
-    'bancaria-tenis': { oculos: [0.75, 0.19, 0.3, 0.05, 0.95] },
-    'bancaria-sem-bolsa-tenis': { oculos: [0.745, 0.217, 0.25, 0.12, 0.9] }
+    'bancaria-tenis': { oculos: [0.732, 0.192, 0.29, 0.05, 0.95] },
+    'bancaria-sem-bolsa-tenis': { oculos: [0.732, 0.218, 0.245, 0.12, 0.9] }
   };
   // Rosângela's sprite for the shoes she owns: { img, wear } (owner, 2 Dec: "so os calcados" drawn, glasses on top).
   function runHero(base) {
-    var drawn = S.run.shoes > 0 && IMG[base + '-tenis-' + ICON_TENIS[Math.min(S.run.shoes, ICON_TENIS.length - 1)]];
+    var drawn = IMG[base + '-tenis-' + L.lookOf(S, 'tenis')];
     if (drawn) return { img: drawn, wear: WEAR[base + '-tenis'] };
     var im = IMG[base] || IMG.bancaria; return { img: im, wear: WEAR[IMG[base] ? base : 'bancaria'] };
   }
@@ -594,8 +595,9 @@
       cx.save(); cx.translate(x, 0); if (flip) cx.scale(-1, 1);
       cx.drawImage(img, -w / 2, GROUND - h + bob, w, h);
       if (hero) { // hero = the WEAR entry of this sprite
-        if (S.run.shoes > 0 && hero.shoeBack) { wearOn(icTenis(S.run.shoes), hero.shoeBack, -w / 2, GROUND - h + bob, w, h); wearOn(icTenis(S.run.shoes), hero.shoeFront, -w / 2, GROUND - h + bob, w, h); }
-        if (S.oculos > 0) wearOn(icOculos(S.oculos), hero.oculos, -w / 2, GROUND - h + bob, w, h);
+        var shoe = L.lookOf(S, 'tenis'), glass = L.lookOf(S, 'oculos'), top = GROUND - h + bob;
+        if (shoe !== 'scarpin' && hero.shoeBack) { wearOn('item-tenis-' + shoe, hero.shoeBack, -w / 2, top, w, h); wearOn('item-tenis-' + shoe, hero.shoeFront, -w / 2, top, w, h); }
+        if (glass) wearOn('item-oculos-' + glass, hero.oculos, -w / 2, top, w, h);
       }
       cx.restore(); return GROUND - h;
     }
@@ -945,6 +947,29 @@
 
   /* ---------- panels ---------- */
   var current = 'role';
+  var bagView = 'itens'; // Mochila: 'itens' or 'colecao'
+  var FX_TXT = { grana: '💰 +% grana', premio: '🏁 +% prêmio', crit: '💥 +% crítico', xp: '⭐ +% XP', spd: '🏃 +% veloc.', dodge: '🤸 +% desvio' };
+  function modelFx(m) {
+    if (!m.cost) return m.tier ? 'bônus da Loja' : 'sem bônus';
+    return Object.keys(m.fx).map(function (k) { return FX_TXT[k].replace('+%', '+' + pct(m.fx[k])); }).join('<br>');
+  }
+  function modelCard(kind, m) {
+    var own = L.hasModelo(S, kind, m.id), on = L.lookOf(S, kind) === m.id, picked = S.look[kind] === m.id, act = 'modelo-' + kind + '-' + m.id, b;
+    if (own) b = picked ? btn('Usando ✓ · tirar', act, 'on') : on ? '<em>Usando ✓</em>' : btn('Usar', act);
+    else if (!m.cost) b = '<em>🔒 vem da Loja</em>';
+    else if (kind === 'tenis' && !L.ouvidorOpen(S)) b = '<em>🔒 abre com o Centro</em>';
+    else b = '<button class="btn" data-act="' + act + '"' + (S.grana < m.cost ? ' disabled' : '') + '>💰 ' + fmt(m.cost) + '</button>';
+    return '<div class="modelo' + (own ? '' : ' falta') + (on ? ' em-uso' : '') + '" data-m="' + kind + '-' + m.id + '"><img src="art/game/item-' + kind + '-' + m.id + '.png" alt=""><b>' + m.name + '</b><span class="fx">' + modelFx(m) + '</span>' + b + '</div>';
+  }
+  function bagTabs() {
+    return '<div class="bag-tabs">' + btn('🎒 Itens', 'bag-itens', bagView === 'itens' ? 'on' : '') + btn('🕶️ Coleção', 'bag-colecao', bagView === 'colecao' ? 'on' : '') + '</div>';
+  }
+  function colecao() {
+    return [['oculos', '🕶️ Óculos', 'Grana vale em todas as fases; crítico e XP, nas brigas da praia.'], ['tenis', '👟 Tênis e calçados', 'Para a Rosângela correr.']].map(function (k) {
+      var all = L.MODELOS[k[0]], tem = all.filter(function (m) { return L.hasModelo(S, k[0], m.id); }).length;
+      return '<h3>' + k[1] + ' · ' + tem + ' de ' + all.length + '</h3><p class="hint">O bônus vale para o modelo em uso. ' + k[2] + '</p><div class="modelos">' + all.map(function (m) { return modelCard(k[0], m); }).join('') + '</div>';
+    }).join('');
+  }
   function btn(label, act, cls) { return '<button class="btn ' + (cls || '') + '" data-act="' + act + '">' + label + '</button>'; }
   // "Quanto ajuda": a short chip on every shop and bag card, built from the item's own numbers so it never drifts.
   function pct(v) { return String(Math.round(1000 * v) / 10).replace('.', ',') + '%'; }
@@ -1568,8 +1593,14 @@
     if (current === 'role' && S.pique <= L.PIQUE_MAX - 60 && L.adLeft(S, today())) {
       h += vidOn() ? item('📺 Vídeo com prêmio: +2h de pique', 'Assista a um vídeo curto até o fim e ganhe mais 2h de rolê · hoje: ' + L.adLeft(S, today()) + ' de ' + L.AD.daily, btn('Assistir', 'ad-pique'))
         : item('📺 Em breve: vídeo que dá +2h de pique', 'Ainda não está ligado no beta. Toque em "Quero" se você assistiria.', btn('Quero', 'ad-pique'));
+    } else if (current === 'mochila' && bagView === 'colecao') {
+      h += bagTabs() + colecao();
     } else if (current === 'mochila') {
-      h += '<h3>Mochila</h3>';
+      h += bagTabs() + '<h3>Mochila</h3>';
+      ['oculos', 'tenis'].forEach(function (kind) {
+        var m = L.MODELOS[kind].filter(function (x) { return x.id === L.lookOf(S, kind); })[0];
+        if (m && m.cost) h += item(m.name, 'Modelo em uso (aba Coleção)', '', 'item-' + kind + '-' + m.id, modelFx(m).split('<br>').join(' · '));
+      });
       h += item(L.CORDS[S.cord].name, 'Ataque ' + fmt(L.heroAtk(S)), '', icBola(S.cord), S.cord ? '⚔️ +' + pct(L.CORDS[S.cord].atk) + ' ataque' : '✨ inicial');
       h += item(L.ABADAS[S.abada].name, 'Bloqueia ' + Math.round(100 * L.heroDef(S)) + '% do dano · Vida ' + fmt(L.maxHp(S)), '', icAbada(S.abada), S.abada ? '🛡️ ' + pct(L.ABADAS[S.abada].def) + ' defesa · ❤️ +' + pct(L.ABADAS[S.abada].hp) + ' vida' : '✨ inicial');
       var T = L.TOALHAS[S.toalha];
@@ -1665,6 +1696,7 @@
       h += '<h3>Bestiário de Copacabana</h3>';
       Object.keys(L.ENEMIES).forEach(function (id) { var bn = S.bestiary[id] || 0; h += item(L.ENEMIES[id].name, fmt(bn) + (bn === 1 ? ' derrotado' : ' derrotados')); });
       if (SITE.feedbackUrl) h += btn('Dar feedback sobre o beta', 'feedback');
+      h += item('💡 Caixa de sugestões', 'Fase, item, piada ou bug: conte o que você quer ver no jogo.', btn('Mandar ideia', 'sugestao'));
       h += '<p>Em breve: amigos, ranking e guildas por time de futebol (Urubus FC, Almirantes, Tricolor Pó-de-Arroz e Estrela Solitária).</p>';
       h += btn('Apagar meu progresso', 'reset', 'off');
     }
@@ -1728,6 +1760,12 @@
     else if (a === 'abada') ok = L.buyAbada(S);
     else if (a === 'toalha') { ok = L.buyToalha(S); if (ok) pop('TOALHA NOVA!', '#85B7EB', 36, 190, 210); }
     else if (a === 'oculos') { ok = L.buyOculos(S); if (ok) pop('ESTILO!', '#FAC775', 40, 190, 210); }
+    else if (a === 'bag-itens' || a === 'bag-colecao') { bagView = a.slice(4); ok = true; }
+    else if (a.indexOf('modelo-') === 0) {
+      var mp = a.split('-');
+      if (L.hasModelo(S, mp[1], mp[2])) ok = L.useModelo(S, mp[1], mp[2]);
+      else { ok = L.buyModelo(S, mp[1], mp[2]); if (ok) { hit('modelo-' + mp[2]); pop('ESTILO!', '#FAC775', 40, S.area === 1 ? 470 : 190, 210); } }
+    }
     else if (a === 'mates') { ok = L.buyMates(S, 5); if (ok) pop('OLHA O MATE!', '#EF9F27', 34, 190, 210); }
     else if (a.indexOf('dish-') === 0) {
       var did = a.slice(5); if (S.snackLeft > 0 && S.snack === did) ok = false; else ok = L.orderDish(S, did);
@@ -1744,6 +1782,7 @@
       var shareBox = function () { showModal('Chame a turma', '<p><a class="btn primary" href="https://wa.me/?text=' + encodeURIComponent(shareTxt + ' ' + shareUrl) + '" target="_blank" rel="noopener">Mandar pelo WhatsApp</a></p><p>Ou copie o link:</p><p><input id="shareLink" readonly value="' + shareUrl + '" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #2C2C2A;border-radius:8px" onfocus="this.select()"></p>'); };
       if (navigator.share) { navigator.share({ title: 'Rolê', text: shareTxt, url: shareUrl }).catch(function (e) { if (!e || e.name !== 'AbortError') shareBox(); }); }
       else shareBox();
+    } else if (a === 'sugestao') { if (window.RoleSugestoes) window.RoleSugestoes.open(); ok = !!window.RoleSugestoes;
     } else if (a === 'feedback') { hit('feedback'); window.open(SITE.feedbackUrl, '_blank', 'noopener'); }
     else if (a === 'reset') {
       if (confirm('Apagar todo o progresso deste aparelho? Não dá para desfazer.')) { S = L.newState(Date.now()); save(); }
@@ -2473,6 +2512,38 @@
       var p1 = L.newState(0, 310); p1.gear.raquete = 1; var inA = L.praia(p1, 'atk', 0); p1.diff = 1; var outA = L.praia(p1, 'atk', 0); p1.diff = 0; p1.area = 1; var runA = L.praia(p1, 'atk', 0);
       var p2 = L.newState(0, 311); p2.grana = 1e9; var early = L.buyGear(p2, 'peruca'), okNow = L.buyGear(p2, 'peneira');
       check('itens das praias: só valem na praia deles e só vendem com a fase aberta', inA === 0.08 && outA === 0 && runA === 0 && !early && okNow && L.valid(p1) === null);
+    })();
+    // coleção de óculos e tênis: looks only, bought with grana, chosen in the Mochila
+    (function () {
+      var c = L.newState(0, 340); c.grana = 1e7;
+      var base = { atk: L.heroAtk(c), spd: L.runSpeed(c), dodge: L.dodgeChance(c) };
+      var locked = !L.hasModelo(c, 'oculos', 'camelo') && L.lookOf(c, 'oculos') === '' && L.lookOf(c, 'tenis') === 'scarpin' && !L.buyModelo(c, 'tenis', 'voadao') && !L.useModelo(c, 'oculos', 'julieta');
+      var bought = L.buyModelo(c, 'oculos', 'julieta') && !L.buyModelo(c, 'oculos', 'julieta') && L.lookOf(c, 'oculos') === 'julieta' && c.grana === 1e7 - 90000;
+      c.bossWins = 2; var shoe = L.buyModelo(c, 'tenis', 'voadao') && L.lookOf(c, 'tenis') === 'voadao';
+      var same = L.heroAtk(c) === base.atk && c.oculos === 0 && c.run.shoes === 0 && L.runSpeed(c) > base.spd && L.dodgeChance(c) > base.dodge;
+      var off = L.useModelo(c, 'tenis', 'voadao') && L.lookOf(c, 'tenis') === 'scarpin' && L.runSpeed(c) === base.spd && L.dodgeChance(c) === base.dodge;
+      L.buyOculos(c); var kept = L.lookOf(c, 'oculos') === 'julieta' && L.useModelo(c, 'oculos', 'julieta') && L.lookOf(c, 'oculos') === 'camelo';
+      var old = L.newState(0, 341); delete old.modelos; delete old.look; L.migrate(old);
+      check('coleção: compra com grana, usa e tira; força da Loja não muda; save antigo ganha os campos', locked && bought && shoe && same && off && kept && L.valid(c) === null && L.valid(old) === null && L.lookOf(old, 'tenis') === 'scarpin',
+        [locked, bought, shoe, same, off, kept, L.valid(c)].join(' '));
+      var paid = L.MODELOS.oculos.concat(L.MODELOS.tenis).filter(function (m) { return m.cost; });
+      var allFx = paid.length === 16 && paid.every(function (m) { return m.fx && Object.keys(m.fx).every(function (k) { return m.fx[k] > 0 && m.fx[k] <= 0.12 && FX_TXT[k]; }); });
+      var run = function (pick) { // same seed, 1h on the beach: the worn glasses must pay more
+        var b = L.newState(0, 342); b.level = 10; b.pique = 1e9; if (pick) { b.grana = 90000; L.buyModelo(b, 'oculos', pick); } b.grana = 0; b.totalGrana = 0;
+        for (var k = 0; k < 3600; k++) { L.tick(b); b.events.length = 0; } return { grana: b.totalGrana, fx: L.lookFx(b, 'grana') };
+      };
+      var r0 = run(''), r1 = run('julieta');
+      check('coleção: todo modelo comprado dá bônus enquanto está em uso', allFx && r0.fx === 0 && r1.fx === 0.1 && r1.grana > r0.grana * 1.05, Math.round(r0.grana) + ' -> ' + Math.round(r1.grana) + ' grana em 1h');
+      var SG = window.RoleSugestoes, sent = null;
+      var fake = function (url, opt) { sent = { url: url, opt: opt }; return Promise.resolve({ ok: true }); };
+      if (SG) SG.send('  quero uma fase no Maracanã  ', fake);
+      var body = sent ? JSON.parse(sent.opt.body) : {};
+      check('sugestões: valida o texto, manda só texto, fase e versão', !!SG && !!SG.problem('  ', 0, 1e12) && !!SG.problem(new Array(700).join('a'), 0, 1e12) && !!SG.problem('boa ideia', 1e12 - 1000, 1e12) && !SG.problem('boa ideia', 0, 1e12) &&
+        !!sent && /\/rest\/v1\/role_suggestions$/.test(sent.url) && Object.keys(body).sort().join() === 'fase,texto,versao' && body.texto === 'quero uma fase no Maracanã', sent ? sent.opt.body : 'nada enviado');
+      var all = L.MODELOS.oculos.map(function (m) { return 'item-oculos-' + m.id; }).concat(L.MODELOS.tenis.map(function (m) { return 'item-tenis-' + m.id; }));
+      var keep = S, tab = current, view = bagView; S = c; current = 'mochila'; bagView = 'colecao'; renderPanel();
+      var tiles = $('panel').querySelectorAll('.modelo').length; S = keep; current = tab; bagView = view; renderPanel();
+      check('coleção: a mochila mostra todos os modelos', tiles === all.length && all.length === 24, tiles + ' de ' + all.length);
     })();
     var semFx = Object.keys(L.GEAR).filter(function (id) { var t = fxGear(id); return !t || /undefined|NaN/.test(t); });
     var keepFx = S, keepTab = current; S = L.newState(0, 320); S.grana = 1e6; current = 'loja'; renderPanel();
