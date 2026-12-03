@@ -1,5 +1,5 @@
 /* Rolê: atividades enquanto espera (owner 2026-12-02: "Os jogadores estão pedindo mais atividades enquanto esperam").
-   Quiz da Fofoca, Caça na areia, Futevôlei de toque and Dominó da praça. Self-contained UI; the prizes and daily
+   Quiz da Fofoca, Caça na areia, Futevôlei de toque and Dominó na praça. Self-contained UI; the prizes and daily
    limits are in logic.js (act*), reached through window.RoleGame (game.js). Loaded before game.js so the card is
    there on the first render. Pure helpers (quiz builder, volei hit, dominoes) are exposed for the self-test. */
 (function () {
@@ -114,7 +114,8 @@
     '.dm-t{flex:none;display:inline-grid;grid-template-columns:1fr 1fr;width:44px;height:26px;background:#fff;border:2px solid #141028;border-radius:5px;font:800 13px/22px system-ui;text-align:center;padding:0;color:#141028}' +
     '.dm-t span+span{border-left:2px solid #141028}.dm-hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}' +
     '.dm-hand .dm-t{width:52px;height:32px;line-height:28px;font-size:15px;cursor:pointer}.dm-hand .dm-t.no{opacity:.4;cursor:default}' +
-    '.dm-ai{font-size:12px;color:var(--muted,#666);text-align:center}.act-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}';
+    '.dm-ai{font-size:12px;color:var(--muted,#666)}.dm-cid{display:flex;gap:8px;align-items:center}.dm-cid img{width:68px;height:auto;flex:none}.dm-cid>div{flex:1;min-width:0}' +
+    '.dm-say{position:relative;margin:4px 0 0;background:#fff;border:2px solid var(--line,#141028);border-radius:12px;padding:7px 9px;font-weight:700;font-size:13px;line-height:1.3}.act-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}';
   document.head.appendChild(css);
 
   /* ---------- overlay ---------- */
@@ -233,36 +234,36 @@
     };
   }
 
-  /* ---------- Dominó da praça ---------- */
-  var ARLINDO = { play: ['Batida seca!', 'Toma essa, garoto!', 'Na mesa da praça quem manda sou eu.', 'Fecha essa ponta aí, ó.'],
-    buy: ['Vai comprar, é? Hehe.', 'O monte é seu amigo hoje.'], pass: ['Passo. Mas tô de olho.', 'Toca aí, toca.'],
-    win: 'Seu Arlindo: "Vai pra casa, garoto! Volta amanhã que eu deixo você jogar."', lose: 'Seu Arlindo: "Sorte de principiante... amanhã eu quero revanche!"' };
+  /* ---------- Dominó na praça ---------- */
+  var CIDINHA = { play: ['Batida seca!', 'Toma essa, garoto!', 'Na mesa da praça quem manda sou eu.', 'Fecha essa ponta aí, ó.', 'Viu, Tonny? Assim que se joga.', 'O Tonny até latiu dessa!'],
+    buy: ['Vai comprar, é? Hehe.', 'O monte é seu amigo hoje.', 'Até o Tonny sabia que você ia comprar.'], pass: ['Passo. Mas tô de olho.', 'Toca aí, toca.'],
+    win: 'Cidinha: "Vai pra casa, garoto! Volta amanhã que eu deixo você jogar."', lose: 'Cidinha: "Sorte de principiante... amanhã eu quero revanche!"' };
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function domino() {
-    var body = overlay('🎲 Dominó da praça');
-    var g = G(), gm = dmDeal(Math.random), sel = -1, say = 'Seu Arlindo: "Senta aí. Você começa, que eu sou educado."';
+    var body = overlay('🎲 Dominó na praça');
+    var g = G(), gm = dmDeal(Math.random), sel = -1, say = 'Cidinha: "Senta aí. Você começa, que eu sou educada."';
     function tile(t, cls, attr) { return '<button type="button" class="dm-t ' + (cls || '') + '" ' + (attr || '') + '><span>' + t[0] + '</span><span>' + t[1] + '</span></button>'; }
     function finish() {
       var win = gm.over === 'me', r = g.L.dominoClaim(g.state(), g.today(), win);
       g.hit(win ? 'domino-win' : 'domino-lose');
-      say = (win ? ARLINDO.lose : ARLINDO.win) + (r.grana ? ' · ' + prizeTxt(r.grana) : '');
+      say = (win ? CIDINHA.lose : CIDINHA.win) + (r.grana ? ' · ' + prizeTxt(r.grana) : '');
       g.done(r.grana ? '+' + g.fmt(r.grana) + ' GRANA!' : '');
     }
     function aiTurn() {
       if (gm.over) return;
       var r = dmAi(gm, 'ai');
-      say = 'Seu Arlindo: "' + (r.pass ? pick(ARLINDO.pass) : (r.bought ? pick(ARLINDO.buy) + ' ' : '') + pick(ARLINDO.play)) + '"';
+      say = 'Cidinha: "' + (r.pass ? pick(CIDINHA.pass) : (r.bought ? pick(CIDINHA.buy) + ' ' : '') + pick(CIDINHA.play)) + '"';
       if (gm.over) finish();
     }
     function draw() {
       var left = g.L.actLeft(g.state(), 'domino', g.today());
       var h = '<small>Encaixe uma pedra numa das pontas. Sem pedra que sirva, compre no monte. Quem bater primeiro ganha. ' +
         (left ? 'Partidas com prêmio hoje: ' + left + ' de ' + g.L.ACT.domino.daily : 'Prêmios de hoje já saíram; agora é pela honra.') + '</small>' +
-        '<div class="dm-ai">Seu Arlindo: ' + gm.ai.length + ' pedra(s) · monte: ' + gm.pile.length + '</div>' +
-        '<div class="dm-row">' + (gm.chain.length ? gm.chain.map(function (t) { return tile(t, '', 'disabled'); }).join('') : '<small style="color:#fff">Mesa vazia</small>') + '</div>' +
-        '<p class="act-msg">' + esc(say) + '</p>';
+        '<div class="dm-cid"><img src="art/game/cidinha.png" alt="Cidinha com o Tonny no colo"><div><div class="dm-ai">Cidinha e o Tonny · ' + gm.ai.length + ' pedra(s) · monte: ' + gm.pile.length + '</div>' +
+        '<p class="dm-say">' + esc(say.replace(/^Cidinha: /, '')) + '</p></div></div>' +
+        '<div class="dm-row">' + (gm.chain.length ? gm.chain.map(function (t) { return tile(t, '', 'disabled'); }).join('') : '<small style="color:#fff">Mesa vazia</small>') + '</div>';
       if (gm.over) {
-        h += '<p class="act-msg">' + (gm.over === 'me' ? '🎉 Você bateu!' : 'Seu Arlindo ganhou.') + '</p><div class="act-row"><button class="btn primary" type="button" data-new>Outra partida</button></div>';
+        h += '<p class="act-msg">' + (gm.over === 'me' ? '🎉 Você bateu!' : 'Cidinha ganhou.') + '</p><div class="act-row"><button class="btn primary" type="button" data-new>Outra partida</button></div>';
       } else {
         h += '<div class="dm-hand">' + gm.me.map(function (t, i) { var ok = dmSides(gm, t).length > 0; return tile(t, (ok ? '' : 'no') + (i === sel ? ' sel' : ''), 'data-i="' + i + '"' + (ok ? '' : ' disabled')); }).join('') + '</div>';
         if (sel >= 0) h += '<div class="act-row"><button class="btn" type="button" data-s="L">◀ Na esquerda</button><button class="btn" type="button" data-s="R">Na direita ▶</button></div>';
@@ -280,7 +281,7 @@
       Array.prototype.forEach.call(body.querySelectorAll('[data-s]'), function (b) {
         b.onclick = function () { dmPlace(gm, 'me', sel, b.getAttribute('data-s')); sel = -1; if (gm.over) finish(); else aiTurn(); draw(); };
       });
-      var buy = body.querySelector('[data-buy]'); if (buy) buy.onclick = function () { gm.me.push(gm.pile.pop()); say = 'Seu Arlindo: "' + pick(ARLINDO.buy) + '"'; draw(); };
+      var buy = body.querySelector('[data-buy]'); if (buy) buy.onclick = function () { gm.me.push(gm.pile.pop()); say = 'Cidinha: "' + pick(CIDINHA.buy) + '"'; draw(); };
       var pass = body.querySelector('[data-pass]'); if (pass) pass.onclick = function () { dmPass(gm); if (gm.over) finish(); else aiTurn(); draw(); };
       var nw = body.querySelector('[data-new]'); if (nw) nw.onclick = domino;
     }
@@ -292,7 +293,7 @@
     { k: 'quiz', t: '📰 Quiz da Fofoca', d: 'Complete as manchetes da Novela da Fofoca' },
     { k: 'areia', t: '🔍 Caça na areia', d: 'Detector de metal: o que tem enterrado hoje?' },
     { k: 'volei', t: '🏐 Futevôlei de toque', d: 'Toque na hora certa e não deixe a bola cair' },
-    { k: 'domino', t: '🎲 Dominó da praça', d: 'Encare o Seu Arlindo na mesa da praça' }];
+    { k: 'domino', t: '🎲 Dominó na praça', d: 'Encare a Cidinha, rainha da mesa da praça' }];
   function card() {
     var g = G(); if (!g) return '';
     var S = g.state(), day = g.today(), h = '<div class="daily act-box"><div class="daily-top"><b>🏖️ Enquanto o herói se vira</b></div>';
