@@ -159,12 +159,12 @@
     var it = e.target.closest('.item');
     if (!it) return;
     closePop();
-    var img = it.querySelector('.item-ic'), b = it.querySelector('b'), sm = it.querySelector('small');
+    var img = it.querySelector('.item-ic'), b = it.querySelector('b'), sm = it.querySelector('small'), fx = it.querySelector('.fx');
     pop = document.createElement('div');
     pop.className = 'lay2-pop';
     pop.setAttribute('role', 'dialog');
     pop.innerHTML = (img ? '<img src="' + esc(img.getAttribute('src')) + '" alt="">' : '') +
-      '<div><b>' + esc(b ? b.textContent : '') + '</b><small>' + esc(sm ? sm.textContent : '') + '</small></div>';
+      '<div><b>' + esc(b ? b.textContent : '') + '</b>' + (fx ? '<em class="fx">' + esc(fx.textContent) + '</em>' : '') + '<small>' + esc(sm ? sm.textContent : '') + '</small></div>';
     document.body.appendChild(pop);
     e.stopPropagation();
   });

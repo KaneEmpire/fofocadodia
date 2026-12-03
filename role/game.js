@@ -823,9 +823,58 @@
   /* ---------- panels ---------- */
   var current = 'role';
   function btn(label, act, cls) { return '<button class="btn ' + (cls || '') + '" data-act="' + act + '">' + label + '</button>'; }
-  function item(title, sub, button, icon) {
+  // "Quanto ajuda": a short chip on every shop and bag card, built from the item's own numbers so it never drifts.
+  function pct(v) { return String(Math.round(1000 * v) / 10).replace('.', ',') + '%'; }
+  function fxGear(id) {
+    var g = L.GEAR[id], f = {
+      canga: function () { return '💰 +' + pct(g.grana) + ' grana na praia'; },
+      pochete: function () { return '❤️ Mate cura ' + pct(g.mate); },
+      bilhete: function () { return '🚇 volta ' + g.ret + 's mais rápido'; },
+      som: function () { return '⚔️ +' + pct(g.atk) + ' ataque · 🛡️ ' + pct(g.def) + ' defesa'; },
+      cadeira: function () { return '⚡ pique volta +' + pct(g.regen - 1); },
+      ajudante: function () { return '💰 pedidos +' + pct(g.pay - 1) + ' · 1/3 mais rápidos'; },
+      garrafa: function () { return '🏃 +' + pct(g.stairs) + ' na escadaria'; },
+      guarda: function () { return '☔ tropeço na chuva ' + pct(1 - g.rain) + ' menor'; },
+      xuxinha: function () { return '🏃 +' + pct(g.spd) + ' velocidade'; },
+      joelheira: function () { return '🦵 tropeço -' + pct(1 - g.trip); },
+      grau: function () { return '👀 ladrão só some ' + g.lose + ' m depois'; },
+      relogio: function () { return '⏱️ começa ' + g.start + ' m mais perto'; },
+      megafone: function () { return '📣 ' + pct(g.chance) + ' por segundo: ladrão -' + g.pull + ' m'; },
+      capacete: function () { return '🧊 granizo só acerta ' + pct(g.her); },
+      rodo: function () { return '💦 ladrão escorrega +' + pct(g.escorrega) + '/s'; },
+      apitao: function () { return '📣 apontam o ladrão +' + pct(g.apito) + '/s'; },
+      viseira: function () { return '🎊 confete -' + pct(1 - g.confete); },
+      cadeado: function () { return '🚲 ela vence ' + pct(g.bicicleta) + ' na bike'; },
+      cracha: function () { return '🚆 atraso paga ' + pct(g.atraso); },
+      po: function () { return '📺 +' + g.ibope + ' audiência por desvio'; },
+      ponto: function () { return '🎬 cortes -' + pct(1 - g.corta); },
+      bandejao: function () { return '🍻 paga no mínimo ' + pct(g.borda); },
+      apitosalva: function () { return '🚨 Arrastão ' + pct(1 / g.chefe) + ' mais rápido'; },
+      vinagre: function () { return '🛡️ água-viva -' + pct(1 - g.agua) + ' dano'; },
+      chapeu: function () { return '☀️ queimadura -' + pct(1 - g.burn); },
+      pedepato: function () { return '🛡️ Vala e Ressaca -' + pct(1 - g.mar) + ' dano'; },
+      prancha: function () { return '⚔️ +' + pct(g.maratk) + ' contra o mar'; },
+      corneta: function () { return '⚽ força dos gols -' + pct(1 - g.gol); },
+      peruca: function () { return '📸 flashes -' + pct(1 - g.flash); },
+      exclusiva: function () { return '📰 furo ' + String(g.furo).replace('.', ',') + 'x mais'; }
+    }[id];
+    if (f) return f();
+    if (g.atk != null) return '⚔️ +' + pct(g.atk) + ' ataque';
+    if (g.crit != null) return '💥 +' + pct(g.crit) + ' golpe crítico';
+    if (g.leve != null) return '🛡️ -' + pct(1 - g.leve) + ' dano';
+    if (g.premio != null) return '💰 +' + pct(g.premio) + ' grana';
+    if (g.tombo != null) return '🦵 tropeço -' + pct(1 - g.tombo);
+    if (g.vel != null) return '🏃 +' + pct(g.vel) + ' velocidade';
+    if (g.degrau != null) return '🏃 +' + pct(g.degrau) + ' na escadaria';
+    if (g.longe != null) return '👀 ladrão só some ' + g.longe + ' m depois';
+    if (g.pedalada != null) return '🚲 cada bike +' + g.pedalada + ' m';
+    if (g.prazo != null) return '⏱️ +' + g.prazo + 's antes do trem';
+    if (g.voz != null) return '🎤 plateia +' + pct(g.voz);
+    return '';
+  }
+  function item(title, sub, button, icon, fx) {
     var ic = icon ? '<img class="item-ic" src="' + (SITE.artDir || 'art/game/') + icon + '.png" alt="" onerror="this.remove()">' : '';
-    return '<div class="item">' + ic + '<div class="item-txt"><b>' + title + '</b><small>' + sub + '</small></div>' + (button || '') + '</div>';
+    return '<div class="item">' + ic + '<div class="item-txt"><b>' + title + '</b>' + (fx ? '<em class="fx">' + fx + '</em>' : '') + '<small>' + sub + '</small></div>' + (button || '') + '</div>';
   }
   // Shop icons (tools/split_sheet.py writes art/game/item-*.png), in the order of L.CORDS, L.ABADAS and L.SHOES.
   var ICON_BOLA = ['murcha', 'plastico', 'couro', 'pro', 'autografada', 'ouro'];
@@ -1326,8 +1375,19 @@
     var beach = S.area === 0, st = beach ? null : L.stage(S), ids = Object.keys(L.GEAR).filter(function (id) { return beach ? L.GEAR[id].praia === S.diff : L.GEAR[id].stage === st.id; });
     if (!ids.length) return '';
     var h = '<h3>Itens desta fase · ' + (beach ? 'Copacabana: ' + L.DIFFS[S.diff].name : (st.place || 'Centro') + ': ' + st.name) + '</h3><p>Só funcionam aqui. Cada fase tem os seus: troque de fase para ver.</p>', n = 0;
-    ids.forEach(function (id) { var g = L.GEAR[id]; if (!L.has(S, id)) { n++; h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id); } });
+    ids.forEach(function (id) { var g = L.GEAR[id]; if (!L.has(S, id)) { n++; h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id, fxGear(id)); } });
     return h + (n ? '' : '<p class="hint">Você já tem todos os itens desta fase.</p>') + '<h3>Equipamento geral</h3>';
+  }
+  // The goal card is always about the phase you are in (owner, 3 Dec: "mostrar a meta e evolução dessa fase não da próxima").
+  function goalCard(cur, nOpen) {
+    var g = L.PHASES[cur], met = L.goalMet(S, cur), have = Math.min(L.goalHave(S, cur), g.need), fim = cur === L.PHASES.length - 1;
+    if (fim && met) return '<div class="goal"><b>Você zerou o beta! 🎉</b><small>Lapa, Central do Brasil e o Estúdio da Rede Bolha completos. Em breve: mais áreas e eventos.</small></div>';
+    var h = '<div class="goal"><b>' + (met ? '✅ Meta desta fase cumprida: ' : fim ? 'Meta final: ' : 'Meta desta fase: ') + g.goalTxt + '</b>' +
+      '<div class="bar"><i class="xp" style="width:' + (met ? 100 : Math.round(100 * have / g.need)) + '%"></i></div>';
+    if (met) h += '<small>A Fase ' + (cur + 2) + ' já está aberta: ' + L.phaseName(cur + 1) + '</small>' +
+      (cur !== nOpen - 1 ? btn('Ir para a Fase ' + nOpen, 'phase-' + (nOpen - 1)) : '');
+    else h += '<small>' + fmt(have) + ' de ' + fmt(g.need) + ' · faltam ' + fmt(g.need - have) + (fim ? '' : ' · abre a Fase ' + (cur + 2) + ': ' + L.phaseName(cur + 1)) + '</small>';
+    return h + '</div>';
   }
   function renderPanel() {
     var h = '';
@@ -1343,12 +1403,7 @@
       });
       h += '</div><div class="track-legend"><span><i class="sw"></i>praia</span><span><i class="sw centro"></i>Centro</span><span><i class="sw done"></i>meta cumprida</span><span>' + nOpen + ' de ' + L.PHASES.length + ' abertas</span></div>';
       h += '<div class="now"><small>Você está na</small><b>Fase ' + (cur + 1) + ' · ' + L.phaseName(cur) + '</b></div>';
-      if (last < L.PHASES.length - 1) {
-        var g = L.PHASES[last], have = Math.min(L.goalHave(S, last), g.need);
-        h += '<div class="goal"><b>Próxima meta: ' + g.goalTxt + '</b><div class="bar"><i class="xp" style="width:' + Math.round(100 * have / g.need) + '%"></i></div><small>' + fmt(have) + ' de ' + g.need + ' · abre a Fase ' + (last + 2) + ': ' + L.phaseName(last + 1) + '</small>' +
-          (cur !== last ? btn('Ir para a Fase ' + (last + 1), 'phase-' + last) : '') + '</div>';
-      } else if (L.goalMet(S, last)) h += '<div class="goal"><b>Você zerou o beta! 🎉</b><small>Lapa, Central do Brasil e o Estúdio da Rede Bolha completos. Em breve: mais áreas e eventos.</small></div>';
-      else { var gl = L.PHASES[last], hv = Math.min(L.goalHave(S, last), gl.need); h += '<div class="goal"><b>Meta final: ' + gl.goalTxt + '</b><div class="bar"><i class="xp" style="width:' + Math.round(100 * hv / gl.need) + '%"></i></div><small>' + fmt(hv) + ' de ' + gl.need + '</small></div>'; }
+      h += goalCard(cur, nOpen);
       h += dailyCard();
       h += altinhaCard();
       if (window.RoleAct) h += window.RoleAct.card(); // atividades enquanto espera (atividades.js)
@@ -1375,21 +1430,21 @@
         : item('📺 Em breve: vídeo que dá +2h de pique', 'Ainda não está ligado no beta. Toque em "Quero" se você assistiria.', btn('Quero', 'ad-pique'));
     } else if (current === 'mochila') {
       h += '<h3>Mochila</h3>';
-      h += item(L.CORDS[S.cord].name, 'Ataque ' + fmt(L.heroAtk(S)), '', icBola(S.cord));
-      h += item(L.ABADAS[S.abada].name, 'Bloqueia ' + Math.round(100 * L.heroDef(S)) + '% do dano · Vida ' + fmt(L.maxHp(S)), '', icAbada(S.abada));
+      h += item(L.CORDS[S.cord].name, 'Ataque ' + fmt(L.heroAtk(S)), '', icBola(S.cord), S.cord ? '⚔️ +' + pct(L.CORDS[S.cord].atk) + ' ataque' : '✨ inicial');
+      h += item(L.ABADAS[S.abada].name, 'Bloqueia ' + Math.round(100 * L.heroDef(S)) + '% do dano · Vida ' + fmt(L.maxHp(S)), '', icAbada(S.abada), S.abada ? '🛡️ ' + pct(L.ABADAS[S.abada].def) + ' defesa · ❤️ +' + pct(L.ABADAS[S.abada].hp) + ' vida' : '✨ inicial');
       var T = L.TOALHAS[S.toalha];
-      h += item(T.name, 'Entre uma briga e outra recupera ' + Math.round(100 * (0.08 + T.rest)) + '% da vida · desmaio dura ' + T.faint + 's', '', icToalha(S.toalha));
-      if (S.oculos) h += item(L.OCULOS[S.oculos].name, 'Vê a bola contra o sol: ' + Math.round(100 * (0.1 + L.OCULOS[S.oculos].crit)) + '% de golpe crítico', '', icOculos(S.oculos));
-      if (S.snackLeft > 0 && L.DISH_FX[S.snack]) { var sn = L.dish(S.snack); h += item('Pedido: ' + sn.name, 'Mais ' + hm(S.snackLeft / 60) + ' de rolê. ' + L.DISH_FX[S.snack].txt, '', 'kiosk-' + S.snack); }
-      if (S.sun > 0) h += item('Protetor Solar Fator Mil', 'Ativo por mais ' + hm(S.sun / 60) + ' de rolê. ' + protetorTxt(), '', 'item-protetor');
-      Object.keys(L.GEAR).forEach(function (id) { if (L.has(S, id)) h += item(L.GEAR[id].name, L.GEAR[id].txt, '', 'item-' + id); });
-      h += item('Mate Tigrão × ' + S.mates, 'Recupera ' + (L.has(S, 'pochete') ? 75 : 60) + '% da vida', '', 'item-mate');
-      h += item('Havaiamos surradas', 'Chinelo inicial. Só estilo.');
-      if (S.boia) h += item('Boia do Salva-vidas', 'Vala e Ressaca batem pela metade. Nade perto do salva-vidas!', '', 'item-boia');
-      if (L.ouvidorOpen(S)) h += '<h3>Bolsa da Rosângela</h3>' + item(L.SHOES[S.run.shoes].name, 'Velocidade +' + Math.round(100 * L.SHOES[S.run.shoes].spd) + '% · desvio ' + Math.round(100 * L.dodgeChance(S)) + '%', '', icTenis(S.run.shoes))
-        + (S.run.medal ? item('Medalha de Nossa Senhora Aparecida', 'Na multidão, escolhe a direita ' + Math.round(100 * L.CENTRO.medalha.forkRight) + '% das vezes', '', 'item-medalha') : '')
-        + (S.run.spray ? item('Spray de Pimenta', 'Uma vez por perseguição, a ' + L.CENTRO.spray.near + ' m do ladrão: ' + Math.round(100 * L.CENTRO.spray.chance) + '% de ele largar a bolsa', '', 'item-spray') : '')
-        + (S.run.fan ? item('Ventilador de Mão', 'Recupera o fôlego em ' + L.DEZ.leque.stunSec + 's', '', 'item-ventilador') : '');
+      h += item(T.name, 'Entre uma briga e outra recupera ' + Math.round(100 * (0.08 + T.rest)) + '% da vida · desmaio dura ' + T.faint + 's', '', icToalha(S.toalha), '❤️ cura ' + pct(0.08 + T.rest) + ' por briga');
+      if (S.oculos) h += item(L.OCULOS[S.oculos].name, 'Vê a bola contra o sol: ' + Math.round(100 * (0.1 + L.OCULOS[S.oculos].crit)) + '% de golpe crítico', '', icOculos(S.oculos), '💥 ' + pct(0.1 + L.OCULOS[S.oculos].crit) + ' golpe crítico');
+      if (S.snackLeft > 0 && L.DISH_FX[S.snack]) { var sn = L.dish(S.snack); h += item('Pedido: ' + sn.name, 'Mais ' + hm(S.snackLeft / 60) + ' de rolê. ' + L.DISH_FX[S.snack].txt, '', 'kiosk-' + S.snack, '⏳ mais ' + hm(S.snackLeft / 60)); }
+      if (S.sun > 0) h += item('Protetor Solar Fator Mil', 'Ativo por mais ' + hm(S.sun / 60) + ' de rolê. ' + protetorTxt(), '', 'item-protetor', '☀️ Sol não queima');
+      Object.keys(L.GEAR).forEach(function (id) { if (L.has(S, id)) h += item(L.GEAR[id].name, L.GEAR[id].txt, '', 'item-' + id, fxGear(id)); });
+      h += item('Mate Tigrão × ' + S.mates, 'Recupera ' + (L.has(S, 'pochete') ? 75 : 60) + '% da vida', '', 'item-mate', '❤️ cura ' + (L.has(S, 'pochete') ? 75 : 60) + '%');
+      h += item('Havaiamos surradas', 'Chinelo inicial. Só estilo.', '', '', '✨ só estilo');
+      if (S.boia) h += item('Boia do Salva-vidas', 'Vala e Ressaca batem pela metade. Nade perto do salva-vidas!', '', 'item-boia', '🛡️ mar -' + pct(1 - L.BOIA.cut) + ' dano');
+      if (L.ouvidorOpen(S)) h += '<h3>Bolsa da Rosângela</h3>' + item(L.SHOES[S.run.shoes].name, 'Velocidade +' + Math.round(100 * L.SHOES[S.run.shoes].spd) + '% · desvio ' + Math.round(100 * L.dodgeChance(S)) + '%', '', icTenis(S.run.shoes), '🏃 desvio ' + Math.round(100 * L.dodgeChance(S)) + '%')
+        + (S.run.medal ? item('Medalha de Nossa Senhora Aparecida', 'Na multidão, escolhe a direita ' + Math.round(100 * L.CENTRO.medalha.forkRight) + '% das vezes', '', 'item-medalha', '👉 lado certo ' + pct(L.CENTRO.medalha.forkRight)) : '')
+        + (S.run.spray ? item('Spray de Pimenta', 'Uma vez por perseguição, a ' + L.CENTRO.spray.near + ' m do ladrão: ' + Math.round(100 * L.CENTRO.spray.chance) + '% de ele largar a bolsa', '', 'item-spray', '🌶️ ' + pct(L.CENTRO.spray.chance) + ' de pegar') : '')
+        + (S.run.fan ? item('Ventilador de Mão', 'Recupera o fôlego em ' + L.DEZ.leque.stunSec + 's', '', 'item-ventilador', '😮‍💨 fôlego em ' + L.DEZ.leque.stunSec + 's') : '');
     } else if (current === 'quiosque' && !bizSel) {
       h += praca();
     } else if (current === 'quiosque' && bizSel !== 'quiosque') {
@@ -1429,35 +1484,35 @@
       var nd2 = L.nextKioskDish(S);
       if (nd2) h += '<p>Próximo no cardápio: <b>' + nd2.name + '</b> (melhore o quiosque).</p>';
     } else if (current === 'loja') {
-      h += '<h3>Loja</h3><p>Equipamento se compra com grana do jogo.</p>';
+      h += '<h3>Loja</h3><p>Equipamento se compra com grana do jogo. A etiqueta verde diz quanto ajuda; toque no cartão para ler mais.</p>';
       h += faseShop();
       var nc = L.CORDS[S.cord + 1], na = L.ABADAS[S.abada + 1];
-      h += nc ? item(nc.name, '+' + Math.round(100 * (nc.atk - L.CORDS[S.cord].atk)) + '% ataque · ' + fmt(nc.cost) + ' grana', btn('Comprar', 'cord', S.grana >= nc.cost ? '' : 'off'), icBola(S.cord + 1)) : item('Bola máxima', 'Você é a lenda da altinha de Copacabana.', '', icBola(S.cord));
-      h += na ? item(na.name, 'bloqueia ' + Math.round(100 * na.def) + '% do dano, +' + Math.round(100 * na.hp) + '% vida · ' + fmt(na.cost) + ' grana', btn('Comprar', 'abada', S.grana >= na.cost ? '' : 'off'), icAbada(S.abada + 1)) : item('Abadá máximo', 'Blindado de verdade.', '', icAbada(S.abada));
+      h += nc ? item(nc.name, '+' + Math.round(100 * (nc.atk - L.CORDS[S.cord].atk)) + '% ataque · ' + fmt(nc.cost) + ' grana', btn('Comprar', 'cord', S.grana >= nc.cost ? '' : 'off'), icBola(S.cord + 1), '⚔️ +' + pct(nc.atk - L.CORDS[S.cord].atk) + ' ataque') : item('Bola máxima', 'Você é a lenda da altinha de Copacabana.', '', icBola(S.cord));
+      h += na ? item(na.name, 'bloqueia ' + Math.round(100 * na.def) + '% do dano, +' + Math.round(100 * na.hp) + '% vida · ' + fmt(na.cost) + ' grana', btn('Comprar', 'abada', S.grana >= na.cost ? '' : 'off'), icAbada(S.abada + 1), '🛡️ +' + pct(na.def - L.ABADAS[S.abada].def) + ' defesa · ❤️ +' + pct(na.hp - L.ABADAS[S.abada].hp) + ' vida') : item('Abadá máximo', 'Blindado de verdade.', '', icAbada(S.abada));
       var nt = L.TOALHAS[S.toalha + 1], no = L.OCULOS[S.oculos + 1];
-      h += nt ? item(nt.name, 'Entre as brigas recupera ' + Math.round(100 * (0.08 + nt.rest)) + '% da vida (agora ' + Math.round(100 * (0.08 + L.TOALHAS[S.toalha].rest)) + '%), desmaio de ' + nt.faint + 's · ' + fmt(nt.cost) + ' grana', btn('Comprar', 'toalha', S.grana >= nt.cost ? '' : 'off'), icToalha(S.toalha + 1)) : item('Toalha máxima', 'A maior toalha da orla. Ninguém tira você daí.', '', icToalha(S.toalha));
-      h += no ? item(no.name, 'Vê a bola contra o sol: ' + Math.round(100 * (0.1 + no.crit)) + '% de golpe crítico (agora ' + Math.round(100 * (0.1 + L.OCULOS[S.oculos].crit)) + '%) · ' + fmt(no.cost) + ' grana', btn('Comprar', 'oculos', S.grana >= no.cost ? '' : 'off'), icOculos(S.oculos + 1)) : item('Óculos máximo', 'Nenhum sol ofusca você.', '', icOculos(S.oculos));
-      h += item('Protetor Solar Fator Mil', S.sun > 0 ? 'Passado! Ativo por mais ' + hm(S.sun / 60) + ' de rolê' : '1h de rolê em qualquer fase. ' + protetorTxt() + ' · ' + fmt(L.PROTETOR.cost) + ' grana', btn(S.sun > 0 ? 'Ativo' : 'Comprar', 'protetor', S.sun > 0 ? 'on' : (S.grana >= L.PROTETOR.cost ? '' : 'off')), 'item-protetor');
-      if (L.ouvidorOpen(S)) { var ns = L.SHOES[S.run.shoes + 1]; h += ns ? item(ns.name, 'Para correr atrás do ladrão: +' + Math.round(100 * (ns.spd - L.SHOES[S.run.shoes].spd)) + '% velocidade, +' + Math.round(100 * (ns.dodge - L.SHOES[S.run.shoes].dodge)) + '% desvio · ' + fmt(ns.cost) + ' grana', btn('Comprar', 'shoes', S.grana >= ns.cost ? '' : 'off'), icTenis(S.run.shoes + 1)) : item('Tênis máximo', 'Ninguém alcança a Rosângela.', '', icTenis(S.run.shoes)); }
+      h += nt ? item(nt.name, 'Entre as brigas recupera ' + Math.round(100 * (0.08 + nt.rest)) + '% da vida (agora ' + Math.round(100 * (0.08 + L.TOALHAS[S.toalha].rest)) + '%), desmaio de ' + nt.faint + 's · ' + fmt(nt.cost) + ' grana', btn('Comprar', 'toalha', S.grana >= nt.cost ? '' : 'off'), icToalha(S.toalha + 1), '❤️ +' + pct(nt.rest - L.TOALHAS[S.toalha].rest) + ' cura · desmaio ' + nt.faint + 's') : item('Toalha máxima', 'A maior toalha da orla. Ninguém tira você daí.', '', icToalha(S.toalha));
+      h += no ? item(no.name, 'Vê a bola contra o sol: ' + Math.round(100 * (0.1 + no.crit)) + '% de golpe crítico (agora ' + Math.round(100 * (0.1 + L.OCULOS[S.oculos].crit)) + '%) · ' + fmt(no.cost) + ' grana', btn('Comprar', 'oculos', S.grana >= no.cost ? '' : 'off'), icOculos(S.oculos + 1), '💥 +' + pct(no.crit - L.OCULOS[S.oculos].crit) + ' golpe crítico') : item('Óculos máximo', 'Nenhum sol ofusca você.', '', icOculos(S.oculos));
+      h += item('Protetor Solar Fator Mil', S.sun > 0 ? 'Passado! Ativo por mais ' + hm(S.sun / 60) + ' de rolê' : '1h de rolê em qualquer fase. ' + protetorTxt() + ' · ' + fmt(L.PROTETOR.cost) + ' grana', btn(S.sun > 0 ? 'Ativo' : 'Comprar', 'protetor', S.sun > 0 ? 'on' : (S.grana >= L.PROTETOR.cost ? '' : 'off')), 'item-protetor', '☀️ Sol não queima · 1h');
+      if (L.ouvidorOpen(S)) { var ns = L.SHOES[S.run.shoes + 1]; h += ns ? item(ns.name, 'Para correr atrás do ladrão: +' + Math.round(100 * (ns.spd - L.SHOES[S.run.shoes].spd)) + '% velocidade, +' + Math.round(100 * (ns.dodge - L.SHOES[S.run.shoes].dodge)) + '% desvio · ' + fmt(ns.cost) + ' grana', btn('Comprar', 'shoes', S.grana >= ns.cost ? '' : 'off'), icTenis(S.run.shoes + 1), '🏃 +' + pct(ns.spd - L.SHOES[S.run.shoes].spd) + ' veloc. · +' + pct(ns.dodge - L.SHOES[S.run.shoes].dodge) + ' desvio') : item('Tênis máximo', 'Ninguém alcança a Rosângela.', '', icTenis(S.run.shoes)); }
       Object.keys(L.GEAR).forEach(function (id) {
         var g = L.GEAR[id]; if (g.stage != null || g.praia != null || g.corrida || (g.centro && !L.ouvidorOpen(S))) return;
-        if (!L.has(S, id)) h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id);
+        if (!L.has(S, id)) h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id, fxGear(id));
       });
-      if (S.level >= 15 || S.boia) h += S.boia ? item('Boia do Salva-vidas', 'Já está com você: Vala e Ressaca batem pela metade.', '', 'item-boia') : item('Boia do Salva-vidas', 'Metade do dano da Vala e da Ressaca (Bandeira Vermelha) · ' + fmt(L.BOIA.cost) + ' grana', btn('Comprar', 'boia', S.grana >= L.BOIA.cost ? '' : 'off'), 'item-boia');
+      if (S.level >= 15 || S.boia) h += S.boia ? item('Boia do Salva-vidas', 'Já está com você: Vala e Ressaca batem pela metade.', '', 'item-boia', '🛡️ mar -' + pct(1 - L.BOIA.cut) + ' dano') : item('Boia do Salva-vidas', 'Metade do dano da Vala e da Ressaca (Bandeira Vermelha) · ' + fmt(L.BOIA.cost) + ' grana', btn('Comprar', 'boia', S.grana >= L.BOIA.cost ? '' : 'off'), 'item-boia', '🛡️ mar -' + pct(1 - L.BOIA.cut) + ' dano');
       h += '<p>Mate Tigrão, Biscoito Bobo e os pratos agora são pedidos no Quiosque do Seu Tião.</p>';
       if (L.ouvidorOpen(S)) {
         var D = L.DEZ, R = S.run;
         var C = L.CENTRO;
         h += '<h3>Proteção da Rosângela · Centro</h3>';
-        h += item('Medalha de Nossa Senhora Aparecida', R.medal ? 'Já está no pescoço: na multidão, escolhe a direita ' + Math.round(100 * C.medalha.forkRight) + '% das vezes' : 'Na multidão do almoço, escolhe o lado certo ' + Math.round(100 * C.medalha.forkRight) + '% das vezes (sem ela, ' + Math.round(100 * L.RUN.forkRight) + '%) · ' + fmt(C.medalha.cost) + ' grana', R.medal ? btn('No pescoço', 'medalha', 'on') : btn('Comprar', 'medalha', S.grana >= C.medalha.cost ? '' : 'off'), 'item-medalha');
-        h += item('Spray de Pimenta', R.spray ? 'Já está na bolsa: uma vez por perseguição, a ' + C.spray.near + ' m do ladrão, ' + Math.round(100 * C.spray.chance) + '% de ele espirrar e largar a bolsa' : 'Uma vez por perseguição, quando chega a ' + C.spray.near + ' m do ladrão: ' + Math.round(100 * C.spray.chance) + '% de ele espirrar e largar a bolsa · ' + fmt(C.spray.cost) + ' grana', R.spray ? btn('Na bolsa', 'spray', 'on') : btn('Comprar', 'spray', S.grana >= C.spray.cost ? '' : 'off'), 'item-spray');
-        Object.keys(L.GEAR).forEach(function (id) { var g = L.GEAR[id]; if (g.corrida && !L.has(S, id)) h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id); });
+        h += item('Medalha de Nossa Senhora Aparecida', R.medal ? 'Já está no pescoço: na multidão, escolhe a direita ' + Math.round(100 * C.medalha.forkRight) + '% das vezes' : 'Na multidão do almoço, escolhe o lado certo ' + Math.round(100 * C.medalha.forkRight) + '% das vezes (sem ela, ' + Math.round(100 * L.RUN.forkRight) + '%) · ' + fmt(C.medalha.cost) + ' grana', R.medal ? btn('No pescoço', 'medalha', 'on') : btn('Comprar', 'medalha', S.grana >= C.medalha.cost ? '' : 'off'), 'item-medalha', '👉 lado certo ' + pct(C.medalha.forkRight));
+        h += item('Spray de Pimenta', R.spray ? 'Já está na bolsa: uma vez por perseguição, a ' + C.spray.near + ' m do ladrão, ' + Math.round(100 * C.spray.chance) + '% de ele espirrar e largar a bolsa' : 'Uma vez por perseguição, quando chega a ' + C.spray.near + ' m do ladrão: ' + Math.round(100 * C.spray.chance) + '% de ele espirrar e largar a bolsa · ' + fmt(C.spray.cost) + ' grana', R.spray ? btn('Na bolsa', 'spray', 'on') : btn('Comprar', 'spray', S.grana >= C.spray.cost ? '' : 'off'), 'item-spray', '🌶️ ' + pct(C.spray.chance) + ' de pegar');
+        Object.keys(L.GEAR).forEach(function (id) { var g = L.GEAR[id]; if (g.corrida && !L.has(S, id)) h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id, fxGear(id)); });
         h += '<h3>Especial de Dezembro · Centro</h3><p>Dia de 13º no Ouvidor: tudo para a Rosângela alcançar o ladrão.</p>';
-        h += item('Panetone do Seu Tião', '+2h de pique (até 8h) · ' + fmt(D.panetone.cost) + ' grana', btn('Comprar', 'panetone', S.grana >= D.panetone.cost && S.pique < L.PIQUE_MAX ? '' : 'off'), 'item-panetone');
-        h += item('Ventilador de Mão', R.fan ? 'Já está na bolsa: recupera o fôlego em ' + D.leque.stunSec + 's' : 'Recupera o fôlego em ' + D.leque.stunSec + 's em vez de 8s · ' + fmt(D.leque.cost) + ' grana', R.fan ? btn('Na bolsa', 'leque', 'on') : btn('Comprar', 'leque', S.grana >= D.leque.cost ? '' : 'off'), 'item-ventilador');
+        h += item('Panetone do Seu Tião', '+2h de pique (até 8h) · ' + fmt(D.panetone.cost) + ' grana', btn('Comprar', 'panetone', S.grana >= D.panetone.cost && S.pique < L.PIQUE_MAX ? '' : 'off'), 'item-panetone', '⚡ +2h de pique');
+        h += item('Ventilador de Mão', R.fan ? 'Já está na bolsa: recupera o fôlego em ' + D.leque.stunSec + 's' : 'Recupera o fôlego em ' + D.leque.stunSec + 's em vez de 8s · ' + fmt(D.leque.cost) + ' grana', R.fan ? btn('Na bolsa', 'leque', 'on') : btn('Comprar', 'leque', S.grana >= D.leque.cost ? '' : 'off'), 'item-ventilador', '😮‍💨 fôlego em ' + D.leque.stunSec + 's');
       }
       h += '<h3>Fantasias de Carnaval (em breve)</h3><p>Ainda não estão à venda no beta. Toque em "Quero" nas que você compraria: isso ajuda a decidir o que fazer primeiro.</p>';
-      L.COSTUMES.forEach(function (c) { h += item(c.name, 'Só visual, sem vantagem na briga', btn(wanted[c.id] ? 'Anotado!' : 'Quero', 'want-' + c.id, wanted[c.id] ? 'on' : '')); });
+      L.COSTUMES.forEach(function (c) { h += item(c.name, 'Só visual, sem vantagem na briga', btn(wanted[c.id] ? 'Anotado!' : 'Quero', 'want-' + c.id, wanted[c.id] ? 'on' : ''), '', '✨ só visual'); });
     } else if (current === 'turma') {
       h += item('Chame a turma pro Rolê', 'Mande o jogo pelo WhatsApp ou copie o link. É grátis.', btn('Convidar', 'share'));
       h += friendsSection();
@@ -2192,6 +2247,18 @@
       var p2 = L.newState(0, 311); p2.grana = 1e9; var early = L.buyGear(p2, 'peruca'), okNow = L.buyGear(p2, 'peneira');
       check('itens das praias: só valem na praia deles e só vendem com a fase aberta', inA === 0.08 && outA === 0 && runA === 0 && !early && okNow && L.valid(p1) === null);
     })();
+    var semFx = Object.keys(L.GEAR).filter(function (id) { var t = fxGear(id); return !t || /undefined|NaN/.test(t); });
+    var keepFx = S, keepTab = current; S = L.newState(0, 320); S.grana = 1e6; current = 'loja'; renderPanel();
+    var cards = [].slice.call($('panel').querySelectorAll('.item')), semChip = cards.filter(function (c) { return !c.querySelector('.fx'); }).map(function (c) { return c.querySelector('b').textContent; });
+    S = keepFx; current = keepTab; renderPanel();
+    var bag = L.newState(0, 321); Object.keys(L.GEAR).forEach(function (id) { bag.gear[id] = 1; }); bag.sun = 100; bag.boia = 1; bag.oculos = 1; bag.bossWins = 2; bag.run.medal = 1; bag.run.spray = 1; bag.run.fan = 1; S = bag; current = 'mochila'; renderPanel();
+    [].slice.call($('panel').querySelectorAll('.item')).forEach(function (c) { if (!c.querySelector('.fx')) semChip.push(c.querySelector('b').textContent); });
+    S = keepFx; current = keepTab; renderPanel();
+    check('quanto ajuda: todo item tem etiqueta com o efeito', !semFx.length && cards.length > 5 && !semChip.length, 'sem texto: ' + semFx.join(' ') + ' · cartões sem etiqueta: ' + semChip.join(', '));
+    var keepG = S, keepGt = current; S = L.newState(0, 330); S.level = 20; S.bossWins = 2; S.run.level = 50; S.run.byStage = { 7: 40, 12: 200 }; S.run.onTime = 3; current = 'role';
+    var card = function (i) { L.setPhase(S, i); renderPanel(); var c = $('panel').querySelector('.goal'); return c ? c.textContent : ''; };
+    var open8 = L.openPhases(S), c8 = card(7), c9 = card(8); S = keepG; current = keepGt; renderPanel();
+    check('meta: o cartão mostra a meta e o progresso da fase em que você está', open8 === 9 && /cumprida/.test(c8) && /nível 13/.test(c8) && /Ir para a Fase 9/.test(c8) && /Meta desta fase/.test(c9) && /trem/.test(c9) && /3 de 470/.test(c9) && /faltam 467/.test(c9) && !/Ir para/.test(c9), c8 + ' || ' + c9);
     // ritmo: a player on the frontier phase, buying what he can, walks the whole path; no phase is instant or endless
     (function () {
       var T = [10, 20, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540], c = L.newState(0, 44), mins = [], bad = [];
