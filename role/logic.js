@@ -52,13 +52,40 @@
     joelheira: { name: 'Joelheira de Vôlei', cost: 7000, corrida: true, trip: 0.65, centro: true, txt: 'Tropeçou, quicou, levantou: os tropeços atrasam 35% menos. Moda duvidosa' },
     grau: { name: 'Óculos de Grau', cost: 9000, corrida: true, lose: 8, centro: true, txt: 'Agora ela enxerga o ladrão de longe: ele só some 8 m mais adiante' },
     relogio: { name: 'Relógio Fitness do Paraguai', cost: 12000, corrida: true, start: 3, centro: true, txt: 'Vibra antes do bote: toda perseguição começa 3 m mais perto. Jura que ela já deu 80 mil passos' },
-    megafone: { name: 'Megafone de Camelô', cost: 14000, corrida: true, chance: 0.03, pull: 3, centro: true, txt: 'PEGA LADRÃO! De vez em quando alguém do povo atrapalha a fuga dele' }
+    megafone: { name: 'Megafone de Camelô', cost: 14000, corrida: true, chance: 0.03, pull: 3, centro: true, txt: 'PEGA LADRÃO! De vez em quando alguém do povo atrapalha a fuga dele' },
+    // Itens de fase (owner, 3 Dec: "cada tipo de fase deve ter seus itens específicos"): work only in their stage.
+    capacete: { name: 'Capacete de Obra', cost: 9000, stage: 12, her: 0.08, txt: 'Quase toda pedra de gelo quica no capacete e só o ladrão apanha' },
+    galocha: { name: 'Galocha Amarela', cost: 6000, stage: 12, tombo: 0.6, txt: 'No gelo ninguém derruba: tropeços atrasam 40% menos' },
+    balde: { name: 'Balde de Gelo', cost: 12000, stage: 12, premio: 0.2, txt: 'Ela recolhe o granizo e vende pro quiosque: +20% de grana' },
+    furafila: { name: 'Cupom Fura-Fila', cost: 5000, stage: 1, tombo: 0.65, txt: 'Passa na frente de todo mundo: tropeços atrasam 35% menos' },
+    listona: { name: 'Lista de Presentes', cost: 8000, stage: 1, premio: 0.2, txt: 'Já sabe o que comprar com a recompensa: +20% de grana' },
+    capa: { name: 'Capa de Chuva Amarela', cost: 9000, stage: 2, vel: 0.012, txt: 'Seca e leve: um pouco mais rápida no toró (+1,2%)' },
+    rodo: { name: 'Rodo Emprestado', cost: 13000, stage: 2, escorrega: 0.04, txt: 'Ela puxa água pro caminho dele: o ladrão escorrega o dobro' },
+    vip: { name: 'Pulseira VIP de Papel', cost: 15000, stage: 3, longe: 8, txt: 'Entra em qualquer calçada: ele só some 8 m mais adiante' },
+    cotovelo: { name: 'Cotovelo de Sexta', cost: 22000, stage: 3, tombo: 0.65, txt: 'Abre caminho entre as mesas: tropeços atrasam 35% menos' },
+    radinho: { name: 'Radinho de Pilha', cost: 20000, stage: 4, tombo: 0.6, txt: 'Sabe a hora do intervalo e desvia da multidão: tropeços atrasam 40% menos' },
+    revista: { name: 'Revista Babado Quente', cost: 30000, stage: 4, premio: 0.2, txt: 'Vende o spoiler do último capítulo: +20% de grana' },
+    apitao: { name: 'Apito de Mestre', cost: 28000, stage: 5, apito: 0.025, txt: 'Ela apita também: o ladrão é apontado bem mais vezes' },
+    viseira: { name: 'Viseira Anticonfete', cost: 42000, stage: 5, confete: 0.4, txt: 'Confete não entra no olho: as nuvens escondem o ladrão bem menos' },
+    cadeado: { name: 'Senha da Bicicleta', cost: 38000, stage: 6, bicicleta: 0.85, txt: 'Ela quase sempre chega antes na bike' },
+    capacetebike: { name: 'Capacete de Ciclista', cost: 55000, stage: 6, pedalada: 4, txt: 'Pedala sem medo: cada bike dela rende 4 m a mais' },
+    meia: { name: 'Meia de Compressão', cost: 14000, stage: 7, degrau: 0.05, txt: 'Panturrilha de aço: +5% de velocidade na escadaria' },
+    relogiao: { name: 'Relógio da Estação', cost: 12000, stage: 8, prazo: 5, txt: 'Ganha 5 segundos antes do trem das 18h sair' },
+    cracha: { name: 'Atestado de Atraso', cost: 18000, stage: 8, atraso: 0.8, txt: 'Perdeu o trem? O chefe entende: paga 80% em vez da metade' },
+    po: { name: 'Pó de Arroz de TV', cost: 26000, stage: 9, ibope: 3, txt: 'Sem brilho na testa: cada desvio sobe mais a audiência' },
+    ponto: { name: 'Ponto no Ouvido', cost: 39000, stage: 9, corta: 0.3, txt: 'Ouve o "corta!" antes: o diretor interrompe bem menos e cada desvio e escolha rende mais' },
+    gengibre: { name: 'Pastilha de Gengibre', cost: 9000, stage: 10, voz: 0.08, txt: 'Garganta nova: a galera gosta mais do que ouve' },
+    micouro: { name: 'Microfone Dourado', cost: 14000, stage: 10, premio: 0.2, txt: 'Brilha tanto que o cachê sobe 20%' },
+    bandejao: { name: 'Bandeja com Borda', cost: 16000, stage: 11, borda: 0.95, txt: 'A borda segura o prejuízo: mesmo com chopp derramado a conta paga quase inteira (95%)' },
+    sapatao: { name: 'Sapato de Garçom', cost: 24000, stage: 11, vel: 0.01, txt: '30 anos de salão no solado: +1% de velocidade' }
   };
-  function loseAt(s) { return (stage(s).loseGap || RUN.loseGap) + (has(s, 'grau') ? GEAR.grau.lose : 0); }
+  // Effect `k` of an owned item of the stage being played, or `d`.
+  function fase(s, k, d) { var g = s.gear; if (g) for (var id in g) { var it = GEAR[id]; if (it && it.stage === s.run.stage && it[k] != null) return it[k]; } return d; }
+  function loseAt(s) { return (stage(s).loseGap || RUN.loseGap) + (has(s, 'grau') ? GEAR.grau.lose : 0) + fase(s, 'longe', 0); }
   // The stage's tripping penalty; the Guarda-chuva softens the rain and pokes people on dry days.
   function tripMult(s, st) { var m = st.trip || 1; if (!has(s, 'guarda')) return m; return st.trip ? 1 + (st.trip - 1) * GEAR.guarda.rain : m * GEAR.guarda.dry; }
   function has(s, id) { return !!(s.gear && s.gear[id]); }
-  function buyGear(s, id) { var g = GEAR[id]; if (!g || has(s, id) || s.grana < g.cost || (g.centro && !ouvidorOpen(s)) || (g.fase && openPhases(s) < g.fase)) return false; s.grana -= g.cost; if (!s.gear) s.gear = {}; s.gear[id] = 1; return true; }
+  function buyGear(s, id) { var g = GEAR[id]; if (!g || has(s, id) || s.grana < g.cost || (g.centro && !ouvidorOpen(s)) || (g.stage != null && !phaseUnlocked(s, phaseOf(1, g.stage))) || (g.fase && openPhases(s) < g.fase)) return false; s.grana -= g.cost; if (!s.gear) s.gear = {}; s.gear[id] = 1; return true; }
   // Isopor: two snacks sold from kiosk level 1, in the same 1h slot as the dishes; the price grows with the level.
   var ISOPOR = [{ id: 'milho', name: 'Milho Cozido', base: 60 }, { id: 'caldo', name: 'Caldo de Cana', base: 80 }];
   // Bola de Futevôlei: a stray ball hits the hero now and then during a fight (small, never knocks him out).
@@ -193,8 +220,8 @@
     { id: 12, place: 'Cinelândia', name: 'Chuva de Granizo', unlock: 16, thief: 1.08, reward: 3, obstacle: 0.27, forks: [130, 280], trip: 1.5, granizo: { cycle: 40, hail: 15, pelt: 0.2, stone: 3, guarda: 0.25 },
       obstacles: ['poça cheia de gelo', 'camelô recolhendo a lona', 'galho caído', 'gente correndo pra marquise', 'toldo rasgado', 'bueiro entupido de gelo', 'carro com o alarme disparado'] }
   ];
-  function trainLimit(s) { var st = stage(s), c = CHASERS[s.run.chaser]; return st.train ? st.train.limit + (c && c.trainBonus || 0) : 0; }
-  function stairsFactor(s, st) { var k = st.stairs; return Math.min(k.cap, k.base + (s.run.level - 1) * k.perLevel + (has(s, 'garrafa') ? GEAR.garrafa.stairs : 0)); }
+  function trainLimit(s) { var st = stage(s), c = CHASERS[s.run.chaser]; return st.train ? st.train.limit + (c && c.trainBonus || 0) + fase(s, 'prazo', 0) : 0; }
+  function stairsFactor(s, st) { var k = st.stairs; return Math.min(k.cap, k.base + (s.run.level - 1) * k.perLevel + (has(s, 'garrafa') ? GEAR.garrafa.stairs : 0) + fase(s, 'degrau', 0)); }
   var BIKE = { her: 0.55, win: 8, lose: 6 };
   var BLOCO = { right: 0.45, medal: 0.7, lose: 6, confetti: 3, apito: 3 };
   function novelaOn(s) { var n = stage(s).novela; return !!n && ((s.run.clock || 0) % n.cycle) < n.show; }
@@ -218,7 +245,7 @@
     return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {}, combo: 0, tray: 0, mood: 0, pg: 0 };
   }
   function runXpToNext(level) { return Math.round(40 * Math.pow(level, 2.1)); }
-  function runSpeed(s) { return RUN.heroSpd * (1 + SHOES[s.run.shoes].spd + (snackFx(s).spd || 0) + (has(s, 'xuxinha') ? GEAR.xuxinha.spd : 0)) * (1 + (s.run.level - 1) * RUN.heroLvl); }
+  function runSpeed(s) { return RUN.heroSpd * (1 + SHOES[s.run.shoes].spd + (snackFx(s).spd || 0) + (has(s, 'xuxinha') ? GEAR.xuxinha.spd : 0) + fase(s, 'vel', 0)) * (1 + (s.run.level - 1) * RUN.heroLvl); }
   function thiefSpeed(s) { return RUN.thiefSpd * CHASERS[s.run.chaser].spd * stage(s).thief * (1 + (s.run.level - 1) * RUN.thiefLvl); }
   function dodgeChance(s) {
     var d = Math.min(0.92, 0.6 + (s.run.level - 1) * 0.01 + SHOES[s.run.shoes].dodge + (snackFx(s).dodge || 0));
@@ -236,14 +263,14 @@
   }
 
   // Karaoke night (owner, 2 Dec). Skill = chance a request, duet or the crowd goes her way.
-  function karaokeSkill(s) { return Math.min(0.9, 0.5 + (s.run.level - 1) * 0.006); }
+  function karaokeSkill(s) { return Math.min(0.9, 0.5 + (s.run.level - 1) * 0.006 + fase(s, 'voz', 0)); }
   function karaokeTick(s) {
     var r = s.run, k = stage(s).karaoke, st = stage(s), c = CHASERS[r.chaser];
     if (r.phase === 'return') { // applause: the song is over, the cachê is counted
       r.ret -= 1;
       if (r.ret > 0) return;
       var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
-      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (k.min + k.span * r.mood / 100) * (r.combo >= k.comboFrom ? 1 + k.comboBonus : 1));
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (k.min + k.span * r.mood / 100) * (r.combo >= k.comboFrom ? 1 + k.comboBonus : 1) * (1 + fase(s, 'premio', 0)));
       r.byStage[st.id] = (r.byStage[st.id] || 0) + 1;
       s.grana += grana; s.totalGrana += grana; r.escapes += 1;
       s.lastLoot = 'Música cantada! A plateia aplaudiu (' + Math.round(r.mood) + '%) e o cachê foi de ' + grana + ' grana';
@@ -284,10 +311,10 @@
       r.ret -= 1;
       if (r.ret > 0) return;
       var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
-      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4));
-      if (st.train) { if (r.t > trainLimit(s)) { grana = Math.round(grana * st.train.late); event(s, 'trem', 'late'); } else { r.onTime += 1; event(s, 'trem', 'ok'); } }
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)));
+      if (st.train) { if (r.t > trainLimit(s)) { grana = Math.round(grana * fase(s, 'atraso', st.train.late)); event(s, 'trem', 'late'); } else { r.onTime += 1; event(s, 'trem', 'ok'); } }
       if (st.live) { grana = Math.round(grana * (1 + r.aud / 100)); if (r.aud >= 100) { r.topWins += 1; r.aud = st.live.reset; event(s, 'topo'); } }
-      if (st.bandeja) grana = Math.round(grana * (st.bandeja.min + (1 - st.bandeja.min) * Math.max(0, r.tray) / st.bandeja.max));
+      if (st.bandeja) { var bm = fase(s, 'borda', st.bandeja.min); grana = Math.round(grana * (bm + (1 - bm) * Math.max(0, r.tray) / st.bandeja.max)); }
       r.byStage[st.id] = (r.byStage[st.id] || 0) + 1;
       s.grana += grana; s.totalGrana += grana; r.escapes += 1;
       if (c.boss) { if (r.chaser === 'rei-ouvidor') r.bossWins += 1; else r.byBoss[r.chaser] = (r.byBoss[r.chaser] || 0) + 1; r.meter = 0; event(s, 'runBossWin', r.chaser); }
@@ -311,28 +338,28 @@
         var ok3 = rand(s) < (r.medal ? BLOCO.medal : BLOCO.right), side = Math.floor(rand(s) * 3);
         if (ok3) { r.fork = 1; r.gap -= RUN.forkWin; } else { r.fork = 2; r.gap += BLOCO.lose; }
         event(s, 'fork3', { ok: ok3, side: side, medal: !!r.medal });
-      } else if (rand(s) < (r.medal ? CENTRO.medalha.forkRight : RUN.forkRight)) { r.fork = 1; r.gap -= RUN.forkWin; if (st.live) r.aud = Math.min(100, r.aud + st.live.fork); event(s, 'fork', r.medal ? 'medal' : 'right'); }
+      } else if (rand(s) < (r.medal ? CENTRO.medalha.forkRight : RUN.forkRight)) { r.fork = 1; r.gap -= RUN.forkWin; if (st.live) r.aud = Math.min(100, r.aud + st.live.fork + (fase(s, 'corta', 1) < 1 ? 4 : 0)); event(s, 'fork', r.medal ? 'medal' : 'right'); }
       else { r.fork = 2; r.gap += RUN.forkLose; event(s, 'fork', 'left'); }
     } else if (rand(s) < (st.novela ? (novelaOn(s) ? st.novela.calm : st.novela.rush) : st.obstacle)) {
       var ob = st.obstacles[Math.floor(rand(s) * st.obstacles.length)];
-      if (rand(s) < dodgeChance(s)) { s.lastRun = { kind: 'dodge', what: ob }; if (st.live) r.aud = Math.min(100, r.aud + st.live.dodge); }
-      else { r.gap += RUN.trip * tripMult(s, st) * (has(s, 'joelheira') ? GEAR.joelheira.trip : 1) * (1 + rand(s)); s.lastRun = { kind: 'trip', what: ob }; if (st.live) r.aud = Math.max(0, r.aud - st.live.trip); if (st.bandeja && r.tray > 0) { r.tray -= 1; event(s, 'derruba', r.tray); } }
+      if (rand(s) < dodgeChance(s)) { s.lastRun = { kind: 'dodge', what: ob }; if (st.live) r.aud = Math.min(100, r.aud + st.live.dodge + fase(s, 'ibope', 0)); }
+      else { r.gap += RUN.trip * tripMult(s, st) * (has(s, 'joelheira') ? GEAR.joelheira.trip : 1) * fase(s, 'tombo', 1) * (1 + rand(s)); s.lastRun = { kind: 'trip', what: ob }; if (st.live) r.aud = Math.max(0, r.aud - st.live.trip); if (st.bandeja && r.tray > 0) { r.tray -= 1; event(s, 'derruba', r.tray); } }
       var gc = snackFx(s).garcom;
       if (gc && r.gap > 0 && rand(s) < gc) { r.gap -= RUN.trip; event(s, 'garcom'); } // a friendly waiter trips the thief
     }
-    if (c.cut && r.gap > 0 && rand(s) < c.cut) { r.aud = Math.max(0, r.aud - 8); event(s, 'corta'); } // the director shouts "Corta!"
+    if (c.cut && r.gap > 0 && rand(s) < c.cut * fase(s, 'corta', 1)) { r.aud = Math.max(0, r.aud - 8); event(s, 'corta'); } // the director shouts "Corta!"
     if (st.granizo) { // hail over Cinelândia: during the downpour a stone may hit her or him
       var gz = st.granizo, cg = r.clock % gz.cycle;
       if (cg === 0) event(s, 'granizo');
       if (cg < gz.hail && r.gap > 0 && rand(s) < gz.pelt) {
-        if (rand(s) < (has(s, 'guarda') ? gz.guarda : 0.5)) { r.gap += gz.stone; event(s, 'pedrada', 'her'); } else { r.gap -= gz.stone; event(s, 'pedrada', 'him'); }
+        if (rand(s) < fase(s, 'her', has(s, 'guarda') ? gz.guarda : 0.5)) { r.gap += gz.stone; event(s, 'pedrada', 'her'); } else { r.gap -= gz.stone; event(s, 'pedrada', 'him'); }
       }
     }
-    if (st.slip && r.gap > 0 && rand(s) < st.slip) { r.gap -= RUN.trip; event(s, 'slip'); } // rain: the thief slips too
-    if (st.confetti && rand(s) < st.confetti) { r.gap += BLOCO.confetti; event(s, 'confete'); } // a confetti cloud hides him
-    if (st.apito && r.gap > 0 && rand(s) < st.apito) { r.gap -= BLOCO.apito; event(s, 'apito'); } // the mestre de bateria points
+    if (st.slip && r.gap > 0 && rand(s) < st.slip + fase(s, 'escorrega', 0)) { r.gap -= RUN.trip; event(s, 'slip'); } // rain: the thief slips too
+    if (st.confetti && rand(s) < st.confetti * fase(s, 'confete', 1)) { r.gap += BLOCO.confetti; event(s, 'confete'); } // a confetti cloud hides him
+    if (st.apito && r.gap > 0 && rand(s) < st.apito + fase(s, 'apito', 0)) { r.gap -= BLOCO.apito; event(s, 'apito'); } // the mestre de bateria points
     if (st.bikes && rand(s) < st.bikes) { // a bike-share station on the street: who grabs it first?
-      if (rand(s) < BIKE.her) { r.gap -= BIKE.win; event(s, 'bike', 'her'); } else { r.gap += BIKE.lose; event(s, 'bike', 'him'); }
+      if (rand(s) < fase(s, 'bicicleta', BIKE.her)) { r.gap -= BIKE.win + fase(s, 'pedalada', 0); event(s, 'bike', 'her'); } else { r.gap += BIKE.lose; event(s, 'bike', 'him'); }
     }
     if (has(s, 'megafone') && r.gap > 0 && rand(s) < GEAR.megafone.chance) { r.gap -= GEAR.megafone.pull; event(s, 'povo'); } // the crowd helps
     if (r.spray && !r.sprayed && r.gap > 0 && r.gap <= CENTRO.spray.near) { // close enough for the pepper spray
@@ -1326,7 +1353,7 @@
     xpToNext: xpToNext, maxHp: maxHp, heroAtk: heroAtk, heroDef: heroDef,
     kioskRate: kioskRate, kioskUpgradeCost: kioskUpgradeCost, unlockedDiffs: unlockedDiffs, PHASES: PHASES, phaseName: phaseName, goalHave: goalHave, goalMet: goalMet, phaseUnlocked: phaseUnlocked, openPhases: openPhases, currentPhase: currentPhase, setPhase: setPhase,
     AD: AD, adLeft: adLeft, adCan: adCan, adReward: adReward,
-    GEAR: GEAR, tripMult: tripMult, loseAt: loseAt, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
+    GEAR: GEAR, tripMult: tripMult, loseAt: loseAt, fase: fase, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
     PEDIDOS: PEDIDOS, pedidoSecs: pedidoSecs, pedidoPay: pedidoPay, startPedido: startPedido, pedidoReady: pedidoReady, collectPedido: collectPedido,
     RANK_METRICS: RANK_METRICS, FRIENDS_MAX: FRIENDS_MAX, cleanNick: cleanNick, nickOk: nickOk, setProfile: setProfile, profileCode: profileCode, parseCode: parseCode, addFriend: addFriend, removeFriend: removeFriend, ranking: ranking,
     EVENTS: EVENTS, eventActive: eventActive, eventNext: eventNext, evEnter: evEnter, evGoals: evGoals, evClaim: evClaim, evTrophies: evTrophies, evReady: evReady, evTrophyPrize: evTrophyPrize, CONQ: CONQ, conqProgress: conqProgress, conqNext: conqNext, claimAllConq: claimAllConq, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,

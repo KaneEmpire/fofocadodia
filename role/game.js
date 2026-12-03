@@ -1310,6 +1310,15 @@
     if (sig !== dailySig) { dailySig = sig; if (current === 'role') renderPanel(); }
   }
 
+  // Items of the stage being played (docs/SPEC.md "Itens de fase"): each works only there.
+  function faseShop() {
+    if (S.area !== 1) return '';
+    var st = L.stage(S), ids = Object.keys(L.GEAR).filter(function (id) { return L.GEAR[id].stage === st.id; });
+    if (!ids.length) return '';
+    var h = '<h3>Itens desta fase · ' + (st.place || 'Centro') + ': ' + st.name + '</h3><p>Só funcionam aqui. Cada fase tem os seus: troque de fase para ver.</p>', n = 0;
+    ids.forEach(function (id) { var g = L.GEAR[id]; if (!L.has(S, id)) { n++; h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id); } });
+    return h + (n ? '' : '<p class="hint">Você já tem todos os itens desta fase.</p>') + '<h3>Equipamento geral</h3>';
+  }
   function renderPanel() {
     var h = '';
     if (current === 'role') {
@@ -1411,6 +1420,7 @@
       if (nd2) h += '<p>Próximo no cardápio: <b>' + nd2.name + '</b> (melhore o quiosque).</p>';
     } else if (current === 'loja') {
       h += '<h3>Loja</h3><p>Equipamento se compra com grana do jogo.</p>';
+      h += faseShop();
       var nc = L.CORDS[S.cord + 1], na = L.ABADAS[S.abada + 1];
       h += nc ? item(nc.name, '+' + Math.round(100 * (nc.atk - L.CORDS[S.cord].atk)) + '% ataque · ' + fmt(nc.cost) + ' grana', btn('Comprar', 'cord', S.grana >= nc.cost ? '' : 'off'), icBola(S.cord + 1)) : item('Bola máxima', 'Você é a lenda da altinha de Copacabana.', '', icBola(S.cord));
       h += na ? item(na.name, 'bloqueia ' + Math.round(100 * na.def) + '% do dano, +' + Math.round(100 * na.hp) + '% vida · ' + fmt(na.cost) + ' grana', btn('Comprar', 'abada', S.grana >= na.cost ? '' : 'off'), icAbada(S.abada + 1)) : item('Abadá máximo', 'Blindado de verdade.', '', icAbada(S.abada));
@@ -1420,7 +1430,7 @@
       h += item('Protetor Solar Fator Mil', S.sun > 0 ? 'Passado! Ativo por mais ' + hm(S.sun / 60) + ' de rolê' : '1h de rolê em qualquer fase. ' + protetorTxt() + ' · ' + fmt(L.PROTETOR.cost) + ' grana', btn(S.sun > 0 ? 'Ativo' : 'Comprar', 'protetor', S.sun > 0 ? 'on' : (S.grana >= L.PROTETOR.cost ? '' : 'off')), 'item-protetor');
       if (L.ouvidorOpen(S)) { var ns = L.SHOES[S.run.shoes + 1]; h += ns ? item(ns.name, 'Para correr atrás do ladrão: +' + Math.round(100 * (ns.spd - L.SHOES[S.run.shoes].spd)) + '% velocidade, +' + Math.round(100 * (ns.dodge - L.SHOES[S.run.shoes].dodge)) + '% desvio · ' + fmt(ns.cost) + ' grana', btn('Comprar', 'shoes', S.grana >= ns.cost ? '' : 'off'), icTenis(S.run.shoes + 1)) : item('Tênis máximo', 'Ninguém alcança a Rosângela.', '', icTenis(S.run.shoes)); }
       Object.keys(L.GEAR).forEach(function (id) {
-        var g = L.GEAR[id]; if (g.corrida || (g.centro && !L.ouvidorOpen(S))) return;
+        var g = L.GEAR[id]; if (g.stage != null || g.corrida || (g.centro && !L.ouvidorOpen(S))) return;
         if (!L.has(S, id)) h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id);
       });
       if (S.level >= 15 || S.boia) h += S.boia ? item('Boia do Salva-vidas', 'Já está com você: Vala e Ressaca batem pela metade.', '', 'item-boia') : item('Boia do Salva-vidas', 'Metade do dano da Vala e da Ressaca (Bandeira Vermelha) · ' + fmt(L.BOIA.cost) + ' grana', btn('Comprar', 'boia', S.grana >= L.BOIA.cost ? '' : 'off'), 'item-boia');
@@ -2139,6 +2149,27 @@
       var cr = corrida(id);
       check('item de corrida ' + id + ': recupera mais bolsas', cr.rate > cr0.rate, pct(cr0) + ' -> ' + pct(cr));
     });
+    // itens de fase: each one must earn more grana in its own stage (3 seeds, 3 h each), and do nothing elsewhere
+    function faseRun(stId, id) {
+      var total = 0;
+      [301, 302, 303].forEach(function (seed) {
+        var c = L.newState(0, seed); c.bossWins = 1; c.level = 40; c.run.stage = stId; c.run.level = stId === 9 ? 70 : 25; c.run.shoes = 2; L.setArea(c, 1); if (id) c.gear[id] = 1;
+        for (var k = 0; k < 3 * 3600; k++) { c.pique = 1000; L.tick(c); c.events = []; }
+        total += c.totalGrana;
+      });
+      return total;
+    }
+    var faseBase = {}, faseBad = [], faseOut = [], faseN = 0;
+    Object.keys(L.GEAR).forEach(function (id) {
+      var g = L.GEAR[id]; if (g.stage == null) return; faseN++;
+      if (faseBase[g.stage] == null) faseBase[g.stage] = faseRun(g.stage, null);
+      var v = faseRun(g.stage, id), pc = Math.round(100 * (v / faseBase[g.stage] - 1));
+      faseOut.push(id + ' ' + (pc >= 0 ? '+' : '') + pc + '%'); if (!(v > faseBase[g.stage] * 1.01)) faseBad.push(id);
+    });
+    check('itens de fase: cada um rende mais na própria fase', faseN === 24 && !faseBad.length, faseOut.join(', ') + (faseBad.length ? ' | fracos: ' + faseBad.join(' ') : ''));
+    var fz1 = L.newState(0, 108); fz1.gear.galocha = 1; fz1.run.stage = 12; var fzIn = L.fase(fz1, 'tombo', 1); fz1.run.stage = 0; var fzNo = L.fase(fz1, 'tombo', 1);
+    var fz2 = L.newState(0, 109); fz2.grana = 1e9; var fzEarly = L.buyGear(fz2, 'ponto');
+    check('itens de fase: só valem na fase deles e só vendem com a fase aberta', fzIn === 0.6 && fzNo === 1 && !fzEarly && L.valid(fz1) === null);
     var itq = L.newState(0, 106); itq.grana = 1e6; var itEarly = L.buyGear(itq, 'grau'); itq.bossWins = 1; var itLose = L.loseAt(itq), itOk = L.buyGear(itq, 'grau') && !L.buyGear(itq, 'grau');
     check('itens de corrida: só com o Centro aberto; óculos de grau dá +8 m; megafone chama o povo só quando comprado', !itEarly && itOk && L.loseAt(itq) === itLose + 8 && L.valid(itq) === null && cr0.povo === 0 && corrida('megafone').povo > 20);
     var gOld = L.newState(0, 99); delete gOld.gear; L.migrate(gOld);
