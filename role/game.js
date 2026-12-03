@@ -1440,6 +1440,10 @@
     return h + (n ? '' : '<p class="hint">Você já tem todos os itens desta fase.</p>') + '<h3>Equipamento geral</h3>';
   }
   // The goal card is always about the phase you are in (owner, 3 Dec: "mostrar a meta e evolução dessa fase não da próxima").
+  function gringoCard() { // in the kiosk panel
+    var left = L.actLeft(S, 'gringo', today());
+    return '<div class="daily"><div class="daily-top"><b>📸 Preço de Gringo</b></div><div class="daily-row"><div><span><b>Turista paga 3x mais</b></span><small>Meta agora: ' + L.gringoGoal(S) + ' vendas · entenda o pedido no idioma deles · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.gringo.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-gringo">Jogar</button></div></div>';
+  }
   function cameloRow() {
     var left = L.actLeft(S, 'camelo', today());
     return '<div class="daily-row"><div><span><b>🛍️ Camelô do Vagão</b></span><small>Meta agora: ' + L.camelGoal(S) + ' vendas · cada vitória pede mais · vencer dá grana e +' + L.ACT.camelo.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.camelo.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-camelo">Jogar</button></div>';
@@ -1532,6 +1536,7 @@
         h += item('Gerente: ' + mg.name, S.kioskLevel < mg.level ? 'Dá para contratar com o quiosque no nível ' + mg.level : 'Recolhe o caixa sozinha, sem limite de 8h, e fica com ' + Math.round(100 * mg.cut) + '% · ' + fmt(mg.cost) + ' grana',
           btn('Contratar', 'kiosk-mgr', S.kioskLevel >= mg.level && S.grana >= mg.cost ? '' : 'off'), 'gerente-quiosque');
       }
+      if (window.RoleAct) h += gringoCard();
       h += pedidoRows();
       var nd = L.nextKioskDish(S);
       h += item(nd ? 'Melhorar: ' + nd.name : 'Melhorar quiosque', (nd ? 'Entra no cardápio e as vendas sobem · ' : 'Mais clientes, mais vendas · ') + fmt(L.kioskUpgradeCost(S)) + ' grana', btn('Melhorar', 'kiosk-up', S.grana >= L.kioskUpgradeCost(S) ? '' : 'off'), nd ? 'kiosk-' + nd.id : '');
@@ -2219,6 +2224,18 @@
       check('Camelô: 3 prêmios por dia, meta sobe 2 a cada vitória até 24', k1.grana > k2.grana && k2.grana > 0 && k3.grana > 0 && k4.grana === 0 && cs.run.onTime >= on1 + 2 * L.ACT.camelo.trains && seq2.join() === '14,16,18,20,22,24,24,24' && L.valid(cs) === null, seq2.join(' '));
       var oc = L.newState(0, 103); L.camelClaim(oc, D, 8); delete oc.act.n.camelo; delete oc.act.cmWins; L.migrate(oc);
       check('Camelô: save antigo ganha os contadores e continua válido', L.valid(oc) === null && L.actLeft(oc, 'camelo', D) === 3 && L.camelGoal(oc) === L.CAMELO.goal);
+      // Preço de Gringo: right dish sells, wrong dish or a long wait costs a heart; pays 3x.
+      var gr = L.gringoNew(21, 0), want = gr.who.wants[0], r1 = L.gringoServe(gr, want); L.gringoStep(gr, 600); var wrongD = (gr.who.wants[0] + 1) % 6, r2 = L.gringoServe(gr, wrongD);
+      var idleG = L.gringoNew(22, 0); for (var i2 = 0; i2 < 900 && !idleG.over; i2++) L.gringoStep(idleG, 100);
+      check('gringo: prato certo vende, errado perde um coração, parado perde tudo', r1 === 'sale' && r2 === 'wrong' && gr.sales === 1 && gr.lost === 1 && idleG.over && !idleG.won && idleG.lost === L.GRINGO.lives);
+      function gbot(level) { var b = L.gringoNew(30 + level, level), k = 0, ok = true; while (!b.over && k++ < 5000) { L.gringoStep(b, 100); if (k % 15 === 0 && b.who) { var p = b.who, l = L.GRINGO.langs.filter(function (x) { return x.id === p.lang; })[0]; ok = ok && p.wants.every(function (w) { return p.say.toLowerCase().indexOf(l.words[w].toLowerCase()) >= 0; }) && level >= l.from; L.gringoServe(b, p.wants[0]); } } return { g: b, ok: ok }; }
+      var gb3 = [0, 4, 9].map(gbot);
+      check('gringo: o pedido diz o prato no idioma do nível; um toque a cada 1,5 s vence do 1º ao último', gb3.every(function (x) { return x.ok && x.g.won; }), gb3.map(function (x) { return x.g.sales + '/' + x.g.goal; }).join(' '));
+      var gs = L.newState(0, 104); gs.level = 20; var ref = L.newState(0, 104); ref.level = 20;
+      var p1 = L.gringoClaim(gs, D, 6), cam = L.camelClaim(ref, D, 8), p2 = L.gringoClaim(gs, D, 2), p3 = L.gringoClaim(gs, D, 7), p4 = L.gringoClaim(gs, D, 8);
+      check('gringo: paga 3x o camelô, 3 prêmios por dia, meta sobe 1 a cada vitória', Math.abs(p1.grana - 3 * cam.grana) <= 2 && p2.grana > 0 && p3.grana > p1.grana && p4.grana === 0 && L.gringoGoal(gs) === 9 && L.valid(gs) === null, p1.grana + ' vs ' + cam.grana);
+      var og = L.newState(0, 105); L.gringoClaim(og, D, 6); delete og.act.n.gringo; delete og.act.grWins; L.migrate(og);
+      check('gringo: save antigo ganha os contadores e continua válido', L.valid(og) === null && L.actLeft(og, 'gringo', D) === 3 && L.gringoGoal(og) === L.GRINGO.goal);
       var v = L.newState(0, 100); L.vagaoClaim(v, D, 4); delete v.act.n.vagao; delete v.run.door; L.migrate(v);
       check('Vagão: save antigo ganha o contador novo e continua válido; sem Central aberta não soma trens', L.valid(v) === null && L.actLeft(v, 'vagao', D) === 3 && !(v.run.onTime > 0));
     })();
@@ -2579,6 +2596,7 @@
       bizSel = 'mate'; renderPanel(); var one = !!pn.querySelector('[data-act="bz-up-mate"]') && !!pn.querySelector('[data-act="lot-"]');
       bizSel = 'quiosque'; renderPanel();
       check('praça: abrir uma barraca mostra o negócio com "Voltar à praça"', one && !!pn.querySelector('[data-act="kiosk-up"]') && !!pn.querySelector('[data-act="lot-"]'));
+      check('gringo: o jogo aparece no quiosque do Tião', !!pn.querySelector('[data-act="act-gringo"]'));
       S = keepS; current = keepT; bizSel = keepSel; bizMsg = keepMsg; fx.length = 0; renderPanel();
     })();
     var curTab = current; current = 'turma'; renderPanel();

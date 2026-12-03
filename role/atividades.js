@@ -528,6 +528,68 @@
     draw();
   }
 
+  /* ---------- Preço de Gringo: Seu Tião sells to tourists (rules in logic.js) ---------- */
+  function gringo() {
+    var g = G(), L = g.L, C = L.GRINGO, body = overlay('📸 Preço de Gringo');
+    var gm = L.gringoNew(Math.floor(Math.random() * 4294967295), L.gringoLevel(g.state())), last = Date.now(), timer = null, done = false;
+    var dir = (window.ROLE_SITE && window.ROLE_SITE.artDir) || 'art/game/';
+    body.innerHTML = '<div style="display:flex;justify-content:space-between;font:800 14px system-ui;margin-bottom:6px"><span data-time></span><span data-sales></span><span data-lives></span></div>' +
+      '<div style="position:relative"><div style="border:2px solid #2C2C2A;border-radius:12px;background:#BFE3F5;padding:8px;text-align:center">' +
+      '<div data-bubble style="background:#fff;color:#2C2C2A;border:2px solid #2C2C2A;border-radius:12px;padding:8px;font:800 16px/1.3 system-ui;min-height:62px;display:flex;align-items:center;justify-content:center"></div>' +
+      '<div style="height:96px;margin-top:4px"><img data-face alt="" style="height:96px;max-width:100%;object-fit:contain;display:none;margin:0 auto"></div><small data-lang style="display:block;font-weight:800;color:#2C2C2A;height:16px"></small>' +
+      '<div style="height:8px;border-radius:5px;background:#fff;overflow:hidden;border:1px solid #2C2C2A"><i data-bar style="display:block;height:100%;width:0"></i></div></div>' +
+      '<div data-say style="text-align:center;font:800 13px system-ui;min-height:20px;margin:6px 0">Gringo na área! Preço 3x, Seu Tião!</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' + C.dishes.map(function (d, n) { return '<button class="btn" type="button" data-dish="' + n + '" style="padding:6px 2px;min-height:80px"><img src="' + dir + 'kiosk-' + d.id + '.png" alt="" style="width:48px;height:48px;object-fit:contain;display:block;margin:0 auto"><small style="display:block;font-size:11px">' + d.name + '</small></button>'; }).join('') + '</div></div>' +
+      '<p class="dm-help">Meta: ' + gm.goal + ' vendas. Entenda o pedido e entregue o prato certo. 3 erros e a gringaiada vai embora.</p>';
+    var say = body.querySelector('[data-say]'), q = function (k) { return body.querySelector('[data-' + k + ']'); };
+    function draw() {
+      q('time').textContent = '🌅 ' + Math.ceil(gm.time / 1000) + 's';
+      q('sales').textContent = 'Vendas ' + gm.sales + '/' + gm.goal;
+      q('lives').textContent = '❤️'.repeat(Math.max(0, C.lives - gm.lost)) || '💔';
+      var p = gm.who, txt = p ? '“' + p.say + '”' : '...';
+      if (q('bubble').textContent !== txt) q('bubble').textContent = txt;
+      var face = q('face'), src = p ? dir + 'gringo-' + (p.face + 1) + '.png' : '';
+      face.style.display = p ? 'block' : 'none';
+      if (p && face.getAttribute('src') !== src) face.setAttribute('src', src);
+      q('lang').textContent = p ? 'falando ' + p.langName : '';
+      var f = p ? Math.max(0, p.left / p.max) : 0;
+      q('bar').style.width = (100 * f) + '%'; q('bar').style.background = f > 0.55 ? '#97C459' : f > 0.25 ? '#EF9F27' : '#E24B4A';
+    }
+    function finish() {
+      if (done) return; done = true; clearInterval(timer);
+      var r = L.gringoClaim(g.state(), g.today(), gm.sales), won = gm.won;
+      g.hit(won ? 'gringo-win' : 'gringo-lose');
+      draw();
+      var end = document.createElement('div');
+      end.className = 'dm-end';
+      end.innerHTML = '<h4>' + (won ? '🤑 Faturou em dólar!' : 'A gringaiada foi embora') + '</h4><p>' + (won ? 'Meta batida: ' + gm.sales + ' vendas a preço de gringo.' : 'Você vendeu ' + gm.sales + ' de ' + gm.goal + '.') + '</p>' +
+        (r.grana ? '<p><b>' + prizeTxt(r.grana) + ' (3x)</b></p>' : '<p>' + (gm.sales ? 'Prêmios de hoje já saíram; essa foi pela honra.' : 'Venda pelo menos 1 para ganhar algo.') + '</p>') +
+        (won ? '<p>Próximo navio: <b>' + L.gringoGoal(g.state()) + ' vendas</b>.</p>' : '') +
+        '<div class="act-row"><button class="btn primary" type="button" data-new>' + (won ? 'Próximo navio' : 'De novo') + '</button><button class="btn" type="button" data-out>Sair</button></div>';
+      say.parentNode.appendChild(end);
+      end.querySelector('[data-new]').onclick = gringo;
+      end.querySelector('[data-out]').onclick = close;
+      g.done(r.grana ? '+' + g.fmt(r.grana) + ' GRANA!' : '');
+    }
+    function serve(n) {
+      if (done) return;
+      var res = L.gringoServe(gm, n);
+      if (!res) return;
+      say.textContent = res === 'sale' ? 'Thank you! Preço 3x no bolso 💵' : res === 'part' ? 'Falta mais um prato!' : 'Não era ' + C.dishes[n].name.toLowerCase() + '... o gringo foi embora!';
+      if (res === 'sale' && navigator.vibrate) navigator.vibrate(15);
+      draw(); if (gm.over) finish();
+    }
+    body.querySelectorAll('[data-dish]').forEach(function (b) { b.onclick = function () { serve(+b.getAttribute('data-dish')); }; });
+    function key(e) { var n = +e.key - 1; if (n >= 0 && n < C.dishes.length) serve(n); }
+    document.addEventListener('keydown', key);
+    timer = setInterval(function () {
+      var now = Date.now(), dt = Math.min(500, now - last); last = now; // a hidden tab does not eat the clock
+      L.gringoStep(gm, dt); draw(); if (gm.over) finish();
+    }, 100);
+    stopFx = function () { done = true; clearInterval(timer); document.removeEventListener('keydown', key); };
+    draw();
+  }
+
   /* ---------- card in the Rolê tab ---------- */
   var KINDS = [
     { k: 'quiz', t: '📰 Quiz da Fofoca', d: 'Complete as manchetes da Novela da Fofoca' },
@@ -535,7 +597,8 @@
     { k: 'volei', t: '🏐 Futevôlei de toque', d: 'Toque na hora certa e não deixe a bola cair' },
     { k: 'domino', t: '🎲 Jogue dominó no almoço com a Cidinha', d: 'A rainha da mesa da praça (e o Tonny) te esperam' },
     { k: 'vagao', t: '🚃 Vagão Lotado', d: 'Encaixe a galera no trem antes das portas fecharem' },
-    { k: 'camelo', t: '🛍️ Camelô do Vagão', d: 'Venda pra galera antes da próxima estação' }];
+    { k: 'camelo', t: '🛍️ Camelô do Vagão', d: 'Venda pra galera antes da próxima estação' },
+    { k: 'gringo', t: '📸 Preço de Gringo', d: 'Venda pros turistas no quiosque do Tião e ganhe 3x mais' }];
   function card() {
     var g = G(); if (!g) return '';
     var S = g.state(), day = g.today(), h = '<div class="daily act-box"><div class="daily-top"><b>🏖️ Enquanto o herói se vira</b></div>';
@@ -546,7 +609,7 @@
     });
     return h + '</div>';
   }
-  var OPEN = { quiz: quiz, areia: areia, volei: volei, domino: domino, vagao: vagao, camelo: camelo };
+  var OPEN = { quiz: quiz, areia: areia, volei: volei, domino: domino, vagao: vagao, camelo: camelo, gringo: gringo };
   function open(k) { if (!G() || !OPEN[k]) return; G().hit('act-open-' + k); OPEN[k](); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
