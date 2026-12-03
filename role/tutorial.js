@@ -19,7 +19,7 @@
     { sel: '.track', tab: 'role', title: 'O Caminho do Rolê',
       text: 'Cada fase tem uma meta. Cumpriu, a próxima fase abre. Toque numa bolinha aberta para mudar de fase.' },
     { sel: '#tabs', title: 'Gaste a grana',
-      text: 'Na Loja tem bola, abadá, tênis, toalha e óculos. No Quiosque do Seu Tião, pratos com efeitos (e brincadeiras). A Mochila mostra o que você tem.' },
+      text: 'Na Loja tem bola, abadá, tênis, toalha e óculos. Em Negócios ficam o Quiosque do Seu Tião, com pratos de efeitos (e brincadeiras), e os outros negócios que rendem grana. A Mochila mostra o que você tem.' },
     { sel: '#btnRole', title: 'Pode fechar o jogo!',
       text: 'O rolê continua sem você por até 8h. Volte depois para ver o que aconteceu. Este botão pausa o rolê.' }
   ];

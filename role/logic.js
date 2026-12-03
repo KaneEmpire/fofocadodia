@@ -457,7 +457,7 @@
       level: 1, xp: 0, grana: 0, hp: 60,
       cord: 0, abada: 0, boia: 0, toalha: 0, oculos: 0, sun: 0, snack: '', snackLeft: 0, mates: 5, autoMate: true,
       diff: 0, showT: 0, adDay: '', adCount: 0, gear: {}, collects: 0, dishCount: 0, daily: { day: '', tasks: [], chest: false }, streak: { last: '', n: 0, best: 0 }, bicho: null, bichoLast: null, altinha: { day: '', n: 0, best: 0 }, act: actFresh(), conq: {}, ev: {}, bichoWins: 0, pedido: null, pedidos: 0, profile: { nick: '', pid: '' }, friends: {}, hunting: true, pique: PIQUE_MAX, piqueAcc: 0,
-      kioskLevel: 1, kioskStock: 0, kioskAcc: 0,
+      kioskLevel: 1, kioskStock: 0, kioskAcc: 0, biz: {},
       enemy: null, bossMeter: 0, bossWins: 0, faintLeft: 0,
       kills: 0, bestiary: {}, totalGrana: 0, lastLoot: '',
       area: 0, run: newRun(),
@@ -465,7 +465,7 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; return s; }
+  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (!s.biz) s.biz = {}; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; return s; }
 
   function xpToNext(level) { return Math.round(70 * Math.pow(level, 2.3)); }
   function maxHp(s) { return Math.round((60 + (s.level - 1) * 12) * (1 + ABADAS[s.abada].hp)); }
@@ -645,6 +645,7 @@
 
   /* Advance one second of game time. */
   function tick(s) {
+    if (s.biz) bizTick(s);
     // Kiosk sells all the time, up to its cap.
     var cap = kioskRate(s) * KIOSK_CAP_H;
     if (s.kioskStock < cap) {
@@ -733,13 +734,13 @@
     if (secs <= 0) return null;
     var capped = Math.min(secs, TICK_CAP);
     migrate(s);
-    var before = { level: s.level, grana: s.grana, kills: s.kills, kiosk: s.kioskStock, bossWins: s.bossWins, escapes: s.run.escapes, caught: s.run.caught, runLevel: s.run.level, runBoss: s.run.bossWins };
+    var before = { level: s.level, grana: s.grana, kills: s.kills, kiosk: s.kioskStock, biz: bizStockTotal(s), bossWins: s.bossWins, escapes: s.run.escapes, caught: s.run.caught, runLevel: s.run.level, runBoss: s.run.bossWins };
     for (var i = 0; i < capped; i++) tick(s);
     s.lastTick += secs * 1000;
     return {
       secs: secs, capped: capped,
       levels: s.level - before.level, grana: s.grana - before.grana,
-      kills: s.kills - before.kills, kiosk: s.kioskStock - before.kiosk, bossWins: s.bossWins - before.bossWins,
+      kills: s.kills - before.kills, kiosk: s.kioskStock - before.kiosk, biz: bizStockTotal(s) - before.biz, bossWins: s.bossWins - before.bossWins,
       escapes: s.run.escapes - before.escapes, caught: s.run.caught - before.caught,
       runLevels: s.run.level - before.runLevel, runBossWins: s.run.bossWins - before.runBoss
     };
@@ -787,6 +788,73 @@
   }
   function collectKiosk(s) { var g = s.kioskStock; if (g <= 0) return 0; s.grana += g; s.totalGrana += g; s.kioskStock = 0; s.collects = (s.collects || 0) + 1; return g; }
   function upgradeKiosk(s) { var c = kioskUpgradeCost(s); if (s.grana < c) return false; s.grana -= c; s.kioskLevel += 1; return true; }
+  /* Negócios cariocas (owner, 3 Dec: "transformar a tab quiosque em um jogo de criar diferentes negócios cariocas").
+     Seu Tião's kiosk is unchanged; these nine add income. Events are counted in the tick and only the player's choice
+     rolls the dice, so offline == live holds and nothing here moves the random stream unless the player acts. */
+  var BIZ_MAX = 10, BIZ_CAP_H = 8, BIZ_EVENT_SECS = 7200, BIZ_MGR_LEVEL = 5, BIZ_MGR_CUT = 0.1;
+  var BIZ = [
+    { id: 'mate', emoji: '🧉', name: 'Carrinho de Mate e Biscoito Bobo', need: 5, open: 2000, base: 40,
+      ev: { title: 'Sol de rachar!', a: 'Reforçar o estoque', ah: 1, b: 'Esperar o calor apertar', p: 0.6, bh: 2.5, ok: 'A praia ferveu e o mate sumiu!', fail: 'Veio o toró. Metade do caixa virou prejuízo.' } },
+    { id: 'cadeira', emoji: '⛱️', name: 'Aluguel de Cadeira e Guarda-sol', need: 8, open: 8000, base: 150,
+      ev: { title: 'O vento levou o guarda-sol!', a: 'Correr atrás', ah: 1, b: 'Cobrar do banhista', p: 0.5, bh: 3, ok: 'O banhista pagou sem discutir.', fail: 'Deu bate-boca e a freguesia foi embora.' } },
+    { id: 'camelo', emoji: '🧢', name: 'Camelô da Uruguaiana', need: 12, open: 20000, base: 350,
+      ev: { title: 'Olha o rapa!', a: 'Juntar a lona', ah: 0.5, b: 'Arriscar mais uma venda', p: 0.55, bh: 3, ok: 'O rapa passou direto. Venda recorde!', fail: 'O rapa levou a mercadoria.' } },
+    { id: 'jornal', emoji: '📰', name: 'Banca de Jornal O Bafafá', need: 16, open: 50000, base: 800,
+      ev: { title: 'Manchete bombástica!', a: 'Vender muito', ah: 1, b: 'Subir o preço', p: 0.6, bh: 2.5, ok: 'Ninguém reclamou: a fofoca valia.', fail: 'Era barriga do jornal. Freguês quer o dinheiro de volta.' } },
+    { id: 'podrao', emoji: '🌭', name: 'Trailer de Podrão', need: 20, open: 120000, base: 1600,
+      ev: { title: 'Fila da madrugada', a: 'Despachar rápido', ah: 1, b: 'Caprichar no podrão', p: 0.65, bh: 2.2, ok: 'Viralizou: "o melhor podrão do Rio".', fail: 'Demorou tanto que a fila desistiu.' } },
+    { id: 'salao', emoji: '💅', name: 'Salão Unha & Fofoca', need: 25, open: 250000, base: 3000,
+      ev: { title: 'Cliente com babado', a: 'Atender mais gente', ah: 1, b: 'Parar pra ouvir', p: 0.6, bh: 2.5, ok: 'O babado era forte: salão lotado a semana toda.', fail: 'O babado era sobre o próprio salão. Climão.' } },
+    { id: 'rifa', emoji: '🎟️', name: 'Barraca da Rifa do Bicho', need: 30, open: 500000, base: 5000,
+      ev: { title: 'Dia de sorteio na quermesse', a: 'Sortear logo', ah: 1, b: 'Vender mais um bloco de rifas', p: 0.55, bh: 2.8, ok: 'Esgotou tudo! O jacaré de pelúcia fez sucesso.', fail: 'A galera cansou de esperar o sorteio.' } },
+    { id: 'roda', emoji: '🥁', name: 'Roda de Samba do Boteco', need: 35, open: 900000, base: 8000,
+      ev: { title: 'O cavaquinho não veio', a: 'Pagar um substituto', ah: 0.8, b: 'Improvisar no gogó', p: 0.5, bh: 3.2, ok: 'A roda pegou fogo no improviso!', fail: 'Desafinou geral e a mesa pediu a conta.' } },
+    { id: 'barracao', emoji: '🎭', name: 'Barracão de Fantasia', need: 42, open: 2000000, base: 14000,
+      ev: { title: 'O ensaio é amanhã!', a: 'Entregar o que dá', ah: 1, b: 'Virar a noite', p: 0.6, bh: 2.5, ok: 'Fantasias prontas e lindas. Pagaram na hora.', fail: 'Dormiu em cima das lantejoulas.' } }
+  ];
+  function bizDef(id) { for (var i = 0; i < BIZ.length; i++) if (BIZ[i].id === id) return BIZ[i]; return null; }
+  function bizGet(s, id) { return (s.biz && s.biz[id]) || null; }
+  function bizRate(s, id) { var b = bizGet(s, id), d = bizDef(id); return b && d ? d.base * b.lvl : 0; } // grana per hour
+  function bizUpCost(s, id) { var b = bizGet(s, id), d = bizDef(id); return b && d && b.lvl < BIZ_MAX ? Math.round(0.4 * d.open * Math.pow(1.4, b.lvl - 1)) : 0; }
+  function bizMgrCost(id) { var d = bizDef(id); return d ? d.open * 2 : 0; }
+  function bizTotalRate(s) { var t = 0; BIZ.forEach(function (d) { var b = bizGet(s, d.id); if (b) t += bizRate(s, d.id) * (b.mgr ? 1 - BIZ_MGR_CUT : 1); }); return t; }
+  function bizStockTotal(s) { var t = 0; BIZ.forEach(function (d) { var b = bizGet(s, d.id); if (b) t += b.stock; }); return t; }
+  function bizEvents(s) { return BIZ.filter(function (d) { var b = bizGet(s, d.id); return b && b.ev; }).length; }
+  function bizOpen(s, id) {
+    var d = bizDef(id); if (!d || bizGet(s, id) || s.level < d.need || s.grana < d.open) return false;
+    s.grana -= d.open; if (!s.biz) s.biz = {}; s.biz[id] = { lvl: 1, stock: 0, acc: 0, mgr: 0, t: 0, ev: 0 }; return true;
+  }
+  function bizUpgrade(s, id) { var c = bizUpCost(s, id); if (!c || s.grana < c) return false; s.grana -= c; bizGet(s, id).lvl += 1; return true; }
+  function bizCollect(s, id) { var b = bizGet(s, id); if (!b || b.stock <= 0) return 0; var g = b.stock; s.grana += g; s.totalGrana += g; b.stock = 0; return g; }
+  function bizCollectAll(s) { var t = 0; BIZ.forEach(function (d) { t += bizCollect(s, d.id); }); return t; }
+  function bizHire(s, id) {
+    var b = bizGet(s, id), c = bizMgrCost(id); if (!b || b.mgr || b.lvl < BIZ_MGR_LEVEL || s.grana < c) return false;
+    s.grana -= c; b.mgr = 1; bizCollect(s, id); return true;
+  }
+  // pick 'a' = safe, 'b' = risky. Returns { win, grana, text } or null.
+  function bizChoose(s, id, pick) {
+    var b = bizGet(s, id), d = bizDef(id); if (!b || !d || !b.ev || (pick !== 'a' && pick !== 'b')) return null;
+    var e = d.ev, win = pick === 'a' || rand(s) < e.p, g = 0, text;
+    b.ev = 0;
+    if (win) { g = Math.round(bizRate(s, id) * (pick === 'a' ? e.ah : e.bh)); s.grana += g; s.totalGrana += g; text = pick === 'a' ? 'Resolvido sem susto.' : e.ok; }
+    else { g = -Math.floor(b.stock / 2); b.stock += g; text = e.fail; }
+    return { win: win, grana: g, text: text };
+  }
+  function bizTick(s) {
+    for (var i = 0; i < BIZ.length; i++) {
+      var d = BIZ[i], b = s.biz[d.id]; if (!b) continue;
+      var rate = d.base * b.lvl;
+      if (b.mgr) {
+        b.acc += rate * (1 - BIZ_MGR_CUT) / 3600;
+        if (b.acc >= 1) { var m = Math.floor(b.acc); b.acc -= m; s.grana += m; s.totalGrana += m; }
+      } else if (b.stock < rate * BIZ_CAP_H) {
+        b.acc += rate / 3600;
+        if (b.acc >= 1) { var a = Math.floor(b.acc); b.acc -= a; b.stock = Math.min(rate * BIZ_CAP_H, b.stock + a); }
+      }
+      if (!b.ev) { b.t += 1; if (b.t >= BIZ_EVENT_SECS) { b.t = 0; b.ev = 1; } }
+    }
+  }
+
   function setDiff(s, id) { if (!unlockedDiffs(s).some(function (d) { return d.id === id; })) return false; s.diff = id; s.enemy = null; return true; }
   function setHunting(s, on) { if (on && s.pique <= 0) return false; s.hunting = !!on; if (!on) s.enemy = null; return true; }
 
@@ -1188,6 +1256,7 @@
     if (s.hp > maxHp(s) + 0.001) return 'hp>max';
     if (s.pique > PIQUE_MAX) return 'pique>max';
     if (s.snack && !DISH_FX[s.snack]) return 'snack';
+    if (s.biz) for (var bz in s.biz) { var bo = s.biz[bz]; if (!bizDef(bz) || !bo || !(bo.lvl >= 1 && bo.lvl <= BIZ_MAX) || !isFinite(bo.stock) || bo.stock < 0 || !isFinite(bo.acc) || !isFinite(bo.t) || bo.t < 0) return 'biz.' + bz; }
     if (!DIFFS[s.diff]) return 'diff';
     if (s.daily) { if (!Array.isArray(s.daily.tasks)) return 'daily'; for (var d = 0; d < s.daily.tasks.length; d++) { var dt = s.daily.tasks[d]; if (!MISSIONS[dt.id] || !isFinite(dt.need) || !isFinite(dt.base)) return 'daily.task'; } }
     if (s.pedido && (!pedido(s.pedido.id) || !isFinite(s.pedido.left) || !isFinite(s.pedido.grana) || s.pedido.grana < 0)) return 'pedido';
@@ -1227,6 +1296,7 @@
     MISSIONS: MISSIONS, DAILY: DAILY, dailyStart: dailyStart, missionHave: missionHave, missionText: missionText, missionReward: missionReward, streakReward: streakReward, claimMission: claimMission, chestReady: chestReady, claimChest: claimChest, dailyClaimable: dailyClaimable,
     TELAO: TELAO, FOGOS: FOGOS, PAPARAZZO: PAPARAZZO, copaShow: copaShow, BIKE: BIKE, BLOCO: BLOCO, novelaOn: novelaOn,
     buyCord: buyCord, buyAbada: buyAbada, buyBoia: buyBoia, BOIA: BOIA, buyMates: buyMates, DISH_FX: DISH_FX, dishCost: dishCost, orderDish: orderDish, snackFx: snackFx, SNACK_SECS: SNACK_SECS, buyBiscoito: buyBiscoito, collectKiosk: collectKiosk,
+    BIZ: BIZ, BIZ_MAX: BIZ_MAX, BIZ_CAP_H: BIZ_CAP_H, BIZ_EVENT_SECS: BIZ_EVENT_SECS, BIZ_MGR_LEVEL: BIZ_MGR_LEVEL, bizGet: bizGet, bizRate: bizRate, bizUpCost: bizUpCost, bizMgrCost: bizMgrCost, bizTotalRate: bizTotalRate, bizStockTotal: bizStockTotal, bizEvents: bizEvents, bizOpen: bizOpen, bizUpgrade: bizUpgrade, bizCollect: bizCollect, bizCollectAll: bizCollectAll, bizHire: bizHire, bizChoose: bizChoose,
     hasLine: hasLine, upgradeKiosk: upgradeKiosk, KIOSK_MENU: KIOSK_MENU, kioskMenu: kioskMenu, nextKioskDish: nextKioskDish, setDiff: setDiff, setHunting: setHunting, line: line, valid: valid
   };
 })(typeof window !== 'undefined' ? window : globalThis);

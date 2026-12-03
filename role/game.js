@@ -898,11 +898,56 @@
     L.PEDIDOS.forEach(function (o) { h += item('🛵 ' + o.name + ' · ' + pedidoLabel(L.pedidoSecs(S, o.id)), o.txt + ' Paga ' + fmt(L.pedidoPay(S, o.id)) + ' grana' + (o.mates ? ' + ' + o.mates + ' Mate Tigrão' : ''), btn('Aceitar', 'pedido-' + o.id)); });
     return h;
   }
+  /* ---------- Negócios cariocas (docs/SPEC.md) ---------- */
+  var bizView = 0, bizSig = '';
+  function bizSwitch() {
+    var n = L.BIZ.filter(function (d) { return L.bizGet(S, d.id); }).length, ev = L.bizEvents(S);
+    return '<div class="seg"><button data-act="bizv-0" class="' + (bizView ? '' : 'on') + '">Quiosque do Tião</button><button data-act="bizv-1" class="' + (bizView ? 'on' : '') + '">Outros negócios (' + n + '/' + L.BIZ.length + ')' + (ev ? ' ❗' : '') + '</button></div>';
+  }
+  function bizSection() {
+    var h = '<h3>Negócios cariocas</h3><p>Cada um vende sozinho, até com o jogo fechado, e guarda até ' + L.BIZ_CAP_H + 'h de vendas. No nível ' + L.BIZ_MGR_LEVEL + ' dá para contratar um gerente, que recolhe sozinho e fica com 10%. De vez em quando aparece um perrengue: escolha o que fazer.</p>';
+    var total = L.bizStockTotal(S), rate = L.bizTotalRate(S);
+    if (rate) h += item('Rendendo ' + fmt(rate) + ' grana/hora', total ? 'Nos caixas: ' + fmt(total) + ' grana' : 'Caixas vazios por enquanto', btn('Recolher tudo', 'bz-all', total ? '' : 'off'));
+    var teaser = false;
+    L.BIZ.forEach(function (d) {
+      var b = L.bizGet(S, d.id), name = d.emoji + ' ' + d.name;
+      if (!b) {
+        if (S.level >= d.need) h += item(name, 'Rende ' + fmt(d.base) + '/hora no começo · abrir: ' + fmt(d.open) + ' grana', btn('Abrir', 'bz-open-' + d.id, S.grana >= d.open ? '' : 'off'));
+        else if (!teaser) { teaser = true; h += item('🔒 ' + d.name, 'Abre no nível ' + d.need + ' do seu jogador (agora ' + S.level + ')', ''); }
+        return;
+      }
+      var r = L.bizRate(S, d.id), up = L.bizUpCost(S, d.id);
+      h += '<div class="biz">';
+      h += item(name, 'Nível ' + b.lvl + ' · ' + fmt(r) + '/hora' + (b.mgr ? ' · 👔 gerente recolhe (10%)' : ' · no caixa: ' + fmt(b.stock) + (b.stock >= r * L.BIZ_CAP_H ? ' (cheio!)' : '')), b.mgr ? '' : btn('Recolher', 'bz-col-' + d.id, b.stock > 0 ? '' : 'off'));
+      if (b.ev) h += '<div class="biz-ev"><b>❗ ' + d.ev.title + '</b><div>' + btn(d.ev.a + ' (+' + fmt(Math.round(r * d.ev.ah)) + ')', 'bz-eva-' + d.id) + btn(d.ev.b + ' (' + Math.round(100 * d.ev.p) + '%: +' + fmt(Math.round(r * d.ev.bh)) + ')', 'bz-evb-' + d.id) + '</div><small>Se arriscar e der errado, perde metade do caixa.</small></div>';
+      h += '<div class="biz-acts">' + (up ? btn('Melhorar · ' + fmt(up), 'bz-up-' + d.id, S.grana >= up ? '' : 'off') : '<span class="hint">Nível máximo</span>') +
+        (!b.mgr && b.lvl >= L.BIZ_MGR_LEVEL ? btn('Contratar gerente · ' + fmt(L.bizMgrCost(d.id)), 'bz-hire-' + d.id, S.grana >= L.bizMgrCost(d.id) ? '' : 'off') : '') + '</div></div>';
+    });
+    return h;
+  }
+  function bizAct(a) {
+    var m = a.split('-'), k = m[1], id = m[2], d = null;
+    L.BIZ.forEach(function (x) { if (x.id === id) d = x; });
+    if (k === 'all') { var t = L.bizCollectAll(S); if (t) pop('+' + fmt(t), '#97C459', 44, 360, 200); return t > 0; }
+    if (!d) return false;
+    if (k === 'open') { var ok = L.bizOpen(S, id); if (ok) { hit('biz-open-' + id); pop('NOVO NEGÓCIO!', '#FAC775', 36, 360, 200); $('tvLine').textContent = '"Inaugurou: ' + d.name + '! O empreendedorismo carioca não para!"'; } return ok; }
+    if (k === 'up') return L.bizUpgrade(S, id);
+    if (k === 'col') { var g = L.bizCollect(S, id); if (g) pop('+' + fmt(g), '#97C459', 40, 360, 200); return g > 0; }
+    if (k === 'hire') { var hired = L.bizHire(S, id); if (hired) { hit('biz-mgr-' + id); pop('GERENTE!', '#85B7EB', 36, 360, 200); } return hired; }
+    var res = L.bizChoose(S, id, k === 'eva' ? 'a' : 'b'); if (!res) return false;
+    pop(res.win ? '+' + fmt(res.grana) : 'IH...', res.win ? '#97C459' : '#E24B4A', 40, 360, 200);
+    $('tvLine').textContent = '"' + d.name + ': ' + res.text + '"';
+    return true;
+  }
   function pedidoLabel(secs) { var hh = Math.floor(secs / 3600), mm = Math.round(secs % 3600 / 60); return hh ? hh + ' h' + (mm ? ' ' + mm + ' min' : '') : mm + ' min'; }
   var pedSig = '';
   function pedidoTick() {
     var rdy = L.pedidoReady(S), qb = document.querySelector('#tabs [data-t="quiosque"]');
-    if (qb) qb.classList.toggle('has', rdy);
+    var evs = L.bizEvents(S);
+    if (qb) qb.classList.toggle('has', rdy || evs > 0);
+    // refresh the businesses list when an event appears, and every 15 s for the cash registers
+    var bs = evs + ':' + (bizView ? Math.floor(Date.now() / 15000) : 0);
+    if (bs !== bizSig) { bizSig = bs; if (current === 'quiosque') renderPanel(); }
     var sig = (S.pedido ? S.pedido.id : '') + rdy;
     if (sig !== pedSig) { pedSig = sig; if (current === 'quiosque') renderPanel(); }
     var el = document.getElementById('pedLeft'); if (el && S.pedido) el.textContent = durFine(S.pedido.left);
@@ -1294,7 +1339,10 @@
         + (S.run.medal ? item('Medalha de Nossa Senhora Aparecida', 'Na multidão, escolhe a direita ' + Math.round(100 * L.CENTRO.medalha.forkRight) + '% das vezes', '', 'item-medalha') : '')
         + (S.run.spray ? item('Spray de Pimenta', 'Uma vez por perseguição, a ' + L.CENTRO.spray.near + ' m do ladrão: ' + Math.round(100 * L.CENTRO.spray.chance) + '% de ele largar a bolsa', '', 'item-spray') : '')
         + (S.run.fan ? item('Ventilador de Mão', 'Recupera o fôlego em ' + L.DEZ.leque.stunSec + 's', '', 'item-ventilador') : '');
+    } else if (current === 'quiosque' && bizView) {
+      h += bizSwitch() + bizSection();
     } else if (current === 'quiosque') {
+      h += bizSwitch();
       var cap = L.kioskRate(S) * L.KIOSK_CAP_H;
       h += '<h3>Quiosque do Seu Tião</h3>';
       if (IMG.quiosque) h += '<img class="kiosk-art" src="' + IMG.quiosque.src + '" alt="Quiosque do Seu Tião">';
@@ -1410,6 +1458,8 @@
     else if (a.indexOf('act-') === 0 && window.RoleAct) { window.RoleAct.open(a.slice(4)); return; }
     else if (a.indexOf('bicho-') === 0) { var bi = +a.slice(6); ok = L.buyBicho(S, today(), bi, Math.floor(Math.random() * 4294967296)); if (ok) { hit('bicho-buy'); $('tvLine').textContent = '"Bilhete do Bicho da Sorte na mão: ' + L.BICHOS[bi].name + '! O sorteio sai amanhã."'; } }
     else if (a === 'chest') { var ch = L.claimChest(S); ok = !!ch; if (ok) { hit('chest'); pop('BAÚ! +' + fmt(ch.grana), '#FAC775', 40, 360, 200); $('tvLine').textContent = '"Abriu o Baú do dia: ' + fmt(ch.grana) + ' de grana, ' + ch.mates + ' Mate Tigrão e mais pique! Amanhã tem outro!"'; } }
+    else if (a.indexOf('bizv-') === 0) bizView = +a.slice(5);
+    else if (a.indexOf('bz-') === 0) ok = bizAct(a);
     else if (a === 'collect') { var g = L.collectKiosk(S); if (g) pop('+' + fmt(g), '#97C459', 44, 360, 200); ok = g > 0; }
     else if (a === 'kiosk-up') {
       var dish = L.nextKioskDish(S); ok = L.upgradeKiosk(S);
@@ -1654,6 +1704,7 @@
       (r.runLevels ? '<li>Bancária: +' + r.runLevels + ' nível(is)</li>' : '') +
       (r.runBossWins ? '<li>Rei do Ouvidor vencido ' + r.runBossWins + ' vez(es)</li>' : '') +
       '<li>Quiosque: +' + fmt(r.kiosk) + ' grana no caixa</li>' +
+      (r.biz > 0 ? '<li>Outros negócios: +' + fmt(r.biz) + ' grana nos caixas</li>' : '') +
       (r.secs > L.TICK_CAP ? '<li>(o rolê conta até 8h fora)</li>' : '') + '</ul>' +
       (vidOn() && r.grana > 0 && L.adLeft(S, today()) ? (awayGrana = r.grana, '<p>' + btn('📺 Assistir um vídeo e dobrar: +' + fmt(Math.min(r.grana, L.kioskRate(S) * L.AD.offlineCapH)) + ' grana', 'ad-offline', 'primary') + '</p>') : ''));
   }
@@ -2182,6 +2233,27 @@
     current = curTab; renderPanel();
     var adEl = document.querySelector('.ad-slot'), tabsEl = $('tabs');
     check('banner space sits below the tab bar, away from the game, our own banner while the ad is off', !!adEl && !!tabsEl && !!(tabsEl.compareDocumentPosition(adEl) & Node.DOCUMENT_POSITION_FOLLOWING) && !$('panel').contains(adEl) && (!!adEl.querySelector('.ad-house') || !!(SITE.ad && SITE.ad.on)));
+    var bz = L.newState(0, 501); bz.level = 4; bz.grana = 1e9;
+    var bzLocked = !L.bizOpen(bz, 'mate'); bz.level = 50;
+    var bzOpened = L.bizOpen(bz, 'mate') && !L.bizOpen(bz, 'mate') && bz.grana === 1e9 - 2000 && L.bizRate(bz, 'mate') === 40;
+    check('negocios: locked by level, opens once, 9 businesses including the rifa', bzLocked && bzOpened && L.BIZ.length === 9 && !!L.BIZ.filter(function (d) { return d.id === 'rifa'; })[0] && L.valid(bz) === null);
+    var bzG = bz.grana; for (var bzi = 0; bzi < 36000; bzi++) L.tick(bz);
+    var bzFull = L.bizGet(bz, 'mate').stock, bzGot = L.bizCollect(bz, 'mate');
+    check('negocios: sells on its own up to 8h and is collected once', bzFull === 320 && bzGot === 320 && L.bizCollect(bz, 'mate') === 0, 'stock ' + bzFull);
+    var bzUp = 0; while (L.bizUpgrade(bz, 'mate')) bzUp++;
+    var bzHired = L.bizHire(bz, 'mate'), bzG2 = bz.grana, bzT = bz.totalGrana; L.bizGet(bz, 'mate').acc = 0; for (var bzj = 0; bzj < 3600; bzj++) L.tick(bz);
+    check('negocios: up to level 10; the manager collects alone and keeps 10%', bzUp === 9 && L.bizRate(bz, 'mate') === 400 && bzHired && bz.totalGrana - bzT >= 359 && L.bizGet(bz, 'mate').stock === 0, 'hour ' + (bz.totalGrana - bzT));
+    var be = L.newState(0, 502); be.level = 50; be.grana = 1e6; L.bizOpen(be, 'camelo');
+    var beNone = L.bizChoose(be, 'camelo', 'a') === null; for (var bek = 0; bek < L.BIZ_EVENT_SECS * 3; bek++) L.tick(be);
+    var beOne = L.bizEvents(be) === 1, beG = be.grana, beA = L.bizChoose(be, 'camelo', 'a');
+    check('negocios: one event waits at a time; the safe choice always pays', beNone && beOne && beA.win && beA.grana === 175 && be.grana === beG + 175 && L.bizEvents(be) === 0);
+    var beWin = 0, beLose = 0, beOk = true;
+    for (var ber = 0; ber < 200; ber++) { var bb = L.bizGet(be, 'camelo'); bb.ev = 1; bb.stock = 1000; var res = L.bizChoose(be, 'camelo', 'b'); if (res.win) { beWin++; beOk = beOk && res.grana === 1050 && bb.stock === 1000; } else { beLose++; beOk = beOk && bb.stock === 500; } }
+    check('negocios: the risky choice wins big or loses half the register', beOk && beWin > 80 && beLose > 60 && L.valid(be) === null, beWin + ' x ' + beLose);
+    var bo1 = L.newState(0, 503); bo1.level = 50; bo1.grana = 1e7; L.bizOpen(bo1, 'mate'); L.bizOpen(bo1, 'rifa');
+    var bo2 = JSON.parse(JSON.stringify(bo1)); L.catchUp(bo1, 7200 * 1000); for (var bom = 0; bom < 7200; bom++) L.tick(bo2);
+    var oldB = L.newState(0, 504); delete oldB.biz; L.migrate(oldB);
+    check('negocios: offline equals live; old saves get none and stay valid', JSON.stringify(bo1.biz) === JSON.stringify(bo2.biz) && bo1.rng === bo2.rng && Math.abs(L.bizStockTotal(bo1) - 10080) <= 2 && !!oldB.biz && L.valid(oldB) === null, 'stock ' + L.bizStockTotal(bo1));
     check('every kiosk dish has an effect and a joke', L.KIOSK_MENU.every(function (m) { return L.DISH_FX[m.id] && L.DISH_FX[m.id].txt; }));
     var ko = L.newState(0, 70); ko.grana = 1e6;
     var kOk = !L.orderDish(ko, 'chopp'); ko.kioskLevel = 17;
