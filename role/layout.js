@@ -7,6 +7,33 @@
    ?oldlayout turns it off. */
 (function () {
   'use strict';
+  // ---- top banner (owner 2026-12-02: "coloque um banner em cima pra aumentar as visualizações"): a second placement
+  // of the same Adsterra unit, in its own sandboxed frame (cannot send the game page elsewhere). House banner locally.
+  (function topAd() {
+    var SITE = window.ROLE_SITE || {}, cfg = SITE.ad || {}, app = document.getElementById('app');
+    if (!cfg.top || !app || document.querySelector('.ad-top')) return;
+    var w = cfg.width || 320, h = cfg.height || 50, house = cfg.house || { text: '🔎 Jogue também: Fofoca do Dia', url: 'https://fofocadodia.com.br/' };
+    var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+    var slot = document.createElement('aside');
+    slot.className = 'ad-top';
+    slot.setAttribute('aria-label', 'Publicidade');
+    slot.innerHTML = '<div class="ad-box" style="width:' + w + 'px;height:' + h + 'px"></div>';
+    app.insertBefore(slot, app.firstChild);
+    var box = slot.firstChild;
+    if (!cfg.on || !cfg.html || local || /[?&]selftest/.test(location.search)) {
+      var a = document.createElement('a');
+      a.className = 'ad-house'; a.href = house.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = house.text;
+      a.addEventListener('click', function () { if (window.__roleHit) window.__roleHit('house-ad-top'); });
+      box.appendChild(a);
+      return;
+    }
+    var f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    f.title = 'Publicidade'; f.width = w; f.height = h; f.scrolling = 'no';
+    f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}</style></head><body>' + cfg.html + '</body></html>';
+    box.appendChild(f);
+    if (window.__roleHit) window.__roleHit('adnet-top');
+  })();
   if (/[?&]oldlayout/.test(location.search)) return;
   var $ = function (s) { return document.querySelector(s); };
   var byId = function (id) { return document.getElementById(id); };

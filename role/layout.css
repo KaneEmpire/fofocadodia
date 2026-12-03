@@ -55,3 +55,7 @@ html.lay2,html.lay2 body{height:100%;overflow:hidden}
 .lay2 .panel h3 .h-count{font-size:12px;font-weight:700;color:var(--muted);margin-left:6px}
 .lay2 .now{padding:5px 10px}.lay2 .now b{font-size:14px}
 .lay2 .goal{padding:8px 10px}
+
+/* top banner (layout.js topAd): a thin strip above the scene */
+.ad-top{flex:none;padding:3px 0;background:var(--paper,#fff);border-bottom:2px solid var(--line,#141028)}
+.ad-top .ad-house{font-size:11px}

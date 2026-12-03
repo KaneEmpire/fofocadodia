@@ -1161,6 +1161,7 @@
       else { var gl = L.PHASES[last], hv = Math.min(L.goalHave(S, last), gl.need); h += '<div class="goal"><b>Meta final: ' + gl.goalTxt + '</b><div class="bar"><i class="xp" style="width:' + Math.round(100 * hv / gl.need) + '%"></i></div><small>' + fmt(hv) + ' de ' + gl.need + '</small></div>'; }
       h += dailyCard();
       h += altinhaCard();
+      if (window.RoleAct) h += window.RoleAct.card(); // atividades enquanto espera (atividades.js)
       h += bichoCard();
       h += conqTeaser();
       h += '<details class="allph"' + (allOpen ? ' open' : '') + '><summary>Ver todas as fases</summary><div class="path">';
@@ -1312,6 +1313,7 @@
     else if (a.indexOf('rank-') === 0) { rankMetric = a.slice(5); }
     else if (a.indexOf('unfriend-') === 0) { if (confirm('Tirar este amigo do ranking?')) L.removeFriend(S, a.slice(9)); }
     else if (a === 'altinha') { altinhaOpen(); return; }
+    else if (a.indexOf('act-') === 0 && window.RoleAct) { window.RoleAct.open(a.slice(4)); return; }
     else if (a.indexOf('bicho-') === 0) { var bi = +a.slice(6); ok = L.buyBicho(S, today(), bi, Math.floor(Math.random() * 4294967296)); if (ok) { hit('bicho-buy'); $('tvLine').textContent = '"Bilhete do Bicho da Sorte na mão: ' + L.BICHOS[bi].name + '! O sorteio sai amanhã."'; } }
     else if (a === 'chest') { var ch = L.claimChest(S); ok = !!ch; if (ok) { hit('chest'); pop('BAÚ! +' + fmt(ch.grana), '#FAC775', 40, 360, 200); $('tvLine').textContent = '"Abriu o Baú do dia: ' + fmt(ch.grana) + ' de grana, ' + ch.mates + ' Mate Tigrão e mais pique! Amanhã tem outro!"'; } }
     else if (a === 'collect') { var g = L.collectKiosk(S); if (g) pop('+' + fmt(g), '#97C459', 44, 360, 200); ok = g > 0; }
@@ -1541,6 +1543,9 @@
     return true;
   }
   if (isLocal) window.__roleWatchAd = watchAd;
+  // Used by atividades.js (quiz, areia, futevôlei, dominó): the state, and a refresh after a prize.
+  window.RoleGame = { L: L, state: function () { return S; }, today: today, fmt: fmt, hit: hit,
+    done: function (text) { save(); renderHud(); renderPanel(); if (text) pop(text, '#97C459', 34, 360, 200); } };
 
   function showModal(title, body) { $('mTitle').textContent = title; $('mBody').innerHTML = body; $('modal').hidden = false; }
   $('mOk').onclick = function () { $('modal').hidden = true; notePlay(); };
@@ -1818,6 +1823,28 @@
       shOk = shOk && Math.abs(w - 30) < 1e-6 && jumped === 0 && RS.step(5, 4) === 0 && RS.enough(27, 30) && !RS.enough(26.9, 30) && !RS.enough(5, 0);
     }
     check('shorts spot: off in the self-test, prize only for >= 90% really watched', shOk);
+    // Atividades enquanto espera (owner 2026-12-02): quiz, areia, futevôlei, dominó.
+    var ac = L.newState(0, 97); ac.level = 10; ac.grana = 0; var D1 = '2026-12-02', D2 = '2026-12-03';
+    var q1 = L.quizClaim(ac, D1, 0, true), q1b = L.quizClaim(ac, D1, 0, true), q2 = L.quizClaim(ac, D1, 1, false), q3 = L.quizClaim(ac, D1, 2, true), q4 = L.quizClaim(ac, D1, 3, true);
+    check('quiz: 3 a day, a question pays once, wrong pays nothing', q1 && q1.grana > 0 && q1b === null && q2 && q2.grana === 0 && q3 && q3.grana > 0 && q4 === null && L.actLeft(ac, 'quiz', D1) === 0 && L.actLeft(ac, 'quiz', D2) === 3 && L.valid(ac) === null, 'quiz +' + (q1 && q1.grana));
+    var sameDay = true; for (var ci = 0; ci < 25; ci++) if (L.areiaCell(D1, ci) !== L.areiaCell(D1, ci)) sameDay = false;
+    var kinds = {}; for (var dd = 0; dd < 40; dd++) for (var cj = 0; cj < 25; cj++) kinds[L.areiaCell('2027-01-' + ('0' + (1 + dd % 28)).slice(-2), cj).id] = 1;
+    var m0 = ac.mates, digs = 0, dupe = L.areiaDig(ac, D1, 0) && L.areiaDig(ac, D1, 0) === null; digs = 1; for (var di = 1; di < 25 && L.areiaDig(ac, D1, di); di++) digs++;
+    check('caça na areia: same find per day and square, all finds appear, 5 digs a day, no square twice', sameDay && Object.keys(kinds).length === L.AREIA.length && dupe && digs === L.ACT.areia.daily && L.valid(ac) === null, digs + ' digs, ' + Object.keys(kinds).length + ' kinds');
+    var v1 = L.voleiClaim(ac, D1, 12), vCap = L.voleiClaim(ac, D1, 999), v3 = L.voleiClaim(ac, D1, 5), v4 = L.voleiClaim(ac, D1, 1000);
+    check('futevôlei: prize per return capped at 30, 3 a day, record kept after', v1.grana === L.voleiPer(ac) * 12 && vCap.grana === L.voleiPer(ac) * 30 && v3.grana > 0 && v4.grana === 0 && v4.record && ac.act.voleiBest === 1000 && L.valid(ac) === null);
+    var dW = L.dominoClaim(ac, D1, true), dL = L.dominoClaim(ac, D1, false); L.dominoClaim(ac, D1, true); var dX = L.dominoClaim(ac, D1, true);
+    check('dominó: win pays more than a loss, 3 a day, wins counted', dW.grana > dL.grana && dL.grana > 0 && dX.grana === 0 && ac.act.dominoWins === 3 && L.valid(ac) === null);
+    var oa4 = L.newState(0, 98); delete oa4.act; L.migrate(oa4);
+    check('old save gets the activities', !!oa4.act && L.actLeft(oa4, 'domino', D1) === 3 && L.valid(oa4) === null);
+    var RA = window.RoleAct, raOk = !!RA;
+    if (RA) {
+      var qz = RA.buildQuiz([{ id: 'aaaaaaaaaaa', title: 'Sabrina vai DEIXAR a escola? 👑' }, { id: 'bbbbbbbbbbb', title: 'NOIVOS? Atriz levou alianças 💍' }, { id: 'ccccccccccc', title: 'A novela que ficou proibida por dez anos 🎬' }], D1);
+      raOk = qz.length === 3 && qz.every(function (q) { var low = q.choices.map(function (c) { return c.toLowerCase(); }); return q.choices.length === 3 && q.choices.indexOf(q.word) >= 0 && low.filter(function (c, i) { return low.indexOf(c) === i; }).length === 3 && q.text.indexOf('_____') >= 0 && q.text.indexOf(q.word) < 0; });
+      var sims = 0, wins = 0; for (var sd = 1; sd <= 200; sd++) { var sm = RA.dmSim(sd); if (sm.ok) sims++; if (sm.over === 'me') wins++; }
+      raOk = raOk && sims === 200 && wins > 40 && wins < 160 && RA.voleiHit(0.5, 0.5, 0.2) && !RA.voleiHit(0.7, 0.5, 0.2);
+      check('activities page: quiz has the right word among 3 different choices; 200 bot dominó games end legally', raOk, sims + ' games ok, ' + wins + ' won by the first player');
+    } else check('activities page loaded', false);
     var oa3 = L.newState(0, 96); delete oa3.adDay; delete oa3.adCount; L.migrate(oa3);
     check('old save gets the video counter', oa3.adCount === 0 && oa3.adDay === '' && L.valid(oa3) === null);
 
