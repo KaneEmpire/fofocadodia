@@ -37,7 +37,7 @@ a.btn{display:inline-block;text-decoration:none;text-align:center;box-sizing:bor
 .btn.off{background:#E5E2DA;color:#6F6D66}
 .btn.on{background:var(--sea);color:#fff}
 .diffs{display:flex;gap:8px;flex-wrap:wrap}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:3px solid var(--line);position:sticky;bottom:0;background:var(--paper)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:3px solid var(--line);position:sticky;bottom:0;z-index:5;background:var(--paper)}
 .tabs button{font:inherit;font-size:12px;font-weight:700;padding:12px 0;border:0;border-right:2px solid var(--line);background:transparent;cursor:pointer;color:var(--ink)}
 .tabs button:last-child{border-right:0}
 .tabs button.on{background:var(--sun)}

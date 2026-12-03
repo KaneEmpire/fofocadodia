@@ -134,6 +134,9 @@
     // (he delays it); cut = chance per second that he shouts "Corta!" and the audience drops by 8.
     'rei-flanelao': { name: 'Rei do Flanelão', spd: 1.08, xp: 220, grana: 260, boss: true, tired: 0.8 },
     'superdemora': { name: 'SuperDemora', spd: 1.08, xp: 220, grana: 260, boss: true, trainBonus: 15 },
+    'plateia': { name: 'Plateia', spd: 1, xp: 30, grana: 22 },
+    'caloteiro': { name: 'Caloteiro', spd: 1, xp: 30, grana: 22 },
+    'rei-do-fiado': { name: 'Rei do Fiado', spd: 1.08, xp: 220, grana: 260, boss: true },
     'diretor': { name: 'Diretor Corta-Já', spd: 1.08, xp: 220, grana: 260, boss: true, cut: 0.025 }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
@@ -167,7 +170,16 @@
     { id: 8, place: 'Central do Brasil', boss: 'superdemora', name: 'Trem das 18h', unlock: 16, thief: 1.10, reward: 6, obstacle: 0.27, forks: [100, 250], train: { limit: 25, late: 0.5 },
       obstacles: ['catraca emperrada', 'fila da bilheteria', 'mala com rodinha', 'ambulante de fone de ouvido', 'tropa do pastel', 'maré de gente saindo do trem', 'aviso de plataforma trocada', 'escada rolante parada'] },
     { id: 9, place: 'Estúdio da Rede Bolha', boss: 'diretor', name: 'Ao Vivo', unlock: 90, thief: 1.14, reward: 13, obstacle: 0.26, forks: [130, 260], live: { dodge: 3, trip: 8, fork: 12, decay: 1, caught: 30, reset: 60 },
-      obstacles: ['câmera passando', 'fio de microfone no chão', 'figurante distraído', 'carrinho de figurino', 'assistente de palco', 'cenário caindo', 'refletor quente', 'fã pedindo autógrafo'] }
+      obstacles: ['câmera passando', 'fio de microfone no chão', 'figurante distraído', 'carrinho de figurino', 'assistente de palco', 'cenário caindo', 'refletor quente', 'fã pedindo autógrafo'] },
+    // Karaokê da Lapa (owner, 2 Dec; v2: "mudar a dinâmica"): no chase. One run = one song of `song` seconds; the crowd's mood
+    // (run.mood) moves with random events (a song request, someone who wants her turn, the drink queue, the crowd's opinion).
+    // Above `boo` at the end the song pays min + span * mood / 100 of the prize; at or below it the crowd boos her off.
+    { id: 10, place: 'Lapa', foe: 'plateia', name: 'Karaokê', unlock: 30, reward: 3, thief: 1, obstacle: 0, forks: [], obstacles: [],
+      karaoke: { song: 40, rate: 0.22, boo: 15, min: 0.3, span: 1.5, comboFrom: 5, comboBonus: 0.1, ret: 3, stunSec: 8 } },
+    // Boteco do Jabuti (owner, 2 Dec: "ser o garçom lá"): same chase, Zeca the waiter runs after a customer who skipped the bill.
+    // bandeja = chopps on the tray: each trip spills one, a paid bill pays min + (1 - min) * tray / max of the prize.
+    { id: 11, place: 'Leblon', boss: 'rei-do-fiado', foe: 'caloteiro', garcom: true, name: 'Boteco do Jabuti', unlock: 38, thief: 1.12, reward: 8, obstacle: 0.27, forks: [110, 260], bandeja: { max: 6, min: 0.5 },
+      obstacles: ['mesa com bandeja de bolinho', 'cadeira de plástico', 'cliente pedindo a saideira', 'garçom com chopp', 'fila do caixa', 'cachorro de freguês', 'turma do futebol', 'carrinho de amendoim'] }
   ];
   function trainLimit(s) { var st = stage(s), c = CHASERS[s.run.chaser]; return st.train ? st.train.limit + (c && c.trainBonus || 0) : 0; }
   function stairsFactor(s, st) { var k = st.stairs; return Math.min(k.cap, k.base + (s.run.level - 1) * k.perLevel + (has(s, 'garrafa') ? GEAR.garrafa.stairs : 0)); }
@@ -191,7 +203,7 @@
   var CENTRO = { medalha: { cost: 2000, forkRight: 0.8 }, spray: { cost: 12000, near: 8, chance: 0.5 } };
 
   function newRun() {
-    return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {} };
+    return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {}, combo: 0, tray: 0, mood: 0 };
   }
   function runXpToNext(level) { return Math.round(40 * Math.pow(level, 2.1)); }
   function runSpeed(s) { return RUN.heroSpd * (1 + SHOES[s.run.shoes].spd + (snackFx(s).spd || 0)) * (1 + (s.run.level - 1) * RUN.heroLvl); }
@@ -205,8 +217,47 @@
   function startRun(s) {
     var r = s.run;
     r.dist = 0; r.gap = RUN.startGap; r.phase = 'chase'; r.ret = 0; r.fork = 0; r.forkN = 0; r.sprayed = 0; r.t = 0;
-    r.chaser = r.meter >= RUN.bossEvery ? (stage(s).boss || 'rei-ouvidor') : 'trombadao';
+    r.chaser = r.meter >= RUN.bossEvery && !stage(s).karaoke ? (stage(s).boss || 'rei-ouvidor') : (stage(s).foe || 'trombadao');
+    if (stage(s).karaoke) { r.mood = 50; r.meter = 0; }
+    r.tray = stage(s).bandeja ? stage(s).bandeja.max : 0;
     event(s, CHASERS[r.chaser].boss ? 'runBoss' : 'alert', r.chaser);
+  }
+
+  // Karaoke night (owner, 2 Dec). Skill = chance a request, duet or the crowd goes her way.
+  function karaokeSkill(s) { return Math.min(0.9, 0.5 + (s.run.level - 1) * 0.006); }
+  function karaokeTick(s) {
+    var r = s.run, k = stage(s).karaoke, st = stage(s), c = CHASERS[r.chaser];
+    if (r.phase === 'return') { // applause: the song is over, the cachê is counted
+      r.ret -= 1;
+      if (r.ret > 0) return;
+      var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (k.min + k.span * r.mood / 100) * (r.combo >= k.comboFrom ? 1 + k.comboBonus : 1));
+      r.byStage[st.id] = (r.byStage[st.id] || 0) + 1;
+      s.grana += grana; s.totalGrana += grana; r.escapes += 1;
+      s.lastLoot = 'Música cantada! A plateia aplaudiu (' + Math.round(r.mood) + '%) e o cachê foi de ' + grana + ' grana';
+      event(s, 'escape', { grana: grana });
+      r.xp += xp;
+      while (r.xp >= runXpToNext(r.level)) { r.xp -= runXpToNext(r.level); r.level += 1; event(s, 'runLevel', r.level); }
+      startRun(s);
+      return;
+    }
+    if (rand(s) < k.rate) {
+      var sk = karaokeSkill(s), roll = rand(s), kind, ok;
+      if (roll < 0.3) { kind = 'pedido'; ok = rand(s) < sk; r.mood += ok ? 8 : -6; if (ok) r.combo += 1; else r.combo = 0; }
+      else if (roll < 0.5) { kind = 'vez'; ok = rand(s) < sk - 0.1; r.mood += ok ? 10 : -4; if (ok) r.combo += 1; else { r.combo = 0; r.t += 4; } }
+      else if (roll < 0.7) { kind = 'drink'; ok = rand(s) < 0.5; r.t += 3; if (ok) r.mood += 4; }
+      else { kind = 'galera'; ok = rand(s) < sk; r.mood += ok ? 10 : -12; if (ok) r.combo += 1; else r.combo = 0; }
+      r.mood = Math.max(0, Math.min(100, r.mood));
+      event(s, 'kev', { k: kind, ok: ok });
+    }
+    if (r.t >= k.song) {
+      if (r.mood > k.boo) { r.phase = 'return'; r.ret = k.ret; event(s, 'cantou'); }
+      else { // booed off the stage
+        r.caught += 1; r.stun = k.stunSec; r.combo = 0;
+        s.lastLoot = 'A plateia vaiou! Rosângela desce do palco e tenta outra música.';
+        event(s, 'caught');
+      }
+    }
   }
 
   function runTick(s) {
@@ -215,6 +266,7 @@
     if (st.novela) { var nc = r.clock % st.novela.cycle; if (nc === 0) event(s, 'novela'); else if (nc === st.novela.show) event(s, 'intervalo'); }
     if (r.stun > 0) { r.stun -= 1; if (st.live) r.aud = Math.max(0, r.aud - st.live.decay); if (r.stun === 0) startRun(s); return; }
     r.t += 1;
+    if (st.karaoke) { karaokeTick(s); return; }
 
     if (r.phase === 'return') { // back to the restaurant, the doormen right behind her
       r.ret -= 1;
@@ -223,11 +275,12 @@
       var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4));
       if (st.train) { if (r.t > trainLimit(s)) { grana = Math.round(grana * st.train.late); event(s, 'trem', 'late'); } else { r.onTime += 1; event(s, 'trem', 'ok'); } }
       if (st.live) { grana = Math.round(grana * (1 + r.aud / 100)); if (r.aud >= 100) { r.topWins += 1; r.aud = st.live.reset; event(s, 'topo'); } }
+      if (st.bandeja) grana = Math.round(grana * (st.bandeja.min + (1 - st.bandeja.min) * Math.max(0, r.tray) / st.bandeja.max));
       r.byStage[st.id] = (r.byStage[st.id] || 0) + 1;
       s.grana += grana; s.totalGrana += grana; r.escapes += 1;
       if (c.boss) { if (r.chaser === 'rei-ouvidor') r.bossWins += 1; else r.byBoss[r.chaser] = (r.byBoss[r.chaser] || 0) + 1; r.meter = 0; event(s, 'runBossWin', r.chaser); }
       else r.meter = Math.min(RUN.bossEvery, r.meter + 1);
-      s.lastLoot = 'Bolsa recuperada! Os porteiros seguraram o ' + c.name + ' e chamaram a polícia · +' + grana + ' grana';
+      s.lastLoot = st.garcom ? 'Conta cobrada! O ' + c.name + ' pagou tudo e ainda deixou gorjeta · +' + grana + ' grana' : 'Bolsa recuperada! Os porteiros seguraram o ' + c.name + ' e chamaram a polícia · +' + grana + ' grana';
       event(s, 'escape', { grana: grana });
       r.xp += xp;
       while (r.xp >= runXpToNext(r.level)) { r.xp -= runXpToNext(r.level); r.level += 1; event(s, 'runLevel', r.level); }
@@ -251,7 +304,7 @@
     } else if (rand(s) < (st.novela ? (novelaOn(s) ? st.novela.calm : st.novela.rush) : st.obstacle)) {
       var ob = st.obstacles[Math.floor(rand(s) * st.obstacles.length)];
       if (rand(s) < dodgeChance(s)) { s.lastRun = { kind: 'dodge', what: ob }; if (st.live) r.aud = Math.min(100, r.aud + st.live.dodge); }
-      else { r.gap += RUN.trip * tripMult(s, st) * (1 + rand(s)); s.lastRun = { kind: 'trip', what: ob }; if (st.live) r.aud = Math.max(0, r.aud - st.live.trip); }
+      else { r.gap += RUN.trip * tripMult(s, st) * (1 + rand(s)); s.lastRun = { kind: 'trip', what: ob }; if (st.live) r.aud = Math.max(0, r.aud - st.live.trip); if (st.bandeja && r.tray > 0) { r.tray -= 1; event(s, 'derruba', r.tray); } }
       var gc = snackFx(s).garcom;
       if (gc && r.gap > 0 && rand(s) < gc) { r.gap -= RUN.trip; event(s, 'garcom'); } // a friendly waiter trips the thief
     }
@@ -269,13 +322,13 @@
     if (r.gap <= 0) { // she reaches him and grabs the bag back
       r.gap = 0; r.phase = 'return'; r.ret = snackFx(s).ret || RUN.returnSec;
       if (has(s, 'bilhete')) { if (rand(s) < GEAR.bilhete.fail) event(s, 'bilheteFail'); else r.ret = Math.max(1, r.ret - GEAR.bilhete.ret); }
-      s.lastLoot = 'Pegou a bolsa de volta! Agora os porteiros acham que ela saiu sem pagar...';
+      s.lastLoot = st.garcom ? 'Pegou o caloteiro! Agora é só levar a conta de volta pro balcão...' : 'Pegou a bolsa de volta! Agora os porteiros acham que ela saiu sem pagar...';
       event(s, 'grab');
     } else if (r.gap >= (st.loseGap || RUN.loseGap) || r.dist >= RUN.length) { // he vanished in the crowd; nothing lost but time
       r.caught += 1; r.stun = r.fan ? DEZ.leque.stunSec : RUN.stunSec;
       r.meter = Math.max(0, r.meter - 3);
       if (st.live) r.aud = Math.max(0, r.aud - st.live.caught);
-      s.lastLoot = 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Rosângela volta ao restaurante e tenta de novo.';
+      s.lastLoot = st.garcom ? 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Zeca volta ao bar e tenta de novo.' : 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Rosângela volta ao restaurante e tenta de novo.';
       event(s, 'caught');
     }
   }
@@ -326,6 +379,25 @@
     corta: ['CORTA! A audiência despencou no meio da perseguição!', 'O Diretor gritou corta e metade do Brasil trocou de canal!'],
     stage7: ['Escadaria Colorida na Lapa! Cento e cinquenta degraus de azulejo e o Trombadão correndo escada acima. Quem tem fôlego, chega!', 'Plantão Sangue na Lapa! Música, artista de rua e uma bancária subindo degrau por degrau!'],
     stage8: ['Central do Brasil, seis da tarde! O trem sai em 25 segundos e a Rosângela quer a bolsa de volta antes do apito!', 'Hora do rush na Central! Catraca, fila e um ladrão no meio da maré de gente!'],
+    stage10: ['Karaokê na Lapa! A Rosângela pegou o microfone e a plateia já está pedindo música!', 'Plantão Sangue na Lapa: karaokê lotado, fila do drink e o microfone na mão da bancária!'],
+    kPedidoOk: ['Pediram "Evidências" e a Rosângela sabia a letra inteira! A casa cantou junto!', 'Pedido atendido! A bancária mandou o refrão sem olhar o telão!'],
+    kPedidoFail: ['Pediram uma música que a Rosângela não sabia... ela inventou a letra e ninguém caiu!', 'A bancária não sabia a letra e foi de "lá lá lá"!'],
+    kVezOk: ['Alguém quis cantar na vez da Rosângela e virou dueto! A plateia foi à loucura!', 'Dividiram o microfone e o refrão foi a dois! Lapa em festa!'],
+    kVezFail: ['Furaram a vez da Rosângela! Ela perdeu a vez e voltou pro fim da fila!', 'O animado do fundo tomou o microfone da bancária!'],
+    kDrinkOk: ['Fila do drink! Mas um fã trouxe um suco geladinho pra Rosângela!', 'A fila do bar tava imensa, mas o suco chegou na mesa!'],
+    kDrink: ['Fila do drink dando a volta no balcão! Rosângela perdeu uns segundos de música.', 'Todo mundo na fila do bar e a música esperando!'],
+    kGaleraOk: ['A galera amou! Palmas, assobios e isqueiro no ar!', 'Plateia de pé! A Rosângela mandou bem demais!'],
+    kGaleraFail: ['A galera não gostou da música... ou da cantoria! Vaia no karaokê!', 'Vaia! Alguém na plateia pediu pra trocar de música!'],
+    cantou: ['Música terminada! A casa aplaudiu e o cachê tá a caminho!'],
+    stage11: ['Boteco do Jabuti, Leblon! O Zeca, garçom há trinta anos, viu o freguês sair sem pagar e correu com a bandeja na mão!', 'Plantão Sangue no boteco: chopp na bandeja, conta na mão e um caloteiro na calçada!'],
+    runBoss11: ['URGENTE! O Rei do Fiado apareceu com o caderninho de contas penduradas e saiu sem pagar nenhuma!'],
+    runBossWin11: ['O Rei do Fiado pagou o fiado de uma vez! O boteco inteiro aplaude de pé!'],
+    derrubaG: ['Ops! Escorregou um chopp da bandeja! Mas o Zeca nunca perde a pose.'],
+    alertG: ['"Zeca, o cliente da mesa sete saiu sem pagar!" O garçom largou o pano e correu!', 'Calote no Leblon! O freguês fugiu com a conta na mão e o Zeca atrás com a bandeja!'],
+    porteirosG: ['O dono do boteco já está esperando no balcão com a maquininha na mão!'],
+    grabG: ['PEGOU! O Zeca segurou o caloteiro pela camisa florida!', 'Conta na mesa, freguês! O Zeca não deixa fiado!'],
+    escapeG: ['Conta paga, com gorjeta e tudo! O boteco respira aliviado!', 'O caloteiro pagou e ainda pediu a saideira!'],
+    caughtG: ['O caloteiro sumiu na multidão do boteco! Mas o Zeca anota o rosto dele!'],
     stage9: ['Estúdio da Rede Bolha, AO VIVO! A audiência sobe a cada desvio e despenca a cada tropeço. Câmera na bancária!', 'Silêncio no estúdio... luz vermelha acesa: a perseguição é ao vivo, em rede nacional!'],
     escada: ['Escadaria! Os dois desaceleram e agora é fôlego contra fôlego!', 'Degrau, degrau, degrau... o ladrão também está cansando!'],
     tremOk: ['Bolsa de volta ANTES do apito! O trem das 18h partiu com a Rosângela de coração leve!', 'Deu tempo! Prêmio cheio e o trem saiu pontual (pela primeira vez na história)!'],
@@ -393,7 +465,7 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; return s; }
+  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; return s; }
 
   function xpToNext(level) { return Math.round(70 * Math.pow(level, 2.3)); }
   function maxHp(s) { return Math.round((60 + (s.level - 1) * 12) * (1 + ABADAS[s.abada].hp)); }
@@ -478,8 +550,10 @@
     { area: 0, sub: 3, goal: 'level', need: 30, goalTxt: 'Jogador de altinha no nível 30' },
     { area: 1, sub: 8, goal: 'onTime', need: 25, goalTxt: 'Pegar o trem das 18h 25 vezes' },
     { area: 1, sub: 2, goal: 'runLevel', need: 25, goalTxt: 'Bancária no nível 25' },
+    { area: 1, sub: 10, goal: 'stageBags', need: 60, goalTxt: 'Cantar 60 músicas no Karaokê da Lapa' },
     { area: 1, sub: 3, goal: 'reiWins', need: 10, goalTxt: 'Prender o Rei do Ouvidor 10 vezes' },
     { area: 0, sub: 4, goal: 'level', need: 38, goalTxt: 'Jogador de altinha no nível 38' },
+    { area: 1, sub: 11, goal: 'stageBags', need: 30, goalTxt: 'Cobrar 30 contas no Boteco do Jabuti' },
     { area: 1, sub: 4, goal: 'runLevel', need: 40, goalTxt: 'Bancária no nível 40' },
     { area: 0, sub: 5, goal: 'level', need: 43, goalTxt: 'Jogador de altinha no nível 43' },
     { area: 1, sub: 5, goal: 'runLevel', need: 48, goalTxt: 'Bancária no nível 48' },
@@ -1041,6 +1115,7 @@
   }
 
   function tip(id, r) { var l = TIPS[id]; return l ? l[Math.floor(r * l.length) % l.length] : ''; }
+  function hasLine(k) { return !!LINES[k]; }
   function line(kind, r) { var l = LINES[kind] || LINES.kill; return l[Math.floor(r * l.length) % l.length]; }
 
   function valid(s) {
@@ -1058,7 +1133,7 @@
     if (s.streak && (typeof s.streak.n !== 'number' || !isFinite(s.streak.n) || s.streak.n < 0)) return 'streak';
     if (!TOALHAS[s.toalha]) return 'toalha'; if (!OCULOS[s.oculos]) return 'oculos';
     if (s.run) {
-      var rn = ['level', 'xp', 'shoes', 'escapes', 'caught', 'dist', 'gap', 'meter', 'bossWins', 'stun', 'fan', 'ret', 'fork', 'forkN', 'stage', 'medal', 'spray', 'sprayed', 'clock', 't', 'aud', 'onTime', 'topWins'];
+      var rn = ['level', 'xp', 'shoes', 'escapes', 'caught', 'dist', 'gap', 'meter', 'bossWins', 'stun', 'fan', 'ret', 'fork', 'forkN', 'stage', 'medal', 'spray', 'sprayed', 'clock', 't', 'aud', 'onTime', 'topWins', 'combo', 'tray', 'mood'];
       for (var k = 0; k < rn.length; k++) { var x = s.run[rn[k]]; if (typeof x !== 'number' || !isFinite(x) || x < 0) return 'run.' + rn[k]; }
       if (!SHOES[s.run.shoes]) return 'run.shoes';
       if (!STAGES[s.run.stage]) return 'run.stage';
@@ -1086,6 +1161,6 @@
     MISSIONS: MISSIONS, DAILY: DAILY, dailyStart: dailyStart, missionHave: missionHave, missionText: missionText, missionReward: missionReward, streakReward: streakReward, claimMission: claimMission, chestReady: chestReady, claimChest: claimChest, dailyClaimable: dailyClaimable,
     TELAO: TELAO, FOGOS: FOGOS, PAPARAZZO: PAPARAZZO, copaShow: copaShow, BIKE: BIKE, BLOCO: BLOCO, novelaOn: novelaOn,
     buyCord: buyCord, buyAbada: buyAbada, buyBoia: buyBoia, BOIA: BOIA, buyMates: buyMates, DISH_FX: DISH_FX, dishCost: dishCost, orderDish: orderDish, snackFx: snackFx, SNACK_SECS: SNACK_SECS, buyBiscoito: buyBiscoito, collectKiosk: collectKiosk,
-    upgradeKiosk: upgradeKiosk, KIOSK_MENU: KIOSK_MENU, kioskMenu: kioskMenu, nextKioskDish: nextKioskDish, setDiff: setDiff, setHunting: setHunting, line: line, valid: valid
+    hasLine: hasLine, upgradeKiosk: upgradeKiosk, KIOSK_MENU: KIOSK_MENU, kioskMenu: kioskMenu, nextKioskDish: nextKioskDish, setDiff: setDiff, setHunting: setHunting, line: line, valid: valid
   };
 })(typeof window !== 'undefined' ? window : globalThis);
