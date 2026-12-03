@@ -400,6 +400,12 @@
   /* ---------- Vagão Lotado: fit the crowd in before the doors close (rules in logic.js) ---------- */
   var VG_CORES = ['', '#7F77DD', '#1D9E75', '#D85A30', '#378ADD', '#BA7517', '#D4537E', '#5F5E5A'];
   var VG_PELE = ['#8D5A2B', '#F1C9A0', '#BA7517', '#6B4423'];
+  var VG_ARTE = []; // the 8 passenger portraits (art/game/passageiro-N.png); coloured figures until they load
+  function vgArte(done) {
+    if (VG_ARTE.length) return;
+    var dir = (window.ROLE_SITE && window.ROLE_SITE.artDir) || 'art/game/';
+    for (var i = 1; i <= 8; i++) { var im = new Image(); im.onload = done; im.src = dir + 'passageiro-' + i + '.png'; VG_ARTE.push(im); }
+  }
   function vagao() {
     var g = G(), L = g.L, V = L.VAGAO, body = overlay('🚃 Vagão Lotado'), size = 34;
     var gm = L.vagaoNew(Math.floor(Math.random() * 4294967295)), left = V.secs * 1000, fallIn = V.fall, last = Date.now(), timer = null, done = false;
@@ -409,7 +415,13 @@
       '<p class="dm-help">Gire e encaixe a galera. Fileira cheia = todo mundo acomodado. Complete ' + V.goal + ' fileiras antes das portas fecharem.</p>';
     var cv = body.querySelector('canvas'), c = cv.getContext('2d');
     function pessoa(x, y, color) {
-      var px = x * size, py = y * size;
+      var px = x * size, py = y * size, face = VG_ARTE[(x * 3 + color) % 8];
+      if (face && face.complete && face.naturalWidth) { // a tile in the group's colour with a commuter squeezed into it
+        c.fillStyle = VG_CORES[color]; c.fillRect(px + 1, py + 1, size - 2, size - 2);
+        c.drawImage(face, px + 1, py + 2, size - 2, size - 3);
+        c.lineWidth = 2; c.strokeStyle = '#2C2C2A'; c.strokeRect(px + 1, py + 1, size - 2, size - 2);
+        return;
+      }
       c.fillStyle = VG_CORES[color]; c.fillRect(px + 2, py + 12, size - 4, size - 14);
       c.beginPath(); c.arc(px + size / 2, py + 11, 9, 0, Math.PI * 2); c.fillStyle = VG_PELE[(x + color) % 4]; c.fill();
       c.lineWidth = 2; c.strokeStyle = '#2C2C2A'; c.stroke(); c.strokeRect(px + 2, py + 12, size - 4, size - 14);
@@ -451,6 +463,7 @@
       draw(); if (gm.over || left <= 0) finish();
     }, 100);
     stopFx = function () { done = true; clearInterval(timer); document.removeEventListener('keydown', key); };
+    vgArte(function () { if (!done) draw(); });
     draw();
   }
 
