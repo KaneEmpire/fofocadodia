@@ -468,13 +468,74 @@
     draw();
   }
 
+  /* ---------- Camelô do Vagão: serve the passengers before they give up (rules in logic.js) ---------- */
+  function camelo() {
+    var g = G(), L = g.L, C = L.CAMELO, body = overlay('🛍️ Camelô do Vagão');
+    var level = L.camelLevel(g.state()), gm = L.camelNew(Math.floor(Math.random() * 4294967295), level), last = Date.now(), timer = null, done = false;
+    var dir = (window.ROLE_SITE && window.ROLE_SITE.artDir) || 'art/game/';
+    var seats = ''; for (var i = 0; i < C.seats; i++) seats += '<div data-seat="' + i + '" style="border:2px solid #2C2C2A;border-radius:12px;background:#D3D1C7;padding:4px;text-align:center;min-height:132px"><div data-want style="font-size:24px;line-height:30px;height:30px"></div><img data-face alt="" style="width:72px;height:72px;object-fit:contain"><div style="height:8px;border-radius:5px;background:#fff;overflow:hidden;border:1px solid #2C2C2A"><i data-bar style="display:block;height:100%;width:0"></i></div></div>';
+    body.innerHTML = '<div style="display:flex;justify-content:space-between;font:800 14px system-ui;margin-bottom:6px"><span data-time></span><span data-sales></span><span data-lives></span></div>' +
+      '<div style="position:relative"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' + seats + '</div>' +
+      '<div data-say style="text-align:center;font:800 13px system-ui;min-height:20px;margin:6px 0">Olha o camelô! Atenda quem está com pressa.</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' + C.items.map(function (it, n) { return '<button class="btn" type="button" data-item="' + n + '" style="font-size:28px;line-height:1.1;padding:8px 2px;min-height:66px">' + it.e + '<small style="display:block;font-size:11px">' + it.name + '</small></button>'; }).join('') + '</div></div>' +
+      '<p class="dm-help">Meta: ' + gm.goal + ' vendas antes da próxima estação. 3 clientes desistindo e acabou. Cada vitória pede mais vendas.</p>';
+    var say = body.querySelector('[data-say]');
+    function draw() {
+      body.querySelector('[data-time]').textContent = '🚉 ' + Math.ceil(gm.time / 1000) + 's';
+      body.querySelector('[data-sales]').textContent = 'Vendas ' + gm.sales + '/' + gm.goal;
+      body.querySelector('[data-lives]').textContent = '❤️'.repeat(Math.max(0, C.lives - gm.lost)) || '💔';
+      gm.seats.forEach(function (p, i) {
+        var el = body.querySelector('[data-seat="' + i + '"]'), img = el.querySelector('[data-face]'), want = el.querySelector('[data-want]'), bar = el.querySelector('[data-bar]');
+        var wt = p ? p.wants.map(function (w) { return C.items[w].e; }).join(' ') : '';
+        if (want.textContent !== wt) want.textContent = wt;
+        img.style.visibility = p ? 'visible' : 'hidden';
+        if (p && img.getAttribute('data-n') !== String(p.face)) { img.setAttribute('data-n', p.face); img.src = dir + 'passageiro-' + p.face + '.png'; }
+        var f = p ? Math.max(0, p.left / p.max) : 0;
+        bar.style.width = (100 * f) + '%'; bar.style.background = f > 0.55 ? '#97C459' : f > 0.25 ? '#EF9F27' : '#E24B4A';
+      });
+    }
+    function finish() {
+      if (done) return; done = true; clearInterval(timer);
+      var r = L.camelClaim(g.state(), g.today(), gm.sales), won = gm.won;
+      g.hit(won ? 'camelo-win' : 'camelo-lose');
+      draw();
+      var end = document.createElement('div');
+      end.className = 'dm-end';
+      end.innerHTML = '<h4>' + (won ? '🎉 Vendeu tudo!' : 'Chegou a estação...') + '</h4><p>' + (won ? 'Meta batida: ' + gm.sales + ' vendas.' : (gm.lost >= C.lives ? 'A freguesia desistiu.' : 'O tempo acabou.') + ' Você vendeu ' + gm.sales + ' de ' + gm.goal + '.') + '</p>' +
+        (r.grana ? '<p><b>' + prizeTxt(r.grana) + (r.trains ? ' · +' + r.trains + ' trens na meta' : '') + '</b></p>' : '<p>' + (gm.sales ? 'Prêmios de hoje já saíram; essa foi pela honra.' : 'Venda pelo menos 1 para ganhar algo.') + '</p>') +
+        (won ? '<p>Próxima viagem: <b>' + L.camelGoal(g.state()) + ' vendas</b>.</p>' : '') +
+        '<div class="act-row"><button class="btn primary" type="button" data-new>' + (won ? 'Próxima viagem' : 'De novo') + '</button><button class="btn" type="button" data-out>Sair</button></div>';
+      say.parentNode.appendChild(end);
+      end.querySelector('[data-new]').onclick = camelo;
+      end.querySelector('[data-out]').onclick = close;
+      g.done(r.grana ? '+' + g.fmt(r.grana) + ' GRANA!' : '');
+    }
+    function sell(n) {
+      if (done) return;
+      var res = L.camelSell(gm, n);
+      say.textContent = res === 'sale' ? 'Vendido! 💰' : res === 'part' ? 'Falta mais um item!' : 'Ninguém pediu ' + C.items[n].name.toLowerCase() + '! −2s';
+      if (res === 'sale' && navigator.vibrate) navigator.vibrate(15);
+      draw(); if (gm.over) finish();
+    }
+    body.querySelectorAll('[data-item]').forEach(function (b) { b.onclick = function () { sell(+b.getAttribute('data-item')); }; });
+    function key(e) { var n = +e.key - 1; if (n >= 0 && n < C.items.length) sell(n); }
+    document.addEventListener('keydown', key);
+    timer = setInterval(function () {
+      var now = Date.now(), dt = Math.min(500, now - last); last = now; // a hidden tab does not eat the clock
+      L.camelStep(gm, dt); draw(); if (gm.over) finish();
+    }, 100);
+    stopFx = function () { done = true; clearInterval(timer); document.removeEventListener('keydown', key); };
+    draw();
+  }
+
   /* ---------- card in the Rolê tab ---------- */
   var KINDS = [
     { k: 'quiz', t: '📰 Quiz da Fofoca', d: 'Complete as manchetes da Novela da Fofoca' },
     { k: 'areia', t: '🔍 Caça na areia', d: 'Detector de metal: o que tem enterrado hoje?' },
     { k: 'volei', t: '🏐 Futevôlei de toque', d: 'Toque na hora certa e não deixe a bola cair' },
     { k: 'domino', t: '🎲 Jogue dominó no almoço com a Cidinha', d: 'A rainha da mesa da praça (e o Tonny) te esperam' },
-    { k: 'vagao', t: '🚃 Vagão Lotado', d: 'Encaixe a galera no trem antes das portas fecharem' }];
+    { k: 'vagao', t: '🚃 Vagão Lotado', d: 'Encaixe a galera no trem antes das portas fecharem' },
+    { k: 'camelo', t: '🛍️ Camelô do Vagão', d: 'Venda pra galera antes da próxima estação' }];
   function card() {
     var g = G(); if (!g) return '';
     var S = g.state(), day = g.today(), h = '<div class="daily act-box"><div class="daily-top"><b>🏖️ Enquanto o herói se vira</b></div>';
@@ -485,7 +546,7 @@
     });
     return h + '</div>';
   }
-  var OPEN = { quiz: quiz, areia: areia, volei: volei, domino: domino, vagao: vagao };
+  var OPEN = { quiz: quiz, areia: areia, volei: volei, domino: domino, vagao: vagao, camelo: camelo };
   function open(k) { if (!G() || !OPEN[k]) return; G().hit('act-open-' + k); OPEN[k](); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 

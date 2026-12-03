@@ -1440,9 +1440,13 @@
     return h + (n ? '' : '<p class="hint">Você já tem todos os itens desta fase.</p>') + '<h3>Equipamento geral</h3>';
   }
   // The goal card is always about the phase you are in (owner, 3 Dec: "mostrar a meta e evolução dessa fase não da próxima").
+  function cameloRow() {
+    var left = L.actLeft(S, 'camelo', today());
+    return '<div class="daily-row"><div><span><b>🛍️ Camelô do Vagão</b></span><small>Meta agora: ' + L.camelGoal(S) + ' vendas · cada vitória pede mais · vencer dá grana e +' + L.ACT.camelo.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.camelo.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-camelo">Jogar</button></div>';
+  }
   function vagaoCard() {
     var left = L.actLeft(S, 'vagao', today());
-    return '<div class="daily"><div class="daily-top"><b>🚃 Vagão Lotado</b></div><div class="daily-row"><div><span><b>Encaixe a galera no vagão</b></span><small>Meta agora: ' + L.vagaoGoal(S) + ' fileiras · cada vitória pede mais uma · vencer dá grana e +' + L.ACT.vagao.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.vagao.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-vagao">Jogar</button></div></div>';
+    return '<div class="daily"><div class="daily-top"><b>🚉 Jogos do trem</b></div><div class="daily-row"><div><span><b>Encaixe a galera no vagão</b></span><small>Meta agora: ' + L.vagaoGoal(S) + ' fileiras · cada vitória pede mais uma · vencer dá grana e +' + L.ACT.vagao.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.vagao.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-vagao">Jogar</button></div>' + cameloRow() + '</div>';
   }
   function goalCard(cur, nOpen) {
     var g = L.PHASES[cur], met = L.goalMet(S, cur), have = Math.min(L.goalHave(S, cur), g.need), fim = cur === L.PHASES.length - 1;
@@ -2200,6 +2204,21 @@
       var zb = document.createElement('div'); zb.className = 'act-over'; zb.innerHTML = '<button class="btn" type="button">x</button>'; document.body.appendChild(zb);
       var ta = [document.documentElement, document.body, zb, zb.firstChild].map(function (el) { return getComputedStyle(el).touchAction; }); zb.remove();
       check('toque duplo não dá zoom: página, janela do mini game e botões', ta.every(function (v) { return v === 'manipulation'; }), ta.join(' '));
+      // Camelô do Vagão: serve the one in a hurry; wrong taps cost time; three give up and it is over.
+      var cm = L.camelNew(11, 0), w0 = cm.seats[0].wants[0], t0 = cm.time, none = 0; while (cm.seats[0].wants.indexOf(none) >= 0) none++;
+      var wr = L.camelSell(cm, none), tw = t0 - cm.time, ok1 = L.camelSell(cm, w0);
+      cm.seats = [{ face: 1, wants: [2], left: 5000, max: 8000 }, { face: 2, wants: [2], left: 900, max: 8000 }, null]; L.camelSell(cm, 2);
+      check('Camelô: vende pra quem está com mais pressa; toque errado custa 2 s', wr === 'wrong' && tw === 2000 && ok1 === 'sale' && cm.sales === 2 && cm.seats[0] && !cm.seats[1]);
+      var idle = L.camelNew(12, 0); for (var i1 = 0; i1 < 600 && !idle.over; i1++) L.camelStep(idle, 100);
+      function bot(level, seed) { var b = L.camelNew(seed, level), k = 0; while (!b.over && k++ < 5000) { L.camelStep(b, 100); if (k % 9 === 0) { var who = b.seats.filter(Boolean).sort(function (a, c) { return a.left - c.left; })[0]; if (who) L.camelSell(b, who.wants[0]); } } return b; }
+      var wins = [0, 3, 8].map(function (lv) { return bot(lv, 13 + lv); });
+      check('Camelô: parado perde por desistência; um toque a cada 0,9 s vence do 1º ao último nível', idle.over && !idle.won && idle.lost === L.CAMELO.lives && wins.every(function (b) { return b.won; }), wins.map(function (b) { return b.sales + '/' + b.goal; }).join(' '));
+      var cs = L.newState(0, 102); cs.feitas = 20; cs.level = 60; cs.bossWins = 2; var on1 = cs.run.onTime || 0, seq2 = [];
+      var k1 = L.camelClaim(cs, D, 8), k2 = L.camelClaim(cs, D, 3), k3 = L.camelClaim(cs, D, 10), k4 = L.camelClaim(cs, D, 12);
+      for (var d2 = 10; d2 < 18; d2++) { seq2.push(L.camelGoal(cs)); L.camelClaim(cs, '2026-12-' + d2, L.camelGoal(cs)); }
+      check('Camelô: 3 prêmios por dia, meta sobe 2 a cada vitória até 24', k1.grana > k2.grana && k2.grana > 0 && k3.grana > 0 && k4.grana === 0 && cs.run.onTime >= on1 + 2 * L.ACT.camelo.trains && seq2.join() === '14,16,18,20,22,24,24,24' && L.valid(cs) === null, seq2.join(' '));
+      var oc = L.newState(0, 103); L.camelClaim(oc, D, 8); delete oc.act.n.camelo; delete oc.act.cmWins; L.migrate(oc);
+      check('Camelô: save antigo ganha os contadores e continua válido', L.valid(oc) === null && L.actLeft(oc, 'camelo', D) === 3 && L.camelGoal(oc) === L.CAMELO.goal);
       var v = L.newState(0, 100); L.vagaoClaim(v, D, 4); delete v.act.n.vagao; delete v.run.door; L.migrate(v);
       check('Vagão: save antigo ganha o contador novo e continua válido; sem Central aberta não soma trens', L.valid(v) === null && L.actLeft(v, 'vagao', D) === 3 && !(v.run.onTime > 0));
     })();
