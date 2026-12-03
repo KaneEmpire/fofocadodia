@@ -397,12 +397,70 @@
     draw();
   }
 
+  /* ---------- Vagão Lotado: fit the crowd in before the doors close (rules in logic.js) ---------- */
+  var VG_CORES = ['', '#7F77DD', '#1D9E75', '#D85A30', '#378ADD', '#BA7517', '#D4537E', '#5F5E5A'];
+  var VG_PELE = ['#8D5A2B', '#F1C9A0', '#BA7517', '#6B4423'];
+  function vagao() {
+    var g = G(), L = g.L, V = L.VAGAO, body = overlay('🚃 Vagão Lotado'), size = 34;
+    var gm = L.vagaoNew(Math.floor(Math.random() * 4294967295)), left = V.secs * 1000, fallIn = V.fall, last = Date.now(), timer = null, done = false;
+    body.innerHTML = '<div class="vg-top" style="display:flex;justify-content:space-between;font:800 14px system-ui;margin-bottom:6px"><span data-time></span><span data-rows></span></div>' +
+      '<div style="position:relative;width:max-content;margin:0 auto"><canvas width="' + V.w * size + '" height="' + V.h * size + '" aria-label="Vagão do trem" style="display:block;border:6px solid #5F5E5A;border-radius:14px;background:#D3D1C7;max-width:100%"></canvas></div>' +
+      '<div class="act-row" style="margin-top:8px"><button class="btn" type="button" data-v="l" aria-label="Esquerda" style="min-width:64px;font-size:20px">◀</button><button class="btn" type="button" data-v="r" aria-label="Girar" style="min-width:64px;font-size:20px">⟳</button><button class="btn" type="button" data-v="d" aria-label="Direita" style="min-width:64px;font-size:20px">▶</button><button class="btn primary" type="button" data-v="b" aria-label="Empurrar para baixo" style="min-width:64px;font-size:20px">⬇</button></div>' +
+      '<p class="dm-help">Gire e encaixe a galera. Fileira cheia = todo mundo acomodado. Complete ' + V.goal + ' fileiras antes das portas fecharem.</p>';
+    var cv = body.querySelector('canvas'), c = cv.getContext('2d');
+    function pessoa(x, y, color) {
+      var px = x * size, py = y * size;
+      c.fillStyle = VG_CORES[color]; c.fillRect(px + 2, py + 12, size - 4, size - 14);
+      c.beginPath(); c.arc(px + size / 2, py + 11, 9, 0, Math.PI * 2); c.fillStyle = VG_PELE[(x + color) % 4]; c.fill();
+      c.lineWidth = 2; c.strokeStyle = '#2C2C2A'; c.stroke(); c.strokeRect(px + 2, py + 12, size - 4, size - 14);
+    }
+    function draw() {
+      c.clearRect(0, 0, cv.width, cv.height);
+      for (var y = 0; y < gm.h; y++) for (var x = 0; x < gm.w; x++) if (gm.cells[y * gm.w + x]) pessoa(x, y, gm.cells[y * gm.w + x]);
+      if (gm.piece) gm.piece.cells.forEach(function (p) { pessoa(gm.piece.x + p[0], gm.piece.y + p[1], gm.piece.color); });
+      body.querySelector('[data-time]').textContent = '🚪 Portas fecham em ' + Math.max(0, Math.ceil(left / 1000)) + 's';
+      body.querySelector('[data-rows]').textContent = 'Fileiras ' + gm.rows + '/' + V.goal;
+    }
+    function finish() {
+      if (done) return; done = true; clearInterval(timer);
+      var r = L.vagaoClaim(g.state(), g.today(), gm.rows), won = gm.won;
+      g.hit(won ? 'vagao-win' : 'vagao-lose');
+      draw();
+      var end = document.createElement('div');
+      end.className = 'dm-end';
+      end.innerHTML = '<h4>' + (won ? '🎉 Coube!' : 'Não coube...') + '</h4><p>' + (won ? 'A Rosângela entrou e as portas fecharam.' : left <= 0 ? 'As portas fecharam antes.' : 'O vagão entupiu até o teto.') + '</p>' +
+        (r.grana ? '<p><b>' + prizeTxt(r.grana) + (r.trains ? ' · +' + r.trains + ' trens na meta' : '') + '</b></p>' : '<p>' + (gm.rows ? 'Prêmios de hoje já saíram; essa foi pela honra.' : 'Complete pelo menos 1 fileira para ganhar algo.') + '</p>') +
+        '<div class="act-row"><button class="btn primary" type="button" data-new>De novo</button><button class="btn" type="button" data-out>Sair</button></div>';
+      cv.parentNode.appendChild(end);
+      end.querySelector('[data-new]').onclick = vagao;
+      end.querySelector('[data-out]').onclick = close;
+      g.done(r.grana ? '+' + g.fmt(r.grana) + ' GRANA!' : '');
+    }
+    function act(a) {
+      if (done) return;
+      if (a === 'l') L.vagaoMove(gm, -1); else if (a === 'd') L.vagaoMove(gm, 1); else if (a === 'r') L.vagaoRotate(gm); else { L.vagaoDrop(gm); fallIn = V.fall; if (navigator.vibrate) navigator.vibrate(15); }
+      draw(); if (gm.over) finish();
+    }
+    body.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { act(b.getAttribute('data-v')); }; });
+    function key(e) { var a = { ArrowLeft: 'l', ArrowRight: 'd', ArrowUp: 'r', ArrowDown: 'b' }[e.key]; if (a) { e.preventDefault(); act(a); } }
+    document.addEventListener('keydown', key);
+    timer = setInterval(function () {
+      var now = Date.now(), dt = Math.min(500, now - last); last = now; // a hidden tab does not eat the clock
+      left -= dt; fallIn -= dt;
+      if (fallIn <= 0) { L.vagaoStep(gm); fallIn = V.fall; }
+      draw(); if (gm.over || left <= 0) finish();
+    }, 100);
+    stopFx = function () { done = true; clearInterval(timer); document.removeEventListener('keydown', key); };
+    draw();
+  }
+
   /* ---------- card in the Rolê tab ---------- */
   var KINDS = [
     { k: 'quiz', t: '📰 Quiz da Fofoca', d: 'Complete as manchetes da Novela da Fofoca' },
     { k: 'areia', t: '🔍 Caça na areia', d: 'Detector de metal: o que tem enterrado hoje?' },
     { k: 'volei', t: '🏐 Futevôlei de toque', d: 'Toque na hora certa e não deixe a bola cair' },
-    { k: 'domino', t: '🎲 Jogue dominó no almoço com a Cidinha', d: 'A rainha da mesa da praça (e o Tonny) te esperam' }];
+    { k: 'domino', t: '🎲 Jogue dominó no almoço com a Cidinha', d: 'A rainha da mesa da praça (e o Tonny) te esperam' },
+    { k: 'vagao', t: '🚃 Vagão Lotado', d: 'Encaixe a galera no trem antes das portas fecharem' }];
   function card() {
     var g = G(); if (!g) return '';
     var S = g.state(), day = g.today(), h = '<div class="daily act-box"><div class="daily-top"><b>🏖️ Enquanto o herói se vira</b></div>';
@@ -413,7 +471,7 @@
     });
     return h + '</div>';
   }
-  var OPEN = { quiz: quiz, areia: areia, volei: volei, domino: domino };
+  var OPEN = { quiz: quiz, areia: areia, volei: volei, domino: domino, vagao: vagao };
   function open(k) { if (!G() || !OPEN[k]) return; G().hit('act-open-' + k); OPEN[k](); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 

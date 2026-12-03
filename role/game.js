@@ -212,7 +212,7 @@
     'Bloco no Ouvidor: confete, serpentina e foliões fantasiados. Na multidão são três lados (esquerda, meio ou direita), a nuvem de confete esconde o ladrão e o apito do mestre de bateria às vezes entrega ele. Grana ×13.',
     'Dia da Greve: sem ônibus, o Rio inteiro a pé. Estações de bike Laranjinha na rua: se ela pega a bike, encosta no ladrão; se ele pega, dispara. Grana ×19.',
     'Escadaria Colorida na Lapa: no meio da corrida há um trecho de degraus onde os dois ficam lentos e vence quem tem mais fôlego (nível alto e a Garrafinha d\'Água ajudam). Grana ×4.',
-    'Central do Brasil, Trem das 18h: o trem sai 25 segundos depois que a perseguição começa. Bolsa de volta antes do apito paga o prêmio cheio; depois, só metade. Grana ×6.',
+    'Central do Brasil, Trem das 18h: a Rosângela corre pela plataforma e se espreme no vagão lotado. Entrar antes do apito (25 segundos) paga o prêmio cheio e conta pra meta; depois, vem o próximo trem e paga só metade.',
     'Estúdio da Rede Bolha, Ao Vivo: o audiômetro sobe a cada desvio e escolha certa na multidão, cai a cada tropeço e quando o ladrão some. Quanto mais audiência, mais o prêmio: até o dobro. No topo conta como recorde. Grana ×13, até ×26 com a audiência lá em cima.',
     'Karaokê da Lapa: aqui ninguém corre atrás de ninguém! A Rosângela canta uma música de 40 segundos e a plateia reage: pedem música (ela sabe a letra?), alguém quer cantar na vez dela (dueto?), a fila do drink atrasa tudo e a galera aplaude ou vaia. Plateia boa paga cachê de até ×1,8; abaixo de 15% ela é vaiada e sai do palco. Grana ×6.',
     'Boteco do Jabuti, no Leblon: você é o Zeca, garçom há trinta anos. Um freguês saiu sem pagar e o Zeca corre atrás dele com a bandeja na mão (seis chopps). Cada tropeço derruba um chopp: com a bandeja cheia a conta rende o prêmio inteiro, vazia só metade. Grana ×8.',
@@ -321,7 +321,7 @@
       badge('🎉 BLOCO NA RUA · 3 lados na multidão', '#F4C0D1', 146);
     }
     if (sf === 7 && S.run.stun === 0 && S.run.phase === 'chase') { var sk = L.STAGES[7].stairs, dd = S.run.dist; badge(dd >= sk.from && dd < sk.from + sk.len ? '🪜 DEGRAUS! fôlego ' + Math.round(100 * L.stairsFactor(S, L.STAGES[7])) + '%' : '🎨 Lapa: a escadaria vem aí (' + Math.max(0, Math.round(sk.from - dd)) + ' m)', '#F4C0D1', 146); }
-    if (sf === 8 && S.run.stun === 0) { var lim = L.trainLimit(S), left8 = lim - S.run.t; badge(left8 >= 0 ? '🚆 Trem sai em ' + left8 + 's' : '🚆 Perdeu o trem: meio prêmio', left8 > 10 ? '#B5D4F4' : '#F09595', 146); }
+    if (sf === 8 && S.run.stun === 0 && S.run.phase === 'chase') { var lim = L.trainLimit(S), left8 = lim - S.run.t; badge(left8 >= 0 ? '🚆 Trem sai em ' + left8 + 's' : '🚆 Perdeu o trem: meio prêmio', left8 > 10 ? '#B5D4F4' : '#F09595', 146); }
     if (sf === 9) { var au = Math.round(S.run.aud); rect(W / 2 - 150, 140, 300, 30, 'rgba(0,0,0,.55)', 10); cx.fillStyle = au >= 80 ? '#97C459' : au >= 40 ? '#FAC775' : '#F09595'; cx.fillRect(W / 2 - 146, 144, 292 * au / 100, 22); cx.fillStyle = '#fff'; cx.font = 'bold 14px system-ui'; cx.textAlign = 'center'; cx.fillText('🔴 AO VIVO · AUDIÊNCIA ' + au + '%', W / 2, 161); }
     if (sf === 11) { var tr = S.run.tray || 0, bj = L.STAGES[11].bandeja; rect(W / 2 - 150, 140, 300, 30, 'rgba(0,0,0,.55)', 10); cx.fillStyle = tr >= bj.max ? '#FAC775' : tr > 2 ? '#97C459' : '#F09595'; cx.fillRect(W / 2 - 146, 144, 292 * tr / bj.max, 22); cx.fillStyle = '#fff'; cx.font = 'bold 14px system-ui'; cx.textAlign = 'center'; cx.fillText('🍺 BANDEJA ' + tr + '/' + bj.max + ' · conta paga ×' + (bj.min + (1 - bj.min) * tr / bj.max).toFixed(2), W / 2, 161); }
     if (sf === 10) { var md = Math.round(S.run.mood || 0); rect(W / 2 - 150, 140, 300, 30, 'rgba(0,0,0,.55)', 10); cx.fillStyle = md >= 70 ? '#97C459' : md > L.STAGES[10].karaoke.boo ? '#FAC775' : '#F09595'; cx.fillRect(W / 2 - 146, 144, 292 * md / 100, 22); cx.fillStyle = '#fff'; cx.font = 'bold 14px system-ui'; cx.textAlign = 'center'; cx.fillText('🎤 PLATEIA ' + md + '% · cachê ×' + (L.STAGES[10].karaoke.min + L.STAGES[10].karaoke.span * md / 100).toFixed(2), W / 2, 161); var lyr = ['♪ Eu vou pegar o que é meu... ♪', '♪ Lá lá lá, Lapa, lá lá lá ♪', '♪ Noite carioca, meu amor... ♪', '♪ Canta comigo, minha gente! ♪']; cx.font = 'italic bold 15px system-ui'; rect(W / 2 - 150, 176, 300, 24, 'rgba(0,0,0,.6)', 8); cx.fillStyle = '#FAC775'; cx.fillText(lyr[Math.floor(t / 2500) % lyr.length], W / 2, 193); }
@@ -619,9 +619,46 @@
     cx.textAlign = 'center'; cx.font = 'bold 30px system-ui';
     cx.fillText(r.stun > 0 ? 'Vaiada! Nova música em ' + r.stun + 's' : r.phase === 'return' ? 'Música cantada! O cachê está a caminho' : 'Plateia a ' + Math.round(r.mood) + '% · combo ' + (r.combo || 0), W / 2, by + 92, bw);
   }
+  // Central do Brasil: the packed train (drawn here until there is art). Adults only, as silhouettes.
+  var APERTO_CORES = ['#7F77DD', '#1D9E75', '#D85A30', '#378ADD', '#BA7517', '#D4537E', '#5F5E5A'];
+  function passageiro(x, y, i) {
+    rect(x - 17, y, 34, 66, APERTO_CORES[i % APERTO_CORES.length], 12);
+    blob(x, y - 12, 15, ['#BA7517', '#8D5A2B', '#F1C9A0', '#6B4423'][i % 4]);
+  }
+  function drawTrem(x, t, open) { // one car; x = left edge of its door
+    var top = RUN_GROUND - 285, w = 560, left = x - 170, j = Math.sin(t / 160) * 2;
+    outline(6); rect(left, top, w, 262, '#D3D1C7', 28); outline(6); cx.strokeRect(left + 3, top + 3, w - 6, 256);
+    cx.fillStyle = '#EF9F27'; cx.fillRect(left + 4, top + 188, w - 8, 34);
+    cx.fillStyle = '#2C2C2A'; cx.font = 'bold 22px system-ui'; cx.textAlign = 'left'; cx.fillText('LOTAÇÃO 250%', x + 128, top + 213);
+    [-150, 150, 270].forEach(function (dx, n) {
+      rect(x + dx, top + 34, 96, 108, '#85B7EB', 14);
+      passageiro(x + dx + 28, top + 84 + j, n); passageiro(x + dx + 68, top + 90 - j, n + 3);
+    });
+    rect(x, top + 22, 118, 232, open ? '#444441' : '#B4B2A9', 10);
+    if (open) { [30, 88].forEach(function (dx, n) { passageiro(x + dx, top + 78 + (n ? j : -j), n + 5); }); passageiro(x + 60, top + 128 - j, 1); }
+    else { cx.fillStyle = '#2C2C2A'; cx.fillRect(x + 57, top + 24, 4, 228); rect(x + 16, top + 50, 30, 70, '#85B7EB', 8); rect(x + 72, top + 50, 30, 70, '#85B7EB', 8); }
+    [left + 60, left + w - 110].forEach(function (rx) { blob(rx, top + 266, 20, '#5F5E5A'); blob(rx + 52, top + 266, 20, '#5F5E5A'); });
+  }
+  function drawCorreTrem(t) {
+    var r = S.run, tr = L.stage(S).train, c = L.CHASERS[r.chaser], lim = L.trainLimit(S), late = r.t > lim, heroX = 150;
+    var left = Math.max(0, tr.run - r.dist), inside = r.phase === 'return';
+    var doorX = inside ? 290 - (tr.ret - r.ret + 1) * 70 : r.door ? 290 : 290 + Math.min(1, left / tr.run) * 380;
+    drawTrem(doorX, t, !inside);
+    var rh = runHero('bancaria-sem-bolsa');
+    if (!inside) drawPerson(rh.img, r.door ? heroX + 130 + Math.sin(t / 70) * 14 : heroX, 225, '#378ADD', r.stun > 0 ? 0 : t, false, rh.wear);
+    var bw = 660, bx = (W - bw) / 2, by = 24;
+    rect(bx - 14, by - 12, bw + 28, 124, 'rgba(255,255,255,.93)', 14);
+    rect(bx, by, bw, 18, '#F1EFE8', 8);
+    cx.fillStyle = r.door ? '#EF9F27' : '#1D9E75'; cx.fillRect(bx + 3, by + 3, Math.max(0, (bw - 6) * (inside || r.door ? 1 : Math.min(1, r.dist / tr.run))), 12);
+    cx.fillStyle = '#2C2C2A'; cx.font = 'bold 27px system-ui'; cx.textAlign = 'left'; cx.fillText('Plataforma', bx, by + 52);
+    cx.textAlign = 'right'; cx.fillText(inside ? '🚪 portas fechadas' : r.door ? 'na porta do vagão' : 'porta a ' + Math.round(left) + ' m', bx + bw, by + 52);
+    cx.textAlign = 'center'; cx.font = 'bold 30px system-ui';
+    cx.fillText(inside ? 'ENTROU! Partiu pra casa' : (c.boss ? 'CHEFE · ' + c.name + ' segura o trem · ' : late ? 'Próximo trem: ' : '') + (r.door ? 'se espremendo pra caber!' : 'correndo atrás do trem!'), W / 2, by + 92, bw);
+  }
   function drawRun(t) {
     var r = S.run, c = L.CHASERS[r.chaser], heroX = 250, gz = !!L.stage(S).garcom;
     if (L.stage(S).karaoke) { drawKaraoke(t); return; }
+    if (L.stage(S).train) { drawCorreTrem(t); return; }
     if (r.phase === 'return') { // back to the restaurant, doormen behind her (she now runs left)
       var rh = runHero(gz ? 'garcom' : 'bancaria'); drawPerson(rh.img, 330, 225, '#378ADD', t, true, rh.wear);
       if (!gz) drawPorteiro(520, t);
@@ -703,9 +740,13 @@
       else if (ev.kind === 'level') { tv('level'); pop('NÍVEL ' + ev.extra + '!', '#AFA9EC', 48, 190, 160); }
       else if (ev.kind === 'tired') { tv('tired'); }
       else if (ev.kind === 'mate') { pop('GLUB!', '#5DCAA5', 34, 190, 210); }
-      else if (ev.kind === 'escape') { if (Math.random() < 0.4) tv('escape'); pop(L.stage(S).karaoke ? 'CACHÊ! +' + ev.extra.grana : 'POLÍCIA! +' + ev.extra.grana, '#97C459', 42, 470, 170); }
+      else if (ev.kind === 'escape') { if (!L.stage(S).train && Math.random() < 0.4) tv('escape'); pop((L.stage(S).karaoke ? 'CACHÊ! +' : L.stage(S).train ? 'NO TREM! +' : 'POLÍCIA! +') + ev.extra.grana, '#97C459', 42, 470, 170); }
+      else if (ev.kind === 'porta') { if (Math.random() < 0.4) tv('porta'); pop('VAGÃO LOTADO!', '#FAC775', 38, 360, 220); }
+      else if (ev.kind === 'aperto') { if (Math.random() < 0.5) pop(['LICENÇA!', 'APERTA AÍ!', 'ENCOLHE!', 'AI, MEU PÉ!'][Math.floor(Math.random() * 4)], '#F4C0D1', 30, 300 + Math.random() * 160, 240); }
+      else if (ev.kind === 'entrou') { pop('ENTROU!', '#97C459', 52, 360, 200); }
+      else if (ev.kind === 'partiu') { tv('partiu'); pop('O TREM PARTIU!', '#E24B4A', 40, 360, 200); }
       else if (ev.kind === 'caught') { tv(L.stage(S).karaoke ? 'kGaleraFail' : 'caught'); pop(L.stage(S).karaoke ? 'VAIADA!' : 'SUMIU!', '#E24B4A', 46, 400, 190); }
-      else if (ev.kind === 'alert') { if (Math.random() < 0.5) tv('alert'); pop(L.stage(S).garcom ? 'CALOTE!' : 'ROUBARAM MINHA BOLSA!', '#E24B4A', 30, 300, 200); }
+      else if (ev.kind === 'alert') { var trz = !!L.stage(S).train; if (Math.random() < 0.5) tv(trz ? 'trainGo' : 'alert'); pop(trz ? 'LÁ VEM O TREM!' : L.stage(S).garcom ? 'CALOTE!' : 'ROUBARAM MINHA BOLSA!', trz ? '#85B7EB' : '#E24B4A', 30, 300, 200); }
       else if (ev.kind === 'fork') { var fr = ev.extra !== 'left'; tv(ev.extra === 'medal' ? 'forkMedal' : fr ? 'forkRight' : 'forkLeft'); pop(fr ? 'DIREITA!' : 'ESQUERDA...', fr ? '#97C459' : '#F09595', 48, 300, 180); }
       else if (ev.kind === 'spray') { tv('spray'); pop('PSSSHHH! ATCHIM!', '#E24B4A', 38, 430, 170); }
       else if (ev.kind === 'grab') { tv(Math.random() < 0.5 ? 'grab' : 'porteiros'); pop(L.stage(S).garcom ? 'PEGOU O CALOTEIRO!' : 'PEGOU A BOLSA!', '#FAC775', 44, 360, 170); }
@@ -808,6 +849,20 @@
     $('xpBar').style.width = Math.min(100, 100 * r.xp / L.runXpToNext(r.level)) + '%';
     var kz = L.stage(S).karaoke;
     if (kz) { $('hpLbl').textContent = 'Plateia'; $('hpTxt').textContent = Math.round(r.mood) + '%'; $('hpBar').style.width = Math.round(r.mood) + '%'; $('piqueTxt').textContent = hm(S.pique); $('piqueBar').style.width = (100 * S.pique / L.PIQUE_MAX) + '%'; $('bossTxt').textContent = 'Acertos seguidos: ' + (r.combo || 0) + (r.combo >= kz.comboFrom ? ' · cachê +10%' : ''); $('bossBar').style.width = Math.min(100, 100 * (r.combo || 0) / kz.comboFrom) + '%'; $('mateTxt').textContent = 'Músicas cantadas: ' + fmt(r.escapes); $('loot').textContent = 'Loot: ' + (S.lastLoot || 'nada ainda.'); $('btnRole').textContent = S.hunting ? 'Pausar o karaokê' : (S.pique > 0 ? 'Voltar ao karaokê' : 'Sem pique'); return; }
+    var tz = L.stage(S).train;
+    if (tz) {
+      var falta = L.trainLimit(S) - r.t, boss8 = L.CHASERS[L.stage(S).boss].name;
+      $('hpLbl').textContent = r.phase === 'return' ? 'Vagão' : r.door ? 'Na porta' : 'Porta a';
+      $('hpTxt').textContent = r.phase === 'return' ? 'dentro!' : r.door ? 'apertando' : Math.max(0, Math.round(tz.run - r.dist)) + ' m';
+      $('hpBar').style.width = (r.phase === 'return' || r.door ? 100 : Math.min(100, 100 * r.dist / tz.run)) + '%';
+      $('piqueTxt').textContent = hm(S.pique); $('piqueBar').style.width = (100 * S.pique / L.PIQUE_MAX) + '%';
+      $('bossTxt').textContent = c.boss ? boss8.toUpperCase() + ' SEGURA O TREM!' : r.phase === 'chase' && falta < 0 ? 'Esperando o próximo trem' : boss8 + ' chegando: ' + Math.round(100 * r.meter / L.RUN.bossEvery) + '%';
+      $('bossBar').style.width = (100 * r.meter / L.RUN.bossEvery) + '%';
+      $('mateTxt').textContent = 'Trens pegos no horário: ' + fmt(r.onTime || 0);
+      $('loot').textContent = 'Loot: ' + (S.lastLoot || 'nada ainda.');
+      $('btnRole').textContent = S.hunting ? 'Pausar a corrida' : (S.pique > 0 ? 'Voltar a correr' : 'Sem pique');
+      return;
+    }
     $('hpLbl').textContent = r.phase === 'return' ? 'Bolsa' : 'Ladrão a';
     $('hpTxt').textContent = r.phase === 'return' ? 'recuperada!' : Math.round(r.gap) + ' m';
     $('hpBar').style.width = (r.phase === 'return' ? 100 : Math.max(0, 100 - 100 * r.gap / L.loseAt(S))) + '%';
@@ -1379,6 +1434,10 @@
     return h + (n ? '' : '<p class="hint">Você já tem todos os itens desta fase.</p>') + '<h3>Equipamento geral</h3>';
   }
   // The goal card is always about the phase you are in (owner, 3 Dec: "mostrar a meta e evolução dessa fase não da próxima").
+  function vagaoCard() {
+    var left = L.actLeft(S, 'vagao', today());
+    return '<div class="daily"><div class="daily-top"><b>🚃 Vagão Lotado</b></div><div class="daily-row"><div><span><b>Encaixe a galera no vagão</b></span><small>Venceu, ganha grana e +' + L.ACT.vagao.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.vagao.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-vagao">Jogar</button></div></div>';
+  }
   function goalCard(cur, nOpen) {
     var g = L.PHASES[cur], met = L.goalMet(S, cur), have = Math.min(L.goalHave(S, cur), g.need), fim = cur === L.PHASES.length - 1;
     if (fim && met) return '<div class="goal"><b>Você zerou o beta! 🎉</b><small>Lapa, Central do Brasil e o Estúdio da Rede Bolha completos. Em breve: mais áreas e eventos.</small></div>';
@@ -1404,6 +1463,7 @@
       h += '</div><div class="track-legend"><span><i class="sw"></i>praia</span><span><i class="sw centro"></i>Centro</span><span><i class="sw done"></i>meta cumprida</span><span>' + nOpen + ' de ' + L.PHASES.length + ' abertas</span></div>';
       h += '<div class="now"><small>Você está na</small><b>Fase ' + (cur + 1) + ' · ' + L.phaseName(cur) + '</b></div>';
       h += goalCard(cur, nOpen);
+      if (window.RoleAct && S.area === 1 && L.stage(S).train) h += vagaoCard(); // mini game of the Central, up front
       h += dailyCard();
       h += altinhaCard();
       if (window.RoleAct) h += window.RoleAct.card(); // atividades enquanto espera (atividades.js)
@@ -1420,7 +1480,7 @@
     }
     if (current === 'role' && S.area === 1) {
       h += '<h3>' + L.stage(S).name + '</h3><p>' + STAGE_INFO[S.run.stage || 0] + '</p>';
-      h += '<p>A Rosângela corre atrás do ladrão no meio da multidão, pega a bolsa de volta e volta ao restaurante, com os porteiros correndo atrás achando que ela não pagou. A cada ' + L.RUN.bossEvery + ' bolsas, quem ataca é o Rei do Ouvidor. Tênis melhores na Loja ajudam. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>';
+      h += L.stage(S).train ? '<p>Tênis melhores fazem ela chegar antes na porta; nível mais alto ajuda a se espremer pra dentro. A cada ' + L.RUN.bossEvery + ' trens, o SuperDemora segura a porta e paga prêmio de chefe. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : '<p>A Rosângela corre atrás do ladrão no meio da multidão, pega a bolsa de volta e volta ao restaurante, com os porteiros correndo atrás achando que ela não pagou. A cada ' + L.RUN.bossEvery + ' bolsas, quem ataca é o Rei do Ouvidor. Tênis melhores na Loja ajudam. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>';
     } else if (current === 'role') {
       h += '<h3>Copacabana · ' + L.DIFFS[S.diff].name + '</h3>' + (COPA_INFO[S.diff] ? '<p>' + COPA_INFO[S.diff] + '</p>' : '') + '<p>Seu jogador de altinha briga sozinho, até com o jogo fechado, enquanto tiver pique (até 8h). Fase mais difícil, mais grana e mais XP. Volte depois para pegar a grana e melhorar o equipamento.</p>';
       h += '<label class="check"><input type="checkbox" id="autoMate" ' + (S.autoMate ? 'checked' : '') + '> Tomar Mate Tigrão sozinho quando a vida ficar baixa</label>';
@@ -1675,9 +1735,9 @@
       head: ['SUBIU, CANSOU, DANÇOU: LADRÃO PERDE O FÔLEGO NO 150º DEGRAU!', 'LAPA PARA PRA VER: BANCÁRIA SOBE A ESCADARIA DE TÊNIS E SEM RESPIRAR FUNDO'],
       sub: ['Escadaria Colorida vira pista de perseguição e a plateia aplaude do bar', 'Quem tem fôlego chega primeiro: a Rosângela treina na academia do banco'],
       side: ['Artista de rua faz trilha sonora da corrida', 'Azulejo solto vira atração turística', 'Bar da esquina vende água de graça pra quem sobe correndo'] },
-    ouv8: { bg: 'fundo-central-loop', hero: 'bancaria-sem-bolsa', foe: 'trombadao-bolsa', filter: '',
-      head: ['TREM ATRASA 40 MINUTOS, MAS A BOLSA VOLTA NO HORÁRIO!', 'CENTRAL EM POLVOROSA: BANCÁRIA CORRE CONTRA O RELÓGIO DAS 18H'],
-      sub: ['Trem das 18h parte pontual pela primeira vez em décadas e ladrão fica na plataforma', 'Catraca emperrada vira obstáculo oficial da perseguição'],
+    ouv8: { bg: 'fundo-central-loop', hero: 'bancaria-sem-bolsa', foe: '', filter: '',
+      head: ['VAGÃO COM 250% DE LOTAÇÃO ACEITA MAIS UMA!', 'CENTRAL EM POLVOROSA: BANCÁRIA CORRE CONTRA O RELÓGIO DAS 18H'],
+      sub: ['Trem das 18h parte pontual pela primeira vez em décadas e lotado até o teto', 'Catraca emperrada vira obstáculo oficial da corrida'],
       side: ['Fila da bilheteria dá a volta no quarteirão', 'Ambulante de fone de ouvido vende o último do dia', 'Aviso de plataforma trocada confunde até os pombos'] },
     ouv12: { bg: 'fundo-cinelandia-loop', hero: 'bancaria-sem-bolsa', foe: 'trombadao-bolsa', filter: '', rain: true,
       head: ['CAIU GELO DO CÉU E O LADRÃO PEDIU ARREGO!', 'CHUVA DE GRANIZO: CINELÂNDIA VIRA PISTA DE PATINAÇÃO!'],
@@ -1957,7 +2017,7 @@
     // The Rolê path (owner, 2 Dec: "precisamos criar uma ordem mais clara"): 8 phases in order, one goal each.
     var pp = L.newState(0, 60), steps = [L.openPhases(pp)];
     [function () { pp.level = 4; }, function () { pp.bossWins = 2; }, function () { pp.run.level = 5; }, function () { pp.level = 9; }, function () { pp.run.byStage = { 7: 40 }; }, function () { pp.run.level = 12; },
-      function () { pp.run.byStage = { 7: 40, 12: 175 }; }, function () { pp.level = 13; }, function () { pp.run.onTime = 470; }, function () { pp.run.level = 40; }, function () { pp.run.byStage = { 7: 40, 10: 440, 12: 175 }; },
+      function () { pp.run.byStage = { 7: 40, 12: 175 }; }, function () { pp.level = 13; }, function () { pp.run.onTime = 300; }, function () { pp.run.level = 40; }, function () { pp.run.byStage = { 7: 40, 10: 440, 12: 175 }; },
       function () { pp.run.bossWins = 100; }, function () { pp.level = 21; }, function () { pp.run.byStage = { 7: 40, 10: 440, 11: 1700, 12: 175 }; }, function () { pp.run.level = 80; }, function () { pp.level = 29; },
       function () { pp.run.level = 95; }, function () { pp.level = 34; }, function () { pp.run.level = 115; }].forEach(function (f) { f(); steps.push(L.openPhases(pp)); });
     check('Rolê path: each goal opens exactly the next phase (1 to 20)', steps.join(',') === '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20', steps.join(','));
@@ -2105,6 +2165,31 @@
     check('futevôlei: prize per return capped at 30, 3 a day, record kept after', v1.grana === L.voleiPer(ac) * 12 && vCap.grana === L.voleiPer(ac) * 30 && v3.grana > 0 && v4.grana === 0 && v4.record && ac.act.voleiBest === 1000 && L.valid(ac) === null);
     var dW = L.dominoClaim(ac, D1, true), dL = L.dominoClaim(ac, D1, false); L.dominoClaim(ac, D1, true); var dX = L.dominoClaim(ac, D1, true);
     check('dominó: win pays more than a loss, 3 a day, wins counted', dW.grana > dL.grana && dL.grana > 0 && dX.grana === 0 && ac.act.dominoWins === 3 && L.valid(ac) === null);
+    // Central do Brasil: run to the train and squeeze in (owner 3 Dec), and the Vagão Lotado mini game.
+    (function () {
+      var c = L.newState(0, 98); c.feitas = 20; c.bossWins = 2; c.level = 60; c.run.level = 25; L.setArea(c, 1); L.setStage(c, 8); c.pique = 1e9;
+      var seen = {}; for (var k = 0; k < 3600; k++) { L.tick(c); c.events.forEach(function (e) { seen[e.kind] = (seen[e.kind] || 0) + 1; }); c.events = []; }
+      var late = c.run.escapes - c.run.onTime; c.pique = L.PIQUE_MAX;
+      check('Central: ela corre até a porta e se espreme no vagão, sem ladrão; às vezes perde o trem', seen.porta > 50 && seen.entrou > 50 && !seen.grab && !seen.caught && c.run.onTime > 40 && late > 3 && L.valid(c) === null, 'portas ' + seen.porta + ', no horário ' + c.run.onTime + ', atrasada ' + late);
+      var lo = L.squeezeChance(c); c.run.level = 60; var mid = L.squeezeChance(c); c.run.level = 999;
+      check('Central: nível mais alto ajuda a se espremer, com teto', mid > lo && L.squeezeChance(c) === L.STAGES[8].train.squeeze.max);
+      var g = L.vagaoNew(5); for (var i = 0; i < 20; i++) L.vagaoMove(g, -1); var minX = g.piece.x; for (var j = 0; j < 20; j++) L.vagaoMove(g, 1);
+      var maxX = g.piece.x + Math.max.apply(null, g.piece.cells.map(function (p) { return p[0]; }));
+      for (var t = 0; t < 8; t++) L.vagaoRotate(g);
+      var inside = g.piece.cells.every(function (p) { var x = g.piece.x + p[0], y = g.piece.y + p[1]; return x >= 0 && x < g.w && y >= 0 && y < g.h; });
+      check('Vagão: o bloco não atravessa as paredes, nem girando', minX === 0 && maxX === g.w - 1 && inside);
+      var f = L.vagaoNew(6); for (var q = 0; q < f.w; q++) if (q > 1) f.cells[(f.h - 1) * f.w + q] = 1;
+      f.piece = { cells: [[0, 0], [1, 0]], x: 0, y: 0, color: 2 }; L.vagaoDrop(f);
+      var cleared = f.rows === 1 && f.cells.every(function (v) { return !v; });
+      var w = L.vagaoNew(7); w.rows = L.VAGAO.goal - 1; for (var q2 = 2; q2 < w.w; q2++) w.cells[(w.h - 1) * w.w + q2] = 1; w.piece = { cells: [[0, 0], [1, 0]], x: 0, y: 0, color: 3 }; L.vagaoDrop(w);
+      var o = L.vagaoNew(8), drops = 0; while (!o.over && drops < 100) { L.vagaoDrop(o); drops++; }
+      check('Vagão: fileira cheia some, a quarta vence, empilhar até o teto perde', cleared && w.won && w.over && o.over && !o.won && drops < 40, 'fileira ' + cleared + ', venceu ' + w.won + ', encheu em ' + drops);
+      var p = L.newState(0, 99); p.feitas = 20; p.level = 60; p.bossWins = 2; var D = '2026-12-03', on0 = p.run.onTime || 0;
+      var c1 = L.vagaoClaim(p, D, 4), c2 = L.vagaoClaim(p, D, 2), c0 = L.vagaoClaim(p, D, 0), c3 = L.vagaoClaim(p, D, 4), c4 = L.vagaoClaim(p, D, 4);
+      check('Vagão: 3 prêmios por dia, vitória vale mais e soma trens na meta', c1.grana > c2.grana && c2.grana > 0 && c0.grana === 0 && c3.grana > 0 && c4.grana === 0 && p.run.onTime === on0 + 2 * L.ACT.vagao.trains && L.valid(p) === null, c1.grana + ' / ' + c2.grana);
+      var v = L.newState(0, 100); L.vagaoClaim(v, D, 4); delete v.act.n.vagao; delete v.run.door; L.migrate(v);
+      check('Vagão: save antigo ganha o contador novo e continua válido; sem Central aberta não soma trens', L.valid(v) === null && L.actLeft(v, 'vagao', D) === 3 && !(v.run.onTime > 0));
+    })();
     var oa4 = L.newState(0, 98); delete oa4.act; L.migrate(oa4);
     check('old save gets the activities', !!oa4.act && L.actLeft(oa4, 'domino', D1) === 3 && L.valid(oa4) === null);
     var RA = window.RoleAct, raOk = !!RA;
@@ -2258,7 +2343,7 @@
     var keepG = S, keepGt = current; S = L.newState(0, 330); S.level = 20; S.bossWins = 2; S.run.level = 50; S.run.byStage = { 7: 40, 12: 200 }; S.run.onTime = 3; current = 'role';
     var card = function (i) { L.setPhase(S, i); renderPanel(); var c = $('panel').querySelector('.goal'); return c ? c.textContent : ''; };
     var open8 = L.openPhases(S), c8 = card(7), c9 = card(8); S = keepG; current = keepGt; renderPanel();
-    check('meta: o cartão mostra a meta e o progresso da fase em que você está', open8 === 9 && /cumprida/.test(c8) && /nível 13/.test(c8) && /Ir para a Fase 9/.test(c8) && /Meta desta fase/.test(c9) && /trem/.test(c9) && /3 de 470/.test(c9) && /faltam 467/.test(c9) && !/Ir para/.test(c9), c8 + ' || ' + c9);
+    check('meta: o cartão mostra a meta e o progresso da fase em que você está', open8 === 9 && /cumprida/.test(c8) && /nível 13/.test(c8) && /Ir para a Fase 9/.test(c8) && /Meta desta fase/.test(c9) && /trem/.test(c9) && /3 de 300/.test(c9) && /faltam 297/.test(c9) && !/Ir para/.test(c9), c8 + ' || ' + c9);
     // ritmo: a player on the frontier phase, buying what he can, walks the whole path; no phase is instant or endless
     (function () {
       var T = [10, 20, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540], c = L.newState(0, 44), mins = [], bad = [];
@@ -2388,7 +2473,7 @@
     check('login: save da nuvem só entra se passar na conferência do jogo (lixo, versão errada e números absurdos são recusados)', !!RC && RC.incomingOk(cBig) && !RC.incomingOk('lixo') && !RC.incomingOk(JSON.stringify({ state: { v: 2 } })) && !RC.incomingOk(cBad) && RC.summary('lixo') === null);
     check('login: sem URL e chave no site.js o login fica desligado e o jogo segue igual', !!RC && RC.enabled === !!(window.ROLE_SITE.cloud && window.ROLE_SITE.cloud.url && window.ROLE_SITE.cloud.anonKey) && !!window.RoleBridge && typeof window.RoleBridge.snapshot === 'function');
     // Central: a late bag pays half
-    function trainPay(t) { var c = nrun(8, 145); c.run.chaser = 'trombadao'; c.run.phase = 'return'; c.run.ret = 1; c.run.t = t; c.rng = 777; var g0 = c.grana; L.tick(c); return { pay: c.grana - g0, on: c.run.onTime - 25 }; }
+    function trainPay(t) { var c = nrun(8, 145); c.run.door = 1; c.run.chaser = 'trombadao'; c.run.phase = 'return'; c.run.ret = 1; c.run.t = t; c.rng = 777; var g0 = c.grana; L.tick(c); return { pay: c.grana - g0, on: c.run.onTime - 25 }; }
     var tOk = trainPay(5), tLate = trainPay(L.STAGES[8].train.limit + 5);
     check('Central: bolsa antes do apito paga cheio e conta, depois do apito paga metade e não conta', tOk.on === 1 && tLate.on === 0 && Math.abs(tLate.pay * 2 - tOk.pay) <= 2);
     // Estúdio: audience multiplies, the top counts and resets, being caught drops it
