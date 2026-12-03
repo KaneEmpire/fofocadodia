@@ -76,8 +76,20 @@
     dmPlace(g, who, bi, sides[sides.length - 1]);
     return { tile: tile, bought: bought };
   }
+  function dmStart(g) { // highest double starts; no double: the heaviest tile
+    var best = null;
+    ['me', 'ai'].forEach(function (who) {
+      g[who].forEach(function (t, i) {
+        var score = (t[0] === t[1] ? 100 : 0) + t[0] + t[1];
+        if (!best || score > best.score) best = { who: who, idx: i, tile: t, score: score };
+      });
+    });
+    return best;
+  }
   function dmSim(seed) { // both sides played by the bot: used by the self-test
-    var g = dmDeal(rng(seed)), turn = 'me', n = 0;
+    var g = dmDeal(rng(seed)), st = dmStart(g), n = 0;
+    dmPlace(g, st.who, st.idx, 'R');
+    var turn = st.who === 'me' ? 'ai' : 'me';
     while (!g.over && n++ < 200) { dmAi(g, turn); turn = turn === 'me' ? 'ai' : 'me'; }
     var ok = !!g.over && g.me.length + g.ai.length + g.pile.length + g.chain.length === 28;
     for (var i = 1; i < g.chain.length; i++) if (g.chain[i - 1][1] !== g.chain[i][0]) ok = false;
@@ -110,12 +122,32 @@
     '.vb-bar{position:relative;height:26px;background:#eee;border:2px solid var(--line,#141028);border-radius:13px;overflow:hidden}' +
     '.vb-zone{position:absolute;top:0;bottom:0;background:#97C459}.vb-mark{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#d8182a}' +
     '.vb-go{font:900 20px/1 "Arial Black",Impact,sans-serif;padding:14px;background:#d8182a;color:#ffe850;border:3px solid var(--line,#141028);border-radius:12px;cursor:pointer;touch-action:manipulation}' +
-    '.dm-row{display:flex;gap:4px;overflow-x:auto;padding:6px;background:#2f7d4a;border-radius:10px;min-height:46px;align-items:center}' +
-    '.dm-t{flex:none;display:inline-grid;grid-template-columns:1fr 1fr;width:44px;height:26px;background:#fff;border:2px solid #141028;border-radius:5px;font:800 13px/22px system-ui;text-align:center;padding:0;color:#141028}' +
-    '.dm-t span+span{border-left:2px solid #141028}.dm-hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}' +
-    '.dm-hand .dm-t{width:52px;height:32px;line-height:28px;font-size:15px;cursor:pointer}.dm-hand .dm-t.no{opacity:.4;cursor:default}' +
-    '.dm-ai{font-size:12px;color:var(--muted,#666)}.dm-cid{display:flex;gap:8px;align-items:center}.dm-cid img{width:68px;height:auto;flex:none}.dm-cid>div{flex:1;min-width:0}' +
-    '.dm-say{position:relative;margin:4px 0 0;background:#fff;border:2px solid var(--line,#141028);border-radius:12px;padding:7px 9px;font-weight:700;font-size:13px;line-height:1.3}.act-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}';
+    '.act-card.dm-wide{max-width:440px;height:min(94vh,780px);grid-template-rows:auto auto auto 1fr auto auto;gap:8px;padding:10px}' +
+    '.dm-cid{display:flex;gap:8px;align-items:center}.dm-cid img{width:58px;height:auto;flex:none}.dm-cid>div{flex:1;min-width:0}' +
+    '.dm-who{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}.dm-backs{display:flex;gap:2px;flex-wrap:wrap}.dm-back{width:9px;height:16px;border-radius:2px;background:#7a3b2e;border:1px solid #141028}' +
+    '.dm-say{position:relative;margin:4px 0 0;background:#fff;border:2px solid var(--line,#141028);border-radius:12px;padding:6px 9px;font-weight:700;font-size:13px;line-height:1.3;min-height:18px}' +
+    '.dm-say::before{content:"";position:absolute;left:-8px;top:10px;border:6px solid transparent;border-right-color:var(--line,#141028)}' +
+    '.dm-table{position:relative;background:radial-gradient(#3d9a5c,#25703f);border:3px solid #6b4423;border-radius:14px;padding:10px 6px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:150px}' +
+    '.dm-snake{display:flex;flex-direction:column;gap:8px;align-self:center}.dm-line{display:flex;gap:3px;align-items:center;justify-content:flex-start}.dm-line.rev{flex-direction:row-reverse}' +
+    '.dm-empty{color:#e5ffe9;text-align:center;font-weight:700;font-size:13px}' +
+    '.dm-tile{flex:none;display:inline-flex;background:#fffdf4;border:2px solid #141028;border-radius:6px;box-shadow:0 2px 0 rgba(0,0,0,.35);padding:0;cursor:default;color:#141028}' +
+    '.dm-tile.h{width:54px;height:28px;flex-direction:row}.dm-tile.v{width:30px;height:58px;flex-direction:column}.dm-table .dm-tile.v{width:28px;height:54px}' +
+    '.dm-half{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:2px;gap:1px}' +
+    '.dm-tile.h .dm-half+.dm-half{border-left:1.5px solid #141028}.dm-tile.v .dm-half+.dm-half{border-top:1.5px solid #141028}' +
+    '.dm-half i{width:100%;height:100%;border-radius:50%;background:transparent;transform:scale(.72)}.dm-half i.on{background:#141028}' +
+    '.dm-tile.flash{animation:dmFlash 1s ease-out}@keyframes dmFlash{0%{box-shadow:0 0 0 6px #ffe850}100%{box-shadow:0 2px 0 rgba(0,0,0,.35)}}' +
+    '.dm-ghost{flex:none;width:54px;height:28px;border:2px dashed #ffe850;border-radius:6px;background:rgba(255,232,80,.18);color:#ffe850;font:900 14px/24px system-ui;text-align:center;cursor:pointer;padding:0;animation:dmPulse 1s infinite alternate}' +
+    '@keyframes dmPulse{to{background:rgba(255,232,80,.45)}}' +
+    '.dm-status{text-align:center;font-weight:800;font-size:13px;min-height:18px}.dm-status.me{color:#1d7a3a}.dm-status.ai{color:#a33}' +
+    '.dm-bar{display:flex;gap:8px;align-items:flex-end}.dm-hand{flex:1;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding-top:8px;min-height:66px}' +
+    '.dm-hand .dm-tile{cursor:pointer;transition:transform .15s,opacity .15s}.dm-hand .dm-tile.ok{transform:translateY(-6px);box-shadow:0 0 0 3px #97C459,0 4px 0 rgba(0,0,0,.35)}' +
+    '.dm-hand .dm-tile.no{opacity:.55;filter:grayscale(1);cursor:default}.dm-hand .dm-tile.sel{transform:translateY(-12px);box-shadow:0 0 0 3px #ffe850,0 6px 0 rgba(0,0,0,.35)}' +
+    '.dm-pile{flex:none;width:56px;border:2px solid #141028;border-radius:10px;background:#7a3b2e;color:#fff;font:800 11px/1.2 system-ui;padding:8px 4px;text-align:center;cursor:default}' +
+    '.dm-pile b{display:block;font-size:18px}.dm-pile.go{cursor:pointer;background:#d8182a;animation:dmPulse2 .8s infinite alternate}@keyframes dmPulse2{to{transform:scale(1.07)}}' +
+    '.dm-end{position:absolute;inset:0;background:rgba(10,30,18,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center}' +
+    '.dm-end h4{margin:0;font:900 22px/1.1 "Arial Black",Impact,sans-serif;color:#ffe850}.dm-end p{margin:0;font-size:13px}.dm-score{font:900 18px system-ui}' +
+    '.dm-help{font-size:12px;color:var(--muted,#666);text-align:center}' +
+    '.act-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}';
   document.head.appendChild(css);
 
   /* ---------- overlay ---------- */
@@ -234,56 +266,133 @@
     };
   }
 
-  /* ---------- Dominó na praça ---------- */
+  /* ---------- Dominó com a Cidinha (v2, docs/SPEC.md) ---------- */
   var CIDINHA = { play: ['Batida seca!', 'Toma essa, garoto!', 'Na mesa da praça quem manda sou eu.', 'Fecha essa ponta aí, ó.', 'Viu, Tonny? Assim que se joga.', 'O Tonny até latiu dessa!'],
     buy: ['Vai comprar, é? Hehe.', 'O monte é seu amigo hoje.', 'Até o Tonny sabia que você ia comprar.'], pass: ['Passo. Mas tô de olho.', 'Toca aí, toca.'],
-    win: 'Cidinha: "Vai pra casa, garoto! Volta amanhã que eu deixo você jogar."', lose: 'Cidinha: "Sorte de principiante... amanhã eu quero revanche!"' };
+    meBuy: ['Comprando, é? O monte não morde.', 'Pode pegar, eu espero. O Tonny também.'], mePass: ['Passou? Hehe. Minha vez.'],
+    open: ['Senta aí. Bora jogar antes de acabar o almoço.', 'Puxa a cadeira. O Tonny fica de juiz.'],
+    win: 'Vai pra casa, garoto! Volta amanhã que eu deixo você jogar.', lose: 'Sorte de principiante... amanhã eu quero revanche!' };
+  var PIPS = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  var PIPS_H = { 6: [0, 1, 2, 6, 7, 8] }; // six lies along the tile on a horizontal half
+  var SCORE = { me: 0, ai: 0 };
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function half(n, horiz) { var on = (horiz && PIPS_H[n]) || PIPS[n], h = '<span class="dm-half">'; for (var i = 0; i < 9; i++) h += '<i class="' + (on.indexOf(i) >= 0 ? 'on' : '') + '"></i>'; return h + '</span>'; }
+  function tileHtml(t, o) {
+    o = o || {};
+    var horiz = !o.v;
+    return '<button type="button" class="dm-tile ' + (horiz ? 'h' : 'v') + ' ' + (o.cls || '') + '" ' + (o.attr || '') + ' aria-label="pedra ' + t[0] + ' e ' + t[1] + '">' + half(t[0], horiz) + half(t[1], horiz) + '</button>';
+  }
   function domino() {
     var body = overlay('🎲 Jogue dominó no almoço com a Cidinha');
-    var g = G(), gm = dmDeal(Math.random), sel = -1, say = 'Cidinha: "Senta aí. Você começa, que eu sou educada."';
-    function tile(t, cls, attr) { return '<button type="button" class="dm-t ' + (cls || '') + '" ' + (attr || '') + '><span>' + t[0] + '</span><span>' + t[1] + '</span></button>'; }
+    body.parentNode.classList.add('dm-wide');
+    body.style.display = 'contents';
+    var g = G(), gm = dmDeal(Math.random), sel = -1, busy = false, flash = -1, timers = [];
+    var say = pick(CIDINHA.open), status = '', mustOpen = null;
+    stopFx = function () { timers.forEach(clearTimeout); timers = []; };
+    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    function buzz() { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* no vibration */ } }
+
+    var st = dmStart(gm);
+    var stTxt = st.tile[0] === st.tile[1] ? 'a bucha de ' + st.tile[0] : 'a pedra ' + st.tile[0] + '|' + st.tile[1];
+    if (st.who === 'me') { mustOpen = st.tile; status = 'Você começa: jogue ' + stTxt + '.'; }
+    else { status = 'A Cidinha tem ' + stTxt + ' e começa.'; busy = true; later(function () { place('ai', st.idx, 'R'); say = 'Começo eu, com ' + stTxt + '. Vai se preparando!'; afterAi(); }, 1100); }
+
+    function place(who, idx, side) {
+      var ok = dmPlace(gm, who, idx, side);
+      if (ok) { flash = side === 'L' ? 0 : gm.chain.length - 1; if (who === 'me') buzz(); }
+      return ok;
+    }
+    function afterAi() { busy = false; if (gm.over) return finish(); status = dmCan(gm, 'me') ? 'Sua vez.' : (gm.pile.length ? 'Nenhuma pedra serve: compre no monte.' : 'Nenhuma pedra serve e o monte acabou: passe a vez.'); draw(); }
+    function aiTurn() {
+      if (gm.over) return finish();
+      busy = true; status = 'Cidinha pensando…'; draw();
+      later(function () {
+        var r = dmAi(gm, 'ai');
+        if (r.pass) say = pick(CIDINHA.pass);
+        else { flash = (gm.chain[0] === undefined) ? -1 : (gm.chain[0][0] === r.tile[0] && gm.chain[0][1] === r.tile[1]) || (gm.chain[0][0] === r.tile[1] && gm.chain[0][1] === r.tile[0]) ? 0 : gm.chain.length - 1; say = (r.bought ? '+' + r.bought + ' do monte. ' + pick(CIDINHA.buy) + ' ' : '') + pick(CIDINHA.play); }
+        afterAi();
+      }, 900 + Math.random() * 500);
+    }
+    function mePlayed() { sel = -1; mustOpen = null; if (gm.over) return finish(); aiTurn(); }
     function finish() {
-      var win = gm.over === 'me', r = g.L.dominoClaim(g.state(), g.today(), win);
+      var win = gm.over === 'me', r = g.L.dominoClaim(g.state(), g.today(), win), blocked = gm.me.length && gm.ai.length;
+      SCORE[win ? 'me' : 'ai'] += 1;
+      busy = true; status = 'Fim de jogo.'; draw();
       g.hit(win ? 'domino-win' : 'domino-lose');
-      say = (win ? CIDINHA.lose : CIDINHA.win) + (r.grana ? ' · ' + prizeTxt(r.grana) : '');
+      say = win ? CIDINHA.lose : CIDINHA.win;
+      var end = document.createElement('div');
+      end.className = 'dm-end';
+      end.innerHTML = '<h4>' + (win ? '🎉 Você bateu!' : 'A Cidinha ganhou') + '</h4>' +
+        '<p>' + (blocked ? 'Jogo trancado: você ficou com ' + dmPips(gm.me) + ' pontos na mão, a Cidinha com ' + dmPips(gm.ai) + '. ' + (win ? 'Menos pontos, vitória sua.' : 'Ganha quem tem menos (empate é da casa).') : (win ? 'Você jogou a última pedra.' : 'Ela jogou a última pedra antes de você.')) + '</p>' +
+        (r.grana ? '<p><b>' + prizeTxt(r.grana) + '</b></p>' : '<p>Prêmios de hoje já saíram; essa foi pela honra.</p>') +
+        '<div class="dm-score">Você ' + SCORE.me + ' × ' + SCORE.ai + ' Cidinha</div>' +
+        '<div class="act-row"><button class="btn primary" type="button" data-new>Revanche</button><button class="btn" type="button" data-out>Sair</button></div>';
+      body.querySelector('.dm-table').appendChild(end);
+      body.querySelector('.dm-say').textContent = '“' + say + '”';
+      end.querySelector('[data-new]').onclick = domino;
+      end.querySelector('[data-out]').onclick = close;
       g.done(r.grana ? '+' + g.fmt(r.grana) + ' GRANA!' : '');
     }
-    function aiTurn() {
-      if (gm.over) return;
-      var r = dmAi(gm, 'ai');
-      say = 'Cidinha: "' + (r.pass ? pick(CIDINHA.pass) : (r.bought ? pick(CIDINHA.buy) + ' ' : '') + pick(CIDINHA.play)) + '"';
-      if (gm.over) finish();
+    function fits(t) {
+      if (mustOpen) return t === mustOpen ? ['R'] : [];
+      return dmSides(gm, t);
+    }
+    function snake(tableW) { // rows filled by width; reversed rows run right to left so the line snakes
+      var items = [], e = dmEnds(gm), selT = sel >= 0 ? gm.me[sel] : null, sides = selT ? fits(selT) : [];
+      if (selT && sides.indexOf('L') >= 0 && gm.chain.length) items.push({ ghost: 'L', n: e[0], w: 57 });
+      gm.chain.forEach(function (t, i) { items.push({ t: t, i: i, w: t[0] === t[1] ? 31 : 57 }); });
+      if (selT && sides.indexOf('R') >= 0 && gm.chain.length) items.push({ ghost: 'R', n: e[1], w: 57 });
+      if (!items.length) return '<div class="dm-empty">Mesa vazia: a primeira pedra abre o jogo</div>';
+      var max = Math.max(120, tableW - 16), rows = [[]], used = 0;
+      items.forEach(function (it) { if (used + it.w > max && rows[rows.length - 1].length) { rows.push([]); used = 0; } rows[rows.length - 1].push(it); used += it.w; });
+      var widest = 0; rows.forEach(function (r) { var w = r.reduce(function (n, it) { return n + it.w; }, 0); if (w > widest) widest = w; });
+      var h = '<div class="dm-snake" style="width:' + widest + 'px">';
+      rows.forEach(function (row, r) {
+        var rev = r % 2 === 1;
+        h += '<div class="dm-line' + (rev ? ' rev' : '') + '">' + row.map(function (it) {
+          if (it.ghost) return '<button type="button" class="dm-ghost" data-side="' + it.ghost + '" aria-label="Encaixar ' + (it.ghost === 'L' ? 'no começo' : 'no fim') + ' da mesa, na ponta ' + it.n + '">' + it.n + '</button>';
+          var dbl = it.t[0] === it.t[1], t = rev ? [it.t[1], it.t[0]] : it.t; // reversed rows flip the tile so touching numbers stay together
+          return tileHtml(t, { v: dbl, cls: it.i === flash ? 'flash' : '', attr: 'tabindex="-1"' });
+        }).join('') + '</div>';
+      });
+      return h + '</div>';
     }
     function draw() {
-      var left = g.L.actLeft(g.state(), 'domino', g.today());
-      var h = '<small>Encaixe uma pedra numa das pontas. Sem pedra que sirva, compre no monte. Quem bater primeiro ganha. ' +
-        (left ? 'Partidas com prêmio hoje: ' + left + ' de ' + g.L.ACT.domino.daily : 'Prêmios de hoje já saíram; agora é pela honra.') + '</small>' +
-        '<div class="dm-cid"><img src="art/game/cidinha.png" alt="Cidinha com o Tonny no colo"><div><div class="dm-ai">Cidinha e o Tonny · ' + gm.ai.length + ' pedra(s) · monte: ' + gm.pile.length + '</div>' +
-        '<p class="dm-say">' + esc(say.replace(/^Cidinha: /, '')) + '</p></div></div>' +
-        '<div class="dm-row">' + (gm.chain.length ? gm.chain.map(function (t) { return tile(t, '', 'disabled'); }).join('') : '<small style="color:#fff">Mesa vazia</small>') + '</div>';
-      if (gm.over) {
-        h += '<p class="act-msg">' + (gm.over === 'me' ? '🎉 Você bateu!' : 'Cidinha ganhou.') + '</p><div class="act-row"><button class="btn primary" type="button" data-new>Outra partida</button></div>';
-      } else {
-        h += '<div class="dm-hand">' + gm.me.map(function (t, i) { var ok = dmSides(gm, t).length > 0; return tile(t, (ok ? '' : 'no') + (i === sel ? ' sel' : ''), 'data-i="' + i + '"' + (ok ? '' : ' disabled')); }).join('') + '</div>';
-        if (sel >= 0) h += '<div class="act-row"><button class="btn" type="button" data-s="L">◀ Na esquerda</button><button class="btn" type="button" data-s="R">Na direita ▶</button></div>';
-        if (!dmCan(gm, 'me')) h += '<div class="act-row">' + (gm.pile.length ? '<button class="btn primary" type="button" data-buy>Comprar do monte</button>' : '<button class="btn primary" type="button" data-pass>Passar a vez</button>') + '</div>';
-      }
+      var left = g.L.actLeft(g.state(), 'domino', g.today()), myTurn = !busy && !gm.over;
+      var stuck = myTurn && !mustOpen && !dmCan(gm, 'me');
+      var backs = ''; for (var k = 0; k < gm.ai.length; k++) backs += '<span class="dm-back"></span>';
+      var h = '<div class="dm-cid"><img src="art/game/cidinha.png" alt="Cidinha com o Tonny no colo"><div>' +
+        '<div class="dm-who">Cidinha e o Tonny <span class="dm-backs" aria-label="' + gm.ai.length + ' pedras">' + backs + '</span></div>' +
+        '<p class="dm-say">“' + esc(say) + '”</p></div></div>' +
+        '<div class="dm-help">' + (left ? 'Partidas com prêmio hoje: ' + left + ' de ' + g.L.ACT.domino.daily : 'Prêmios de hoje já saíram; agora é pela honra') + ' · Placar: você ' + SCORE.me + ' × ' + SCORE.ai + ' Cidinha</div>' +
+        '<div class="dm-table"></div>' +
+        '<div class="dm-status ' + (busy ? 'ai' : 'me') + '">' + esc(status) + '</div>' +
+        '<div class="dm-bar"><button type="button" class="dm-pile' + (stuck ? ' go' : '') + '"' + (stuck ? '' : ' disabled') + '>' + (stuck && !gm.pile.length ? '<b>⏭</b>Passar' : '<b>' + gm.pile.length + '</b>' + (stuck ? 'Comprar' : 'monte')) + '</button>' +
+        '<div class="dm-hand">' + gm.me.map(function (t, i) {
+          var ok = myTurn && fits(t).length > 0;
+          return tileHtml(t, { v: true, cls: i === sel ? 'sel' : ok ? 'ok' : 'no', attr: 'data-i="' + i + '"' + (ok ? '' : ' disabled') });
+        }).join('') + '</div></div>';
       body.innerHTML = h;
-      var row = body.querySelector('.dm-row'); row.scrollLeft = row.scrollWidth;
+      var table = body.querySelector('.dm-table');
+      table.innerHTML = snake(table.clientWidth || 380);
+      flash = -1;
       Array.prototype.forEach.call(body.querySelectorAll('.dm-hand [data-i]:not([disabled])'), function (b) {
         b.onclick = function () {
-          var i = +b.getAttribute('data-i'), sides = dmSides(gm, gm.me[i]), e = dmEnds(gm);
-          if (sides.length === 2 && e && e[0] !== e[1]) { sel = i; return draw(); }
-          dmPlace(gm, 'me', i, sides[0]); sel = -1; if (gm.over) finish(); else aiTurn(); draw();
+          var i = +b.getAttribute('data-i');
+          if (sel === i) { sel = -1; status = 'Sua vez.'; return draw(); }
+          var t = gm.me[i], sides = fits(t), e = dmEnds(gm);
+          if (sides.length === 2 && e && e[0] !== e[1]) { sel = i; status = 'Toque na ponta da mesa onde quer encaixar (as marcadas em amarelo).'; return draw(); }
+          place('me', i, sides[0]); mePlayed();
         };
       });
-      Array.prototype.forEach.call(body.querySelectorAll('[data-s]'), function (b) {
-        b.onclick = function () { dmPlace(gm, 'me', sel, b.getAttribute('data-s')); sel = -1; if (gm.over) finish(); else aiTurn(); draw(); };
+      Array.prototype.forEach.call(body.querySelectorAll('.dm-ghost'), function (b) {
+        b.onclick = function () { if (sel < 0) return; place('me', sel, b.getAttribute('data-side')); mePlayed(); };
       });
-      var buy = body.querySelector('[data-buy]'); if (buy) buy.onclick = function () { gm.me.push(gm.pile.pop()); say = 'Cidinha: "' + pick(CIDINHA.buy) + '"'; draw(); };
-      var pass = body.querySelector('[data-pass]'); if (pass) pass.onclick = function () { dmPass(gm); if (gm.over) finish(); else aiTurn(); draw(); };
-      var nw = body.querySelector('[data-new]'); if (nw) nw.onclick = domino;
+      var pile = body.querySelector('.dm-pile.go');
+      if (pile) pile.onclick = function () {
+        if (gm.pile.length) { gm.me.push(gm.pile.pop()); say = pick(CIDINHA.meBuy); status = dmCan(gm, 'me') ? 'Essa serve! Sua vez.' : 'Ainda não serve: compre de novo.'; draw(); }
+        else { dmPass(gm); say = pick(CIDINHA.mePass); if (gm.over) return finish(); aiTurn(); }
+      };
     }
     draw();
   }
@@ -308,5 +417,5 @@
   function open(k) { if (!G() || !OPEN[k]) return; G().hit('act-open-' + k); OPEN[k](); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
-  window.RoleAct = { card: card, open: open, close: close, buildQuiz: buildQuiz, keyWord: keyWord, voleiHit: voleiHit, dmSim: dmSim, dmDeal: dmDeal, dmSides: dmSides, dmPlace: dmPlace };
+  window.RoleAct = { card: card, open: open, close: close, buildQuiz: buildQuiz, keyWord: keyWord, voleiHit: voleiHit, dmSim: dmSim, dmStart: dmStart, dmDeal: dmDeal, dmSides: dmSides, dmPlace: dmPlace };
 })();

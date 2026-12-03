@@ -1842,7 +1842,8 @@
       var qz = RA.buildQuiz([{ id: 'aaaaaaaaaaa', title: 'Sabrina vai DEIXAR a escola? 👑' }, { id: 'bbbbbbbbbbb', title: 'NOIVOS? Atriz levou alianças 💍' }, { id: 'ccccccccccc', title: 'A novela que ficou proibida por dez anos 🎬' }], D1);
       raOk = qz.length === 3 && qz.every(function (q) { var low = q.choices.map(function (c) { return c.toLowerCase(); }); return q.choices.length === 3 && q.choices.indexOf(q.word) >= 0 && low.filter(function (c, i) { return low.indexOf(c) === i; }).length === 3 && q.text.indexOf('_____') >= 0 && q.text.indexOf(q.word) < 0; });
       var sims = 0, wins = 0; for (var sd = 1; sd <= 200; sd++) { var sm = RA.dmSim(sd); if (sm.ok) sims++; if (sm.over === 'me') wins++; }
-      raOk = raOk && sims === 200 && wins > 40 && wins < 160 && RA.voleiHit(0.5, 0.5, 0.2) && !RA.voleiHit(0.7, 0.5, 0.2);
+      var stOk = true; for (var so = 1; so <= 50; so++) { var sg = RA.dmDeal(Math.random), sb = RA.dmStart(sg); var dbl = sg.me.concat(sg.ai).filter(function (t) { return t[0] === t[1]; }); if (dbl.length && (sb.tile[0] !== sb.tile[1] || sb.tile[0] !== Math.max.apply(null, dbl.map(function (t) { return t[0]; })))) stOk = false; }
+      raOk = raOk && stOk && sims === 200 && wins > 40 && wins < 160 && RA.voleiHit(0.5, 0.5, 0.2) && !RA.voleiHit(0.7, 0.5, 0.2);
       check('activities page: quiz has the right word among 3 different choices; 200 bot dominó games end legally', raOk, sims + ' games ok, ' + wins + ' won by the first player');
     } else check('activities page loaded', false);
     var oa3 = L.newState(0, 96); delete oa3.adDay; delete oa3.adCount; L.migrate(oa3);
