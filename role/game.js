@@ -215,7 +215,8 @@
     'Central do Brasil, Trem das 18h: o trem sai 25 segundos depois que a perseguição começa. Bolsa de volta antes do apito paga o prêmio cheio; depois, só metade. Grana ×6.',
     'Estúdio da Rede Bolha, Ao Vivo: o audiômetro sobe a cada desvio e escolha certa na multidão, cai a cada tropeço e quando o ladrão some. Quanto mais audiência, mais o prêmio: até o dobro. No topo conta como recorde. Grana ×13, até ×26 com a audiência lá em cima.',
     'Karaokê da Lapa: aqui ninguém corre atrás de ninguém! A Rosângela canta uma música de 40 segundos e a plateia reage: pedem música (ela sabe a letra?), alguém quer cantar na vez dela (dueto?), a fila do drink atrasa tudo e a galera aplaude ou vaia. Plateia boa paga cachê de até ×1,8; abaixo de 15% ela é vaiada e sai do palco. Grana ×6.',
-    'Boteco do Jabuti, no Leblon: você é o Zeca, garçom há trinta anos. Um freguês saiu sem pagar e o Zeca corre atrás dele com a bandeja na mão (seis chopps). Cada tropeço derruba um chopp: com a bandeja cheia a conta rende o prêmio inteiro, vazia só metade. Grana ×8.'
+    'Boteco do Jabuti, no Leblon: você é o Zeca, garçom há trinta anos. Um freguês saiu sem pagar e o Zeca corre atrás dele com a bandeja na mão (seis chopps). Cada tropeço derruba um chopp: com a bandeja cheia a conta rende o prêmio inteiro, vazia só metade. Grana ×8.',
+    'Chuva de Granizo na Cinelândia: a cada 40 segundos cai uma pancada de 15 segundos. Pedra de gelo acerta tanto ela (o ladrão abre distância) quanto ele (ela encosta). Com o Guarda-chuva da Loja ela quase não é atingida. Grana ×3.'
   ];
   // Copacabana difficulties of phases 9, 11 and 13 (owner, 2 Dec: "crie o maximo possivel").
   var COPA_INFO = {
@@ -244,6 +245,10 @@
       cx.fillStyle = 'rgba(30,45,80,.45)'; cx.fillRect(0, 0, W, H);
       var po = scrollX % 260; cx.fillStyle = 'rgba(160,190,230,.55)';
       for (var px = -260; px < W + 260; px += 260) { cx.beginPath(); cx.ellipse(px - po + 90, RUN_GROUND + 18, 70, 9, 0, 0, Math.PI * 2); cx.fill(); }
+    } else if (st === 12) { // hail: dark sky and ice pellets piling on the pavement
+      cx.fillStyle = 'rgba(45,60,88,.4)'; cx.fillRect(0, 0, W, H);
+      var go = scrollX % 360; cx.fillStyle = 'rgba(235,245,255,.9)';
+      for (var gp = 0; gp < 90; gp++) { var gx = ((gp * 73 - go) % (W + 40) + W + 40) % (W + 40) - 20, gy = RUN_GROUND + 6 + (gp * 29) % 34; cx.beginPath(); cx.arc(gx, gy, 2 + gp % 3, 0, Math.PI * 2); cx.fill(); }
     } else if (st === 3) {
       cx.fillStyle = 'rgba(12,14,48,.55)'; cx.fillRect(0, 0, W, H);
       bulbs(146, ['#FAC775', '#FFE7A8'], t, 18);
@@ -321,6 +326,12 @@
     if (sf === 11) { var tr = S.run.tray || 0, bj = L.STAGES[11].bandeja; rect(W / 2 - 150, 140, 300, 30, 'rgba(0,0,0,.55)', 10); cx.fillStyle = tr >= bj.max ? '#FAC775' : tr > 2 ? '#97C459' : '#F09595'; cx.fillRect(W / 2 - 146, 144, 292 * tr / bj.max, 22); cx.fillStyle = '#fff'; cx.font = 'bold 14px system-ui'; cx.textAlign = 'center'; cx.fillText('🍺 BANDEJA ' + tr + '/' + bj.max + ' · conta paga ×' + (bj.min + (1 - bj.min) * tr / bj.max).toFixed(2), W / 2, 161); }
     if (sf === 10) { var md = Math.round(S.run.mood || 0); rect(W / 2 - 150, 140, 300, 30, 'rgba(0,0,0,.55)', 10); cx.fillStyle = md >= 70 ? '#97C459' : md > L.STAGES[10].karaoke.boo ? '#FAC775' : '#F09595'; cx.fillRect(W / 2 - 146, 144, 292 * md / 100, 22); cx.fillStyle = '#fff'; cx.font = 'bold 14px system-ui'; cx.textAlign = 'center'; cx.fillText('🎤 PLATEIA ' + md + '% · cachê ×' + (L.STAGES[10].karaoke.min + L.STAGES[10].karaoke.span * md / 100).toFixed(2), W / 2, 161); var lyr = ['♪ Eu vou pegar o que é meu... ♪', '♪ Lá lá lá, Lapa, lá lá lá ♪', '♪ Noite carioca, meu amor... ♪', '♪ Canta comigo, minha gente! ♪']; cx.font = 'italic bold 15px system-ui'; rect(W / 2 - 150, 176, 300, 24, 'rgba(0,0,0,.6)', 8); cx.fillStyle = '#FAC775'; cx.fillText(lyr[Math.floor(t / 2500) % lyr.length], W / 2, 193); }
     if (sf === 6 && S.run.stun === 0 && S.run.phase === 'chase') badge('🚲 Greve: sem ônibus, olho nas bikes!', '#FAC775', 146);
+    if (sf === 12) {
+      var hz = L.STAGES[12].granizo, hc = (S.run.clock || 0) % hz.cycle, storm = hc < hz.hail;
+      cx.fillStyle = '#F4FAFF'; cx.strokeStyle = 'rgba(70,100,140,.85)'; cx.lineWidth = 1.5;
+      for (var h = 0, hn = storm ? 90 : 16; h < hn; h++) { var hx = (h * 97 + t * 0.25) % (W + 60) - 30, hy = 142 + (h * 61 + t * (0.55 + (h % 4) * 0.08)) % (RUN_GROUND - 100); cx.beginPath(); cx.arc(hx, hy, storm ? 4 + h % 3 : 3, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
+      if (S.run.stun === 0) badge(storm ? '🧊 GRANIZO FORTE! ' + (hz.hail - hc) + 's' : '☁️ próxima pancada em ' + (hz.cycle - hc) + 's', storm ? '#B5D4F4' : '#F1EFE8', 146);
+    }
     if (sf !== 2) return;
     cx.strokeStyle = 'rgba(200,220,255,.55)'; cx.lineWidth = 2; cx.beginPath();
     for (var i = 0; i < 70; i++) { var x = (i * 97 + t * 0.9) % (W + 60) - 30, y = (i * 53 + t * 1.4) % (H + 40) - 40; cx.moveTo(x, y); cx.lineTo(x - 8, y + 22); }
@@ -627,7 +638,7 @@
     var prog = r.phase === 'return' ? (r.ret / L.RUN.returnSec) * Math.min(1, r.dist / L.RUN.length) : Math.min(1, r.dist / L.RUN.length);
     cx.fillStyle = '#1D9E75'; cx.fillRect(bx + 3, by + 3, Math.max(0, (bw - 6) * prog), 12);
     cx.fillStyle = '#2C2C2A'; cx.font = 'bold 27px system-ui'; cx.textAlign = 'left';
-    cx.fillText(gz ? 'Boteco' : 'Restaurante', bx, by + 52); cx.textAlign = 'right'; cx.fillText(r.phase === 'return' ? (gz ? '← voltando com a conta paga' : '← voltando com a bolsa') : (gz ? 'Fim da calçada · ' : 'Fim do Ouvidor · ') + Math.max(0, Math.round(L.RUN.length - r.dist)) + ' m', bx + bw, by + 52);
+    cx.fillText(gz ? 'Boteco' : 'Restaurante', bx, by + 52); cx.textAlign = 'right'; cx.fillText(r.phase === 'return' ? (gz ? '← voltando com a conta paga' : '← voltando com a bolsa') : (gz ? 'Fim da calçada · ' : r.stage === 12 ? 'Fim da praça · ' : 'Fim do Ouvidor · ') + Math.max(0, Math.round(L.RUN.length - r.dist)) + ' m', bx + bw, by + 52);
     cx.textAlign = 'center'; cx.font = 'bold 30px system-ui';
     var msg;
     if (r.stun > 0) msg = 'Sumiu na multidão... nova tentativa em ' + r.stun + 's';
@@ -714,6 +725,8 @@
       }
       else if (ev.kind === 'garcom') { pop('RASTEIRA DO GARÇOM!', '#97C459', 30, 520, 200); if (Math.random() < 0.3) tv('garcom'); }
       else if (ev.kind === 'bilheteFail') { pop('SALDO INSUFICIENTE!', '#F09595', 26, 360, 200); if (Math.random() < 0.5) $('tvLine').textContent = '"Bilhete Quase Único: saldo insuficiente! A Rosângela volta a pé pro restaurante!"'; }
+      else if (ev.kind === 'granizo') { pop('GRANIZO!', '#85B7EB', 52, 360, 200); tv('granizo'); }
+      else if (ev.kind === 'pedrada') { var pHer = ev.extra === 'her'; pop(pHer ? 'AI! GELO!' : 'TOC! NELE!', pHer ? '#F09595' : '#97C459', 34, pHer ? 250 : 520, 230); if (Math.random() < 0.15) tv(pHer ? 'pedradaHer' : 'pedradaHim'); }
       else if (ev.kind === 'slip') { pop('ESCORREGOU!', '#85B7EB', 40, 520, 200); if (Math.random() < 0.3) tv('slip'); }
       else if (ev.kind === 'gol') { pop('GOL DA GERMÂNIA! ' + ev.extra + '×', '#F09595', 34, 360, 150); if (Math.random() < 0.4) tv('gol'); }
       else if (ev.kind === 'honra') { pop('GOL DE HONRA! ×2', '#97C459', 46, 360, 150); tv('honra'); }
@@ -1561,6 +1574,10 @@
       head: ['TREM ATRASA 40 MINUTOS, MAS A BOLSA VOLTA NO HORÁRIO!', 'CENTRAL EM POLVOROSA: BANCÁRIA CORRE CONTRA O RELÓGIO DAS 18H'],
       sub: ['Trem das 18h parte pontual pela primeira vez em décadas e ladrão fica na plataforma', 'Catraca emperrada vira obstáculo oficial da perseguição'],
       side: ['Fila da bilheteria dá a volta no quarteirão', 'Ambulante de fone de ouvido vende o último do dia', 'Aviso de plataforma trocada confunde até os pombos'] },
+    ouv12: { bg: 'fundo-ouvidor', hero: 'bancaria-sem-bolsa', foe: 'trombadao-bolsa', filter: 'brightness(.75) saturate(.7) hue-rotate(15deg)', rain: true,
+      head: ['CAIU GELO DO CÉU E O LADRÃO PEDIU ARREGO!', 'CHUVA DE GRANIZO: CINELÂNDIA VIRA PISTA DE PATINAÇÃO!'],
+      sub: ['Pedra de gelo despenca no Centro, camelô vende capacete de panela e a Rosângela segue atrás da bolsa', 'Pancada de granizo em frente ao teatro: quem tem guarda-chuva é rei'],
+      side: ['Vendedor de mate recolhe gelo de graça e comemora', 'Pombo se abriga na estátua e se recusa a sair', 'Carioca filma o granizo em pé, na vertical, do lado de fora'] },
     ouv11: { bg: 'fundo-boteco-loop', hero: 'garcom', foe: 'caloteiro-bolsa', filter: '',
       head: ['GARÇOM DO LEBLON CORRE COM BANDEJA CHEIA ATRÁS DE CALOTEIRO E NÃO DERRAMA UM CHOPP!', 'CALOTE NO BOTECO: ZECA NÃO DEIXA FIADO!'],
       sub: ['Trinta anos de balcão deram ao Zeca o equilíbrio de um atleta olímpico', 'Freguês de camisa florida tenta fugir pela calçada e a bandeja vai atrás'],
@@ -1621,7 +1638,8 @@
     'Hora do almoço no Centro. Roubaram a bolsa da Rosângela, bancária do <b>Banco da Brasa</b>, dentro de um restaurante na Rua do Ouvidor! Ela corre atrás do Trombadão no meio da multidão. Pegou a bolsa: grana e XP. Ele sumiu: ela tenta de novo. O pique é o mesmo para os dois personagens.',
     'Copacabana ficou Sinistra: água-viva, sol de rachar e guarda-sol voador. Hora de voltar pra orla!',
     'Lapa à noite: arcos, bares e a Escadaria Colorida. ' + STAGE_INFO[7],
-    STAGE_INFO[1], 'Bandeira vermelha: a Vala e a Ressaca chegaram. Compre a Boia do Salva-vidas na Loja!',
+    STAGE_INFO[1], 'O céu escureceu de repente! ' + STAGE_INFO[12],
+    'Bandeira vermelha: a Vala e a Ressaca chegaram. Compre a Boia do Salva-vidas na Loja!',
     'Central do Brasil na hora do rush. ' + STAGE_INFO[8],
     STAGE_INFO[2], 'Karaokê na Lapa: o ladrão sumiu pelo bar e a Rosângela subiu no palco! ' + STAGE_INFO[10],
     STAGE_INFO[3],
@@ -1839,38 +1857,39 @@
     pp.level = 20; steps.push(L.openPhases(pp));
     pp.run.byStage = { 7: 30 }; steps.push(L.openPhases(pp));
     pp.run.level = 16; steps.push(L.openPhases(pp));
+    pp.run.byStage = { 7: 30, 12: 30 }; steps.push(L.openPhases(pp));
     pp.level = 30; steps.push(L.openPhases(pp));
     pp.run.onTime = 25; steps.push(L.openPhases(pp));
     pp.run.level = 25; steps.push(L.openPhases(pp));
-    pp.run.byStage = { 7: 30, 10: 60 }; steps.push(L.openPhases(pp));
+    pp.run.byStage = { 7: 30, 12: 30, 10: 60 }; steps.push(L.openPhases(pp));
     pp.run.bossWins = 10; steps.push(L.openPhases(pp));
     pp.level = 38; steps.push(L.openPhases(pp));
-    pp.run.byStage = { 7: 30, 10: 60, 11: 30 }; steps.push(L.openPhases(pp));
+    pp.run.byStage = { 7: 30, 10: 60, 11: 30, 12: 30 }; steps.push(L.openPhases(pp));
     pp.run.level = 40; steps.push(L.openPhases(pp));
     pp.level = 43; steps.push(L.openPhases(pp));
     pp.run.level = 48; steps.push(L.openPhases(pp));
     pp.level = 48; steps.push(L.openPhases(pp));
     pp.run.level = 80; steps.push(L.openPhases(pp));
-    check('Rolê path: each goal opens exactly the next phase (1 to 19)', steps.join(',') === '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19', steps.join(','));
+    check('Rolê path: each goal opens exactly the next phase (1 to 20)', steps.join(',') === '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20', steps.join(','));
     var po2 = L.newState(0, 63); po2.bossWins = 1; po2.level = 99; po2.run.level = 99; po2.run.bossWins = 9;
     check('Rolê path: everything after the Lapa stays shut until its goal (order enforced)', L.openPhases(po2) === 5 && !L.setPhase(po2, 5) && !L.setDiff(po2, 4) && !L.setStage(po2, 4) && !L.setStage(po2, 1), 'open ' + L.openPhases(po2));
-    var pn = L.newState(0, 64); pn.bossWins = 1; pn.level = 60; pn.run.level = 60; pn.run.bossWins = 10; pn.run.byStage = { 7: 30, 10: 60, 11: 30 }; pn.run.onTime = 25;
-    var pnOk = true; [[9, 1, 10], [11, 0, 4], [12, 1, 11], [13, 1, 4], [14, 0, 5], [15, 1, 5], [4, 1, 7], [7, 1, 8], [16, 0, 6], [17, 1, 6]].forEach(function (x) {
+    var pn = L.newState(0, 64); pn.bossWins = 1; pn.level = 60; pn.run.level = 60; pn.run.bossWins = 10; pn.run.byStage = { 7: 30, 10: 60, 11: 30, 12: 30 }; pn.run.onTime = 25;
+    var pnOk = true; [[10, 1, 10], [12, 0, 4], [13, 1, 11], [14, 1, 4], [15, 0, 5], [16, 1, 5], [4, 1, 7], [8, 1, 8], [17, 0, 6], [18, 1, 6], [6, 1, 12], [7, 0, 3]].forEach(function (x) {
       if (!L.setPhase(pn, x[0]) || pn.area !== x[1] || (x[1] === 0 ? pn.diff : pn.run.stage) !== x[2] || L.currentPhase(pn) !== x[0] || L.valid(pn) !== null) pnOk = false;
     });
     check('Rolê path: phases 9 to 14 are reachable and set the right area and difficulty or stage', pnOk);
-    check('Rolê path: the Dia da Greve goal is bancária level 80 and opens the Estúdio', !L.goalMet(pn, 17) && L.openPhases(pn) === 18 && (pn.run.level = 80, L.goalMet(pn, 17)));
+    check('Rolê path: the Dia da Greve goal is bancária level 80 and opens the Estúdio', !L.goalMet(pn, 18) && L.openPhases(pn) === 19 && (pn.run.level = 80, L.goalMet(pn, 18)));
     var po = L.newState(0, 61); po.bossWins = 1; po.run.level = 40;
     check('Rolê path: phases open in order (bancária 40 alone stops at phase 4)', L.openPhases(po) === 4 && !L.setPhase(po, 4) && !L.setStage(po, 1));
     var pg = L.newState(0, 62); pg.level = 40; pg.bossWins = 1; pg.run.level = 40;
-    pg.run.byStage = { 7: 30, 10: 60, 11: 30 }; pg.run.onTime = 25;
-    var pgOk = L.setPhase(pg, 8) && pg.area === 1 && pg.run.stage === 2 && L.currentPhase(pg) === 8;
-    pgOk = pgOk && L.setPhase(pg, 6) && pg.area === 0 && pg.diff === 3 && L.currentPhase(pg) === 6;
+    pg.run.byStage = { 7: 30, 10: 60, 11: 30, 12: 30 }; pg.run.onTime = 25;
+    var pgOk = L.setPhase(pg, 9) && pg.area === 1 && pg.run.stage === 2 && L.currentPhase(pg) === 9;
+    pgOk = pgOk && L.setPhase(pg, 7) && pg.area === 0 && pg.diff === 3 && L.currentPhase(pg) === 7;
     pgOk = pgOk && L.setPhase(pg, 0) && pg.diff === 0 && L.valid(pg) === null;
     check('Rolê path: going to a phase sets the area and difficulty or stage; old phases can be replayed', pgOk);
-    check('Rolê path: last goal is the Rei do Ouvidor', !L.goalMet(pg, 10) && (pg.run.bossWins = 10, L.goalMet(pg, 10)));
+    check('Rolê path: last goal is the Rei do Ouvidor', !L.goalMet(pg, 11) && (pg.run.bossWins = 10, L.goalMet(pg, 11)));
     function stageRun(id, lvl) {
-      var c = L.newState(0, 61 + id); c.bossWins = 1; c.level = 60; c.run.bossWins = 10; c.run.level = lvl; c.run.shoes = 4; c.run.byStage = { 7: 30, 10: 60, 11: 30 }; c.run.onTime = 25; L.setArea(c, 1); L.setStage(c, id); c.pique = 1e9;
+      var c = L.newState(0, 61 + id); c.bossWins = 1; c.level = 60; c.run.bossWins = 10; c.run.level = lvl; c.run.shoes = 4; c.run.byStage = { 7: 30, 10: 60, 11: 30, 12: 30 }; c.run.onTime = 25; L.setArea(c, 1); L.setStage(c, id); c.pique = 1e9;
       var g0 = c.grana, ev = { slip: 0, fork: 0, alert: 0 }, mx = 0;
       for (var k = 0; k < 3 * 3600; k++) { L.tick(c); mx = Math.max(mx, c.run.forkN); c.events.forEach(function (e) { if (ev[e.kind] != null) ev[e.kind]++; }); c.events = []; }
       c.pique = L.PIQUE_MAX;
@@ -1887,7 +1906,7 @@
     check('old save gets the Ouvidor stage', os.run.stage === 0 && os.run.forkN === 1 && L.valid(os) === null);
 
     // Phases 9 to 14 (owner, 2 Dec: "crie o maximo possivel"): each new twist does what it says.
-    function allPhases(seed) { var c = L.newState(0, seed); c.bossWins = 1; c.level = 60; c.run.level = 60; c.run.bossWins = 10; c.run.byStage = { 7: 30, 10: 60, 11: 30 }; c.run.onTime = 25; c.pique = 1e9; c.cord = 5; c.abada = 4; return c; }
+    function allPhases(seed) { var c = L.newState(0, seed); c.bossWins = 1; c.level = 60; c.run.level = 60; c.run.bossWins = 10; c.run.byStage = { 7: 30, 10: 60, 11: 30, 12: 30 }; c.run.onTime = 25; c.pique = 1e9; c.cord = 5; c.abada = 4; return c; }
     function spawnAt(diff, showT) { var c = allPhases(80); L.setPhase(c, L.PHASES.findIndex(function (p) { return p.area === 0 && p.sub === diff; })); c.showT = showT; c.enemy = null; c.rng = 12345; L.tick(c); return c.enemy; }
     var e0t = spawnAt(4, 0), e7t = spawnAt(4, 7 * L.TELAO.goalEvery - 1);
     check('Telão: after 7 goals the enemies are 42% stronger', e0t.id === e7t.id && Math.abs(e7t.maxHp / e0t.maxHp - 1.42) < 0.02, e0t.maxHp + ' -> ' + e7t.maxHp);
@@ -1926,6 +1945,14 @@
       c.pique = L.PIQUE_MAX;
       return { ev: ev, on: obOn / Math.max(1, tOn), off: obOff / Math.max(1, tOff), sides: Object.keys(sides).length, ok: L.valid(c) };
     }
+    // Chuva de granizo (owner, 3 Dec): phase 7, stones for both, the umbrella shields her, old saves keep what they had
+    var hz1 = chaseRun(12, 3 * 3600);
+    function stones(guarda) { var c = allPhases(95); c.run.level = 55; c.run.shoes = 4; if (guarda) c.gear.guarda = 1; L.setPhase(c, 6); var n = { her: 0, him: 0 }; for (var k = 0; k < 3 * 3600; k++) { L.tick(c); c.events.forEach(function (e) { if (e.kind === 'pedrada') n[e.extra]++; }); c.events = []; } return n; }
+    var s0 = stones(false), s1 = stones(true);
+    check('Granizo: phase 7, the downpour hits both and the Guarda-chuva shields her', L.phaseName(6) === 'Cinelândia · Chuva de Granizo' && (hz1.ev.granizo || 0) > 100 && s0.her > 50 && s0.him > 50 && s1.her / (s1.her + s1.him) < 0.35 && hz1.ok === null, 'sem guarda ' + s0.her + '/' + s0.him + ', com ' + s1.her + '/' + s1.him);
+    var oldFar = L.newState(0, 96); oldFar.bossWins = 1; oldFar.level = 22; oldFar.run.level = 20; oldFar.run.byStage = { 7: 30 }; delete oldFar.run.pg; L.migrate(oldFar);
+    var oldNew = L.newState(0, 97); delete oldNew.run.pg; L.migrate(oldNew); oldNew.bossWins = 1; oldNew.level = 22; oldNew.run.level = 20; oldNew.run.byStage = { 7: 30 }; L.migrate(oldNew);
+    check('Granizo: an old save past that spot keeps its phases; everyone else must earn the 30 bags', oldFar.run.pg === 1 && L.openPhases(oldFar) === 8 && oldNew.run.pg === 0 && L.openPhases(oldNew) === 7 && L.valid(oldFar) === null);
     var nv = chaseRun(4, 3 * 3600);
     check('Último Capítulo: the commercial break brings far more obstacles than the novela', nv.off > nv.on * 5 && (nv.ev.intervalo || 0) > 100 && nv.ok === null, Math.round(100 * nv.on) + '% -> ' + Math.round(100 * nv.off) + '% per second');
     var bl = chaseRun(5, 3 * 3600);
@@ -1934,7 +1961,7 @@
     var gb = allPhases(90); L.setPhase(gb, L.PHASES.findIndex(function (p) { return p.area === 1 && p.sub === 6; })); for (var k5 = 0; k5 < 3 * 3600; k5++) { var gp = gb.run.gap, ph5 = gb.run.phase; L.tick(gb); gb.events.forEach(function (e) { if (e.kind === 'bike' && e.extra === 'her' && ph5 === 'chase') bikeHer++; }); gb.events = []; }
     check('Dia da Greve: bikes for her and for him', (gv.ev.bike || 0) > 0 && bikeHer > 0 && bikeHer < gv.ev.bike && gv.ok === null, (gv.ev.bike || 0) + ' bikes, ' + bikeHer + ' hers');
     var only6 = [0, 1, 2, 3, 4, 5].every(function (dfi) { return (L.ENEMIES.paparazzo.minDiff || 0) > dfi; });
-    check('the Paparazzo only shows up in phase 13', only6);
+    check('the Paparazzo only shows up in its own phase', only6);
     var os3 = L.newState(0, 91); delete os3.showT; delete os3.run.clock; L.migrate(os3);
     check('old save gets the new phase clocks', os3.showT === 0 && os3.run.clock === 0 && L.valid(os3) === null);
     // Path-bot: always goes to the newest open phase, 3 check-ins a day, greedy shopping for both heroes, 30 days.
@@ -2126,9 +2153,9 @@
     var evY = L.newState(0, 132); L.evEnter(evY, '2027-02-06'); var evYg = L.evGoals(evY, L.eventActive('2027-02-06')).map(function (g) { return g.id; });
     var evOld = L.newState(0, 133); delete evOld.ev; L.migrate(evOld);
     check('eventos: Carnaval esconde a meta das bolsas até o Centro abrir; save antigo migra', evYg.join() === 'kills,pedidos' && L.valid(evOld) === null && typeof evOld.ev === 'object');
-    function nrun(sid, seed) { var c = L.newState(0, seed); c.bossWins = 1; c.level = 60; c.run.bossWins = 10; c.run.level = 90; c.run.shoes = 4; c.run.byStage = { 7: 30, 10: 60, 11: 30 }; c.run.onTime = 25; L.setArea(c, 1); c.pique = 1e9; if (!L.setStage(c, sid)) return null; return c; }
+    function nrun(sid, seed) { var c = L.newState(0, seed); c.bossWins = 1; c.level = 60; c.run.bossWins = 10; c.run.level = 90; c.run.shoes = 4; c.run.byStage = { 7: 30, 10: 60, 11: 30, 12: 30 }; c.run.onTime = 25; L.setArea(c, 1); c.pique = 1e9; if (!L.setStage(c, sid)) return null; return c; }
     var np7 = nrun(7, 140), np8 = nrun(8, 141), np9 = nrun(9, 142);
-    check('áreas novas: Lapa, Central e Estúdio ficam como fases 5, 8 e 17 e só abrem em cadeia', L.PHASES.length === 19 && L.phaseName(4) === 'Lapa · Escadaria Colorida' && L.phaseName(7) === 'Central do Brasil · Trem das 18h' && L.phaseName(18) === 'Estúdio da Rede Bolha · Ao Vivo' && L.PHASES[3].area === 0 && L.PHASES[5].sub === 1 && !!np7 && !!np8 && !!np9 && (function () { var lk = L.newState(0, 143); lk.bossWins = 1; lk.level = 60; lk.run.bossWins = 10; lk.run.level = 60; return L.openPhases(lk) === 5 && L.setStage(lk, 7) && !L.setStage(lk, 8) && !L.setStage(lk, 1); })());
+    check('áreas novas: Lapa, Central e Estúdio ficam como fases 5, 9 e 20 e só abrem em cadeia', L.PHASES.length === 20 && L.phaseName(4) === 'Lapa · Escadaria Colorida' && L.phaseName(8) === 'Central do Brasil · Trem das 18h' && L.phaseName(19) === 'Estúdio da Rede Bolha · Ao Vivo' && L.PHASES[3].area === 0 && L.PHASES[5].sub === 1 && !!np7 && !!np8 && !!np9 && (function () { var lk = L.newState(0, 143); lk.bossWins = 1; lk.level = 60; lk.run.bossWins = 10; lk.run.level = 60; return L.openPhases(lk) === 5 && L.setStage(lk, 7) && !L.setStage(lk, 8) && !L.setStage(lk, 1); })());
     var sf0 = L.stairsFactor(np7, L.STAGES[7]); np7.gear.garrafa = 1; var sf1 = L.stairsFactor(np7, L.STAGES[7]);
     check('Lapa: a garrafinha dá +12% de fôlego nos degraus e o fôlego tem teto de 92%', Math.abs(sf1 - sf0 - 0.12) < 1e-9 || sf1 === 0.92);
     var gk = L.newState(0, 144); gk.grana = 1e9; gk.bossWins = 1; gk.level = 60; var gkNo = L.buyGear(gk, 'garrafa'); gk.run.level = 60; gk.run.bossWins = 10; var gkYes = L.buyGear(gk, 'garrafa');
@@ -2144,7 +2171,7 @@
     var kLow = nrun(10, 162), kHigh = nrun(10, 162); kLow.run.level = 10; kHigh.run.level = 150; var kw = { lo: 0, hi: 0 };
     [kLow, kHigh].forEach(function (c, ix) { for (var k2 = 0; k2 < 2400; k2++) { L.tick(c); c.events.forEach(function (e) { if (e.kind === 'kev' && e.extra.k !== 'drink' && e.extra.ok) kw[ix ? 'hi' : 'lo']++; }); c.events = []; } });
     check('Karaokê: quanto maior o nível da bancária, mais pedidos e duetos dão certo', kw.hi > kw.lo, kw.lo + ' vs ' + kw.hi);
-    check('Karaokê: save sem mood migra e valida; fase 10 da trilha entre o Toró de Verão e a Sexta à Noite; sem chefe nem ladrão', (function () { var o = nrun(10, 163); delete o.run.mood; L.migrate(o); o.pique = L.PIQUE_MAX; return o.run.mood === 0 && L.valid(o) === null; })() && L.phaseName(9) === 'Lapa · Karaokê' && L.PHASES[8].sub === 2 && L.PHASES[10].sub === 3 && L.PHASES[9].goal === 'stageBags' && (function () { var z = nrun(10, 164); z.run.meter = 25; z.run.stun = 1; L.tick(z); return z.run.chaser === 'plateia'; })());
+    check('Karaokê: save sem mood migra e valida; fase 11 da trilha entre o Toró de Verão e a Sexta à Noite; sem chefe nem ladrão', (function () { var o = nrun(10, 163); delete o.run.mood; L.migrate(o); o.pique = L.PIQUE_MAX; return o.run.mood === 0 && L.valid(o) === null; })() && L.phaseName(10) === 'Lapa · Karaokê' && L.PHASES[9].sub === 2 && L.PHASES[11].sub === 3 && L.PHASES[10].goal === 'stageBags' && (function () { var z = nrun(10, 164); z.run.meter = 25; z.run.stun = 1; L.tick(z); return z.run.chaser === 'plateia'; })());
     // Boteco (owner, 2 Dec): the waiter's tray
     function bRun(tray) { var c = nrun(11, 170); c.run.chaser = 'caloteiro'; c.run.phase = 'return'; c.run.ret = 1; c.run.tray = tray; c.rng = 1010; var g0 = c.grana; L.tick(c); return { pay: c.grana - g0, tray: c.run.tray }; }
     var b6 = bRun(6), b3 = bRun(3), b0 = bRun(0), bj = L.STAGES[11].bandeja;
@@ -2153,7 +2180,7 @@
     for (var bq = 0; bq < 3000; bq++) { var t0 = bt.run.tray; bt.run.gap = 20; bt.run.phase = 'chase'; bt.run.stun = 0; bt.run.dist = Math.min(bt.run.dist, 80); L.tick(bt); if (bt.run.tray < t0) bSpill++; if (bt.run.tray > t0 && bt.run.phase === 'chase' && bt.run.dist > 0) { /* refilled only by a new run */ } bt.events = []; }
     check('Boteco: a bandeja começa cheia e cada tropeço derruba um chopp', bFull && bSpill === 6 && bt.run.tray === 0, 'spilled ' + bSpill);
     var bz = nrun(11, 174); bz.run.meter = 25; bz.run.stun = 1; L.tick(bz); var by = nrun(11, 175); by.run.stun = 1; L.tick(by);
-    check('Boteco: o chefe é o Rei do Fiado, o ladrão comum é o Caloteiro, fase 13 da trilha', bz.run.chaser === 'rei-do-fiado' && by.run.chaser === 'caloteiro' && L.phaseName(12) === 'Leblon · Boteco do Jabuti' && L.PHASES[11].sub === 4 && L.PHASES[13].sub === 4);
+    check('Boteco: o chefe é o Rei do Fiado, o ladrão comum é o Caloteiro, fase 14 da trilha', bz.run.chaser === 'rei-do-fiado' && by.run.chaser === 'caloteiro' && L.phaseName(13) === 'Leblon · Boteco do Jabuti' && L.PHASES[12].sub === 4 && L.PHASES[14].sub === 4);
     // Login and cloud save (owner, 2 Dec): the pure parts of cloud.js, no network
     var RC = window.RoleCloud;
     var hOk = RC && RC.parseHash('#access_token=abc&refresh_token=def&expires_in=3600&type=magiclink'), hNo = RC && RC.parseHash('#foo=1');
@@ -2365,7 +2392,7 @@
     // 5. A sensible player: drops one difficulty after more than 20 faints between check-ins, climbs back when calm.
     function smartBot(maxDiff) {
       var b = L.newState(T0, 11), cap = maxDiff, lastF = 0, mid = 0, onDiff = [0, 0, 0, 0];
-      b.run.level = 30; b.run.byStage = { 7: 30, 10: 60, 11: 30 }; b.run.onTime = 25; // Centro and Lapa side of the path taken as done
+      b.run.level = 30; b.run.byStage = { 7: 30, 10: 60, 11: 30, 12: 30 }; b.run.onTime = 25; // Centro and Lapa side of the path taken as done
       for (var dy = 0; dy < 30; dy++) {
         [8, 13, 21].forEach(function (hr) {
           L.catchUp(b, T0 + dy * 86400000 + hr * 3600000); b.events = [];

@@ -45,7 +45,7 @@
     cadeira: { name: 'Cadeira de Praia', cost: 7000, regen: 1.5, txt: 'Descansando, o pique volta 50% mais rápido. Difícil é levantar depois' },
     ajudante: { name: 'Dona Marlene (ajudante)', cost: 15000, speed: 2 / 3, pay: 1.25, txt: 'A vizinha da barraca ao lado ajuda no quiosque: os Pedidos do Seu Tião levam 1/3 menos tempo e pagam 25% a mais. Cobra em fofoca' },
     garrafa: { name: 'Garrafinha d\'Água', cost: 6000, fase: 5, stairs: 0.12, txt: 'Na Escadaria da Lapa ela chega ao topo com mais fôlego: +12% de velocidade nos degraus. Dá pra beber no caminho (e a água é de verdade)' },
-    guarda: { name: 'Guarda-chuva', cost: 8000, rain: 0.3, dry: 1.1, centro: true, txt: 'No Toró de Verão os tropeços doem bem menos. Em dia de sol ele espeta todo mundo: tropeços 10% piores' }
+    guarda: { name: 'Guarda-chuva', cost: 8000, rain: 0.3, dry: 1.1, centro: true, txt: 'No Toró de Verão e no Granizo os tropeços doem bem menos (e o granizo acerta menos você). Em dia de sol ele espeta todo mundo: tropeços 10% piores' }
   };
   // The stage's tripping penalty; the Guarda-chuva softens the rain and pokes people on dry days.
   function tripMult(s, st) { var m = st.trip || 1; if (!has(s, 'guarda')) return m; return st.trip ? 1 + (st.trip - 1) * GEAR.guarda.rain : m * GEAR.guarda.dry; }
@@ -179,7 +179,11 @@
     // Boteco do Jabuti (owner, 2 Dec: "ser o garçom lá"): same chase, Zeca the waiter runs after a customer who skipped the bill.
     // bandeja = chopps on the tray: each trip spills one, a paid bill pays min + (1 - min) * tray / max of the prize.
     { id: 11, place: 'Leblon', boss: 'rei-do-fiado', foe: 'caloteiro', garcom: true, name: 'Boteco do Jabuti', unlock: 38, thief: 1.12, reward: 8, obstacle: 0.27, forks: [110, 260], bandeja: { max: 6, min: 0.5 },
-      obstacles: ['mesa com bandeja de bolinho', 'cadeira de plástico', 'cliente pedindo a saideira', 'garçom com chopp', 'fila do caixa', 'cachorro de freguês', 'turma do futebol', 'carrinho de amendoim'] }
+      obstacles: ['mesa com bandeja de bolinho', 'cadeira de plástico', 'cliente pedindo a saideira', 'garçom com chopp', 'fila do caixa', 'cachorro de freguês', 'turma do futebol', 'carrinho de amendoim'] },
+    // Chuva de granizo (owner, 3 Dec): path phase 7. granizo = every `cycle` s a `hail` s downpour; each of those seconds
+    // `pelt` chance a stone hits her or the thief (`stone` metres). guarda = share of stones that hit her with the umbrella.
+    { id: 12, place: 'Cinelândia', name: 'Chuva de Granizo', unlock: 16, thief: 1.08, reward: 3, obstacle: 0.27, forks: [130, 280], trip: 1.5, granizo: { cycle: 40, hail: 15, pelt: 0.2, stone: 3, guarda: 0.25 },
+      obstacles: ['poça cheia de gelo', 'camelô recolhendo a lona', 'galho caído', 'gente correndo pra marquise', 'toldo rasgado', 'bueiro entupido de gelo', 'carro com o alarme disparado'] }
   ];
   function trainLimit(s) { var st = stage(s), c = CHASERS[s.run.chaser]; return st.train ? st.train.limit + (c && c.trainBonus || 0) : 0; }
   function stairsFactor(s, st) { var k = st.stairs; return Math.min(k.cap, k.base + (s.run.level - 1) * k.perLevel + (has(s, 'garrafa') ? GEAR.garrafa.stairs : 0)); }
@@ -203,7 +207,7 @@
   var CENTRO = { medalha: { cost: 2000, forkRight: 0.8 }, spray: { cost: 12000, near: 8, chance: 0.5 } };
 
   function newRun() {
-    return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {}, combo: 0, tray: 0, mood: 0 };
+    return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {}, combo: 0, tray: 0, mood: 0, pg: 0 };
   }
   function runXpToNext(level) { return Math.round(40 * Math.pow(level, 2.1)); }
   function runSpeed(s) { return RUN.heroSpd * (1 + SHOES[s.run.shoes].spd + (snackFx(s).spd || 0)) * (1 + (s.run.level - 1) * RUN.heroLvl); }
@@ -309,6 +313,13 @@
       if (gc && r.gap > 0 && rand(s) < gc) { r.gap -= RUN.trip; event(s, 'garcom'); } // a friendly waiter trips the thief
     }
     if (c.cut && r.gap > 0 && rand(s) < c.cut) { r.aud = Math.max(0, r.aud - 8); event(s, 'corta'); } // the director shouts "Corta!"
+    if (st.granizo) { // hail over Cinelândia: during the downpour a stone may hit her or him
+      var gz = st.granizo, cg = r.clock % gz.cycle;
+      if (cg === 0) event(s, 'granizo');
+      if (cg < gz.hail && r.gap > 0 && rand(s) < gz.pelt) {
+        if (rand(s) < (has(s, 'guarda') ? gz.guarda : 0.5)) { r.gap += gz.stone; event(s, 'pedrada', 'her'); } else { r.gap -= gz.stone; event(s, 'pedrada', 'him'); }
+      }
+    }
     if (st.slip && r.gap > 0 && rand(s) < st.slip) { r.gap -= RUN.trip; event(s, 'slip'); } // rain: the thief slips too
     if (st.confetti && rand(s) < st.confetti) { r.gap += BLOCO.confetti; event(s, 'confete'); } // a confetti cloud hides him
     if (st.apito && r.gap > 0 && rand(s) < st.apito) { r.gap -= BLOCO.apito; event(s, 'apito'); } // the mestre de bateria points
@@ -389,6 +400,10 @@
     kGaleraOk: ['A galera amou! Palmas, assobios e isqueiro no ar!', 'Plateia de pé! A Rosângela mandou bem demais!'],
     kGaleraFail: ['A galera não gostou da música... ou da cantoria! Vaia no karaokê!', 'Vaia! Alguém na plateia pediu pra trocar de música!'],
     cantou: ['Música terminada! A casa aplaudiu e o cachê tá a caminho!'],
+    stage12: ['CHUVA DE GRANIZO na Cinelândia! Pedra de gelo do tamanho de azeitona e o Trombadão correndo na frente do teatro!', 'Plantão Sangue na Cinelândia! O céu desabou em gelo e a Rosângela não larga a perseguição!'],
+    granizo: ['Lá vem pancada de granizo! Todo mundo na marquise, menos a Rosângela!', 'O céu abriu a geladeira! Granizo forte no Centro!'],
+    pedradaHer: ['Ai! Uma pedra de gelo bem no cocuruto da bancária!', 'O granizo pegou a Rosângela e o ladrão ganhou terreno!'],
+    pedradaHim: ['TOC! Granizo na cabeça do Trombadão! O céu está do lado dela!', 'O ladrão levou uma pedrada de gelo e perdeu o passo!'],
     stage11: ['Boteco do Jabuti, Leblon! O Zeca, garçom há trinta anos, viu o freguês sair sem pagar e correu com a bandeja na mão!', 'Plantão Sangue no boteco: chopp na bandeja, conta na mão e um caloteiro na calçada!'],
     runBoss11: ['URGENTE! O Rei do Fiado apareceu com o caderninho de contas penduradas e saiu sem pagar nenhuma!'],
     runBossWin11: ['O Rei do Fiado pagou o fiado de uma vez! O boteco inteiro aplaude de pé!'],
@@ -465,7 +480,9 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (!s.biz) s.biz = {}; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; return s; }
+  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (!s.biz) s.biz = {}; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; if (s.run.pg == null) s.run.pg = pastBefore(s, 'pg') ? 1 : 0; return s; }
+  // Was everything before the phase with this grant already done? Then an old save keeps what it had opened.
+  function pastBefore(s, grant) { for (var i = 0; i < PHASES.length && PHASES[i].grant !== grant; i++) if (!goalMet(s, i)) return false; return true; }
 
   function xpToNext(level) { return Math.round(70 * Math.pow(level, 2.3)); }
   function maxHp(s) { return Math.round((60 + (s.level - 1) * 12) * (1 + ABADAS[s.abada].hp)); }
@@ -547,6 +564,8 @@
     // train left, topWins = audience records.
     { area: 1, sub: 7, goal: 'stageBags', need: 30, goalTxt: 'Recuperar 30 bolsas na Lapa' },
     { area: 1, sub: 1, goal: 'runLevel', need: 16, goalTxt: 'Bancária no nível 16' },
+    // grant = run field that counts the goal as met (saves that were already past this spot when the phase was added)
+    { area: 1, sub: 12, goal: 'stageBags', need: 30, grant: 'pg', goalTxt: 'Recuperar 30 bolsas debaixo do granizo' },
     { area: 0, sub: 3, goal: 'level', need: 30, goalTxt: 'Jogador de altinha no nível 30' },
     { area: 1, sub: 8, goal: 'onTime', need: 25, goalTxt: 'Pegar o trem das 18h 25 vezes' },
     { area: 1, sub: 2, goal: 'runLevel', need: 25, goalTxt: 'Bancária no nível 25' },
@@ -565,7 +584,7 @@
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
   function goalHave(s, i) { var g = PHASES[i].goal; return g === 'level' ? s.level : g === 'bossWins' ? s.bossWins : g === 'runLevel' ? s.run.level : g === 'stageBags' ? (s.run.byStage[PHASES[i].sub] || 0) : g === 'onTime' ? s.run.onTime : g === 'topWins' ? s.run.topWins : s.run.bossWins; }
   // Beating an Arrastão also counts for phase 1 (in real play it takes ~100 kills, far past level 6).
-  function goalMet(s, i) { return goalHave(s, i) >= PHASES[i].need || (i === 0 && s.bossWins > 0); }
+  function goalMet(s, i) { return goalHave(s, i) >= PHASES[i].need || (i === 0 && s.bossWins > 0) || !!(PHASES[i].grant && s.run[PHASES[i].grant]); }
   function phaseUnlocked(s, i) {
     if (i < 0 || i >= PHASES.length) return false;
     for (var k = 0; k < i; k++) if (!goalMet(s, k)) return false;
