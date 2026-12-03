@@ -77,15 +77,32 @@
     gengibre: { name: 'Pastilha de Gengibre', cost: 9000, stage: 10, voz: 0.08, txt: 'Garganta nova: a galera gosta mais do que ouve' },
     micouro: { name: 'Microfone Dourado', cost: 14000, stage: 10, premio: 0.2, txt: 'Brilha tanto que o cachê sobe 20%' },
     bandejao: { name: 'Bandeja com Borda', cost: 16000, stage: 11, borda: 0.95, txt: 'A borda segura o prejuízo: mesmo com chopp derramado a conta paga quase inteira (95%)' },
-    sapatao: { name: 'Sapato de Garçom', cost: 24000, stage: 11, vel: 0.01, txt: '30 anos de salão no solado: +1% de velocidade' }
+    sapatao: { name: 'Sapato de Garçom', cost: 24000, stage: 11, vel: 0.01, txt: '30 anos de salão no solado: +1% de velocidade' },
+    // Itens das praias (owner, 3 Dec: "crie novos itens para as fases de Copacabana"): `praia` = difficulty where they work.
+    raquete: { name: 'Raquete de Frescobol', cost: 1500, praia: 0, atk: 0.08, txt: 'Saque pesado na cabeça do pombo: +8% de ataque' },
+    peneira: { name: 'Peneira de Moedas', cost: 2500, praia: 0, premio: 0.2, txt: 'Peneira a areia depois da briga: +20% de grana' },
+    apitosalva: { name: 'Apito de Salva-vidas', cost: 4000, praia: 1, chefe: 4, txt: 'Apitou, juntou gente: o Arrastão chega 25% mais rápido' },
+    vinagre: { name: 'Vinagre da Vovó', cost: 5000, praia: 1, agua: 0.2, txt: 'Receita antiga: a Água-Viva machuca 80% menos' },
+    chapeu: { name: 'Chapéu de Palha', cost: 9000, praia: 2, burn: 0.2, txt: 'Sombra própria: o Sol de Rachar quase não queima o seu pique' },
+    chinelao: { name: 'Chinelo Voador', cost: 11000, praia: 2, crit: 0.08, txt: 'Pontaria de mãe: +8% de golpe crítico' },
+    pedepato: { name: 'Pé de Pato', cost: 18000, praia: 3, mar: 0.5, txt: 'Foge nadando: a Vala e a Ressaca machucam metade' },
+    prancha: { name: 'Prancha Remendada', cost: 24000, praia: 3, maratk: 0.35, txt: 'Dá pranchada na onda: +35% de ataque contra a Vala e a Ressaca' },
+    corneta: { name: 'Corneta de Plástico', cost: 40000, praia: 4, gol: 0.5, txt: 'Abafa a comemoração: cada gol da Germânia anima os inimigos pela metade' },
+    camisa: { name: 'Camisa da Sorte Furada', cost: 50000, praia: 4, premio: 0.2, txt: 'Nunca lavada, nunca perdeu: +20% de grana' },
+    branco: { name: 'Roupa Branca de Virada', cost: 55000, praia: 5, leve: 0.85, txt: 'Paz no ano novo: você leva 15% menos dano' },
+    lentilha: { name: 'Lentilha da Sorte', cost: 65000, praia: 5, premio: 0.2, txt: 'No bolso desde a ceia: +20% de grana' },
+    peruca: { name: 'Peruca de Disfarce', cost: 70000, praia: 6, flash: 0.4, txt: 'Ninguém reconhece: os flashes do Paparazzo acontecem 60% menos' },
+    exclusiva: { name: 'Contrato de Exclusividade', cost: 85000, praia: 6, furo: 2.5, txt: 'O Bafafá paga pra ver: o furo de reportagem acontece bem mais' }
   };
   // Effect `k` of an owned item of the stage being played, or `d`.
   function fase(s, k, d) { var g = s.gear; if (g) for (var id in g) { var it = GEAR[id]; if (it && it.stage === s.run.stage && it[k] != null) return it[k]; } return d; }
+  // Same for the beach items: effect `k` of an owned item of the Copacabana difficulty being played, or `d`.
+  function praia(s, k, d) { var g = s.gear; if (g && s.area === 0) for (var id in g) { var it = GEAR[id]; if (it && it.praia === s.diff && it[k] != null) return it[k]; } return d; }
   function loseAt(s) { return (stage(s).loseGap || RUN.loseGap) + (has(s, 'grau') ? GEAR.grau.lose : 0) + fase(s, 'longe', 0); }
   // The stage's tripping penalty; the Guarda-chuva softens the rain and pokes people on dry days.
   function tripMult(s, st) { var m = st.trip || 1; if (!has(s, 'guarda')) return m; return st.trip ? 1 + (st.trip - 1) * GEAR.guarda.rain : m * GEAR.guarda.dry; }
   function has(s, id) { return !!(s.gear && s.gear[id]); }
-  function buyGear(s, id) { var g = GEAR[id]; if (!g || has(s, id) || s.grana < g.cost || (g.centro && !ouvidorOpen(s)) || (g.stage != null && !phaseUnlocked(s, phaseOf(1, g.stage))) || (g.fase && openPhases(s) < g.fase)) return false; s.grana -= g.cost; if (!s.gear) s.gear = {}; s.gear[id] = 1; return true; }
+  function buyGear(s, id) { var g = GEAR[id]; if (!g || has(s, id) || s.grana < g.cost || (g.centro && !ouvidorOpen(s)) || (g.stage != null && !phaseUnlocked(s, phaseOf(1, g.stage))) || (g.praia != null && !phaseUnlocked(s, phaseOf(0, g.praia))) || (g.fase && openPhases(s) < g.fase)) return false; s.grana -= g.cost; if (!s.gear) s.gear = {}; s.gear[id] = 1; return true; }
   // Isopor: two snacks sold from kiosk level 1, in the same 1h slot as the dishes; the price grows with the level.
   var ISOPOR = [{ id: 'milho', name: 'Milho Cozido', base: 60 }, { id: 'caldo', name: 'Caldo de Cana', base: 80 }];
   // Bola de Futevôlei: a stray ball hits the hero now and then during a fight (small, never knocks him out).
@@ -509,7 +526,7 @@
       level: 1, xp: 0, grana: 0, hp: 60,
       cord: 0, abada: 0, boia: 0, toalha: 0, oculos: 0, sun: 0, snack: '', snackLeft: 0, mates: 5, autoMate: true,
       diff: 0, showT: 0, adDay: '', adCount: 0, gear: {}, collects: 0, dishCount: 0, daily: { day: '', tasks: [], chest: false }, streak: { last: '', n: 0, best: 0 }, bicho: null, bichoLast: null, altinha: { day: '', n: 0, best: 0 }, act: actFresh(), conq: {}, ev: {}, bichoWins: 0, pedido: null, pedidos: 0, profile: { nick: '', pid: '' }, friends: {}, hunting: true, pique: PIQUE_MAX, piqueAcc: 0,
-      kioskLevel: 1, kioskStock: 0, kioskAcc: 0, kioskMgr: 0, kioskPaid: 0, biz: {},
+      kioskLevel: 1, kioskStock: 0, kioskAcc: 0, kioskMgr: 0, kioskPaid: 0, biz: {}, ritmo: 2, feitas: 0,
       enemy: null, bossMeter: 0, bossWins: 0, faintLeft: 0,
       kills: 0, bestiary: {}, totalGrana: 0, lastLoot: '',
       area: 0, run: newRun(),
@@ -517,13 +534,22 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; if (s.run.pg == null) s.run.pg = pastBefore(s, 'pg') ? 1 : 0; return s; }
+  function migrate(s) { if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; if (s.ritmo !== 2) keepPhases(s); if (s.run.pg == null) s.run.pg = pastBefore(s, 'pg') ? 1 : 0; return s; }
   // Was everything before the phase with this grant already done? Then an old save keeps what it had opened.
   function pastBefore(s, grant) { for (var i = 0; i < PHASES.length && PHASES[i].grant !== grant; i++) if (!goalMet(s, i)) return false; return true; }
 
+  // Count the phases a save had finished under the old needs; those stay finished.
+  function keepPhases(s) {
+    var n = 0;
+    for (; n < PHASES.length; n++) {
+      var p = PHASES[n], newGrant = p.grant && s.run[p.grant] == null; // a phase added later counts if all before it were done
+      if (!(newGrant || goalHave(s, n) >= OLD_NEED[n] || (n === 0 && s.bossWins > 0) || (p.grant && s.run[p.grant]))) break;
+    }
+    s.feitas = n; s.ritmo = 2;
+  }
   function xpToNext(level) { return Math.round(70 * Math.pow(level, 2.3)); }
   function maxHp(s) { return Math.round((60 + (s.level - 1) * 12) * (1 + ABADAS[s.abada].hp)); }
-  function heroAtk(s) { return (8 + (s.level - 1) * 1.45) * (1 + CORDS[s.cord].atk) * (1 + (snackFx(s).atk || 0)) * (1 + (has(s, 'som') ? GEAR.som.atk : 0)); }
+  function heroAtk(s) { return (8 + (s.level - 1) * 1.45) * (1 + CORDS[s.cord].atk) * (1 + (snackFx(s).atk || 0)) * (1 + (has(s, 'som') ? GEAR.som.atk : 0)) * (1 + praia(s, 'atk', 0)); }
   function heroDef(s) { return Math.max(0, Math.min(0.6, ABADAS[s.abada].def + (snackFx(s).def || 0) + (has(s, 'som') ? GEAR.som.def : 0))); } // share of damage blocked
   function kioskRate(s) { return 300 * s.kioskLevel * (1 + 0.15 * (s.kioskLevel - 1)); } // grana per hour
   // Seu Tião's menu: each kiosk upgrade puts one carioca kiosk classic on the menu (owner, 2 Dec; the rate formula
@@ -590,38 +616,41 @@
   /* The Rolê path (owner, 2 Dec: "precisamos criar uma ordem mais clara"): one numbered path of 8 phases that alternates
      Copacabana (jogador de altinha) and the Centro (bancária). Each phase has one goal; meeting it opens the next phase.
      Any open phase can be replayed. The Copacabana difficulties and the Ouvidor stages are now just phases on this path. */
+  // Ritmo das fases (owner, 3 Dec: "equilibrar a duração das fases"): needs calibrated by simulation, ~10 min rising to ~9 h (~86 h total, as before).
+  // OLD_NEED: the previous values, so a save from before keeps every phase it had finished (s.feitas).
+  var OLD_NEED = [6, 1, 8, 20, 30, 16, 30, 30, 25, 25, 60, 10, 38, 30, 40, 43, 48, 48, 80, 10];
   var PHASES = [
-    { area: 0, sub: 0, goal: 'level', need: 6, goalTxt: 'Jogador de altinha no nível 6' },
-    { area: 0, sub: 1, goal: 'bossWins', need: 1, goalTxt: 'Desmontar 1 Arrastão' },
-    { area: 1, sub: 0, goal: 'runLevel', need: 8, goalTxt: 'Bancária no nível 8' },
-    { area: 0, sub: 2, goal: 'level', need: 20, goalTxt: 'Jogador de altinha no nível 20' },
+    { area: 0, sub: 0, goal: 'level', need: 4, goalTxt: 'Jogador de altinha no nível 4' },
+    { area: 0, sub: 1, goal: 'bossWins', need: 2, goalTxt: 'Desmontar 2 Arrastões' },
+    { area: 1, sub: 0, goal: 'runLevel', need: 5, goalTxt: 'Bancária no nível 5' },
+    { area: 0, sub: 2, goal: 'level', need: 9, goalTxt: 'Jogador de altinha no nível 9' },
     // After phase 4 the path leaves Copacabana and the Centro more often (owner, 2 Dec: "as primeiras fases ainda estao
     // muito focadas no centro e copacabana, reorganize depois da 4 fase"): the Lapa is phase 5, the Central do Brasil
     // phase 8 and the Estúdio phase 17. stageBags = bags recovered in that very stage, onTime = bags back before the
     // train left, topWins = audience records.
     { area: 1, sub: 7, goal: 'stageBags', need: 30, goalTxt: 'Recuperar 30 bolsas na Lapa' },
-    { area: 1, sub: 1, goal: 'runLevel', need: 16, goalTxt: 'Bancária no nível 16' },
+    { area: 1, sub: 1, goal: 'runLevel', need: 12, goalTxt: 'Bancária no nível 12' },
     // grant = run field that counts the goal as met (saves that were already past this spot when the phase was added)
-    { area: 1, sub: 12, goal: 'stageBags', need: 30, grant: 'pg', goalTxt: 'Recuperar 30 bolsas debaixo do granizo' },
-    { area: 0, sub: 3, goal: 'level', need: 30, goalTxt: 'Jogador de altinha no nível 30' },
-    { area: 1, sub: 8, goal: 'onTime', need: 25, goalTxt: 'Pegar o trem das 18h 25 vezes' },
-    { area: 1, sub: 2, goal: 'runLevel', need: 25, goalTxt: 'Bancária no nível 25' },
-    { area: 1, sub: 10, goal: 'stageBags', need: 60, goalTxt: 'Cantar 60 músicas no Karaokê da Lapa' },
-    { area: 1, sub: 3, goal: 'reiWins', need: 10, goalTxt: 'Prender o Rei do Ouvidor 10 vezes' },
-    { area: 0, sub: 4, goal: 'level', need: 38, goalTxt: 'Jogador de altinha no nível 38' },
-    { area: 1, sub: 11, goal: 'stageBags', need: 30, goalTxt: 'Cobrar 30 contas no Boteco do Jabuti' },
-    { area: 1, sub: 4, goal: 'runLevel', need: 40, goalTxt: 'Bancária no nível 40' },
-    { area: 0, sub: 5, goal: 'level', need: 43, goalTxt: 'Jogador de altinha no nível 43' },
-    { area: 1, sub: 5, goal: 'runLevel', need: 48, goalTxt: 'Bancária no nível 48' },
-    { area: 0, sub: 6, goal: 'level', need: 48, goalTxt: 'Jogador de altinha no nível 48' },
-    { area: 1, sub: 6, goal: 'runLevel', need: 80, goalTxt: 'Bancária no nível 80' },
-    { area: 1, sub: 9, goal: 'topWins', need: 10, goalTxt: 'Bater o recorde de audiência 10 vezes (final da temporada)' }
+    { area: 1, sub: 12, goal: 'stageBags', need: 175, grant: 'pg', goalTxt: 'Recuperar 175 bolsas debaixo do granizo' },
+    { area: 0, sub: 3, goal: 'level', need: 13, goalTxt: 'Jogador de altinha no nível 13' },
+    { area: 1, sub: 8, goal: 'onTime', need: 470, goalTxt: 'Pegar o trem das 18h 470 vezes' },
+    { area: 1, sub: 2, goal: 'runLevel', need: 40, goalTxt: 'Bancária no nível 40' },
+    { area: 1, sub: 10, goal: 'stageBags', need: 440, goalTxt: 'Cantar 440 músicas no Karaokê da Lapa' },
+    { area: 1, sub: 3, goal: 'reiWins', need: 100, goalTxt: 'Prender o Rei do Ouvidor 100 vezes' },
+    { area: 0, sub: 4, goal: 'level', need: 21, goalTxt: 'Jogador de altinha no nível 21' },
+    { area: 1, sub: 11, goal: 'stageBags', need: 1700, goalTxt: 'Cobrar 1.700 contas no Boteco do Jabuti' },
+    { area: 1, sub: 4, goal: 'runLevel', need: 80, goalTxt: 'Bancária no nível 80' },
+    { area: 0, sub: 5, goal: 'level', need: 29, goalTxt: 'Jogador de altinha no nível 29' },
+    { area: 1, sub: 5, goal: 'runLevel', need: 95, goalTxt: 'Bancária no nível 95' },
+    { area: 0, sub: 6, goal: 'level', need: 34, goalTxt: 'Jogador de altinha no nível 34' },
+    { area: 1, sub: 6, goal: 'runLevel', need: 115, goalTxt: 'Bancária no nível 115' },
+    { area: 1, sub: 9, goal: 'topWins', need: 630, goalTxt: 'Bater o recorde de audiência 630 vezes (final da temporada)' }
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
   function goalHave(s, i) { var g = PHASES[i].goal; return g === 'level' ? s.level : g === 'bossWins' ? s.bossWins : g === 'runLevel' ? s.run.level : g === 'stageBags' ? (s.run.byStage[PHASES[i].sub] || 0) : g === 'onTime' ? s.run.onTime : g === 'topWins' ? s.run.topWins : s.run.bossWins; }
   // Beating an Arrastão also counts for phase 1 (in real play it takes ~100 kills, far past level 6).
-  function goalMet(s, i) { return goalHave(s, i) >= PHASES[i].need || (i === 0 && s.bossWins > 0) || !!(PHASES[i].grant && s.run[PHASES[i].grant]); }
+  function goalMet(s, i) { return i < (s.feitas || 0) || goalHave(s, i) >= PHASES[i].need || (i === 0 && s.bossWins > 0) || !!(PHASES[i].grant && s.run[PHASES[i].grant]); }
   function phaseUnlocked(s, i) {
     if (i < 0 || i >= PHASES.length) return false;
     for (var k = 0; k < i; k++) if (!goalMet(s, k)) return false;
@@ -656,7 +685,7 @@
     }
     var e = ENEMIES[id];
     var viral = !e.boss && rand(s) < VIRAL_CHANCE;
-    var lv = 1 + (s.level - 1) * 0.18, gm = d.mult * (1 + TELAO.step * copaShow(s).gols);
+    var lv = 1 + (s.level - 1) * 0.18, gm = d.mult * (1 + TELAO.step * praia(s, 'gol', 1) * copaShow(s).gols);
     var hp = Math.round(e.hp * gm * lv * (viral ? 3 : 1));
     var atk = e.atk * gm * (1 + (s.level - 1) * 0.16) * (viral ? 2 : 1);
     s.enemy = { id: id, hp: hp, maxHp: hp, atk: atk, viral: viral, boss: !!e.boss };
@@ -678,9 +707,9 @@
   function killEnemy(s) {
     var en = s.enemy, base = ENEMIES[en.id], d = DIFFS[s.diff];
     var sh = copaShow(s), mult = d.reward * (en.viral ? 5 : 1) * (sh.honra || sh.fogos ? FOGOS.grana : 1);
-    if (base.flash && rand(s) < PAPARAZZO.furo) { mult *= 3; event(s, 'furo'); }
+    if (base.flash && rand(s) < PAPARAZZO.furo * praia(s, 'furo', 1)) { mult *= 3; event(s, 'furo'); }
     var xp = Math.round(base.xp * mult * (1 + (s.level - 1) * 0.05));
-    var grana = Math.round(base.grana * mult * (1 + (s.level - 1) * 0.04) * (0.8 + rand(s) * 0.4) * (has(s, 'canga') ? 1 + GEAR.canga.grana : 1));
+    var grana = Math.round(base.grana * mult * (1 + (s.level - 1) * 0.04) * (0.8 + rand(s) * 0.4) * (has(s, 'canga') ? 1 + GEAR.canga.grana : 1) * (1 + praia(s, 'premio', 0)));
     s.grana += grana; s.totalGrana += grana;
     s.kills += 1;
     s.bestiary[en.id] = (s.bestiary[en.id] || 0) + 1;
@@ -693,7 +722,7 @@
       event(s, 'biscoito');
     }
     if (en.boss) { s.bossWins += 1; s.bossMeter = 0; s.mates += 3; event(s, 'bossWin', en.id); }
-    else s.bossMeter = Math.min(BOSS_KILLS, s.bossMeter + 1);
+    else s.bossMeter = Math.min(BOSS_KILLS, s.bossMeter + 1 + (s.kills % praia(s, 'chefe', Infinity) === 0 ? 1 : 0));
     event(s, 'kill', { id: en.id, viral: en.viral, grana: grana });
     gainXp(s, xp);
     s.enemy = null;
@@ -756,8 +785,8 @@
     if (s.enemy.daze) { s.enemy.daze = 0; s.lastHit = { dmg: 0, miss: true }; } // dazed by the paparazzo's flash
     else if (foe.distract && rand(s) < foe.distract) { s.lastHit = { dmg: 0, miss: true }; event(s, 'miss'); }
     else {
-    var crit = rand(s) < 0.1 + OCULOS[s.oculos].crit + (snackFx(s).crit || 0) ? 2 : 1;
-    var dmg = heroAtk(s) * (0.85 + rand(s) * 0.3) * crit;
+    var crit = rand(s) < 0.1 + OCULOS[s.oculos].crit + (snackFx(s).crit || 0) + praia(s, 'crit', 0) ? 2 : 1;
+    var dmg = heroAtk(s) * (0.85 + rand(s) * 0.3) * crit * (foe.sea ? 1 + praia(s, 'maratk', 0) : 1);
     s.enemy.hp -= dmg;
     s.lastHit = { dmg: Math.round(dmg), crit: crit > 1 };
     if (s.enemy.hp <= 0) { killEnemy(s); return; }
@@ -772,10 +801,11 @@
     if (s.boia && ENEMIES[s.enemy.id].sea) taken *= BOIA.cut;
     if (s.sun > 0 && ENEMIES[s.enemy.id].burn) taken *= PROTETOR.solCut;
     if (dd.fogos && copaShow(s).fogos) taken *= FOGOS.atk; // everyone is looking at the fireworks
+    taken *= praia(s, 'leve', 1) * (ENEMIES[s.enemy.id].sea ? praia(s, 'mar', 1) : 1) * (s.enemy.id === 'agua-viva' ? praia(s, 'agua', 1) : 1);
     s.hp -= taken;
     var en0 = ENEMIES[s.enemy.id];
-    if (en0.flash && rand(s) < en0.flash) { if (rand(s) < s.oculos / 3) event(s, 'flashBlock'); else { s.enemy.daze = 1; event(s, 'flash'); } }
-    if (en0.burn && !(s.sun > 0) && !snackFx(s).noBurn && s.pique > 1 && rand(s) < en0.burn) { s.pique -= 1; s.burns = (s.burns || 0) + 1; event(s, 'burn'); }
+    if (en0.flash && rand(s) < en0.flash * praia(s, 'flash', 1)) { if (rand(s) < s.oculos / 3) event(s, 'flashBlock'); else { s.enemy.daze = 1; event(s, 'flash'); } }
+    if (en0.burn && !(s.sun > 0) && !snackFx(s).noBurn && s.pique > 1 && rand(s) < en0.burn * praia(s, 'burn', 1)) { s.pique -= 1; s.burns = (s.burns || 0) + 1; event(s, 'burn'); }
 
     if (s.autoMate && s.hp < maxHp(s) * 0.4 && s.mates > 0) {
       s.mates -= 1; s.hp = Math.min(maxHp(s), s.hp + maxHp(s) * (has(s, 'pochete') ? GEAR.pochete.mate : 0.6)); event(s, 'mate');
@@ -1353,7 +1383,7 @@
     xpToNext: xpToNext, maxHp: maxHp, heroAtk: heroAtk, heroDef: heroDef,
     kioskRate: kioskRate, kioskUpgradeCost: kioskUpgradeCost, unlockedDiffs: unlockedDiffs, PHASES: PHASES, phaseName: phaseName, goalHave: goalHave, goalMet: goalMet, phaseUnlocked: phaseUnlocked, openPhases: openPhases, currentPhase: currentPhase, setPhase: setPhase,
     AD: AD, adLeft: adLeft, adCan: adCan, adReward: adReward,
-    GEAR: GEAR, tripMult: tripMult, loseAt: loseAt, fase: fase, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
+    GEAR: GEAR, tripMult: tripMult, loseAt: loseAt, fase: fase, praia: praia, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
     PEDIDOS: PEDIDOS, pedidoSecs: pedidoSecs, pedidoPay: pedidoPay, startPedido: startPedido, pedidoReady: pedidoReady, collectPedido: collectPedido,
     RANK_METRICS: RANK_METRICS, FRIENDS_MAX: FRIENDS_MAX, cleanNick: cleanNick, nickOk: nickOk, setProfile: setProfile, profileCode: profileCode, parseCode: parseCode, addFriend: addFriend, removeFriend: removeFriend, ranking: ranking,
     EVENTS: EVENTS, eventActive: eventActive, eventNext: eventNext, evEnter: evEnter, evGoals: evGoals, evClaim: evClaim, evTrophies: evTrophies, evReady: evReady, evTrophyPrize: evTrophyPrize, CONQ: CONQ, conqProgress: conqProgress, conqNext: conqNext, claimAllConq: claimAllConq, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,

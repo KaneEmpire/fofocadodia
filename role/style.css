@@ -223,3 +223,9 @@ a.btn{display:inline-block;text-decoration:none;text-align:center;box-sizing:bor
 .lote-ev{position:absolute;top:24px;right:4px;font-size:20px;pointer-events:none}
 .praca>.hint{margin:0;padding:6px 10px 8px;background:#fff;border-top:3px solid var(--line)}
 .praca-volta{display:flex}
+
+.praca-up{padding:5px 10px;font:800 13px/1.35 system-ui,sans-serif;background:#CFEFB2;border-bottom:2px solid var(--line)}
+.lote-up{position:absolute;top:26px;left:50%;transform:translateX(-50%);font:800 10px/1 system-ui,sans-serif;white-space:nowrap;background:#8ED45A;color:#1d2b10;border:2px solid var(--line);border-radius:10px;padding:3px 7px;pointer-events:none;animation:loteup 1.2s ease-in-out infinite}
+.lote.central .lote-up{left:auto;top:auto;right:6px;bottom:6px;transform:none}
+@keyframes loteup{50%{margin-bottom:4px}}
+@media (prefers-reduced-motion:reduce){.lote-up{animation:none}}
