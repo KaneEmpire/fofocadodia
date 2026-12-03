@@ -132,7 +132,7 @@
 
   /* ---------- art: final PNGs if present, drawn placeholders if not ---------- */
   var IMG = {};
-  ['bancaria-tenis-sapatilha', 'bancaria-tenis-caminhada', 'bancaria-tenis-corrida', 'bancaria-tenis-foguete', 'bancaria-sem-bolsa-tenis-sapatilha', 'bancaria-sem-bolsa-tenis-caminhada', 'bancaria-sem-bolsa-tenis-corrida', 'bancaria-sem-bolsa-tenis-foguete', 'altinha', 'altinha-oculos-camelo', 'altinha-oculos-espelhado', 'altinha-oculos-polarizado', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'fundo-lapa-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'bancaria-cantando', 'garcom', 'caloteiro-bolsa', 'rei-do-fiado-bolsa', 'fundo-central-loop', 'fundo-estudio-loop', 'rei-flanelao-bolsa', 'superdemora-bolsa', 'diretor-bolsa', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo'].forEach(function (id) {
+  ['bancaria-tenis-sapatilha', 'bancaria-tenis-caminhada', 'bancaria-tenis-corrida', 'bancaria-tenis-foguete', 'bancaria-sem-bolsa-tenis-sapatilha', 'bancaria-sem-bolsa-tenis-caminhada', 'bancaria-sem-bolsa-tenis-corrida', 'bancaria-sem-bolsa-tenis-foguete', 'altinha', 'altinha-oculos-camelo', 'altinha-oculos-espelhado', 'altinha-oculos-polarizado', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'fundo-lapa-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'biz-mate', 'biz-cadeira', 'biz-camelo', 'biz-jornal', 'biz-podrao', 'biz-salao', 'biz-rifa', 'biz-roda', 'biz-barracao', 'bancaria-cantando', 'garcom', 'caloteiro-bolsa', 'rei-do-fiado-bolsa', 'fundo-central-loop', 'fundo-estudio-loop', 'rei-flanelao-bolsa', 'superdemora-bolsa', 'diretor-bolsa', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo'].forEach(function (id) {
     // A busy host (the private playtest page) sometimes drops a few of the 24 requests; retry before giving up,
     // otherwise that enemy stays as the old placeholder drawing for the whole session.
     var tries = 0, base = (SITE.artDir || 'art/game/') + id + '.png';
@@ -904,6 +904,7 @@
     var n = L.BIZ.filter(function (d) { return L.bizGet(S, d.id); }).length, ev = L.bizEvents(S);
     return '<div class="seg"><button data-act="bizv-0" class="' + (bizView ? '' : 'on') + '">Quiosque do Tião</button><button data-act="bizv-1" class="' + (bizView ? 'on' : '') + '">Outros negócios (' + n + '/' + L.BIZ.length + ')' + (ev ? ' ❗' : '') + '</button></div>';
   }
+  function bizArt(d) { var im = IMG['biz-' + d.id]; return im ? '<img class="biz-art" src="' + im.src + '" alt="' + d.name + '">' : ''; }
   function bizSection() {
     var h = '<h3>Negócios cariocas</h3><p>Cada um vende sozinho, até com o jogo fechado, e guarda até ' + L.BIZ_CAP_H + 'h de vendas. No nível ' + L.BIZ_MGR_LEVEL + ' dá para contratar um gerente, que recolhe sozinho e fica com 10%. De vez em quando aparece um perrengue: escolha o que fazer.</p>';
     var total = L.bizStockTotal(S), rate = L.bizTotalRate(S);
@@ -912,12 +913,12 @@
     L.BIZ.forEach(function (d) {
       var b = L.bizGet(S, d.id), name = d.emoji + ' ' + d.name;
       if (!b) {
-        if (S.level >= d.need) h += item(name, 'Rende ' + fmt(d.base) + '/hora no começo · abrir: ' + fmt(d.open) + ' grana', btn('Abrir', 'bz-open-' + d.id, S.grana >= d.open ? '' : 'off'));
-        else if (!teaser) { teaser = true; h += item('🔒 ' + d.name, 'Abre no nível ' + d.need + ' do seu jogador (agora ' + S.level + ')', ''); }
+        if (S.level >= d.need) h += '<div class="biz">' + bizArt(d) + item(name, 'Rende ' + fmt(d.base) + '/hora no começo · abrir: ' + fmt(d.open) + ' grana', btn('Abrir', 'bz-open-' + d.id, S.grana >= d.open ? '' : 'off')) + '</div>';
+        else if (!teaser) { teaser = true; h += '<div class="biz locked">' + bizArt(d) + item('🔒 ' + d.name, 'Abre no nível ' + d.need + ' do seu jogador (agora ' + S.level + ')', '') + '</div>'; }
         return;
       }
       var r = L.bizRate(S, d.id), up = L.bizUpCost(S, d.id);
-      h += '<div class="biz">';
+      h += '<div class="biz">' + bizArt(d);
       h += item(name, 'Nível ' + b.lvl + ' · ' + fmt(r) + '/hora' + (b.mgr ? ' · 👔 gerente recolhe (10%)' : ' · no caixa: ' + fmt(b.stock) + (b.stock >= r * L.BIZ_CAP_H ? ' (cheio!)' : '')), b.mgr ? '' : btn('Recolher', 'bz-col-' + d.id, b.stock > 0 ? '' : 'off'));
       if (b.ev) h += '<div class="biz-ev"><b>❗ ' + d.ev.title + '</b><div>' + btn(d.ev.a + ' (+' + fmt(Math.round(r * d.ev.ah)) + ')', 'bz-eva-' + d.id) + btn(d.ev.b + ' (' + Math.round(100 * d.ev.p) + '%: +' + fmt(Math.round(r * d.ev.bh)) + ')', 'bz-evb-' + d.id) + '</div><small>Se arriscar e der errado, perde metade do caixa.</small></div>';
       h += '<div class="biz-acts">' + (up ? btn('Melhorar · ' + fmt(up), 'bz-up-' + d.id, S.grana >= up ? '' : 'off') : '<span class="hint">Nível máximo</span>') +

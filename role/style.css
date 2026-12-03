@@ -193,3 +193,5 @@ a.btn{display:inline-block;text-decoration:none;text-align:center;box-sizing:bor
 .biz-acts,.biz-ev div{display:flex;flex-wrap:wrap;gap:6px}
 .biz-ev{background:#FFF1CC;border:2px solid #EF9F27;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .biz-ev small{color:var(--muted);font-size:12px}
+.biz-art{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:10px}
+.biz.locked .biz-art{filter:grayscale(1) opacity(.55)}
