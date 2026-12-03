@@ -47,6 +47,9 @@ html.lay2,html.lay2 body{height:100%;overflow:hidden}
 .lay2-pop b{display:block;font-size:15px;margin-bottom:3px}
 .lay2-pop small{display:block;font-size:13px;color:var(--muted);line-height:1.35}
 
+/* Negócios: no chase on this tab, the plaza gets the room (owner, 2026-12-03) */
+.lay2 #app[data-lay-tab=quiosque] .stage-wrap{display:none}
+
 /* Caminho do Rolê: one row of small dots, slides sideways, centred on the current phase */
 .lay2 .track.many{display:flex;overflow-x:auto;justify-content:flex-start;gap:12px;padding:9px 8px;row-gap:0;scrollbar-width:none}
 .lay2 .track.many::-webkit-scrollbar{display:none}
