@@ -563,13 +563,13 @@
       var end = document.createElement('div');
       end.className = 'dm-end';
       end.innerHTML = '<h4>' + (won ? '🤑 Faturou em dólar!' : 'A gringaiada foi embora') + '</h4><p>' + (won ? 'Meta batida: ' + gm.sales + ' vendas a preço de gringo.' : 'Você vendeu ' + gm.sales + ' de ' + gm.goal + '.') + '</p>' +
-        (r.grana ? '<p><b>' + prizeTxt(r.grana) + ' (3x)</b></p>' : '<p>' + (gm.sales ? 'Prêmios de hoje já saíram; essa foi pela honra.' : 'Venda pelo menos 1 para ganhar algo.') + '</p>') +
+        (r.boost ? '<p><b>🔥 O quiosque rende 3x mais por 1 hora!</b></p>' : '') + (r.grana ? '<p>Gorjetas: <b>' + prizeTxt(r.grana) + '</b></p>' : '<p>' + (gm.sales ? 'Prêmios de hoje já saíram; essa foi pela honra.' : 'Venda pelo menos 1 para ganhar algo.') + '</p>') +
         (won ? '<p>Próximo navio: <b>' + L.gringoGoal(g.state()) + ' vendas</b>.</p>' : '') +
         '<div class="act-row"><button class="btn primary" type="button" data-new>' + (won ? 'Próximo navio' : 'De novo') + '</button><button class="btn" type="button" data-out>Sair</button></div>';
       say.parentNode.appendChild(end);
       end.querySelector('[data-new]').onclick = gringo;
       end.querySelector('[data-out]').onclick = close;
-      g.done(r.grana ? '+' + g.fmt(r.grana) + ' GRANA!' : '');
+      g.done(r.boost ? 'QUIOSQUE 3x!' : r.grana ? '+' + g.fmt(r.grana) + ' GRANA!' : '');
     }
     function serve(n) {
       if (done) return;
@@ -598,7 +598,7 @@
     { k: 'domino', t: '🎲 Jogue dominó no almoço com a Cidinha', d: 'A rainha da mesa da praça (e o Tonny) te esperam' },
     { k: 'vagao', t: '🚃 Vagão Lotado', d: 'Encaixe a galera no trem antes das portas fecharem' },
     { k: 'camelo', t: '🛍️ Camelô do Vagão', d: 'Venda pra galera antes da próxima estação' },
-    { k: 'gringo', t: '📸 Preço de Gringo', d: 'Venda pros turistas no quiosque do Tião e ganhe 3x mais' }];
+    { k: 'gringo', t: '📸 Preço de Gringo', d: 'Venda pros turistas e o quiosque do Tião rende 3x por 1 hora' }];
   function card() {
     var g = G(); if (!g) return '';
     var S = g.state(), day = g.today(), h = '<div class="daily act-box"><div class="daily-top"><b>🏖️ Enquanto o herói se vira</b></div>';
