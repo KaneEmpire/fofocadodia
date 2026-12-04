@@ -133,7 +133,7 @@
 
   /* ---------- art: final PNGs if present, drawn placeholders if not ---------- */
   var IMG = {};
-  ['deca', 'deca-sacolas', 'deca-caixa', 'peca-1', 'peca-2', 'peca-3', 'peca-4', 'peca-5', 'trem-aberto', 'trem-fechado', 'gerente-quiosque', 'barraca-mate', 'barraca-cadeira', 'barraca-camelo', 'barraca-jornal', 'barraca-podrao', 'barraca-salao', 'barraca-rifa', 'barraca-roda', 'barraca-barracao', 'fundo-cinelandia-loop', 'bancaria-tenis-sapatilha', 'bancaria-tenis-caminhada', 'bancaria-tenis-corrida', 'bancaria-tenis-foguete', 'bancaria-sem-bolsa-tenis-sapatilha', 'bancaria-sem-bolsa-tenis-caminhada', 'bancaria-sem-bolsa-tenis-corrida', 'bancaria-sem-bolsa-tenis-foguete', 'altinha', 'altinha-oculos-camelo', 'altinha-oculos-espelhado', 'altinha-oculos-polarizado', 'geraldo', 'butico', 'cambista', 'corneteiro', 'perna-de-pau', 'fundo-geral-loop', 'fundo-rampa-loop', 'item-granameia', 'item-chinelorampa', 'item-chapeujornal', 'item-capasaco', 'item-bandeirao', 'item-biscoitobolso', 'bancaria-tenis-voadao', 'bancaria-tenis-molas', 'bancaria-tenis-bolha', 'bancaria-tenis-branquinho', 'bancaria-tenis-concha', 'bancaria-tenis-lona', 'bancaria-tenis-colmeia', 'bancaria-tenis-pantufa', 'bancaria-sem-bolsa-tenis-voadao', 'bancaria-sem-bolsa-tenis-molas', 'bancaria-sem-bolsa-tenis-bolha', 'bancaria-sem-bolsa-tenis-branquinho', 'bancaria-sem-bolsa-tenis-concha', 'bancaria-sem-bolsa-tenis-lona', 'bancaria-sem-bolsa-tenis-colmeia', 'bancaria-sem-bolsa-tenis-pantufa', 'altinha-oculos-julieta', 'altinha-oculos-lupa', 'altinha-oculos-aviador', 'altinha-oculos-quadradao', 'altinha-oculos-redondinho', 'altinha-oculos-gatinha', 'altinha-oculos-coracao', 'altinha-oculos-persiana', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-oculos-redondinho', 'item-oculos-gatinha', 'item-oculos-quadradao', 'item-oculos-aviador', 'item-oculos-coracao', 'item-oculos-persiana', 'item-oculos-lupa', 'item-oculos-julieta', 'item-tenis-lona', 'item-tenis-branquinho', 'item-tenis-concha', 'item-tenis-pantufa', 'item-tenis-bolha', 'item-tenis-colmeia', 'item-tenis-molas', 'item-tenis-voadao', 'item-tenis-scarpin', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'fundo-lapa-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'fundo-saara-loop', 'biz-mate', 'biz-cadeira', 'biz-camelo', 'biz-jornal', 'biz-podrao', 'biz-salao', 'biz-rifa', 'biz-roda', 'biz-barracao', 'bancaria-cantando', 'garcom', 'caloteiro-bolsa', 'rei-do-fiado-bolsa', 'fundo-central-loop', 'fundo-estudio-loop', 'rei-flanelao-bolsa', 'superdemora-bolsa', 'diretor-bolsa', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo'].forEach(function (id) {
+  ['tenis-fit-lona', 'tenis-fit-branquinho', 'tenis-fit-concha', 'tenis-fit-pantufa', 'tenis-fit-bolha', 'tenis-fit-colmeia', 'tenis-fit-molas', 'tenis-fit-voadao', 'tenis-fit-sapatilha', 'tenis-fit-caminhada', 'tenis-fit-corrida', 'tenis-fit-foguete', 'bancaria-fit-olimpico-pes', 'bancaria-fit-nicecorre-pes', 'bancaria-fit-tresmarias-pes', 'bancaria-fit-alozen-pes', 'deca', 'deca-sacolas', 'deca-caixa', 'peca-1', 'peca-2', 'peca-3', 'peca-4', 'peca-5', 'trem-aberto', 'trem-fechado', 'gerente-quiosque', 'barraca-mate', 'barraca-cadeira', 'barraca-camelo', 'barraca-jornal', 'barraca-podrao', 'barraca-salao', 'barraca-rifa', 'barraca-roda', 'barraca-barracao', 'fundo-cinelandia-loop', 'bancaria-tenis-sapatilha', 'bancaria-tenis-caminhada', 'bancaria-tenis-corrida', 'bancaria-tenis-foguete', 'bancaria-sem-bolsa-tenis-sapatilha', 'bancaria-sem-bolsa-tenis-caminhada', 'bancaria-sem-bolsa-tenis-corrida', 'bancaria-sem-bolsa-tenis-foguete', 'altinha', 'altinha-oculos-camelo', 'altinha-oculos-espelhado', 'altinha-oculos-polarizado', 'geraldo', 'butico', 'cambista', 'corneteiro', 'perna-de-pau', 'fundo-geral-loop', 'fundo-rampa-loop', 'item-granameia', 'item-chinelorampa', 'item-chapeujornal', 'item-capasaco', 'item-bandeirao', 'item-biscoitobolso', 'bancaria-tenis-voadao', 'bancaria-tenis-molas', 'bancaria-tenis-bolha', 'bancaria-tenis-branquinho', 'bancaria-tenis-concha', 'bancaria-tenis-lona', 'bancaria-tenis-colmeia', 'bancaria-tenis-pantufa', 'bancaria-sem-bolsa-tenis-voadao', 'bancaria-sem-bolsa-tenis-molas', 'bancaria-sem-bolsa-tenis-bolha', 'bancaria-sem-bolsa-tenis-branquinho', 'bancaria-sem-bolsa-tenis-concha', 'bancaria-sem-bolsa-tenis-lona', 'bancaria-sem-bolsa-tenis-colmeia', 'bancaria-sem-bolsa-tenis-pantufa', 'altinha-oculos-julieta', 'altinha-oculos-lupa', 'altinha-oculos-aviador', 'altinha-oculos-quadradao', 'altinha-oculos-redondinho', 'altinha-oculos-gatinha', 'altinha-oculos-coracao', 'altinha-oculos-persiana', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-oculos-redondinho', 'item-oculos-gatinha', 'item-oculos-quadradao', 'item-oculos-aviador', 'item-oculos-coracao', 'item-oculos-persiana', 'item-oculos-lupa', 'item-oculos-julieta', 'item-tenis-lona', 'item-tenis-branquinho', 'item-tenis-concha', 'item-tenis-pantufa', 'item-tenis-bolha', 'item-tenis-colmeia', 'item-tenis-molas', 'item-tenis-voadao', 'item-tenis-scarpin', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'fundo-lapa-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'fundo-saara-loop', 'biz-mate', 'biz-cadeira', 'biz-camelo', 'biz-jornal', 'biz-podrao', 'biz-salao', 'biz-rifa', 'biz-roda', 'biz-barracao', 'bancaria-cantando', 'garcom', 'caloteiro-bolsa', 'rei-do-fiado-bolsa', 'fundo-central-loop', 'fundo-estudio-loop', 'rei-flanelao-bolsa', 'superdemora-bolsa', 'diretor-bolsa', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo', 'ex-banco-0-0', 'ex-banco-0-1', 'ex-banco-1-0', 'ex-banco-1-1', 'ex-banco-2-0', 'ex-banco-2-1', 'ex-banco-3-0', 'ex-banco-3-1', 'ex-olimpico-0-0', 'ex-olimpico-0-1', 'ex-olimpico-1-0', 'ex-olimpico-1-1', 'ex-olimpico-2-0', 'ex-olimpico-2-1', 'ex-olimpico-3-0', 'ex-olimpico-3-1', 'ex-nicecorre-0-0', 'ex-nicecorre-0-1', 'ex-nicecorre-1-0', 'ex-nicecorre-1-1', 'ex-nicecorre-2-0', 'ex-nicecorre-2-1', 'ex-nicecorre-3-0', 'ex-nicecorre-3-1', 'ex-tresmarias-0-0', 'ex-tresmarias-0-1', 'ex-tresmarias-1-0', 'ex-tresmarias-1-1', 'ex-tresmarias-2-0', 'ex-tresmarias-2-1', 'ex-tresmarias-3-0', 'ex-tresmarias-3-1', 'bancaria-fit-olimpico', 'bancaria-fit-nicecorre', 'bancaria-fit-tresmarias', 'bancaria-fit-alozen', 'ex-alozen-0-0', 'ex-alozen-0-1', 'ex-alozen-1-0', 'ex-alozen-1-1', 'ex-alozen-2-0', 'ex-alozen-2-1', 'ex-alozen-3-0', 'ex-alozen-3-1'].forEach(function (id) {
     // A busy host (the private playtest page) sometimes drops a few of the 24 requests; retry before giving up,
     // otherwise that enemy stays as the old placeholder drawing for the whole session.
     var tries = 0, base = (SITE.artDir || 'art/game/') + id + '.png';
@@ -173,8 +173,10 @@
 
   var scrollX = 0;
   // Own background of the new areas (Lapa, Central, Estúdio); the others share the Ouvidor street.
-  function stageArt() { if (L.stage(S).shop) return IMG['fundo-saara-loop'] || null; if (L.stage(S).geral) return IMG[S.run.stage === 17 ? 'fundo-rampa-loop' : 'fundo-geral-loop'] || null; /* stage 17: the access ramps */ var k = ['fundo-lapa-loop', 'fundo-central-loop', 'fundo-estudio-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'fundo-cinelandia-loop'][(S.run.stage || 0) - 7]; return k ? IMG[k] : null; }
+  function stageArt() { if (isGym()) return IMG['fundo-maromba-loop'] || null; if (L.stage(S).shop) return IMG['fundo-saara-loop'] || null; if (L.stage(S).geral) return IMG[S.run.stage === 17 ? 'fundo-rampa-loop' : 'fundo-geral-loop'] || null; /* stage 17: the access ramps */ var k = ['fundo-lapa-loop', 'fundo-central-loop', 'fundo-estudio-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'fundo-cinelandia-loop'][(S.run.stage || 0) - 7]; return k ? IMG[k] : null; }
+  function isGym() { var sh = L.stage(S).shop; return !!(sh && sh.gym); }
   function drawOuvidor(t) {
+    if (isGym() && !stageArt() && IMG['fundo-copacabana']) { cx.drawImage(IMG['fundo-copacabana'], 0, 0, W, H); return; } // until the Leme gym has its own picture
     var loop = stageArt() || IMG['fundo-ouvidor-loop'], bg = IMG['fundo-ouvidor'];
     if (loop) { // seamless panorama: repeat it side by side
       var tw = H * loop.width / loop.height, lo = scrollX % tw;
@@ -225,7 +227,8 @@
     'Saara, coleção A Madame e o Malandro: a Deca garimpa cinco peças de louça (a Madame, o Malandro, o jantar de macarrão, o amigo buldogue e os três filhotes) nos antiquários, antes de as portas baixarem. Coleção completa paga o prêmio inteiro e conta pra meta. Grana ×6,6.',
     'Geral do Maracanã, A Rampa: o cambista levou o ingresso do Seu Geraldo, torcedor doente do Urubu FC. Atravesse a rampa antes do apito. E cuidado com o Butico, que cobiça a bandeira dele.',
     'Na Geral, em pé e ao nível do gramado: quarenta graus, pancada de chuva com copo voador e um corneteiro que fugiu com o radinho.',
-    'Bola na Geral: caiu na torcida, virou pelada, e o Perna de Pau saiu correndo com ela no meio do papel picado.'
+    'Bola na Geral: caiu na torcida, virou pelada, e o Perna de Pau saiu correndo com ela no meio do papel picado.',
+    'Treino na orla do Leme: barra fixa, paralelas, prancha e supino de cimento. Sem ladrão: fecha o circuito antes de o sol esquentar e a grana vem cheia (depois, metade). Roupa de academia melhor rende mais.'
   ];
   // Copacabana difficulties of phases 9, 11 and 13 (owner, 2 Dec: "crie o maximo possivel").
   var COPA_INFO = {
@@ -601,7 +604,9 @@
     'bancaria-sem-bolsa': { oculos: [0.722, 0.213, 0.235, 0.12, 0.9], shoeFront: [0.9, 0.915, 0.44, 0.3], shoeBack: [0.075, 0.815, 0.36, 2.15] },
     // drawn already wearing the bought shoes (ElevenLabs sheets, tools/split_people.py): only the glasses go on top
     'bancaria-tenis': { oculos: [0.732, 0.192, 0.29, 0.05, 0.95] },
-    'bancaria-sem-bolsa-tenis': { oculos: [0.732, 0.218, 0.245, 0.12, 0.9] }
+    'bancaria-sem-bolsa-tenis': { oculos: [0.732, 0.218, 0.245, 0.12, 0.9] },
+    // gym outfits running (tools/split_correndo.py), all in the same pose
+    'bancaria-fit': { oculos: [0.665, 0.2, 0.25, 0.08, 0.9] } // bought shoes are a drawn layer (tools/tenis_academia.py), not an icon
   };
   // Rosângela's sprite for the shoes she owns: { img, wear } (owner, 2 Dec: "so os calcados" drawn, glasses on top).
   function runHero(base) {
@@ -620,6 +625,7 @@
       var w = h * img.width / img.height;
       cx.save(); cx.translate(x, 0); if (flip) cx.scale(-1, 1);
       cx.drawImage(img, -w / 2, GROUND - h + bob, w, h);
+      if (hero && hero.feet) { var k = h / img.height; cx.drawImage(hero.feet, -w / 2 - 80 * k, GROUND - h + bob - 80 * k, (img.width + 160) * k, (img.height + 160) * k); } // 80 = margin of that layer
       if (hero) { // hero = the WEAR entry of this sprite
         var shoe = L.lookOf(S, 'tenis'), glass = L.lookOf(S, 'oculos'), top = GROUND - h + bob;
         if (shoe !== 'scarpin' && hero.shoeBack) { wearOn('item-tenis-' + shoe, hero.shoeBack, -w / 2, top, w, h); wearOn('item-tenis-' + shoe, hero.shoeFront, -w / 2, top, w, h); }
@@ -704,6 +710,43 @@
       } else { cx.fillStyle = '#2C2C2A'; cx.font = 'bold 30px system-ui'; cx.textAlign = 'center'; cx.fillText(got ? '✅' : '?', x, y + 10); }
     }
   }
+  function drawAparelho(i, x) { // the four pieces of the beach gym, drawn here until there is art
+    var ink = '#2C2C2A', iron = '#5F5E5A', mid = x + 95;
+    function bar(x1, y1, x2, y2, w, c) { cx.strokeStyle = c || iron; cx.lineWidth = w; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); }
+    if (i === 0) { bar(x + 35, 300, x + 35, 505, 12); bar(x + 155, 300, x + 155, 505, 12); bar(x + 25, 305, x + 165, 305, 9, ink); }
+    else if (i === 1) { [400, 420].forEach(function (y, k) { var d = k * 24; bar(x + 30 + d, y, x + 30 + d, 505, 9); bar(x + 140 + d, y, x + 140 + d, 505, 9); bar(x + 18 + d, y, x + 152 + d, y, 9, ink); }); }
+    else if (i === 2) { bar(x + 30, 440, x + 160, 485, 18, '#BA7517'); bar(x + 45, 450, x + 45, 505, 9); bar(x + 150, 485, x + 150, 505, 9); }
+    else { bar(x + 40, 455, x + 150, 455, 16, '#BA7517'); bar(x + 55, 455, x + 55, 505, 9); bar(x + 135, 455, x + 135, 505, 9); bar(x + 20, 400, x + 170, 400, 7, ink); blob(x + 20, 400, 24, '#B4B2A9'); blob(x + 170, 400, 24, '#B4B2A9'); }
+    rect(mid - 92, 252, 184, 32, 'rgba(255,255,255,.93)', 8);
+    cx.fillStyle = ink; cx.font = 'bold 17px system-ui'; cx.textAlign = 'center'; cx.fillText(L.STAGES[S.run.stage].shop.items[i], mid, 274, 172);
+  }
+  // Exercise animation (docs/SPEC.md "Fase Maromba"): two poses per apparatus, each picture has the woman and the equipment.
+  function exFrame(roupa, ap, t) { var a = IMG['ex-' + roupa + '-' + ap + '-0'], b = IMG['ex-' + roupa + '-' + ap + '-1']; return a && b ? (Math.floor(t / 450) % 2 ? b : a) : null; }
+  function drawMaromba(t) { // the beach gym circuit: apparatus along the sand, Rosângela does a set at each one
+    var r = S.run, sh = L.stage(S).shop, n = sh.items.length, lim = L.shopLimit(S), late = r.t > lim, heroX = 200, home = r.phase === 'return';
+    var atDoor = !home && r.dist >= L.shopDoor(S), roupa = L.roupaDe(S);
+    var ex = atDoor && r.stun <= 0 ? exFrame(roupa || 'banco', Math.min(r.door, n - 1), S.hunting ? t : 0) : null; // her bank clothes only until she buys gym ones
+    sh.items.forEach(function (item, i) {
+      var x = heroX + 70 + (sh.run * (i + 1) / n - r.dist) * 6 + (home ? (sh.ret - r.ret + 1) * 200 : 0);
+      if (x < -230 || x > W + 40) return;
+      if (ex && i === r.door) { var ew = ex.width * 0.86, eh = ex.height * 0.86; cx.drawImage(ex, x + 95 - ew / 2, RUN_GROUND + 6 - eh, ew, eh); } else drawAparelho(i, x);
+      if (i < r.door) { cx.font = '34px system-ui'; cx.textAlign = 'center'; cx.fillText('✅', x + 95, 350); }
+    });
+    var art = roupa && IMG['bancaria-fit-' + roupa], rh = art ? { img: art, wear: WEAR['bancaria-fit'] } : runHero('bancaria-sem-bolsa');
+    var feet = art && IMG['tenis-fit-' + L.lookOf(S, 'tenis')], bare = art && IMG['bancaria-fit-' + roupa + '-pes'];
+    if (feet && bare) rh = { img: bare, wear: { oculos: WEAR['bancaria-fit'].oculos, feet: feet } };
+    var rep = atDoor && r.stun <= 0 ? Math.abs(Math.sin(t / 220)) * 26 : 0;
+    if (!ex) { cx.save(); cx.translate(0, -rep); drawPerson(rh.img, atDoor ? heroX + 150 : heroX, 225, '#378ADD', r.stun > 0 || atDoor ? 0 : t, false, rh.wear); cx.restore(); }
+    var bw = 660, bx = (W - bw) / 2, by = 24;
+    rect(bx - 14, by - 12, bw + 28, 124, 'rgba(255,255,255,.93)', 14);
+    rect(bx, by, bw, 18, '#F1EFE8', 8);
+    cx.fillStyle = late ? '#EF9F27' : '#1D9E75'; cx.fillRect(bx + 3, by + 3, Math.max(0, (bw - 6) * Math.min(1, r.door / n)), 12);
+    cx.fillStyle = '#2C2C2A'; cx.font = 'bold 27px system-ui'; cx.textAlign = 'left'; cx.fillText('Aparelhos ' + r.door + '/' + n, bx, by + 52);
+    cx.textAlign = 'right'; cx.fillText(late ? '🥵 sol fritando' : '☀️ esquenta em ' + Math.max(0, lim - r.t) + 's', bx + bw, by + 52);
+    cx.textAlign = 'center'; cx.font = 'bold 30px system-ui';
+    var alvo = sh.items[Math.min(r.door, n - 1)];
+    cx.fillText(home ? 'Treino completo! Hora da água de coco' : (atDoor ? 'Fazendo a série: ' : 'Próximo: ') + alvo + (atDoor ? '!' : ''), W / 2, by + 92, bw);
+  }
   function drawSaara(t) { // the Saara: stores along the pavement, Deca haggles (or hunts) at each door
     var r = S.run, sh = L.stage(S).shop, n = sh.items.length, lim = L.shopLimit(S), late = r.t > lim, heroX = 200, home = r.phase === 'return';
     var roof = ['#E24B4A', '#378ADD', '#1D9E75', '#EF9F27'];
@@ -755,6 +798,7 @@
     var r = S.run, c = L.CHASERS[r.chaser], heroX = 250, gz = !!L.stage(S).garcom;
     if (L.stage(S).karaoke) { drawKaraoke(t); return; }
     if (L.stage(S).train) { drawCorreTrem(t); return; }
+    if (isGym()) { drawMaromba(t); return; }
     if (L.stage(S).shop) { drawSaara(t); return; }
     if (L.stage(S).geral) { drawGeral(t); return; }
     if (r.phase === 'return') { // back to the restaurant, doormen behind her (she now runs left)
@@ -838,16 +882,17 @@
       else if (ev.kind === 'level') { tv('level'); pop('NÍVEL ' + ev.extra + '!', '#AFA9EC', 48, 190, 160); }
       else if (ev.kind === 'tired') { tv('tired'); }
       else if (ev.kind === 'mate') { pop('GLUB!', '#5DCAA5', 34, 190, 210); }
-      else if (ev.kind === 'escape') { if (!L.stage(S).train && !L.stage(S).shop && Math.random() < 0.4) tv('escape'); pop((L.stage(S).karaoke ? 'CACHÊ! +' : L.stage(S).train ? 'NO TREM! +' : L.stage(S).shop ? (L.stage(S).shop.hunt ? 'COLEÇÃO! +' : 'SACOLAS! +') : L.stage(S).geral ? 'URUBUUU! +' : 'POLÍCIA! +') + ev.extra.grana, '#97C459', 42, 470, 170); }
-      else if (ev.kind === 'comprou') { pop(pick(L.stage(S).shop.hunt ? ['ACHEI!', 'RARIDADE!', 'QUE FOFURA!', 'É MINHA!'] : ['FECHADO!', 'LEVEI!', 'COM DESCONTO!', 'É MEU!']), '#97C459', 36, 330, 220); }
-      else if (ev.kind === 'pechincha') { if (Math.random() < 0.35) pop(pick(L.stage(S).shop.hunt ? ['SERÁ QUE TEM?', 'CADÊ?', 'SÓ POEIRA...', 'TÁ LASCADA!'] : ['FAZ POR MENOS?', 'TÁ CARO!', 'E À VISTA?', 'LEVO DOIS!']), '#F4C0D1', 28, 300 + Math.random() * 140, 240); }
-      else if (ev.kind === 'fecha') { pop('AS PORTAS ESTÃO DESCENDO!', '#E24B4A', 34, 360, 200); }
-      else if (ev.kind === 'compras') { var lt = ev.extra === 'late'; pop(lt ? 'FECHOU EM CIMA!' : L.stage(S).shop.hunt ? 'COLEÇÃO COMPLETA!' : 'LISTA COMPLETA!', lt ? '#F09595' : '#97C459', 38, 360, 200); }
+      else if (ev.kind === 'escape') { if (!L.stage(S).train && !L.stage(S).shop && Math.random() < 0.4) tv('escape'); pop((L.stage(S).karaoke ? 'CACHÊ! +' : L.stage(S).train ? 'NO TREM! +' : L.stage(S).shop ? (isGym() ? 'TREINÃO! +' : L.stage(S).shop.hunt ? 'COLEÇÃO! +' : 'SACOLAS! +') : L.stage(S).geral ? 'URUBUUU! +' : 'POLÍCIA! +') + ev.extra.grana, '#97C459', 42, 470, 170); }
+      else if (ev.kind === 'comprou') { pop(pick(isGym() ? ['SÉRIE FEITA!', 'MAIS UMA!', 'MONSTRA!', 'SEM ROUBAR!'] : L.stage(S).shop.hunt ? ['ACHEI!', 'RARIDADE!', 'QUE FOFURA!', 'É MINHA!'] : ['FECHADO!', 'LEVEI!', 'COM DESCONTO!', 'É MEU!']), '#97C459', 36, 330, 220); }
+      else if (ev.kind === 'pechincha') { if (Math.random() < 0.35) pop(pick(isGym() ? ['SÓ MAIS DUAS!', 'AI, MEU BRAÇO!', 'FORÇA!', 'CONTA DIREITO!'] : L.stage(S).shop.hunt ? ['SERÁ QUE TEM?', 'CADÊ?', 'SÓ POEIRA...', 'TÁ LASCADA!'] : ['FAZ POR MENOS?', 'TÁ CARO!', 'E À VISTA?', 'LEVO DOIS!']), '#F4C0D1', 28, 300 + Math.random() * 140, 240); }
+      else if (ev.kind === 'fecha') { pop(isGym() ? 'O SOL ESQUENTOU!' : 'AS PORTAS ESTÃO DESCENDO!', '#E24B4A', 34, 360, 200); }
+      else if (ev.kind === 'compras') { var lt = ev.extra === 'late'; pop(isGym() ? (lt ? 'TREINOU TORRANDO!' : 'TREINO COMPLETO!') : lt ? 'FECHOU EM CIMA!' : L.stage(S).shop.hunt ? 'COLEÇÃO COMPLETA!' : 'LISTA COMPLETA!', lt ? '#F09595' : '#97C459', 38, 360, 200); }
       else if (ev.kind === 'porta') { if (Math.random() < 0.4) tv('porta'); pop('VAGÃO LOTADO!', '#FAC775', 38, 360, 220); }
       else if (ev.kind === 'aperto') { if (Math.random() < 0.5) pop(['LICENÇA!', 'APERTA AÍ!', 'ENCOLHE!', 'AI, MEU PÉ!'][Math.floor(Math.random() * 4)], '#F4C0D1', 30, 300 + Math.random() * 160, 240); }
       else if (ev.kind === 'entrou') { pop('ENTROU!', '#97C459', 52, 360, 200); }
       else if (ev.kind === 'partiu') { tv('partiu'); pop('O TREM PARTIU!', '#E24B4A', 40, 360, 200); }
       else if (ev.kind === 'caught') { tv(L.stage(S).karaoke ? 'kGaleraFail' : 'caught'); pop(L.stage(S).karaoke ? 'VAIADA!' : 'SUMIU!', '#E24B4A', 46, 400, 190); }
+      else if (ev.kind === 'alert' && isGym()) { pop('BORA TREINAR!', '#85B7EB', 30, 300, 200); $('tvLine').textContent = '"' + pick(['Direto do Leme: a Rosângela chegou nos aparelhos antes do sol!', 'Plantão da orla: marombeiro empresta a barra, mas conta a série em voz alta.', 'No Leme, quem falta o treino de perna é reconhecido na rua!']) + '"'; }
       else if (ev.kind === 'alert' && L.stage(S).shop) { pop(L.stage(S).shop.hunt ? 'BORA GARIMPAR!' : 'BORA ÀS COMPRAS!', '#85B7EB', 30, 300, 200); $('tvLine').textContent = '"' + pick(L.stage(S).shop.hunt ? ['Exclusivo: a Deca entrou nos antiquários atrás da coleção A Madame e o Malandro!', 'Colecionadores em alerta: a Deca está no Saara com a caixa rosa vazia!', 'Plantão do garimpo: antiquário jura que a peça é de época. De qual, ninguém sabe.'] : ['Direto do Saara: a Deca saiu com a lista na mão e a calculadora no bolso!', 'Locutor do Saara avisa: é leve três, pague três!', 'Plantão do Saara: vendedor jura que esse é o último preço. De novo.', 'No Saara, quem não pechincha paga o dobro!']) + '"'; }
       else if (ev.kind === 'alert') { var trz = !!L.stage(S).train; if (Math.random() < 0.5) tv(trz ? 'trainGo' : 'alert'); pop(trz ? 'LÁ VEM O TREM!' : L.stage(S).geral ? L.stage(S).geral.roubo : L.stage(S).garcom ? 'CALOTE!' : 'ROUBARAM MINHA BOLSA!', trz ? '#85B7EB' : '#E24B4A', 30, 300, 200); }
       else if (ev.kind === 'fork') { var fr = ev.extra !== 'left'; tv(ev.extra === 'medal' ? 'forkMedal' : fr ? 'forkRight' : 'forkLeft'); pop(fr ? 'DIREITA!' : 'ESQUERDA...', fr ? '#97C459' : '#F09595', 48, 300, 180); }
@@ -959,14 +1004,15 @@
     var sz = L.stage(S).shop;
     if (sz) {
       var feitas = r.byStage[r.stage] || 0, ph = L.currentPhase(S);
-      $('hpLbl').textContent = sz.hunt ? 'Peças' : 'Lista'; $('hpTxt').textContent = r.door + '/' + sz.items.length;
+      $('hpLbl').textContent = sz.gym ? 'Séries' : sz.hunt ? 'Peças' : 'Lista'; $('hpTxt').textContent = r.door + '/' + sz.items.length;
       $('hpBar').style.width = (100 * r.door / sz.items.length) + '%';
       $('piqueTxt').textContent = hm(S.pique); $('piqueBar').style.width = (100 * S.pique / L.PIQUE_MAX) + '%';
-      $('bossTxt').textContent = r.phase === 'return' ? 'Voltando' : r.t > L.shopLimit(S) ? 'Metade!' : 'Fecha: ' + (L.shopLimit(S) - r.t) + 's';
+      $('bossTxt').textContent = r.phase === 'return' ? 'Voltando' : r.t > L.shopLimit(S) ? 'Metade!' : (sz.gym ? 'Sol: ' : 'Fecha: ') + (L.shopLimit(S) - r.t) + 's';
       $('bossBar').style.width = Math.max(0, 100 - 100 * r.t / L.shopLimit(S)) + '%';
-      $('mateTxt').textContent = (sz.hunt ? 'Coleções completas: ' : 'Listas fechadas aqui: ') + fmt(feitas);
+      $('mateTxt').textContent = (sz.gym ? 'Treinos completos: ' : sz.hunt ? 'Coleções completas: ' : 'Listas fechadas aqui: ') + fmt(feitas);
       $('loot').textContent = 'Loot: ' + (S.lastLoot || 'nada ainda.');
       $('btnRole').textContent = S.hunting ? 'Pausar as compras' : (S.pique > 0 ? 'Voltar às compras' : 'Sem pique');
+      if (sz.gym) $('btnRole').textContent = S.hunting ? 'Pausar o treino' : (S.pique > 0 ? 'Voltar ao treino' : 'Sem pique');
       return;
     }
     var tz = L.stage(S).train;
@@ -1037,7 +1083,9 @@
   // "Quanto ajuda": a short chip on every shop and bag card, built from the item's own numbers so it never drifts.
   function pct(v) { return String(Math.round(1000 * v) / 10).replace('.', ',') + '%'; }
   function fxGear(id) {
+    function roupa() { var r = L.GEAR[id]; return '💰 +' + Math.round(r.rBonus * 100) + '% de grana · série mais rápida (+' + Math.round(r.rSerie * 100) + ')'; }
     var g = L.GEAR[id], f = {
+      olimpico: roupa, nicecorre: roupa, tresmarias: roupa, alozen: roupa,
       canga: function () { return '💰 +' + pct(g.grana) + ' grana na praia'; },
       pochete: function () { return '❤️ Mate cura ' + pct(g.mate); },
       bilhete: function () { return '🚇 volta ' + g.ret + 's mais rápido'; },
@@ -1088,6 +1136,8 @@
     return '';
   }
   function item(title, sub, button, icon, fx) {
+    var outfit = icon && icon.indexOf('item-') === 0 && L.GEAR[icon.slice(5)];
+    if (outfit && outfit.roupa) icon = 'bancaria-fit-' + icon.slice(5); // gym clothes: her wearing them, in every list
     var ic = icon ? '<img class="item-ic" src="' + (SITE.artDir || 'art/game/') + icon + '.png" alt="" onerror="this.remove()">' : '';
     return '<div class="item">' + ic + '<div class="item-txt"><b>' + title + '</b>' + (fx ? '<em class="fx">' + fx + '</em>' : '') + '<small>' + sub + '</small></div>' + (button || '') + '</div>';
   }
@@ -1585,10 +1635,20 @@
     if (sig !== dailySig) { dailySig = sig; if (current === 'role') renderPanel(); }
   }
 
+  function roupaShop(ids) { // gym outfits: buy, wear, change (only the one she wears counts)
+    var h = '<h3>Roupas de academia · Leme: Maromba na Orla</h3><p>Vale só a que ela está vestindo, e só nesta fase. Óculos e tênis são os mesmos de sempre.</p>';
+    ids.forEach(function (id) {
+      var g = L.GEAR[id], on = L.roupaDe(S) === id;
+      var b = on ? '<em class="fx">Vestindo</em>' : L.has(S, id) ? btn('Vestir', 'vestir-' + id, '') : btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off');
+      h += item(g.name, g.txt + (L.has(S, id) ? '' : ' · ' + fmt(g.cost) + ' grana'), b, 'bancaria-fit-' + id, fxGear(id)); // the picture shows her in it
+    });
+    return h + '<h3>Equipamento geral</h3>';
+  }
   // Items of the stage being played (docs/SPEC.md "Itens de fase"): each works only there.
   function faseShop() {
     var beach = S.area === 0, st = beach ? null : L.stage(S), ids = Object.keys(L.GEAR).filter(function (id) { return beach ? L.GEAR[id].praia === S.diff : L.GEAR[id].stage === st.id; });
     if (!ids.length) return '';
+    if (st && st.shop && st.shop.gym) return roupaShop(ids);
     var h = '<h3>Itens desta fase · ' + (beach ? 'Copacabana: ' + L.DIFFS[S.diff].name : (st.place || 'Centro') + ': ' + st.name) + '</h3><p>Só funcionam aqui. Cada fase tem os seus: troque de fase para ver.</p>', n = 0;
     ids.forEach(function (id) { var g = L.GEAR[id]; if (!L.has(S, id)) { n++; h += item(g.name, g.txt + ' · ' + fmt(g.cost) + ' grana', btn('Comprar', 'gear-' + id, S.grana >= g.cost ? '' : 'off'), 'item-' + id, fxGear(id)); } });
     return h + (n ? '' : '<p class="hint">Você já tem todos os itens desta fase.</p>') + '<h3>Equipamento geral</h3>';
@@ -1648,7 +1708,7 @@
     }
     if (current === 'role' && S.area === 1) {
       h += '<h3>' + L.stage(S).name + '</h3><p>' + STAGE_INFO[S.run.stage || 0] + '</p>';
-      h += L.stage(S).geral ? '<p>Seu Geraldo corre sozinho no meio da Geral, até com o jogo fechado, enquanto tiver pique. A cada ' + L.RUN.bossEvery + ' vitórias aparece o Butico, que é forte mas educado: às vezes ele para pra ser gentil.</p>' : L.stage(S).shop ? '<p>Tênis melhores fazem ela chegar antes nas lojas; nível mais alto e os itens da fase ajudam ' + (L.stage(S).shop.hunt ? 'a achar as peças. Ela garimpa' : 'na pechincha. Ela faz as compras') + ' sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : L.stage(S).train ? '<p>Tênis melhores fazem ela chegar antes na porta; nível mais alto ajuda a se espremer pra dentro. A cada ' + L.RUN.bossEvery + ' trens, o SuperDemora segura a porta e paga prêmio de chefe. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : '<p>A Rosângela corre atrás do ladrão no meio da multidão, pega a bolsa de volta e volta ao restaurante, com os porteiros correndo atrás achando que ela não pagou. A cada ' + L.RUN.bossEvery + ' bolsas, quem ataca é o Rei do Ouvidor. Tênis melhores na Loja ajudam. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>';
+      h += L.stage(S).geral ? '<p>Seu Geraldo corre sozinho no meio da Geral, até com o jogo fechado, enquanto tiver pique. A cada ' + L.RUN.bossEvery + ' vitórias aparece o Butico, que é forte mas educado: às vezes ele para pra ser gentil.</p>' : isGym() ? '<p>Tênis melhores fazem ela chegar antes no próximo aparelho; nível mais alto e roupa melhor ajudam a fechar a série. Ela treina sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : L.stage(S).shop ? '<p>Tênis melhores fazem ela chegar antes nas lojas; nível mais alto e os itens da fase ajudam ' + (L.stage(S).shop.hunt ? 'a achar as peças. Ela garimpa' : 'na pechincha. Ela faz as compras') + ' sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : L.stage(S).train ? '<p>Tênis melhores fazem ela chegar antes na porta; nível mais alto ajuda a se espremer pra dentro. A cada ' + L.RUN.bossEvery + ' trens, o SuperDemora segura a porta e paga prêmio de chefe. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : '<p>A Rosângela corre atrás do ladrão no meio da multidão, pega a bolsa de volta e volta ao restaurante, com os porteiros correndo atrás achando que ela não pagou. A cada ' + L.RUN.bossEvery + ' bolsas, quem ataca é o Rei do Ouvidor. Tênis melhores na Loja ajudam. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>';
     } else if (current === 'role') {
       h += '<h3>Copacabana · ' + L.DIFFS[S.diff].name + '</h3>' + (COPA_INFO[S.diff] ? '<p>' + COPA_INFO[S.diff] + '</p>' : '') + '<p>Seu jogador de altinha briga sozinho, até com o jogo fechado, enquanto tiver pique (até 8h). Fase mais difícil, mais grana e mais XP. Volte depois para pegar a grana e melhorar o equipamento.</p>';
       h += '<label class="check"><input type="checkbox" id="autoMate" ' + (S.autoMate ? 'checked' : '') + '> Tomar Mate Tigrão sozinho quando a vida ficar baixa</label>';
@@ -1807,6 +1867,7 @@
     else if (a.indexOf('rank-') === 0) { rankMetric = a.slice(5); }
     else if (a.indexOf('unfriend-') === 0) { if (confirm('Tirar este amigo do ranking?')) L.removeFriend(S, a.slice(9)); }
     else if (a === 'altinha') { beforeMinigame(altinhaOpen); return; }
+    else if (a.indexOf('vestir-') === 0) { ok = L.vestir(S, a.slice(7)); if (ok) pop('VESTIU!', '#F4C0D1', 36, 330, 200); }
     else if (a.indexOf('act-') === 0 && window.RoleAct) { beforeMinigame(function () { window.RoleAct.open(a.slice(4)); }); return; }
     else if (a.indexOf('bicho-') === 0) { var bi = +a.slice(6); ok = L.buyBicho(S, today(), bi, Math.floor(Math.random() * 4294967296)); if (ok) { hit('bicho-buy'); $('tvLine').textContent = '"Bilhete do Bicho da Sorte na mão: ' + L.BICHOS[bi].name + '! O sorteio sai amanhã."'; } }
     else if (a === 'chest') { var ch = L.claimChest(S); ok = !!ch; if (ok) { hit('chest'); pop('BAÚ! +' + fmt(ch.grana), '#FAC775', 40, 360, 200); $('tvLine').textContent = '"Abriu o Baú do dia: ' + fmt(ch.grana) + ' de grana, ' + ch.mates + ' Mate Tigrão e mais pique! Amanhã tem outro!"'; } }
@@ -1950,6 +2011,10 @@
       head: ['DECA FECHA A COLEÇÃO E ANTIQUÁRIOS DO SAARA DECRETAM FERIADO!', 'A MADAME ENCONTRA O MALANDRO DEPOIS DE ANOS EM BRECHÓS SEPARADOS'],
       sub: ['Cinco peças de louça, uma caixa rosa e muita sola de tênis', 'Vendedor jura que o buldogue estava guardado só para ela'],
       side: ['Colecionador rival chora no balcão', 'Brechó da Zuleica abre até no almoço', 'Louça "de época" tem etiqueta da semana passada'] },
+    ouv20: { bg: 'fundo-copacabana', hero: 'bancaria-sem-bolsa', foe: '', filter: '',
+      head: ['BANCÁRIA TROCA O CRACHÁ PELA BARRA FIXA NA ORLA DO LEME!', 'ROSÂNGELA FECHA O CIRCUITO E O LEME PARA PRA APLAUDIR'],
+      sub: ['Quatro aparelhos, areia quente e um sol que não espera ninguém', 'Roupa nova de academia vira assunto antes mesmo da primeira série'],
+      side: ['Fila da barra fixa já tem senha', 'Marombeiro conta série em voz alta e a orla inteira decora', 'Conjunto de marca inventada esgota na feira'] },
     ouv17: { bg: 'fundo-rampa-loop', hero: 'geraldo', foe: 'cambista', filter: '',
       head: ['SEU GERALDO SOBE A RAMPA ATRÁS DE CAMBISTA E ARRASTA MULTIDÃO!', 'CLÁSSICO NO MARACANÃ: INGRESSO SOME NA BILHETERIA E TORCEDOR PROMETE BUSCAR NO PÉ'],
       sub: ['Torcedor do Urubu FC diz que pode faltar comida em casa, mas jogo ele não perde', 'Butico, do Bacalhau FC, pede licença e promete levar a bandeira'],
@@ -1970,6 +2035,7 @@
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function showJornal(key) {
     var j = JORNAL[key]; if (!j) return;
+    var jhero = key === 'ouv20' && L.roupaDe(S) ? 'bancaria-fit-' + L.roupaDe(S) : j.hero; // in the gym she shows up in what she bought
     var art = SITE.artDir || 'art/game/';
     var date = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     var sides = j.side.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 2);
@@ -1981,7 +2047,7 @@
       (j.lights ? '<div class="jn-lights"></div>' : '') + (j.rain ? '<div class="jn-rain"></div>' : '') +
       (j.fireworks ? '<div class="jn-fogos"></div>' : '') + (j.confetti ? '<div class="jn-confete"></div>' : '') + (j.flash ? '<div class="jn-flash"></div>' : '') +
       (j.tv ? '<div class="jn-badge">📺 ÚLTIMO CAPÍTULO</div>' : '') + (j.bikes ? '<div class="jn-badge">🚲 GREVE</div>' : '') +
-      '<img class="jn-hero" src="' + art + j.hero + '.png" alt="" onerror="this.remove()"><img class="jn-foe" src="' + art + j.foe + '.png" alt="" onerror="this.remove()"></div>' +
+      '<img class="jn-hero" src="' + art + jhero + '.png" alt="" onerror="this.remove()"><img class="jn-foe" src="' + art + j.foe + '.png" alt="" onerror="this.remove()"></div>' +
       '<p class="jn-sub">' + pick(j.sub) + '</p>' +
       '<div class="jn-side">' + sides.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' +
       '<div class="jn-foot">Ficção e paródia · Plantão Sangue na TV, O Bafafá na banca</div>' +
@@ -2019,7 +2085,7 @@
     'Bandeira vermelha: a Vala e a Ressaca chegaram. Compre a Boia do Salva-vidas na Loja!',
     'Central do Brasil na hora do rush. ' + STAGE_INFO[8],
     'O Carnaval está chegando e a Deca não tem fantasia! ' + STAGE_INFO[14],
-    STAGE_INFO[2], 'A Deca ganhou uma caixa rosa vazia: falta a coleção inteira! ' + STAGE_INFO[16], 'Dia de clássico no Maracanã! ' + STAGE_INFO[17], 'Karaokê na Lapa: o ladrão sumiu pelo bar e a Rosângela subiu no palco! ' + STAGE_INFO[10],
+    STAGE_INFO[2], 'A Deca ganhou uma caixa rosa vazia: falta a coleção inteira! ' + STAGE_INFO[16], 'Dia de clássico no Maracanã! ' + STAGE_INFO[17], 'Projeto verão: a Rosângela resolveu treinar na praia. ' + STAGE_INFO[20], 'Karaokê na Lapa: o ladrão sumiu pelo bar e a Rosângela subiu no palco! ' + STAGE_INFO[10],
     STAGE_INFO[3],
     'Dia de jogo! Copacabana assiste à semifinal no telão da areia, e a Germânia não perdoa. ' + COPA_INFO[4],
     'De volta ao Maracanã! ' + STAGE_INFO[18], 'Calote no Leblon! ' + STAGE_INFO[11],
@@ -2250,29 +2316,29 @@
     var pp = L.newState(0, 60), steps = [L.openPhases(pp)];
     var bs = function (k, v) { pp.run.byStage[k] = v; };
     [function () { pp.level = 4; }, function () { pp.bossWins = 2; }, function () { pp.run.level = 5; }, function () { pp.level = 9; }, function () { bs(7, 40); }, function () { bs(13, 40); }, function () { pp.run.level = 12; },
-      function () { bs(12, 175); }, function () { pp.level = 13; }, function () { pp.run.onTime = 300; }, function () { bs(14, 270); }, function () { pp.run.level = 40; }, function () { bs(16, 300); }, function () { bs(17, 1100); }, function () { bs(10, 440); },
+      function () { bs(12, 175); }, function () { pp.level = 13; }, function () { pp.run.onTime = 300; }, function () { bs(14, 270); }, function () { pp.run.level = 40; }, function () { bs(16, 300); }, function () { bs(17, 1100); }, function () { bs(20, 450); }, function () { bs(10, 440); },
       function () { pp.run.bossWins = 100; }, function () { pp.level = 21; }, function () { bs(18, 1500); }, function () { bs(11, 1700); }, function () { bs(15, 620); }, function () { pp.run.level = 80; }, function () { pp.level = 29; },
       function () { bs(19, 2600); }, function () { pp.run.level = 95; }, function () { pp.level = 34; }, function () { pp.run.level = 115; }].forEach(function (f) { f(); steps.push(L.openPhases(pp)); });
-    check('Rolê path: each goal opens exactly the next phase (1 to 27)', steps.join(',') === '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27', steps.join(','));
+    check('Rolê path: each goal opens exactly the next phase (1 to 28)', steps.join(',') === '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28', steps.join(','));
     var po2 = L.newState(0, 63); po2.bossWins = 2; po2.level = 99; po2.run.level = 99; po2.run.bossWins = 9;
     check('Rolê path: everything after the Lapa stays shut until its goal (order enforced)', L.openPhases(po2) === 5 && !L.setPhase(po2, 5) && !L.setDiff(po2, 4) && !L.setStage(po2, 4) && !L.setStage(po2, 1), 'open ' + L.openPhases(po2));
-    var pn = L.newState(0, 64); pn.bossWins = 2; pn.level = 60; pn.run.level = 100; pn.run.bossWins = 100; pn.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000 }; pn.run.onTime = 500;
-    var pnOk = true; [[14, 1, 10], [16, 0, 4], [18, 1, 11], [20, 1, 4], [21, 0, 5], [23, 1, 5], [4, 1, 7], [9, 1, 8], [24, 0, 6], [25, 1, 6], [7, 1, 12], [8, 0, 3], [5, 1, 13], [10, 1, 14], [19, 1, 15], [12, 1, 16], [13, 1, 17]].forEach(function (x) {
+    var pn = L.newState(0, 64); pn.bossWins = 2; pn.level = 60; pn.run.level = 100; pn.run.bossWins = 100; pn.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000, 20: 5000 }; pn.run.onTime = 500;
+    var pnOk = true; [[15, 1, 10], [17, 0, 4], [19, 1, 11], [21, 1, 4], [22, 0, 5], [24, 1, 5], [4, 1, 7], [9, 1, 8], [25, 0, 6], [26, 1, 6], [7, 1, 12], [8, 0, 3], [5, 1, 13], [10, 1, 14], [20, 1, 15], [12, 1, 16], [13, 1, 17], [14, 1, 20]].forEach(function (x) {
       if (!L.setPhase(pn, x[0]) || pn.area !== x[1] || (x[1] === 0 ? pn.diff : pn.run.stage) !== x[2] || L.currentPhase(pn) !== x[0] || L.valid(pn) !== null) pnOk = false;
     });
     check('Rolê path: phases 9 to 14 are reachable and set the right area and difficulty or stage', pnOk);
-    check('Rolê path: the Dia da Greve goal is bancária level 115 and opens the Estúdio', !L.goalMet(pn, 25) && L.openPhases(pn) === 26 && (pn.run.level = 115, L.goalMet(pn, 25)));
+    check('Rolê path: the Dia da Greve goal is bancária level 115 and opens the Estúdio', !L.goalMet(pn, 26) && L.openPhases(pn) === 27 && (pn.run.level = 115, L.goalMet(pn, 26)));
     var po = L.newState(0, 61); po.bossWins = 2; po.run.level = 40;
     check('Rolê path: phases open in order (bancária 40 alone stops at phase 4)', L.openPhases(po) === 4 && !L.setPhase(po, 4) && !L.setStage(po, 1));
     var pg = L.newState(0, 62); pg.level = 40; pg.bossWins = 2; pg.run.level = 40;
-    pg.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000 }; pg.run.onTime = 500;
+    pg.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000, 20: 5000 }; pg.run.onTime = 500;
     var pgOk = L.setPhase(pg, 11) && pg.area === 1 && pg.run.stage === 2 && L.currentPhase(pg) === 11;
     pgOk = pgOk && L.setPhase(pg, 8) && pg.area === 0 && pg.diff === 3 && L.currentPhase(pg) === 8;
     pgOk = pgOk && L.setPhase(pg, 0) && pg.diff === 0 && L.valid(pg) === null;
     check('Rolê path: going to a phase sets the area and difficulty or stage; old phases can be replayed', pgOk);
-    check('Rolê path: last goal is the Rei do Ouvidor', !L.goalMet(pg, 15) && (pg.run.bossWins = 100, L.goalMet(pg, 15)));
+    check('Rolê path: last goal is the Rei do Ouvidor', !L.goalMet(pg, 16) && (pg.run.bossWins = 100, L.goalMet(pg, 16)));
     function stageRun(id, lvl) {
-      var c = L.newState(0, 61 + id); c.feitas = 27; c.bossWins = 2; c.level = 60; c.run.bossWins = 10; c.run.level = lvl; c.run.shoes = 4; c.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000 }; c.run.onTime = 25; L.setArea(c, 1); L.setStage(c, id); c.pique = 1e9;
+      var c = L.newState(0, 61 + id); c.feitas = 28; c.bossWins = 2; c.level = 60; c.run.bossWins = 10; c.run.level = lvl; c.run.shoes = 4; c.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000, 20: 5000 }; c.run.onTime = 25; L.setArea(c, 1); L.setStage(c, id); c.pique = 1e9;
       var g0 = c.grana, ev = { slip: 0, fork: 0, alert: 0 }, mx = 0;
       for (var k = 0; k < 3 * 3600; k++) { L.tick(c); mx = Math.max(mx, c.run.forkN); c.events.forEach(function (e) { if (ev[e.kind] != null) ev[e.kind]++; }); c.events = []; }
       c.pique = L.PIQUE_MAX;
@@ -2289,7 +2355,7 @@
     check('old save gets the Ouvidor stage', os.run.stage === 0 && os.run.forkN === 1 && L.valid(os) === null);
 
     // Phases 9 to 14 (owner, 2 Dec: "crie o maximo possivel"): each new twist does what it says.
-    function allPhases(seed) { var c = L.newState(0, seed); c.feitas = 27; c.bossWins = 2; c.level = 60; c.run.level = 60; c.run.bossWins = 10; c.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000 }; c.run.onTime = 25; c.pique = 1e9; c.cord = 5; c.abada = 4; return c; }
+    function allPhases(seed) { var c = L.newState(0, seed); c.feitas = 28; c.bossWins = 2; c.level = 60; c.run.level = 60; c.run.bossWins = 10; c.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000, 20: 5000 }; c.run.onTime = 25; c.pique = 1e9; c.cord = 5; c.abada = 4; return c; }
     function spawnAt(diff, showT) { var c = allPhases(80); L.setPhase(c, L.PHASES.findIndex(function (p) { return p.area === 0 && p.sub === diff; })); c.showT = showT; c.enemy = null; c.rng = 12345; L.tick(c); return c.enemy; }
     var e0t = spawnAt(4, 0), e7t = spawnAt(4, 7 * L.TELAO.goalEvery - 1);
     check('Telão: after 7 goals the enemies are 42% stronger', e0t.id === e7t.id && Math.abs(e7t.maxHp / e0t.maxHp - 1.42) < 0.02, e0t.maxHp + ' -> ' + e7t.maxHp);
@@ -2333,7 +2399,7 @@
     function stones(guarda) { var c = allPhases(95); c.run.level = 55; c.run.shoes = 4; if (guarda) c.gear.guarda = 1; L.setPhase(c, 7); var n = { her: 0, him: 0 }; for (var k = 0; k < 3 * 3600; k++) { L.tick(c); c.events.forEach(function (e) { if (e.kind === 'pedrada') n[e.extra]++; }); c.events = []; } return n; }
     var s0 = stones(false), s1 = stones(true);
     check('Granizo: phase 8, the downpour hits both and the Guarda-chuva shields her', L.phaseName(7) === 'Cinelândia · Chuva de Granizo' && (hz1.ev.granizo || 0) > 100 && s0.her > 50 && s0.him > 50 && s1.her / (s1.her + s1.him) < 0.35 && hz1.ok === null, 'sem guarda ' + s0.her + '/' + s0.him + ', com ' + s1.her + '/' + s1.him);
-    var oldFar = L.newState(0, 96); oldFar.bossWins = 1; oldFar.level = 22; oldFar.run.level = 20; oldFar.run.byStage = { 7: 30 }; delete oldFar.run.pg; delete oldFar.run.sa1; delete oldFar.run.sa2; delete oldFar.run.sa3; delete oldFar.run.sa4; delete oldFar.run.mk1; delete oldFar.run.mk2; delete oldFar.run.mk3; delete oldFar.ritmo; delete oldFar.feitas; L.migrate(oldFar);
+    var oldFar = L.newState(0, 96); oldFar.bossWins = 1; oldFar.level = 22; oldFar.run.level = 20; oldFar.run.byStage = { 7: 30 }; delete oldFar.run.pg; delete oldFar.run.sa1; delete oldFar.run.sa2; delete oldFar.run.sa3; delete oldFar.run.sa4; delete oldFar.run.mk1; delete oldFar.run.mk2; delete oldFar.run.mk3; delete oldFar.run.ma1; delete oldFar.ritmo; delete oldFar.feitas; L.migrate(oldFar);
     var oldNew = L.newState(0, 97); delete oldNew.run.pg; delete oldNew.run.mk1; delete oldNew.run.mk2; delete oldNew.run.mk3; L.migrate(oldNew); oldNew.bossWins = 2; oldNew.level = 22; oldNew.run.level = 20; oldNew.run.byStage = { 7: 40, 13: 40 }; L.migrate(oldNew);
     check('Granizo: an old save past that spot keeps its phases; everyone else must earn the 175 bags', oldFar.run.pg === 1 && L.openPhases(oldFar) === 10 && oldNew.run.pg === 0 && L.openPhases(oldNew) === 8 && L.valid(oldFar) === null);
     // Kiosk manager (owner, 3 Dec)
@@ -2400,7 +2466,7 @@
     check('dominó: win pays more than a loss, 3 a day, wins counted', dW.grana > dL.grana && dL.grana > 0 && dX.grana === 0 && ac.act.dominoWins === 3 && L.valid(ac) === null);
     // Central do Brasil: run to the train and squeeze in (owner 3 Dec), and the Vagão Lotado mini game.
     (function () {
-      var c = L.newState(0, 98); c.feitas = 27; c.bossWins = 2; c.level = 60; c.run.level = 25; L.setArea(c, 1); L.setStage(c, 8); c.pique = 1e9;
+      var c = L.newState(0, 98); c.feitas = 28; c.bossWins = 2; c.level = 60; c.run.level = 25; L.setArea(c, 1); L.setStage(c, 8); c.pique = 1e9;
       var seen = {}; for (var k = 0; k < 3600; k++) { L.tick(c); c.events.forEach(function (e) { seen[e.kind] = (seen[e.kind] || 0) + 1; }); c.events = []; }
       var late = c.run.escapes - c.run.onTime; c.pique = L.PIQUE_MAX;
       check('Central: ela corre até a porta e se espreme no vagão, sem ladrão; às vezes perde o trem', seen.porta > 50 && seen.entrou > 50 && !seen.grab && !seen.caught && c.run.onTime > 40 && late > 3 && L.valid(c) === null, 'portas ' + seen.porta + ', no horário ' + c.run.onTime + ', atrasada ' + late);
@@ -2417,7 +2483,7 @@
       var w = L.vagaoNew(7); w.rows = L.VAGAO.goal - 1; for (var q2 = 2; q2 < w.w; q2++) w.cells[(w.h - 1) * w.w + q2] = 1; w.piece = { cells: [[0, 0], [1, 0]], x: 0, y: 0, color: 3 }; L.vagaoDrop(w);
       var o = L.vagaoNew(8), drops = 0; while (!o.over && drops < 100) { L.vagaoDrop(o); drops++; }
       check('Vagão: fileira cheia some, a quarta vence, empilhar até o teto perde', cleared && w.won && w.over && o.over && !o.won && drops < 40, 'fileira ' + cleared + ', venceu ' + w.won + ', encheu em ' + drops);
-      var p = L.newState(0, 99); p.feitas = 27; p.level = 60; p.bossWins = 2; var D = '2026-12-03', on0 = p.run.onTime || 0;
+      var p = L.newState(0, 99); p.feitas = 28; p.level = 60; p.bossWins = 2; var D = '2026-12-03', on0 = p.run.onTime || 0;
       var c1 = L.vagaoClaim(p, D, 4), c2 = L.vagaoClaim(p, D, 2), c0 = L.vagaoClaim(p, D, 0), g2 = L.vagaoGoal(p), c3 = L.vagaoClaim(p, D, 5), c4 = L.vagaoClaim(p, D, 6);
       check('Vagão: 3 prêmios por dia, vitória vale mais e soma trens na meta', c1.grana > c2.grana && c2.grana > 0 && c0.grana === 0 && c3.grana > 0 && c4.grana === 0 && p.run.onTime === on0 + 2 * L.ACT.vagao.trains && L.valid(p) === null, c1.grana + ' / ' + c2.grana);
       var n = L.newState(0, 101); n.level = 10; var seq = [];
@@ -2436,7 +2502,7 @@
       function bot(level, seed) { var b = L.camelNew(seed, level), k = 0; while (!b.over && k++ < 5000) { L.camelStep(b, 100); if (k % 9 === 0) { var who = b.seats.filter(Boolean).sort(function (a, c) { return a.left - c.left; })[0]; if (who) L.camelSell(b, who.wants[0]); } } return b; }
       var wins = [0, 3, 8].map(function (lv) { return bot(lv, 13 + lv); });
       check('Camelô: parado perde por desistência; um toque a cada 0,9 s vence do 1º ao último nível', idle.over && !idle.won && idle.lost === L.CAMELO.lives && wins.every(function (b) { return b.won; }), wins.map(function (b) { return b.sales + '/' + b.goal; }).join(' '));
-      var cs = L.newState(0, 102); cs.feitas = 27; cs.level = 60; cs.bossWins = 2; var on1 = cs.run.onTime || 0, seq2 = [];
+      var cs = L.newState(0, 102); cs.feitas = 28; cs.level = 60; cs.bossWins = 2; var on1 = cs.run.onTime || 0, seq2 = [];
       var k1 = L.camelClaim(cs, D, 8), k2 = L.camelClaim(cs, D, 3), k3 = L.camelClaim(cs, D, 10), k4 = L.camelClaim(cs, D, 12);
       for (var d2 = 10; d2 < 18; d2++) { seq2.push(L.camelGoal(cs)); L.camelClaim(cs, '2026-12-' + d2, L.camelGoal(cs)); }
       check('Camelô: 3 prêmios por dia, meta sobe 2 a cada vitória até 24', k1.grana > k2.grana && k2.grana > 0 && k3.grana > 0 && k4.grana === 0 && cs.run.onTime >= on1 + 2 * L.ACT.camelo.trains && seq2.join() === '14,16,18,20,22,24,24,24' && L.valid(cs) === null, seq2.join(' '));
@@ -2562,7 +2628,7 @@
     function faseRun(stId, id) {
       var total = 0;
       [301, 302, 303].forEach(function (seed) {
-        var c = L.newState(0, seed); c.bossWins = 1; c.level = 40; c.run.stage = stId; c.run.level = stId === 9 ? 70 : 25; c.run.shoes = 2; L.setArea(c, 1); if (id) c.gear[id] = 1;
+        var c = L.newState(0, seed); c.bossWins = 1; c.level = 40; c.run.stage = stId; c.run.level = stId === 9 ? 70 : 25; c.run.shoes = 2; L.setArea(c, 1); if (id) { c.gear[id] = 1; if (L.GEAR[id].roupa) c.run.roupa = id; }
         for (var k = 0; k < 3 * 3600; k++) { c.pique = 1000; L.tick(c); c.events = []; }
         total += c.totalGrana;
       });
@@ -2575,7 +2641,7 @@
       var v = faseRun(g.stage, id), pc = Math.round(100 * (v / faseBase[g.stage] - 1));
       faseOut.push(id + ' ' + (pc >= 0 ? '+' : '') + pc + '%'); if (!(v > faseBase[g.stage] * 1.01)) faseBad.push(id);
     });
-    check('itens de fase: cada um rende mais na própria fase', faseN === 38 && !faseBad.length, faseOut.join(', ') + (faseBad.length ? ' | fracos: ' + faseBad.join(' ') : ''));
+    check('itens de fase: cada um rende mais na própria fase', faseN === 42 && !faseBad.length, faseOut.join(', ') + (faseBad.length ? ' | fracos: ' + faseBad.join(' ') : ''));
     var fz1 = L.newState(0, 108); fz1.gear.galocha = 1; fz1.run.stage = 12; var fzIn = L.fase(fz1, 'tombo', 1); fz1.run.stage = 0; var fzNo = L.fase(fz1, 'tombo', 1);
     var fz2 = L.newState(0, 109); fz2.grana = 1e9; var fzEarly = L.buyGear(fz2, 'ponto');
     check('itens de fase: só valem na fase deles e só vendem com a fase aberta', fzIn === 0.6 && fzNo === 1 && !fzEarly && L.valid(fz1) === null);
@@ -2583,7 +2649,7 @@
     (function () {
       var lv = [4, 9, 13, 24, 38, 43, 48];
       function run(diff, id) {
-        var c = L.newState(0, 300 + diff); c.feitas = 27; c.level = lv[diff]; c.cord = Math.min(5, 1 + diff); c.abada = Math.min(4, diff); c.pique = 1e9; if (id) c.gear[id] = 1; L.setDiff(c, diff);
+        var c = L.newState(0, 300 + diff); c.feitas = 28; c.level = lv[diff]; c.cord = Math.min(5, 1 + diff); c.abada = Math.min(4, diff); c.pique = 1e9; if (id) c.gear[id] = 1; L.setDiff(c, diff);
         var o = { kills: 0, grana: 0, dano: 0, boss: 0, burn: 0, flash: 0, furo: 0 };
         for (var k = 0; k < 6 * 3600; k++) {
           c.level = lv[diff]; c.xp = 0; c.pique = 400; c.hunting = true; c.mates = 99; var hp = c.hp, g = c.grana; L.tick(c);
@@ -2653,23 +2719,23 @@
     // Geral do Maracanã (owner, 3 Dec): three phases spread out, Seu Geraldo, boss Butico.
     (function () {
       var pos = [17, 18, 19].map(function (id) { return L.PHASES.findIndex(function (p) { return p.area === 1 && p.sub === id; }); });
-      check('Geral: três fases espalhadas na trilha, nunca em sequência', pos.join(',') === '13,17,22', pos.join(','));
+      check('Geral: três fases espalhadas na trilha, nunca em sequência', pos.join(',') === '13,18,23', pos.join(','));
       var far = L.newState(0, 400); far.bossWins = 3; far.level = 60; far.run.level = 130; far.run.bossWins = 100; far.run.onTime = 500; far.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400 }; far.run.topWins = 5; far.feitas = 20;
       delete far.run.mk1; delete far.run.mk2; delete far.run.mk3; L.migrate(far);
-      check('Geral: quem já estava lá na frente não perde fase nenhuma', far.run.mk1 === 1 && far.run.mk2 === 1 && far.run.mk3 === 1 && far.feitas === 22 && L.openPhases(far) === 27 && L.valid(far) === null, 'feitas ' + far.feitas + ', abertas ' + L.openPhases(far));
+      check('Geral: quem já estava lá na frente não perde fase nenhuma', far.run.mk1 === 1 && far.run.mk2 === 1 && far.run.mk3 === 1 && far.feitas === 22 && L.openPhases(far) === 28 && L.valid(far) === null, 'feitas ' + far.feitas + ', abertas ' + L.openPhases(far));
       var top = L.newState(0, 401); top.level = 20; top.bossWins = 81; top.run.level = 31; top.run.bossWins = 52; top.run.onTime = 300; top.run.byStage = { 0: 135, 1: 330, 2: 864, 7: 30, 8: 297, 12: 30 }; top.run.pg = 0; top.run.sa1 = 1; top.run.sa2 = 1; top.feitas = 8;
       delete top.run.mk1; delete top.run.mk2; delete top.run.mk3; L.migrate(top);
       var at = L.openPhases(top); top.run.level = 40; var after = L.openPhases(top);
       check('Geral: o jogador mais avançado continua na fase 12, a próxima é o Saara e a Rampa é a 14', at === 12 && after === 13 && L.phaseName(12) === 'Saara · Coleção A Madame e o Malandro' && L.phaseName(13) === 'Maracanã · A Rampa' && top.feitas === 8 && top.run.mk1 === 0 && L.valid(top) === null, 'abertas ' + at + ' -> ' + after);
       function geral(id, boss) {
-        var c = L.newState(0, 410 + id); c.feitas = 27; c.bossWins = 2; c.level = 60; c.run.level = 90; c.run.shoes = 4; L.setArea(c, 1); L.setStage(c, id); c.pique = 1e9;
+        var c = L.newState(0, 410 + id); c.feitas = 28; c.bossWins = 2; c.level = 60; c.run.level = 90; c.run.shoes = 4; L.setArea(c, 1); L.setStage(c, id); c.pique = 1e9;
         var ev = { gentil: 0, runBoss: 0, runBossWin: 0, granizo: 0 }, loot = '';
         for (var k = 0; k < 3 * 3600; k++) { L.tick(c); c.events.forEach(function (e) { if (ev[e.kind] != null) ev[e.kind]++; }); c.events = []; if (/Geraldo|Butico/.test(c.lastLoot)) loot = c.lastLoot; }
         c.pique = L.PIQUE_MAX; return { ev: ev, loot: loot, wins: c.run.byStage[id] || 0, ok: L.valid(c) };
       }
       var g = [17, 18, 19].map(function (id) { return geral(id); });
       check('Geral: joga as três, o Butico aparece, para pra ser gentil e pode ser vencido', g.every(function (x) { return x.wins > 50 && x.ev.runBoss > 0 && x.ev.runBossWin > 0 && x.ev.gentil > 0 && x.loot && x.ok === null; }) && g[1].ev.granizo > 50, g.map(function (x) { return x.wins + ' vitórias, ' + x.ev.runBossWin + '/' + x.ev.runBoss + ' Butico, ' + x.ev.gentil + ' gentilezas, ' + x.ev.granizo + ' pancadas, ' + (x.loot ? 'texto ok' : 'sem texto') + ', ' + x.ok; }).join(' · '));
-      var keepS = S, keepC = current; S = L.newState(0, 420); S.feitas = 27; S.bossWins = 2; S.level = 60; S.run.level = 60; L.setArea(S, 1); L.setStage(S, 17); current = 'role';
+      var keepS = S, keepC = current; S = L.newState(0, 420); S.feitas = 28; S.bossWins = 2; S.level = 60; S.run.level = 60; L.setArea(S, 1); L.setStage(S, 17); current = 'role';
       $('tvLine').textContent = '-'; tv('fork'); var quiet = $('tvLine').textContent === '-'; tv('escape'); var own = /Geraldo/.test($('tvLine').textContent); renderHud(); renderPanel();
       var hud = $('lvlTxt').textContent + ' | ' + $('hpLbl').textContent + ' | ' + $('panel').textContent;
       current = 'loja'; renderPanel(); var loja = /Dinheiro na Meia/.test($('panel').textContent);
@@ -2679,7 +2745,7 @@
     })();
     // ritmo: a player on the frontier phase, buying what he can, walks the whole path; no phase is instant or endless
     (function () {
-      var T = [10, 20, 45, 60, 90, 45, 120, 150, 180, 210, 225, 240, 245, 285, 270, 300, 330, 315, 360, 375, 390, 420, 400, 450, 480, 510, 540], c = L.newState(0, 44), mins = [], bad = [];
+      var T = [10, 20, 45, 60, 90, 45, 120, 150, 180, 210, 225, 240, 245, 285, 285, 270, 300, 330, 315, 360, 375, 390, 420, 400, 450, 480, 510, 540], c = L.newState(0, 44), mins = [], bad = [];
       var buys = ['buyCord', 'buyAbada', 'buyToalha', 'buyOculos', 'buyShoes', 'buyMedalha', 'buySpray', 'buyLeque', 'buyBoia'];
       for (var i = 0; i < L.PHASES.length; i++) {
         if (!L.setPhase(c, i)) { bad.push('fase ' + (i + 1) + ' fechada'); break; }
@@ -2692,7 +2758,7 @@
         if (m < T[i] * 0.5 || m > T[i] * 1.8) bad.push('fase ' + (i + 1) + ': ' + m + 'min (alvo ' + T[i] + ')');
       }
       var total = mins.reduce(function (x, y) { return x + y; }, 0);
-      check('ritmo: cada fase dura perto do alvo (10 min a 9 h)', mins.length === 27 && !bad.length && total > 70 * 60 && total < 120 * 60, mins.join(' ') + ' min · total ' + Math.round(total / 60) + 'h' + (bad.length ? ' | ' + bad.join('; ') : ''));
+      check('ritmo: cada fase dura perto do alvo (10 min a 9 h)', mins.length === 28 && !bad.length && total > 70 * 60 && total < 120 * 60, mins.join(' ') + ' min · total ' + Math.round(total / 60) + 'h' + (bad.length ? ' | ' + bad.join('; ') : ''));
       var old = L.newState(0, 45); delete old.run.sa1; delete old.run.sa2; delete old.run.sa3; delete old.run.sa4; delete old.ritmo; delete old.feitas; old.level = 31; old.bossWins = 3; old.run.level = 20; old.run.byStage = { 7: 40, 12: 30 }; L.migrate(old);
       var nova = L.newState(0, 46); nova.level = 31; nova.bossWins = 3; nova.run.level = 20; nova.run.byStage = { 7: 40, 12: 30 };
       check('ritmo: save antigo não perde fase já cumprida', old.feitas === 9 && old.ritmo === 2 && L.openPhases(old) >= 10 && L.openPhases(old) >= L.openPhases(nova) && L.valid(old) === null, 'feitas ' + old.feitas + ', abertas ' + L.openPhases(old));
@@ -2766,9 +2832,9 @@
     var evY = L.newState(0, 132); L.evEnter(evY, '2027-02-06'); var evYg = L.evGoals(evY, L.eventActive('2027-02-06')).map(function (g) { return g.id; });
     var evOld = L.newState(0, 133); delete evOld.ev; L.migrate(evOld);
     check('eventos: Carnaval esconde a meta das bolsas até o Centro abrir; save antigo migra', evYg.join() === 'kills,pedidos' && L.valid(evOld) === null && typeof evOld.ev === 'object');
-    function nrun(sid, seed) { var c = L.newState(0, seed); c.feitas = 27; c.bossWins = 2; c.level = 60; c.run.bossWins = 10; c.run.level = 90; c.run.shoes = 4; c.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000 }; c.run.onTime = 25; L.setArea(c, 1); c.pique = 1e9; if (!L.setStage(c, sid)) return null; return c; }
+    function nrun(sid, seed) { var c = L.newState(0, seed); c.feitas = 28; c.bossWins = 2; c.level = 60; c.run.bossWins = 10; c.run.level = 90; c.run.shoes = 4; c.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000, 20: 5000 }; c.run.onTime = 25; L.setArea(c, 1); c.pique = 1e9; if (!L.setStage(c, sid)) return null; return c; }
     var np7 = nrun(7, 140), np8 = nrun(8, 141), np9 = nrun(9, 142);
-    check('áreas novas: Lapa, Central e Estúdio ficam como fases 5, 10 e 27 e só abrem em cadeia', L.PHASES.length === 27 && L.phaseName(4) === 'Lapa · Escadaria Colorida' && L.phaseName(9) === 'Central do Brasil · Trem das 18h' && L.phaseName(26) === 'Estúdio da Rede Bolha · Ao Vivo' && L.PHASES[3].area === 0 && L.PHASES[6].sub === 1 && !!np7 && !!np8 && !!np9 && (function () { var lk = L.newState(0, 143); lk.bossWins = 2; lk.level = 60; lk.run.bossWins = 10; lk.run.level = 60; return L.openPhases(lk) === 5 && L.setStage(lk, 7) && !L.setStage(lk, 8) && !L.setStage(lk, 1); })());
+    check('áreas novas: Lapa, Central e Estúdio ficam como fases 5, 10 e 28 e só abrem em cadeia', L.PHASES.length === 28 && L.phaseName(4) === 'Lapa · Escadaria Colorida' && L.phaseName(9) === 'Central do Brasil · Trem das 18h' && L.phaseName(27) === 'Estúdio da Rede Bolha · Ao Vivo' && L.PHASES[3].area === 0 && L.PHASES[6].sub === 1 && !!np7 && !!np8 && !!np9 && (function () { var lk = L.newState(0, 143); lk.bossWins = 2; lk.level = 60; lk.run.bossWins = 10; lk.run.level = 60; return L.openPhases(lk) === 5 && L.setStage(lk, 7) && !L.setStage(lk, 8) && !L.setStage(lk, 1); })());
     var sf0 = L.stairsFactor(np7, L.STAGES[7]); np7.gear.garrafa = 1; var sf1 = L.stairsFactor(np7, L.STAGES[7]);
     check('Lapa: a garrafinha dá +12% de fôlego nos degraus e o fôlego tem teto de 92%', Math.abs(sf1 - sf0 - 0.12) < 1e-9 || sf1 === 0.92);
     var gk = L.newState(0, 144); gk.grana = 1e9; gk.bossWins = 2; gk.level = 60; var gkNo = L.buyGear(gk, 'garrafa'); gk.run.level = 60; gk.run.bossWins = 10; var gkYes = L.buyGear(gk, 'garrafa');
@@ -2784,7 +2850,7 @@
     var kLow = nrun(10, 162), kHigh = nrun(10, 162); kLow.run.level = 10; kHigh.run.level = 150; var kw = { lo: 0, hi: 0 };
     [kLow, kHigh].forEach(function (c, ix) { for (var k2 = 0; k2 < 2400; k2++) { L.tick(c); c.events.forEach(function (e) { if (e.kind === 'kev' && e.extra.k !== 'drink' && e.extra.ok) kw[ix ? 'hi' : 'lo']++; }); c.events = []; } });
     check('Karaokê: quanto maior o nível da bancária, mais pedidos e duetos dão certo', kw.hi > kw.lo, kw.lo + ' vs ' + kw.hi);
-    check('Karaokê: save sem mood migra e valida; fase 15 da trilha entre o Toró de Verão e a Sexta à Noite; sem chefe nem ladrão', (function () { var o = nrun(10, 163); delete o.run.mood; L.migrate(o); o.pique = L.PIQUE_MAX; return o.run.mood === 0 && L.valid(o) === null; })() && L.phaseName(14) === 'Lapa · Karaokê' && L.PHASES[11].sub === 2 && L.PHASES[15].sub === 3 && L.PHASES[14].goal === 'stageBags' && (function () { var z = nrun(10, 164); z.run.meter = 25; z.run.stun = 1; L.tick(z); return z.run.chaser === 'plateia'; })());
+    check('Karaokê: save sem mood migra e valida; fase 16 da trilha entre o Toró de Verão e a Sexta à Noite; sem chefe nem ladrão', (function () { var o = nrun(10, 163); delete o.run.mood; L.migrate(o); o.pique = L.PIQUE_MAX; return o.run.mood === 0 && L.valid(o) === null; })() && L.phaseName(15) === 'Lapa · Karaokê' && L.PHASES[11].sub === 2 && L.PHASES[16].sub === 3 && L.PHASES[15].goal === 'stageBags' && (function () { var z = nrun(10, 164); z.run.meter = 25; z.run.stun = 1; L.tick(z); return z.run.chaser === 'plateia'; })());
     // Boteco (owner, 2 Dec): the waiter's tray
     function bRun(tray) { var c = nrun(11, 170); c.run.chaser = 'caloteiro'; c.run.phase = 'return'; c.run.ret = 1; c.run.tray = tray; c.rng = 1010; var g0 = c.grana; L.tick(c); return { pay: c.grana - g0, tray: c.run.tray }; }
     var b6 = bRun(6), b3 = bRun(3), b0 = bRun(0), bj = L.STAGES[11].bandeja;
@@ -2793,7 +2859,7 @@
     for (var bq = 0; bq < 3000; bq++) { var t0 = bt.run.tray; bt.run.gap = 20; bt.run.phase = 'chase'; bt.run.stun = 0; bt.run.dist = Math.min(bt.run.dist, 80); L.tick(bt); if (bt.run.tray < t0) bSpill++; if (bt.run.tray > t0 && bt.run.phase === 'chase' && bt.run.dist > 0) { /* refilled only by a new run */ } bt.events = []; }
     check('Boteco: a bandeja começa cheia e cada tropeço derruba um chopp', bFull && bSpill === 6 && bt.run.tray === 0, 'spilled ' + bSpill);
     var bz = nrun(11, 174); bz.run.meter = 25; bz.run.stun = 1; L.tick(bz); var by = nrun(11, 175); by.run.stun = 1; L.tick(by);
-    check('Boteco: o chefe é o Rei do Fiado, o ladrão comum é o Caloteiro, fase 19 da trilha', bz.run.chaser === 'rei-do-fiado' && by.run.chaser === 'caloteiro' && L.phaseName(18) === 'Leblon · Boteco do Jabuti' && L.PHASES[16].sub === 4 && L.PHASES[20].sub === 4);
+    check('Boteco: o chefe é o Rei do Fiado, o ladrão comum é o Caloteiro, fase 20 da trilha', bz.run.chaser === 'rei-do-fiado' && by.run.chaser === 'caloteiro' && L.phaseName(19) === 'Leblon · Boteco do Jabuti' && L.PHASES[17].sub === 4 && L.PHASES[21].sub === 4);
     // Mercado do Saara (owner, 3 Dec): shopping lists instead of a thief
     function saara(id, seed, lvl) { var c = nrun(id, seed); if (c) { c.run.level = lvl; c.events = []; } return c; }
     var sa = saara(13, 180, 60), seen = { loja: 0, comprou: 0, compras: 0, ok: 0 };
@@ -2804,7 +2870,7 @@
     var sOk = shopPay(10), sLate = shopPay(L.STAGES[13].shop.limit + 5);
     check('Saara: depois de as portas descerem a lista paga a metade', sOk > 0 && Math.abs(sLate / sOk - 0.5) < 0.02, sOk + ' vs ' + sLate);
     var sb = saara(14, 182, 60); sb.run.meter = 25; sb.run.stun = 1; L.tick(sb);
-    check('Saara: sem chefe nem ladrão; fases 6, 11, 13 e 20 do Caminho', sb.run.chaser === 'vendedor' && L.phaseName(5) === 'Saara · Aniversário da Dona Marlene' && L.phaseName(10) === 'Saara · Fantasia de Carnaval' && L.phaseName(19) === 'Saara · Presentes de Natal' && L.phaseName(12) === 'Saara · Coleção A Madame e o Malandro');
+    check('Saara: sem chefe nem ladrão; fases 6, 11, 13 e 21 do Caminho', sb.run.chaser === 'vendedor' && L.phaseName(5) === 'Saara · Aniversário da Dona Marlene' && L.phaseName(10) === 'Saara · Fantasia de Carnaval' && L.phaseName(20) === 'Saara · Presentes de Natal' && L.phaseName(12) === 'Saara · Coleção A Madame e o Malandro');
     var om = L.newState(0, 183); om.bossWins = 2; om.level = 22; om.run.level = 40; om.run.byStage = { 7: 40, 12: 200 }; om.run.onTime = 3; om.run.pg = 0; om.ritmo = 2; om.feitas = 8; delete om.run.mk1; delete om.run.mk2; delete om.run.mk3; delete om.run.sa1; delete om.run.sa2; delete om.run.sa3; delete om.run.sa4; L.migrate(om);
     var om0 = L.newState(0, 184); om0.ritmo = 2; delete om0.run.sa1; delete om0.run.sa2; delete om0.run.sa3; delete om0.run.sa4; delete om0.run.mk1; delete om0.run.mk2; delete om0.run.mk3; L.migrate(om0);
     check('Saara: save antigo não perde fase (ganha a loja que já passou); save no começo precisa jogar o Saara', om.run.sa1 === 1 && om.feitas === 9 && L.openPhases(om) === 10 && om0.run.sa1 === 0 && L.openPhases(om0) === 1 && L.valid(om) === null, 'feitas ' + om.feitas + ' abertas ' + L.openPhases(om));
@@ -2813,6 +2879,15 @@
     for (var kh = 0; kh < 900; kh++) { L.tick(hu); pecas = Math.max(pecas, hu.run.door || 0); hu.events.forEach(function (e) { if (hs[e.kind] != null) hs[e.kind]++; }); hu.events = []; }
     hu.pique = L.PIQUE_MAX;
     check('Coleção: 5 peças por rodada, a coleção completa conta pra meta; lupa e vitrine só valem nessa fase', pecas === 5 && hs.compras >= 5 && hs.comprou >= 5 * hs.compras && (hu.run.byStage[16] || 0) === 400 + hs.compras && L.GEAR.lupa.stage === 16 && L.GEAR.vitrine.stage === 16 && L.valid(hu) === null, JSON.stringify(hs));
+    var rg = nrun(20, 300); rg.grana = 2e5; var semR = L.haggleChance(rg), b1 = L.buyGear(rg, 'olimpico'), com1 = L.haggleChance(rg), b2 = L.buyGear(rg, 'alozen'), com2 = L.haggleChance(rg), vestiu = L.vestir(rg, 'olimpico'), volta = L.haggleChance(rg), nao = L.vestir(rg, 'nicecorre'); rg.pique = L.PIQUE_MAX;
+    check('Maromba: comprar veste, a melhor ajuda mais, trocar de roupa vale na hora, não veste o que não comprou', b1 && b2 && com1 > semR && com2 > com1 && vestiu && Math.abs(volta - com1) < 1e-9 && !nao && L.roupaDe(rg) === 'olimpico' && L.valid(rg) === null, [semR, com1, com2].join(' < '));
+    function treino(roupa) { var c = nrun(20, 301); c.run.level = 60; if (roupa) { c.grana = 1e5; L.buyGear(c, roupa); } var g0 = c.grana; for (var k = 0; k < 3 * 3600; k++) { L.tick(c); c.events = []; } c.pique = L.PIQUE_MAX; return { g: c.grana - g0, n: c.run.byStage[20] - 5000, ok: L.valid(c) }; }
+    var t0 = treino(''), t1 = treino('olimpico'), t3 = treino('alozen');
+    check('Maromba: o circuito rende treinos e roupa melhor paga mais', t0.n > 0 && t1.g > t0.g && t3.g > t1.g && t3.ok === null, [t0.g, t1.g, t3.g].join(' < ') + ' · treinos ' + t0.n);
+    check('Maromba: fase 15, textos, jornal e roupas sem marca real', L.phaseName(14) === 'Leme · Maromba na Orla' && !!STAGE_INFO[20] && !!JORNAL.ouv20 && L.hasLine('stage20') && !/nike|adidas|olympikus|\balo yoga/i.test(STAGE_INFO[20] + ['olimpico', 'nicecorre', 'tresmarias', 'alozen'].map(function (i) { return L.GEAR[i].name + L.GEAR[i].txt; }).join(' ')));
+    var om = L.newState(0, 302); om.bossWins = 3; om.level = 60; om.run.level = 130; om.run.bossWins = 100; om.run.onTime = 500; om.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000 }; delete om.run.ma1; delete om.run.roupa; L.migrate(om);
+    var on = L.newState(0, 303); delete on.run.ma1; L.migrate(on);
+    check('Maromba: save que já passou do ponto não volta atrás; o novo precisa treinar', om.run.ma1 === 1 && L.openPhases(om) === 28 && on.run.ma1 === 0 && L.valid(om) === null, om.run.ma1 + ' · ' + L.openPhases(om));
     check('Coleção: tem texto, jornal e antiquários com nome próprio (sem marca real)', !!STAGE_INFO[16] && !!JORNAL.ouv16 && L.STAGES[16].shop.stores.length === L.STAGES[16].shop.items.length && !/disney|lady|tramp|vagabundo/i.test(STAGE_INFO[16] + L.STAGES[16].name + JORNAL.ouv16.head.join(' ')));
     // Login and cloud save (owner, 2 Dec): the pure parts of cloud.js, no network
     var RC = window.RoleCloud;
@@ -3039,7 +3114,7 @@
     // 5. A sensible player: drops one difficulty after more than 20 faints between check-ins, climbs back when calm.
     function smartBot(maxDiff) {
       var b = L.newState(T0, 11), cap = maxDiff, lastF = 0, mid = 0, onDiff = [0, 0, 0, 0];
-      b.run.level = 30; b.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000 }; b.run.onTime = 25; // Centro and Lapa side of the path taken as done
+      b.run.level = 30; b.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000, 20: 5000 }; b.run.onTime = 25; // Centro and Lapa side of the path taken as done
       for (var dy = 0; dy < 30; dy++) {
         [8, 13, 21].forEach(function (hr) {
           L.catchUp(b, T0 + dy * 86400000 + hr * 3600000); b.events = [];

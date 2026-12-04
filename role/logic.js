@@ -71,6 +71,11 @@
     capacete: { name: 'Capacete de Obra', cost: 9000, stage: 12, her: 0.08, txt: 'Quase toda pedra de gelo quica no capacete e só o ladrão apanha' },
     galocha: { name: 'Galocha Amarela', cost: 6000, stage: 12, tombo: 0.6, txt: 'No gelo ninguém derruba: tropeços atrasam 40% menos' },
     balde: { name: 'Balde de Gelo', cost: 12000, stage: 12, premio: 0.2, txt: 'Ela recolhe o granizo e vende pro quiosque: +20% de grana' },
+    // Roupas de academia (Maromba na Orla): invented brands, no logos. Only the one she wears counts (roupa, rBonus, rSerie).
+    olimpico: { name: 'Conjunto Olímpico de Feira', cost: 8000, stage: 20, roupa: true, rBonus: 0.08, rSerie: 0.02, txt: 'O básico que encolhe na primeira lavagem' },
+    nicecorre: { name: 'Conjunto Nice Corre', cost: 22000, stage: 20, roupa: true, rBonus: 0.15, rSerie: 0.05, txt: 'Preto com rosa: ela já se sente mais rápida' },
+    tresmarias: { name: 'Conjunto Três Marias', cost: 22000, stage: 20, roupa: true, rBonus: 0.15, rSerie: 0.05, txt: 'Agasalho retrô que combina com tudo' },
+    alozen: { name: 'Conjunto Alô Zen', cost: 55000, stage: 20, roupa: true, rBonus: 0.25, rSerie: 0.09, txt: 'Tom pastel, tecido que nem sua. A orla inteira repara' },
     furafila: { name: 'Cupom Fura-Fila', cost: 5000, stage: 1, tombo: 0.65, txt: 'Passa na frente de todo mundo: tropeços atrasam 35% menos' },
     listona: { name: 'Lista de Presentes', cost: 8000, stage: 1, premio: 0.2, txt: 'Já sabe o que comprar com a recompensa: +20% de grana' },
     capa: { name: 'Capa de Chuva Amarela', cost: 9000, stage: 2, vel: 0.012, txt: 'Seca e leve: um pouco mais rápida no toró (+1,2%)' },
@@ -112,11 +117,15 @@
   function fase(s, k, d) { var g = s.gear; if (g) for (var id in g) { var it = GEAR[id]; if (it && it.stage === s.run.stage && it[k] != null) return it[k]; } return d; }
   // Same for the beach items: effect `k` of an owned item of the Copacabana difficulty being played, or `d`.
   function praia(s, k, d) { var g = s.gear; if (g && s.area === 0) for (var id in g) { var it = GEAR[id]; if (it && it.praia === s.diff && it[k] != null) return it[k]; } return d; }
+  // The gym outfit she is wearing ('' = her usual clothes) and its effect `k`.
+  function roupaDe(s) { var id = s.run.roupa; return id && has(s, id) && GEAR[id] && GEAR[id].roupa ? id : ''; }
+  function roupaFx(s, k) { var id = roupaDe(s); return id && stage(s).shop && stage(s).shop.gym ? GEAR[id][k] || 0 : 0; }
+  function vestir(s, id) { if (!has(s, id) || !GEAR[id] || !GEAR[id].roupa) return false; s.run.roupa = id; return true; }
   function loseAt(s) { return (stage(s).loseGap || RUN.loseGap) + (has(s, 'grau') ? GEAR.grau.lose : 0) + fase(s, 'longe', 0); }
   // The stage's tripping penalty; the Guarda-chuva softens the rain and pokes people on dry days.
   function tripMult(s, st) { var m = st.trip || 1; if (!has(s, 'guarda')) return m; return st.trip ? 1 + (st.trip - 1) * GEAR.guarda.rain : m * GEAR.guarda.dry; }
   function has(s, id) { return !!(s.gear && s.gear[id]); }
-  function buyGear(s, id) { var g = GEAR[id]; if (!g || has(s, id) || s.grana < g.cost || (g.centro && !ouvidorOpen(s)) || (g.stage != null && !phaseUnlocked(s, phaseOf(1, g.stage))) || (g.praia != null && !phaseUnlocked(s, phaseOf(0, g.praia))) || (g.fase && openPhases(s) < g.fase)) return false; s.grana -= g.cost; if (!s.gear) s.gear = {}; s.gear[id] = 1; return true; }
+  function buyGear(s, id) { var g = GEAR[id]; if (!g || has(s, id) || s.grana < g.cost || (g.centro && !ouvidorOpen(s)) || (g.stage != null && !phaseUnlocked(s, phaseOf(1, g.stage))) || (g.praia != null && !phaseUnlocked(s, phaseOf(0, g.praia))) || (g.fase && openPhases(s) < g.fase)) return false; s.grana -= g.cost; if (!s.gear) s.gear = {}; s.gear[id] = 1; if (g.roupa) s.run.roupa = id; return true; }
   // Isopor: two snacks sold from kiosk level 1, in the same 1h slot as the dishes; the price grows with the level.
   var ISOPOR = [{ id: 'milho', name: 'Milho Cozido', base: 60 }, { id: 'caldo', name: 'Caldo de Cana', base: 80 }];
   // Bola de Futevôlei: a stray ball hits the hero now and then during a fight (small, never knocks him out).
@@ -343,11 +352,15 @@
       obstacles: ['geraldino de guarda-chuva aberto', 'poça no cimento', 'corneta no pé do ouvido', 'fantasiado de morcego', 'mágico mascarado fazendo truque', 'Vovó da Bandeira e o biscoito dela', 'o homem do "Pra frente!"'] },
     { id: 19, place: 'Maracanã', boss: 'butico', foe: 'perna-de-pau', name: 'Bola na Geral', unlock: 80, thief: 1.08, reward: 2.61, obstacle: 0.3, forks: [100, 220, 330], confetti: 0.04,
       geral: { item: 'a bola', roubo: 'A BOLA CAIU E SUMIU!', de: 'Escanteio', ate: 'Outro lado da Geral' },
-      obstacles: ['pelada improvisada', 'chuva de papel picado', 'bandeirão desenrolando', 'geraldino comemorando de braços abertos', 'zagueiro de fim de semana', 'copo de mate voando', 'abraço coletivo do gol'] }
+      obstacles: ['pelada improvisada', 'chuva de papel picado', 'bandeirão desenrolando', 'geraldino comemorando de braços abertos', 'zagueiro de fim de semana', 'copo de mate voando', 'abraço coletivo do gol'] },
+    // Maromba na Orla (owner, 3 Dec): the shopping-list engine as a beach gym circuit. items = the apparatus, haggle = finishing the set.
+    { id: 20, place: 'Leme', foe: 'vendedor', name: 'Maromba na Orla', unlock: 30, thief: 1, reward: 5.61, obstacle: 0.27, forks: [],
+      shop: { gym: true, run: 220, limit: 58, late: 0.5, ret: 3, items: ['barra fixa', 'paralelas', 'prancha de abdominal', 'supino de cimento'], haggle: { base: 0.15, perLevel: 0.003, max: 0.55 } },
+      obstacles: ['fila do aparelho', 'marombeiro contando série alto', 'garrafão de água no caminho', 'frescobol sem direção', 'areia quente', 'selfie no espelho de ninguém', 'cachorro cavando buraco'] }
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
-  function haggleChance(s) { var h = stage(s).shop.haggle; return Math.min(h.max, h.base + (s.run.level - 1) * h.perLevel) + fase(s, 'pechincha', 0); }
+  function haggleChance(s) { var h = stage(s).shop.haggle; return Math.min(h.max, h.base + (s.run.level - 1) * h.perLevel) + fase(s, 'pechincha', 0) + roupaFx(s, 'rSerie'); }
   function shopLimit(s) { var sh = stage(s).shop; return sh ? sh.limit + fase(s, 'prazo', 0) : 0; }
   function shopDoor(s) { var sh = stage(s).shop; return sh.run * Math.min(sh.items.length, s.run.door + 1) / sh.items.length; }
   function trainLimit(s) { var st = stage(s), c = CHASERS[s.run.chaser]; return st.train ? st.train.limit + (c && c.trainBonus || 0) + fase(s, 'prazo', 0) : 0; }
@@ -372,7 +385,7 @@
   var CENTRO = { medalha: { cost: 2000, forkRight: 0.8 }, spray: { cost: 12000, near: 8, chance: 0.5 } };
 
   function newRun() {
-    return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {}, combo: 0, tray: 0, mood: 0, pg: 0, sa1: 0, sa2: 0, sa3: 0, sa4: 0, mk1: 0, mk2: 0, mk3: 0 };
+    return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {}, combo: 0, tray: 0, mood: 0, pg: 0, sa1: 0, sa2: 0, sa3: 0, sa4: 0, mk1: 0, mk2: 0, mk3: 0, ma1: 0, roupa: '' };
   }
   function runXpToNext(level) { return Math.round(40 * Math.pow(level, 2.1)); }
   function runSpeed(s) { return RUN.heroSpd * (1 + SHOES[s.run.shoes].spd + (snackFx(s).spd || 0) + (has(s, 'xuxinha') ? GEAR.xuxinha.spd : 0) + fase(s, 'vel', 0) + lookFx(s, 'spd')) * (1 + (s.run.level - 1) * RUN.heroLvl); }
@@ -472,14 +485,14 @@
     if (r.phase === 'return') { // list done, she takes the bags home
       r.ret -= 1;
       if (r.ret > 0) return;
-      var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
-      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
+      var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08) * (sh.gym ? GERAL_XP : 1)); // like the Geral: an added phase barely levels her, so later goals keep their length
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')) * (1 + roupaFx(s, 'rBonus')));
       var late = r.t > shopLimit(s);
       if (late) grana = Math.round(grana * fase(s, 'atraso', sh.late));
       event(s, 'compras', late ? 'late' : 'ok');
       r.byStage[st.id] = (r.byStage[st.id] || 0) + 1;
       s.grana += grana; s.totalGrana += grana; r.escapes += 1;
-      s.lastLoot = (sh.hunt ? (late ? 'Coleção completa, com as portas descendo' : 'Coleção completa antes de o Saara baixar as portas') : late ? 'Lista fechada com as portas descendo' : 'Lista fechada antes de o Saara baixar as portas') + ' · +' + grana + ' grana';
+      s.lastLoot = (sh.gym ? (late ? 'Treino fechado com o sol já fritando' : 'Treino completo antes de o sol esquentar') : sh.hunt ? (late ? 'Coleção completa, com as portas descendo' : 'Coleção completa antes de o Saara baixar as portas') : late ? 'Lista fechada com as portas descendo' : 'Lista fechada antes de o Saara baixar as portas') + ' · +' + grana + ' grana';
       event(s, 'escape', { grana: grana });
       r.xp += xp;
       while (r.xp >= runXpToNext(r.level)) { r.xp -= runXpToNext(r.level); r.level += 1; event(s, 'runLevel', r.level); }
@@ -617,6 +630,7 @@
     level: ['Subiu de nível! O Rio está vendo!', 'Nível novo! O Plantão já quer exclusiva!'],
     tired: ['Acabou o pique! Hora de descansar na sombra.'],
     escape: ['Os porteiros seguraram o meliante! Alguém chama a polícia!', 'Bolsa recuperada! E o restaurante descobriu que ela não saiu sem pagar!', 'O 13º da Rosângela está salvo! Feliz Natal, Trombadão... na delegacia!', 'Bolinha, filma os porteiros segurando o ladrão! Que coincidência a câmera estar aqui, né?'],
+    stage20: ['Orla do Leme! A Rosângela chegou nos aparelhos e prometeu: hoje é só uma série. Mentira, são quatro!', 'Plantão Sangue na areia: bancária troca o crachá pela barra fixa!'],
     stage0: ['Hora do almoço no Ouvidor! Restaurante lotado, e tem gente de olho na bolsa da bancária!'],
     stage1: ['Liquidação de Natal no Centro! Sacola pra todo lado, Papai Noel de loja e fila do presente. E o Trombadão no meio!', 'Plantão Sangue na Liquidação de Natal! O 13º caiu e a Rua do Ouvidor virou um formigueiro!'],
     stage2: ['TORÓ DE VERÃO no Centro! Céu preto às quatro da tarde, poça em toda esquina... e a perseguição continua!', 'Olha o guarda-chuva! Dez reais! O Centro inteiro correndo da chuva, menos a Rosângela!'],
@@ -749,7 +763,7 @@
   // Phases added to the middle of the path later: a save already past that spot gets them as done. `feitas` counts
   // phases by position, so it moves up by one for each new phase inside it.
   function addPhases(s, paced) {
-    if (paced) PHASES.forEach(function (p, i) { if (/^(sa|mk)/.test(p.grant || '') && s.run[p.grant] == null && i < (s.feitas || 0)) s.feitas += 1; });
+    if (paced) PHASES.forEach(function (p, i) { if (/^(sa|mk|ma)/.test(p.grant || '') && s.run[p.grant] == null && i < (s.feitas || 0)) s.feitas += 1; });
     PHASES.forEach(function (p) { if (p.grant && s.run[p.grant] == null) s.run[p.grant] = pastBefore(s, p.grant) ? 1 : 0; });
   }
   // Was everything before the phase with this grant already done? Then an old save keeps what it had opened.
@@ -835,7 +849,7 @@
      Any open phase can be replayed. The Copacabana difficulties and the Ouvidor stages are now just phases on this path. */
   // Ritmo das fases (owner, 3 Dec: "equilibrar a duração das fases"): needs calibrated by simulation, ~10 min rising to ~9 h (~86 h total, as before).
   // OLD_NEED: the previous values, so a save from before keeps every phase it had finished (s.feitas).
-  var OLD_NEED = [6, 1, 8, 20, 30, 0, 16, 30, 30, 25, 0, 25, 0, 0, 60, 10, 38, 0, 30, 0, 40, 43, 0, 48, 48, 80, 10];
+  var OLD_NEED = [6, 1, 8, 20, 30, 0, 16, 30, 30, 25, 0, 25, 0, 0, 0, 60, 10, 38, 0, 30, 0, 40, 43, 0, 48, 48, 80, 10];
   var PHASES = [
     { area: 0, sub: 0, goal: 'level', need: 4, goalTxt: 'Jogador de altinha no nível 4' },
     { area: 0, sub: 1, goal: 'bossWins', need: 2, goalTxt: 'Desmontar 2 Arrastões' },
@@ -857,6 +871,7 @@
     { area: 1, sub: 16, goal: 'stageBags', need: 300, grant: 'sa4', goalTxt: 'Completar 300 coleções no Saara' },
     // Geral do Maracanã, after the phase the furthest player was in (owner, 3 Dec: the Saara is phase 13 and the Rampa 14), never back to back.
     { area: 1, sub: 17, goal: 'stageBags', need: 1100, grant: 'mk1', goalTxt: 'Recuperar 1.100 vezes na Rampa do Maracanã' },
+    { area: 1, sub: 20, goal: 'stageBags', need: 450, grant: 'ma1', goalTxt: 'Completar 450 treinos na orla do Leme' },
     { area: 1, sub: 10, goal: 'stageBags', need: 440, goalTxt: 'Cantar 440 músicas no Karaokê da Lapa' },
     { area: 1, sub: 3, goal: 'reiWins', need: 100, goalTxt: 'Prender o Rei do Ouvidor 100 vezes' },
     { area: 0, sub: 4, goal: 'level', need: 21, goalTxt: 'Jogador de altinha no nível 21' },
@@ -1798,7 +1813,7 @@
     xpToNext: xpToNext, maxHp: maxHp, heroAtk: heroAtk, heroDef: heroDef,
     kioskRate: kioskRate, kioskNow: kioskNow, KIOSK_BOOST: KIOSK_BOOST, kioskUpgradeCost: kioskUpgradeCost, unlockedDiffs: unlockedDiffs, PHASES: PHASES, phaseName: phaseName, goalHave: goalHave, goalMet: goalMet, phaseUnlocked: phaseUnlocked, openPhases: openPhases, currentPhase: currentPhase, setPhase: setPhase,
     AD: AD, adLeft: adLeft, adCan: adCan, adReward: adReward,
-    GEAR: GEAR, tripMult: tripMult, loseAt: loseAt, fase: fase, praia: praia, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
+    GEAR: GEAR, roupaDe: roupaDe, vestir: vestir, tripMult: tripMult, loseAt: loseAt, fase: fase, praia: praia, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
     PEDIDOS: PEDIDOS, pedidoSecs: pedidoSecs, pedidoPay: pedidoPay, startPedido: startPedido, pedidoReady: pedidoReady, collectPedido: collectPedido,
     RANK_METRICS: RANK_METRICS, FRIENDS_MAX: FRIENDS_MAX, cleanNick: cleanNick, nickOk: nickOk, setProfile: setProfile, profileCode: profileCode, parseCode: parseCode, addFriend: addFriend, removeFriend: removeFriend, ranking: ranking,
     EVENTS: EVENTS, eventActive: eventActive, eventNext: eventNext, evEnter: evEnter, evGoals: evGoals, evClaim: evClaim, evTrophies: evTrophies, evReady: evReady, evTrophyPrize: evTrophyPrize, CONQ: CONQ, conqProgress: conqProgress, conqNext: conqNext, claimAllConq: claimAllConq, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,
