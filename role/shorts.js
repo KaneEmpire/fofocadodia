@@ -9,7 +9,8 @@
 (function () {
   'use strict';
   var q = location.search;
-  var off = /[?&](selftest|noshorts)/.test(q);
+  var cap = window.Capacitor, app = !!(cap && cap.isNativePlatform && cap.isNativePlatform()); // no Shorts in the phone app: Play rules (owner, 3 Dec)
+  var off = app || /[?&](selftest|noshorts)/.test(q);
   var NEED = 0.9;       // share of the video that must be watched
   var STEP_MAX = 1.6;   // a playback step bigger than this (s) is a jump, not watching
   var KEY = 'role_shorts_i';
@@ -74,7 +75,8 @@
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  /* opts: { prize: 'texto do prêmio', onReward: fn() -> texto do ganho, onNoVideo: fn(), hit: fn(name) } */
+  /* opts: { prize: 'texto do prêmio', onReward: fn() -> texto do ganho, onNoVideo: fn(), hit: fn(name) }
+     or, before a minigame: { intro: true, onClose: fn(), hit } (can be skipped at once, no prize) */
   function play(opts) {
     if (!api.ready() || document.querySelector('.shv')) return false;
     var hit = opts.hit || function () {};
@@ -82,9 +84,9 @@
     var box = document.createElement('div');
     box.className = 'shv';
     box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', 'Vídeo com prêmio');
+    box.setAttribute('aria-label', opts.intro ? 'Vídeo antes do jogo' : 'Vídeo com prêmio');
     box.innerHTML =
-      '<div class="shv-top"><b>Assista até o fim e ganhe <span>' + esc(opts.prize || 'um prêmio') + '</span></b><button class="shv-x" type="button">Fechar</button></div>' +
+      '<div class="shv-top"><b>' + (opts.intro ? 'Antes do jogo: <span>Novela da Fofoca</span>' : 'Assista até o fim e ganhe <span>' + esc(opts.prize || 'um prêmio') + '</span>') + '</b><button class="shv-x" type="button">' + (opts.intro ? 'Pular ▶' : 'Fechar') + '</button></div>' +
       '<div class="shv-bar"><i></i></div>' +
       '<div class="shv-box"><div id="shvPlayer"></div><div class="shv-shield"></div><button class="shv-go" type="button" hidden>▶ Começar</button></div>' +
       '<div class="shv-cap"></div>';
@@ -95,10 +97,11 @@
       clearInterval(timer);
       try { if (player) player.destroy(); } catch (e) { /* ignore */ }
       document.removeEventListener('keydown', onKey);
-      if (box.parentNode) box.parentNode.removeChild(box);
+      if (box.parentNode) { box.parentNode.removeChild(box); if (opts.intro && opts.onClose) opts.onClose(); }
     }
-    function onKey(e) { if (e.key === 'Escape') { if (!done && started) hit('short-closed'); close(); } }
-    box.querySelector('.shv-x').addEventListener('click', function () { if (!done && started) hit('short-closed'); close(); });
+    function closedEarly() { if (!done && started) hit(opts.intro ? 'short-intro-skip' : 'short-closed'); close(); }
+    function onKey(e) { if (e.key === 'Escape') closedEarly(); }
+    box.querySelector('.shv-x').addEventListener('click', closedEarly);
     document.addEventListener('keydown', onKey);
 
     function tick() {
@@ -108,6 +111,7 @@
       if (d > 0) bar.style.width = Math.min(100, 100 * watched / (NEED * d)) + '%';
     }
     function finish() {
+      if (opts.intro) { done = true; close(); return; }
       clearInterval(timer); tick();
       var d = player.getDuration() || 0;
       if (!enough(watched, d)) { // reached the end by jumping: watch again from the start
@@ -150,7 +154,7 @@
             var S = window.YT.PlayerState;
             if (e.data === S.PLAYING) {
               go.hidden = true;
-              if (!started) { started = true; hit('short-start'); }
+              if (!started) { started = true; hit(opts.intro ? 'short-intro' : 'short-start'); }
               clearInterval(timer); timer = setInterval(tick, 250);
             } else if (e.data === S.PAUSED) { clearInterval(timer); go.hidden = false; go.textContent = '▶ Continuar'; }
             else if (e.data === S.ENDED && !done) finish();

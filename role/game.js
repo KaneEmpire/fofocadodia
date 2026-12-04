@@ -5,7 +5,7 @@
   var SITE = window.ROLE_SITE || {};
   var KEY = 'role-save-v1';
   var host = location.hostname;
-  var isLocal = host === 'localhost' || host === '127.0.0.1' || host === '' || location.protocol === 'file:';
+  var isLocal = !(window.RoleAppVideo && window.RoleAppVideo.native) && (host === 'localhost' || host === '127.0.0.1' || host === '' || location.protocol === 'file:'); // the app serves itself from https://localhost
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- counting (same free service as Fofoca do Dia; no cookie, no personal data) ---------- */
@@ -46,6 +46,7 @@
      Off by default: Adsterra refused fofocadodia.com.br and its only unit belongs to kaneempire.github.io, and its
      tested ads were all betting sites (the game is 14+). Until the owner gets a unit for this domain, the space
      shows our own banner. Ad code runs in a frame that cannot send the game page elsewhere. */
+  function inApp() { return !!(window.RoleAppVideo && window.RoleAppVideo.native); }
   function setupAd() {
     var cfg = SITE.ad || {}, app = $('app'), foot = document.querySelector('.foot');
     if (!app || !foot || document.querySelector('.ad-slot')) return;
@@ -64,7 +65,7 @@
       a.addEventListener('click', function () { hit('house-ad'); });
       box.appendChild(a);
     }
-    if (!cfg.on || !cfg.html || isLocal || /[?&]selftest/.test(location.search)) { houseAd(); return; }
+    if (!cfg.on || !cfg.html || isLocal || inApp() || /[?&]selftest/.test(location.search)) { houseAd(); return; } // the web banner code never runs in the app
     var f = document.createElement('iframe');
     f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'); // no top navigation
     f.title = 'Publicidade'; f.width = w; f.height = h; f.scrolling = 'no';
@@ -78,8 +79,8 @@
      While off, each spot shows our own screen, gives no bonus and only counts the click (to measure interest).
      The bonus is given only when Google reports the ad as viewed (adViewed). See docs/SPEC.md "Rewarded video ads". */
   var RW = SITE.rewarded || {};
-  var rwOn = !!(RW.on && /^ca-pub-\d{10,20}$/.test(RW.client || '') && !/[?&]selftest/.test(location.search) && (!isLocal || RW.test));
-  function vidOn() { return rwOn || !!(window.RoleShorts && window.RoleShorts.ready()); } // AdSense, or our Shorts (shorts.js) until then
+  var rwOn = !!(!inApp() && RW.on && /^ca-pub-\d{10,20}$/.test(RW.client || '') && !/[?&]selftest/.test(location.search) && (!isLocal || RW.test));
+  function vidOn() { if (inApp()) return window.RoleAppVideo.ready(); return rwOn || !!(window.RoleShorts && window.RoleShorts.ready()); } // app: AdMob only; web: AdSense, or our Shorts (shorts.js) until then
   (function setupRewarded() {
     if (!rwOn) return;
     var sc = document.createElement('script');
@@ -1805,8 +1806,8 @@
     else if (a === 'addfriend') { addFriendModal(); return; }
     else if (a.indexOf('rank-') === 0) { rankMetric = a.slice(5); }
     else if (a.indexOf('unfriend-') === 0) { if (confirm('Tirar este amigo do ranking?')) L.removeFriend(S, a.slice(9)); }
-    else if (a === 'altinha') { altinhaOpen(); return; }
-    else if (a.indexOf('act-') === 0 && window.RoleAct) { window.RoleAct.open(a.slice(4)); return; }
+    else if (a === 'altinha') { beforeMinigame(altinhaOpen); return; }
+    else if (a.indexOf('act-') === 0 && window.RoleAct) { beforeMinigame(function () { window.RoleAct.open(a.slice(4)); }); return; }
     else if (a.indexOf('bicho-') === 0) { var bi = +a.slice(6); ok = L.buyBicho(S, today(), bi, Math.floor(Math.random() * 4294967296)); if (ok) { hit('bicho-buy'); $('tvLine').textContent = '"Bilhete do Bicho da Sorte na mão: ' + L.BICHOS[bi].name + '! O sorteio sai amanhã."'; } }
     else if (a === 'chest') { var ch = L.claimChest(S); ok = !!ch; if (ok) { hit('chest'); pop('BAÚ! +' + fmt(ch.grana), '#FAC775', 40, 360, 200); $('tvLine').textContent = '"Abriu o Baú do dia: ' + fmt(ch.grana) + ' de grana, ' + ch.mates + ' Mate Tigrão e mais pique! Amanhã tem outro!"'; } }
     else if (a.indexOf('lot-') === 0) { bizSel = a.slice(4); bizMsg = ''; var sc = $('panel').closest('.scroll'); if (sc) sc.scrollTop = 0; }
@@ -2061,6 +2062,12 @@
       pop(t, '#97C459', 40, 360, 200);
       return t;
     }
+    if (inApp()) { // the phone app: AdMob rewarded video (app-video.js); never our Shorts or the web ads
+      var noVideo = function () { showModal('Sem vídeo agora', '<p>Nenhum vídeo disponível no momento. Tente de novo daqui a pouco.</p>'); };
+      if (!window.RoleAppVideo.ready()) { noVideo(); return false; }
+      pop('CARREGANDO VÍDEO…', '#FAC775', 30, 360, 200);
+      return window.RoleAppVideo.play({ onReward: grant, onNoVideo: noVideo, onClosed: function () { pop('VÍDEO FECHADO: SEM PRÊMIO', '#F09595', 26, 360, 200); } });
+    }
     if (!rwOn && vidOn()) { // until AdSense: our own Novela da Fofoca Shorts from YouTube (shorts.js), prize only when watched to the end
       return window.RoleShorts.play({ prize: AD_TXT[spot], onReward: grant, hit: hit,
         onNoVideo: function () { showModal('Sem vídeo agora', '<p>Nenhum vídeo disponível no momento. Tente de novo daqui a pouco.</p>'); } });
@@ -2084,6 +2091,18 @@
     return true;
   }
   if (isLocal) window.__roleWatchAd = watchAd;
+  /* A video when a minigame opens (owner, 3 Dec: "os videos devem aparecer tb na abertura dos minigames"). It can be
+     skipped, gives no prize, comes at most once every minigameVideoSecs, and the game always opens afterwards. */
+  var introAt = 0;
+  function beforeMinigame(open) {
+    var gap = SITE.minigameVideoSecs == null ? 180 : SITE.minigameVideoSecs, now = Date.now();
+    if (now - introAt < gap * 1000) { open(); return; }
+    var shown = false;
+    if (inApp()) shown = window.RoleAppVideo.between(open);
+    else if (rwOn) { shown = true; window.adBreak({ type: 'next', name: 'role-minigame', adBreakDone: function () { open(); } }); }
+    else if (window.RoleShorts && window.RoleShorts.ready()) shown = window.RoleShorts.play({ intro: true, onClose: open, hit: hit });
+    if (shown) introAt = now; else open();
+  }
   // Used by atividades.js (quiz, areia, futevôlei, dominó): the state, and a refresh after a prize.
   window.RoleGame = { L: L, state: function () { return S; }, today: today, fmt: fmt, hit: hit,
     done: function (text) { save(); renderHud(); renderPanel(); if (text) pop(text, '#97C459', 34, 360, 200); } };
