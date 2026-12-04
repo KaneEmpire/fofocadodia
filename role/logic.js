@@ -1125,27 +1125,28 @@
   }
   function upgradeKiosk(s) { var c = kioskUpgradeCost(s); if (s.grana < c) return false; s.grana -= c; s.kioskLevel += 1; return true; }
   /* Negócios cariocas (owner, 3 Dec: "transformar a tab quiosque em um jogo de criar diferentes negócios cariocas").
-     Seu Tião's kiosk is unchanged; these nine add income. Events are counted in the tick and only the player's choice
+     Seu Tião's kiosk is unchanged; these nine add income. `fase` = phase of the Caminho that must be open (owner,
+     4 Dec: the salão needed player level 25, which only Copacabana raises, so it came very late). Events are counted in the tick and only the player's choice
      rolls the dice, so offline == live holds and nothing here moves the random stream unless the player acts. */
   var BIZ_MAX = 10, BIZ_CAP_H = 8, BIZ_EVENT_SECS = 7200, BIZ_MGR_LEVEL = 5, BIZ_MGR_CUT = 0.1;
   var BIZ = [
-    { id: 'mate', emoji: '🧉', name: 'Carrinho de Mate e Biscoito Bobo', need: 5, open: 2000, base: 40,
+    { id: 'mate', emoji: '🧉', name: 'Carrinho de Mate e Biscoito Bobo', fase: 2, open: 2000, base: 170,
       ev: { title: 'Sol de rachar!', a: 'Reforçar o estoque', ah: 1, b: 'Esperar o calor apertar', p: 0.6, bh: 2.5, ok: 'A praia ferveu e o mate sumiu!', fail: 'Veio o toró. Metade do caixa virou prejuízo.' } },
-    { id: 'cadeira', emoji: '⛱️', name: 'Aluguel de Cadeira e Guarda-sol', need: 8, open: 8000, base: 150,
+    { id: 'cadeira', emoji: '⛱️', name: 'Aluguel de Cadeira e Guarda-sol', fase: 4, open: 6000, base: 450,
       ev: { title: 'O vento levou o guarda-sol!', a: 'Correr atrás', ah: 1, b: 'Cobrar do banhista', p: 0.5, bh: 3, ok: 'O banhista pagou sem discutir.', fail: 'Deu bate-boca e a freguesia foi embora.' } },
-    { id: 'camelo', emoji: '🧢', name: 'Camelô da Uruguaiana', need: 12, open: 20000, base: 350,
+    { id: 'camelo', emoji: '🧢', name: 'Camelô da Uruguaiana', fase: 6, open: 12000, base: 800,
       ev: { title: 'Olha o rapa!', a: 'Juntar a lona', ah: 0.5, b: 'Arriscar mais uma venda', p: 0.55, bh: 3, ok: 'O rapa passou direto. Venda recorde!', fail: 'O rapa levou a mercadoria.' } },
-    { id: 'jornal', emoji: '📰', name: 'Banca de Jornal O Bafafá', need: 16, open: 50000, base: 800,
+    { id: 'jornal', emoji: '📰', name: 'Banca de Jornal O Bafafá', fase: 8, open: 20000, base: 1200,
       ev: { title: 'Manchete bombástica!', a: 'Vender muito', ah: 1, b: 'Subir o preço', p: 0.6, bh: 2.5, ok: 'Ninguém reclamou: a fofoca valia.', fail: 'Era barriga do jornal. Freguês quer o dinheiro de volta.' } },
-    { id: 'podrao', emoji: '🌭', name: 'Trailer de Podrão', need: 20, open: 120000, base: 1600,
+    { id: 'podrao', emoji: '🌭', name: 'Trailer de Podrão', fase: 10, open: 40000, base: 2200,
       ev: { title: 'Fila da madrugada', a: 'Despachar rápido', ah: 1, b: 'Caprichar no podrão', p: 0.65, bh: 2.2, ok: 'Viralizou: "o melhor podrão do Rio".', fail: 'Demorou tanto que a fila desistiu.' } },
-    { id: 'salao', emoji: '💅', name: 'Salão Unha & Fofoca', need: 25, open: 250000, base: 3000,
+    { id: 'salao', emoji: '💅', name: 'Salão Unha & Fofoca', fase: 12, open: 90000, base: 4600,
       ev: { title: 'Cliente com babado', a: 'Atender mais gente', ah: 1, b: 'Parar pra ouvir', p: 0.6, bh: 2.5, ok: 'O babado era forte: salão lotado a semana toda.', fail: 'O babado era sobre o próprio salão. Climão.' } },
-    { id: 'rifa', emoji: '🎟️', name: 'Barraca da Rifa do Bicho', need: 30, open: 500000, base: 5000,
+    { id: 'rifa', emoji: '🎟️', name: 'Barraca da Rifa do Bicho', fase: 15, open: 250000, base: 12000,
       ev: { title: 'Dia de sorteio na quermesse', a: 'Sortear logo', ah: 1, b: 'Vender mais um bloco de rifas', p: 0.55, bh: 2.8, ok: 'Esgotou tudo! O jacaré de pelúcia fez sucesso.', fail: 'A galera cansou de esperar o sorteio.' } },
-    { id: 'roda', emoji: '🥁', name: 'Roda de Samba do Boteco', need: 35, open: 900000, base: 8000,
+    { id: 'roda', emoji: '🥁', name: 'Roda de Samba do Boteco', fase: 19, open: 600000, base: 27000,
       ev: { title: 'O cavaquinho não veio', a: 'Pagar um substituto', ah: 0.8, b: 'Improvisar no gogó', p: 0.5, bh: 3.2, ok: 'A roda pegou fogo no improviso!', fail: 'Desafinou geral e a mesa pediu a conta.' } },
-    { id: 'barracao', emoji: '🎭', name: 'Barracão de Fantasia', need: 42, open: 2000000, base: 14000,
+    { id: 'barracao', emoji: '🎭', name: 'Barracão de Fantasia', fase: 23, open: 1200000, base: 50000,
       ev: { title: 'O ensaio é amanhã!', a: 'Entregar o que dá', ah: 1, b: 'Virar a noite', p: 0.6, bh: 2.5, ok: 'Fantasias prontas e lindas. Pagaram na hora.', fail: 'Dormiu em cima das lantejoulas.' } }
   ];
   function bizDef(id) { for (var i = 0; i < BIZ.length; i++) if (BIZ[i].id === id) return BIZ[i]; return null; }
@@ -1160,7 +1161,7 @@
   function bizStockTotal(s) { var t = 0; BIZ.forEach(function (d) { var b = bizGet(s, d.id); if (b) t += b.stock; }); return t; }
   function bizEvents(s) { return BIZ.filter(function (d) { var b = bizGet(s, d.id); return b && b.ev; }).length; }
   function bizOpen(s, id) {
-    var d = bizDef(id); if (!d || bizGet(s, id) || s.level < d.need || s.grana < d.open) return false;
+    var d = bizDef(id); if (!d || bizGet(s, id) || openPhases(s) < d.fase || s.grana < d.open) return false;
     s.grana -= d.open; if (!s.biz) s.biz = {}; s.biz[id] = { lvl: 1, stock: 0, acc: 0, mgr: 0, t: 0, ev: 0 }; return true;
   }
   function bizUpgrade(s, id) { var c = bizUpCost(s, id); if (!c || s.grana < c) return false; s.grana -= c; bizGet(s, id).lvl += 1; return true; }

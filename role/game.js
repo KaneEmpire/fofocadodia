@@ -1383,8 +1383,8 @@
     L.BIZ.forEach(function (d) {
       var b = L.bizGet(S, d.id), img = IMG['barraca-' + d.id] || IMG['biz-' + d.id], cls = (IMG['barraca-' + d.id] ? '' : 'foto ');
       if (b) h += lote(d.id, cls, img, d.emoji, BIZ_SHORT[d.id], 'Nível ' + b.lvl + (b.mgr ? ' · 👔' : ''), b.mgr ? '' : coin('bz-col-' + d.id, b.stock), !!b.ev);
-      else if (S.level >= d.need) h += lote(d.id, cls + 'venda' + (S.grana >= d.open ? ' pode' : ''), img, d.emoji, BIZ_SHORT[d.id], 'Abrir: ' + fmt(d.open), '', false);
-      else h += lote(d.id, cls + 'fechado', img, d.emoji, BIZ_SHORT[d.id], '🔒 nível ' + d.need, '', false);
+      else if (L.openPhases(S) >= d.fase) h += lote(d.id, cls + 'venda' + (S.grana >= d.open ? ' pode' : ''), img, d.emoji, BIZ_SHORT[d.id], 'Abrir: ' + fmt(d.open), '', false);
+      else h += lote(d.id, cls + 'fechado', img, d.emoji, BIZ_SHORT[d.id], '🔒 fase ' + d.fase, '', false);
     });
     return h + '</div><p class="hint">Toque numa barraca para cuidar dela. Cada uma guarda até ' + L.BIZ_CAP_H + 'h de vendas.</p></div>';
   }
@@ -1392,7 +1392,7 @@
   function bizPage(d) {
     var b = L.bizGet(S, d.id), name = d.emoji + ' ' + d.name, h = '<h3>' + d.name + '</h3>';
     if (!b) {
-      if (S.level < d.need) return h + '<div class="biz locked">' + bizArt(d) + item('🔒 ' + d.name, 'Abre no nível ' + d.need + ' do seu jogador (agora ' + S.level + ')', '') + '</div>';
+      if (L.openPhases(S) < d.fase) return h + '<div class="biz locked">' + bizArt(d) + item('🔒 ' + d.name, 'Abre na fase ' + d.fase + ' do Caminho do Rolê (' + L.openPhases(S) + ' abertas)', '') + '</div>';
       return h + '<div class="biz">' + bizArt(d) + item(name, 'Rende ' + fmt(d.base) + '/hora no começo · abrir: ' + fmt(d.open) + ' grana', btn('Abrir', 'bz-open-' + d.id, S.grana >= d.open ? '' : 'off')) + '</div>';
     }
     var r = L.bizRate(S, d.id), up = L.bizUpCost(S, d.id);
@@ -3090,7 +3090,7 @@
     check('amigos: at most 50, removing works, old saves get an empty profile', fCount50 === 50 && !fFullRes.ok && fFullRes.why === 'full' && Object.keys(fFull.friends).length === 49 && fRem && fOld2.profile.nick === '' && Object.keys(fOld2.friends).length === 0 && L.profileCode(fOld2, now0) === null && L.valid(fOld2) === null);
     (function () {
       var keepS = S, keepT = current, keepSel = bizSel, keepMsg = bizMsg;
-      S = L.newState(0, 107); S.level = 20; S.grana = 1e6; L.bizOpen(S, 'mate'); S.biz.mate.stock = 500; S.kioskStock = 300;
+      S = L.newState(0, 107); S.feitas = 9; S.grana = 1e6; L.bizOpen(S, 'mate'); S.biz.mate.stock = 500; S.kioskStock = 300;
       current = 'quiosque'; bizSel = ''; bizMsg = ''; renderPanel();
       var pn = $('panel'), lots = pn.querySelectorAll('.lote').length, coins = pn.querySelectorAll('.lote-coin').length, locked = pn.querySelectorAll('.lote.fechado').length, sale = pn.querySelectorAll('.lote.venda').length;
       check('praça: 10 barracas, balão no mate e no quiosque, à venda e fechadas', lots === 10 && coins === 2 && sale === 4 && locked === 4 && !pn.querySelector('.biz'), lots + ' lotes, ' + coins + ' caixas, ' + sale + ' à venda, ' + locked + ' fechadas');
@@ -3107,27 +3107,30 @@
     current = curTab; renderPanel();
     var adEl = document.querySelector('.ad-slot'), tabsEl = $('tabs');
     check('banner space sits below the tab bar, away from the game, our own banner while the ad is off', !!adEl && !!tabsEl && !!(tabsEl.compareDocumentPosition(adEl) & Node.DOCUMENT_POSITION_FOLLOWING) && !$('panel').contains(adEl) && (!!adEl.querySelector('.ad-house') || !!(SITE.ad && SITE.ad.on)));
-    var bz = L.newState(0, 501); bz.level = 4; bz.grana = 1e9;
-    var bzLocked = !L.bizOpen(bz, 'mate'); bz.level = 50;
-    var bzOpened = L.bizOpen(bz, 'mate') && !L.bizOpen(bz, 'mate') && bz.grana === 1e9 - 2000 && L.bizRate(bz, 'mate') === 40;
-    check('negocios: locked by level, opens once, 9 businesses including the rifa', bzLocked && bzOpened && L.BIZ.length === 9 && !!L.BIZ.filter(function (d) { return d.id === 'rifa'; })[0] && L.valid(bz) === null);
+    var bz = L.newState(0, 501); bz.grana = 1e9;
+    var bzLocked = !L.bizOpen(bz, 'mate'); bz.feitas = 27;
+    var bzOpened = L.bizOpen(bz, 'mate') && !L.bizOpen(bz, 'mate') && bz.grana === 1e9 - 2000 && L.bizRate(bz, 'mate') === 170;
+    var sal = L.newState(0, 505); sal.grana = 1e9; sal.feitas = 10; var salEarly = L.bizOpen(sal, 'salao'); sal.feitas = 11;
+    check('negocios: unlock by Caminho phase, not player level; salão on phase 12, all nine before phase 24', !salEarly && L.bizOpen(sal, 'salao') && sal.level === 1 && L.BIZ.every(function (d, i) { return d.fase <= 23 && (i === 0 || (d.fase > L.BIZ[i - 1].fase && d.open > L.BIZ[i - 1].open)); }));
+    check('negocios: each one pays for itself in 12 to 24 hours at level 1', L.BIZ.every(function (d) { var h = d.open / d.base; return h > 11 && h <= 24.1; }), L.BIZ.map(function (d) { return Math.round(d.open / d.base) + 'h'; }).join(' '));
+    check('negocios: locked at the start, opens once, 9 businesses including the rifa', bzLocked && bzOpened && L.BIZ.length === 9 && !!L.BIZ.filter(function (d) { return d.id === 'rifa'; })[0] && L.valid(bz) === null);
     var bzG = bz.grana; for (var bzi = 0; bzi < 36000; bzi++) L.tick(bz);
     var bzFull = L.bizGet(bz, 'mate').stock, bzGot = L.bizCollect(bz, 'mate');
-    check('negocios: sells on its own up to 8h and is collected once', bzFull === 320 && bzGot === 320 && L.bizCollect(bz, 'mate') === 0, 'stock ' + bzFull);
+    check('negocios: sells on its own up to 8h and is collected once', bzFull === 1360 && bzGot === 1360 && L.bizCollect(bz, 'mate') === 0, 'stock ' + bzFull);
     var bzUp = 0; while (L.bizUpgrade(bz, 'mate')) bzUp++;
     var bzHired = L.bizHire(bz, 'mate'), bzG2 = bz.grana, bzT = bz.totalGrana; L.bizGet(bz, 'mate').acc = 0; for (var bzj = 0; bzj < 3600; bzj++) L.tick(bz);
-    check('negocios: up to level 10; the manager collects alone and keeps 10%', bzUp === 9 && L.bizRate(bz, 'mate') === 400 && bzHired && bz.totalGrana - bzT >= 359 && L.bizGet(bz, 'mate').stock === 0, 'hour ' + (bz.totalGrana - bzT));
-    var be = L.newState(0, 502); be.level = 50; be.grana = 1e6; L.bizOpen(be, 'camelo');
+    check('negocios: up to level 10; the manager collects alone and keeps 10%', bzUp === 9 && L.bizRate(bz, 'mate') === 1700 && bzHired && bz.totalGrana - bzT >= 1529 && L.bizGet(bz, 'mate').stock === 0, 'hour ' + (bz.totalGrana - bzT));
+    var be = L.newState(0, 502); be.feitas = 27; be.grana = 1e6; L.bizOpen(be, 'camelo');
     var beNone = L.bizChoose(be, 'camelo', 'a') === null; for (var bek = 0; bek < L.BIZ_EVENT_SECS * 3; bek++) L.tick(be);
     var beOne = L.bizEvents(be) === 1, beG = be.grana, beA = L.bizChoose(be, 'camelo', 'a');
-    check('negocios: one event waits at a time; the safe choice always pays', beNone && beOne && beA.win && beA.grana === 175 && be.grana === beG + 175 && L.bizEvents(be) === 0);
+    check('negocios: one event waits at a time; the safe choice always pays', beNone && beOne && beA.win && beA.grana === 400 && be.grana === beG + 400 && L.bizEvents(be) === 0);
     var beWin = 0, beLose = 0, beOk = true;
-    for (var ber = 0; ber < 200; ber++) { var bb = L.bizGet(be, 'camelo'); bb.ev = 1; bb.stock = 1000; var res = L.bizChoose(be, 'camelo', 'b'); if (res.win) { beWin++; beOk = beOk && res.grana === 1050 && bb.stock === 1000; } else { beLose++; beOk = beOk && bb.stock === 500; } }
+    for (var ber = 0; ber < 200; ber++) { var bb = L.bizGet(be, 'camelo'); bb.ev = 1; bb.stock = 1000; var res = L.bizChoose(be, 'camelo', 'b'); if (res.win) { beWin++; beOk = beOk && res.grana === 2400 && bb.stock === 1000; } else { beLose++; beOk = beOk && bb.stock === 500; } }
     check('negocios: the risky choice wins big or loses half the register', beOk && beWin > 80 && beLose > 60 && L.valid(be) === null, beWin + ' x ' + beLose);
-    var bo1 = L.newState(0, 503); bo1.level = 50; bo1.grana = 1e7; L.bizOpen(bo1, 'mate'); L.bizOpen(bo1, 'rifa');
+    var bo1 = L.newState(0, 503); bo1.feitas = 27; bo1.grana = 1e7; L.bizOpen(bo1, 'mate'); L.bizOpen(bo1, 'rifa');
     var bo2 = JSON.parse(JSON.stringify(bo1)); L.catchUp(bo1, 7200 * 1000); for (var bom = 0; bom < 7200; bom++) L.tick(bo2);
     var oldB = L.newState(0, 504); delete oldB.biz; L.migrate(oldB);
-    check('negocios: offline equals live; old saves get none and stay valid', JSON.stringify(bo1.biz) === JSON.stringify(bo2.biz) && bo1.rng === bo2.rng && Math.abs(L.bizStockTotal(bo1) - 10080) <= 2 && !!oldB.biz && L.valid(oldB) === null, 'stock ' + L.bizStockTotal(bo1));
+    check('negocios: offline equals live; old saves get none and stay valid', JSON.stringify(bo1.biz) === JSON.stringify(bo2.biz) && bo1.rng === bo2.rng && Math.abs(L.bizStockTotal(bo1) - 24340) <= 2 && !!oldB.biz && L.valid(oldB) === null, 'stock ' + L.bizStockTotal(bo1));
     check('every kiosk dish has an effect and a joke', L.KIOSK_MENU.every(function (m) { return L.DISH_FX[m.id] && L.DISH_FX[m.id].txt; }));
     var ko = L.newState(0, 70); ko.grana = 1e6;
     var kOk = !L.orderDish(ko, 'chopp'); ko.kioskLevel = 17;
