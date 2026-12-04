@@ -76,6 +76,13 @@
     nicecorre: { name: 'Conjunto Nice Corre', cost: 22000, stage: 20, roupa: true, rBonus: 0.15, rSerie: 0.05, txt: 'Preto com rosa: ela já se sente mais rápida' },
     tresmarias: { name: 'Conjunto Três Marias', cost: 22000, stage: 20, roupa: true, rBonus: 0.15, rSerie: 0.05, txt: 'Agasalho retrô que combina com tudo' },
     alozen: { name: 'Conjunto Alô Zen', cost: 55000, stage: 20, roupa: true, rBonus: 0.25, rSerie: 0.09, txt: 'Tom pastel, tecido que nem sua. A orla inteira repara' },
+    // Acessórios de treino (dono, 4 Dec): só no Leme, marcas nenhuma.
+    toalhinha: { name: 'Toalhinha Laranja', cost: 5000, stage: 20, atraso: 0.75, txt: 'Enxuga o suor e não para: com o sol fritando o treino ainda paga 75% em vez da metade' },
+    galao: { name: 'Galão de 2 Litros', cost: 7000, stage: 20, prazo: 6, txt: 'Hidratada, ela aguenta o sol: 6 segundos a mais antes de esquentar' },
+    luvas: { name: 'Luvas de Treino', cost: 9000, stage: 20, pechincha: 0.02, txt: 'Mão sem calo segura mais uma repetição' },
+    cronometro: { name: 'Cronômetro de Pulso', cost: 15000, stage: 20, volta: 2, txt: 'Descanso contado no segundo: o próximo treino começa 2 s antes' },
+    cintao: { name: 'Cinto de Força', cost: 24000, stage: 20, premio: 0.2, txt: 'Postura de campeã: a orla paga 20% a mais pra ver' },
+    fonao: { name: 'Fonezão de Arco', cost: 30000, stage: 20, serie: 0.04, txt: 'Música no talo e o mundo some: a série fecha bem mais rápido' },
     furafila: { name: 'Cupom Fura-Fila', cost: 5000, stage: 1, tombo: 0.65, txt: 'Passa na frente de todo mundo: tropeços atrasam 35% menos' },
     listona: { name: 'Lista de Presentes', cost: 8000, stage: 1, premio: 0.2, txt: 'Já sabe o que comprar com a recompensa: +20% de grana' },
     capa: { name: 'Capa de Chuva Amarela', cost: 9000, stage: 2, vel: 0.012, txt: 'Seca e leve: um pouco mais rápida no toró (+1,2%)' },
@@ -354,13 +361,13 @@
       geral: { item: 'a bola', roubo: 'A BOLA CAIU E SUMIU!', de: 'Escanteio', ate: 'Outro lado da Geral' },
       obstacles: ['pelada improvisada', 'chuva de papel picado', 'bandeirão desenrolando', 'geraldino comemorando de braços abertos', 'zagueiro de fim de semana', 'copo de mate voando', 'abraço coletivo do gol'] },
     // Maromba na Orla (owner, 3 Dec): the shopping-list engine as a beach gym circuit. items = the apparatus, haggle = finishing the set.
-    { id: 20, place: 'Leme', foe: 'vendedor', name: 'Maromba na Orla', unlock: 30, thief: 1, reward: 5.61, obstacle: 0.27, forks: [],
-      shop: { gym: true, run: 220, limit: 58, late: 0.5, ret: 3, items: ['barra fixa', 'paralelas', 'prancha de abdominal', 'supino de cimento'], haggle: { base: 0.15, perLevel: 0.003, max: 0.55 } },
+    { id: 20, place: 'Leme', foe: 'vendedor', name: 'Maromba na Orla', unlock: 30, thief: 1, reward: 7.49, obstacle: 0.27, forks: [],
+      shop: { gym: true, run: 220, limit: 58, late: 0.5, ret: 3, items: ['barra fixa', 'paralelas', 'prancha de abdominal', 'supino de cimento', 'remo no cabo', 'agachamento'], haggle: { base: 0.15, perLevel: 0.003, max: 0.55 } },
       obstacles: ['fila do aparelho', 'marombeiro contando série alto', 'garrafão de água no caminho', 'frescobol sem direção', 'areia quente', 'selfie no espelho de ninguém', 'cachorro cavando buraco'] }
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
-  function haggleChance(s) { var h = stage(s).shop.haggle; return Math.min(h.max, h.base + (s.run.level - 1) * h.perLevel) + fase(s, 'pechincha', 0) + roupaFx(s, 'rSerie'); }
+  function haggleChance(s) { var h = stage(s).shop.haggle; return Math.min(h.max, h.base + (s.run.level - 1) * h.perLevel) + fase(s, 'pechincha', 0) + fase(s, 'serie', 0) + roupaFx(s, 'rSerie'); }
   function shopLimit(s) { var sh = stage(s).shop; return sh ? sh.limit + fase(s, 'prazo', 0) : 0; }
   function shopDoor(s) { var sh = stage(s).shop; return sh.run * Math.min(sh.items.length, s.run.door + 1) / sh.items.length; }
   function trainLimit(s) { var st = stage(s), c = CHASERS[s.run.chaser]; return st.train ? st.train.limit + (c && c.trainBonus || 0) + fase(s, 'prazo', 0) : 0; }
@@ -512,7 +519,7 @@
     } else if (rand(s) < haggleChance(s)) {
       event(s, 'comprou', r.door);
       r.door += 1;
-      if (r.door >= sh.items.length) { r.phase = 'return'; r.ret = sh.ret; }
+      if (r.door >= sh.items.length) { r.phase = 'return'; r.ret = sh.ret - fase(s, 'volta', 0); }
     } else event(s, 'pechincha');
   }
 
@@ -871,7 +878,7 @@
     { area: 1, sub: 16, goal: 'stageBags', need: 300, grant: 'sa4', goalTxt: 'Completar 300 coleções no Saara' },
     // Geral do Maracanã, after the phase the furthest player was in (owner, 3 Dec: the Saara is phase 13 and the Rampa 14), never back to back.
     { area: 1, sub: 17, goal: 'stageBags', need: 1100, grant: 'mk1', goalTxt: 'Recuperar 1.100 vezes na Rampa do Maracanã' },
-    { area: 1, sub: 20, goal: 'stageBags', need: 450, grant: 'ma1', goalTxt: 'Completar 450 treinos na orla do Leme' },
+    { area: 1, sub: 20, goal: 'stageBags', need: 375, grant: 'ma1', goalTxt: 'Completar 375 treinos na orla do Leme' },
     { area: 1, sub: 10, goal: 'stageBags', need: 440, goalTxt: 'Cantar 440 músicas no Karaokê da Lapa' },
     { area: 1, sub: 3, goal: 'reiWins', need: 100, goalTxt: 'Prender o Rei do Ouvidor 100 vezes' },
     { area: 0, sub: 4, goal: 'level', need: 21, goalTxt: 'Jogador de altinha no nível 21' },
