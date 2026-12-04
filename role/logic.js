@@ -1149,15 +1149,48 @@
     { id: 'barracao', emoji: '🎭', name: 'Barracão de Fantasia', fase: 23, open: 1200000, base: 50000,
       ev: { title: 'O ensaio é amanhã!', a: 'Entregar o que dá', ah: 1, b: 'Virar a noite', p: 0.6, bh: 2.5, ok: 'Fantasias prontas e lindas. Pagaram na hora.', fail: 'Dormiu em cima das lantejoulas.' } }
   ];
+  /* Decisões de gestão (owner, 4 Dec): at levels 3, 6 and 9 each business takes a choice with a downside. b.d[slot]
+     is 0 (not chosen, behaves as before), 1 or 2. Slots: 0 price, 1 team, 2 style. docs/SPEC.md has the table. */
+  var BIZ_DEC_LVL = [3, 6, 9], BIZ_DEC_TITLE = ['Preço', 'Equipe', 'Estilo'], BIZ_DEC_REFORM = 0.5;
+  var BIZ_DEC_TXT = [
+    ['o caixa guarda 16 h de vendas', 'rende +30%, mas o caixa só guarda 4 h e perrengue sem resposta corta as vendas pela metade'],
+    ['gerente custa a metade e fica com 5%', 'rende +20%, mas o gerente fica com 25%'],
+    ['rende +15%, com perrengue a cada 4 h', 'perrengue a cada 1 h: mais chances de ganhar (e de errar)']];
+  var BIZ_DEC_NAMES = {
+    mate: [['Mate no preço de sempre', 'Mate com limão siciliano'], ['Chamar o primo', 'Vendedor com uniforme'], ['Grito clássico na areia', 'Mate de skate pela orla']],
+    cadeira: [['Aluguel camarada', 'Área VIP com espreguiçadeira'], ['A família monta tudo', 'Rapaziada treinada'], ['Guarda-sol de sempre', 'Delivery de cadeira correndo']],
+    camelo: [['Tudo a 10', 'Réplica premium de nada'], ['Cunhado na lona', 'Vendedor com microfone'], ['Ponto fixo na Uruguaiana', 'Lona itinerante']],
+    jornal: [['Banca do bairro', 'Revista importada e café'], ['Netos no balcão', 'Jornaleiro formado'], ['Só notícia confirmada', 'Manchete no grito']],
+    podrao: [['Podrão raiz', 'Podrão gourmet'], ['A tia na chapa', 'Chapeiro de concurso'], ['Receita da casa', 'Sabor do mês surpresa']],
+    salao: [['Unha popular', 'Spa das divas'], ['Sobrinhas no esmalte', 'Manicure de revista'], ['Fofoca com moderação', 'Fofoca ao vivo']],
+    rifa: [['Rifa baratinha', 'Rifa com ursão gigante'], ['Vizinhas vendendo', 'Locutor de quermesse'], ['Sorteio de domingo', 'Sorteio relâmpago']],
+    roda: [['Couvert simbólico', 'Mesa reservada'], ['Os amigos do bairro', 'Músicos de estúdio'], ['Samba de raiz', 'Pedido da plateia']],
+    barracao: [['Fantasia pra todo mundo', 'Alta costura de avenida'], ['Mutirão da comunidade', 'Ateliê profissional'], ['Molde tradicional', 'Enredo maluco']] };
+  function bizPick(b, slot) { return (b && b.d && b.d[slot]) || 0; }
+  function bizCapH(s, id) { var p = bizPick(bizGet(s, id), 0); return p === 1 ? 16 : p === 2 ? 4 : BIZ_CAP_H; }
+  function bizCut(s, id) { var p = bizPick(bizGet(s, id), 1); return p === 1 ? 0.05 : p === 2 ? 0.25 : BIZ_MGR_CUT; }
+  function bizEvSecs(s, id) { var p = bizPick(bizGet(s, id), 2); return p === 1 ? 14400 : p === 2 ? 3600 : BIZ_EVENT_SECS; }
+  // what it is selling right now, per hour: a chique business with a perrengue waiting sells half
+  function bizNow(s, id) { var b = bizGet(s, id); return bizRate(s, id) * (b && b.ev && bizPick(b, 0) === 2 ? 0.5 : 1); }
+  function bizDecPending(s, id) { var b = bizGet(s, id); return b ? BIZ_DEC_LVL.filter(function (lv, i) { return b.lvl >= lv && !bizPick(b, i); }).length : 0; }
+  function bizDecCost(s, id, slot) { var d = bizDef(id); return d && bizPick(bizGet(s, id), slot) ? Math.round(BIZ_DEC_REFORM * d.open) : 0; }
+  function bizDecide(s, id, slot, pick) {
+    var b = bizGet(s, id); if (!b || (pick !== 1 && pick !== 2) || !(b.lvl >= BIZ_DEC_LVL[slot]) || bizPick(b, slot) === pick) return false;
+    var c = bizDecCost(s, id, slot); if (s.grana < c) return false;
+    s.grana -= c; if (!b.d) b.d = [0, 0, 0]; b.d[slot] = pick; return true;
+  }
   function bizDef(id) { for (var i = 0; i < BIZ.length; i++) if (BIZ[i].id === id) return BIZ[i]; return null; }
   function bizGet(s, id) { return (s.biz && s.biz[id]) || null; }
-  function bizRate(s, id) { var b = bizGet(s, id), d = bizDef(id); return b && d ? d.base * b.lvl : 0; } // grana per hour
+  function bizRate(s, id) { // grana per hour
+    var b = bizGet(s, id), d = bizDef(id); if (!b || !d) return 0;
+    return Math.round(d.base * b.lvl * (bizPick(b, 0) === 2 ? 1.3 : 1) * (bizPick(b, 1) === 2 ? 1.2 : 1) * (bizPick(b, 2) === 1 ? 1.15 : 1) + 1e-6);
+  }
   // Winning Preço de Gringo (owner, 3 Dec): the whole kiosk earns `mult` times more for `secs` seconds, online or not.
   var KIOSK_BOOST = { mult: 3, secs: 3600 };
   function kioskNow(s) { return kioskRate(s) * (s.kioskBoost > 0 ? KIOSK_BOOST.mult : 1); }
   function bizUpCost(s, id) { var b = bizGet(s, id), d = bizDef(id); return b && d && b.lvl < BIZ_MAX ? Math.round(0.4 * d.open * Math.pow(1.4, b.lvl - 1)) : 0; }
-  function bizMgrCost(id) { var d = bizDef(id); return d ? d.open * 2 : 0; }
-  function bizTotalRate(s) { var t = 0; BIZ.forEach(function (d) { var b = bizGet(s, d.id); if (b) t += bizRate(s, d.id) * (b.mgr ? 1 - BIZ_MGR_CUT : 1); }); return t; }
+  function bizMgrCost(id, s) { var d = bizDef(id); return d ? d.open * (s && bizPick(bizGet(s, id), 1) === 1 ? 1 : 2) : 0; }
+  function bizTotalRate(s) { var t = 0; BIZ.forEach(function (d) { var b = bizGet(s, d.id); if (b) t += bizNow(s, d.id) * (b.mgr ? 1 - bizCut(s, d.id) : 1); }); return t; }
   function bizStockTotal(s) { var t = 0; BIZ.forEach(function (d) { var b = bizGet(s, d.id); if (b) t += b.stock; }); return t; }
   function bizEvents(s) { return BIZ.filter(function (d) { var b = bizGet(s, d.id); return b && b.ev; }).length; }
   function bizOpen(s, id) {
@@ -1168,7 +1201,7 @@
   function bizCollect(s, id) { var b = bizGet(s, id); if (!b || b.stock <= 0) return 0; var g = b.stock; s.grana += g; s.totalGrana += g; b.stock = 0; return g; }
   function bizCollectAll(s) { var t = 0; BIZ.forEach(function (d) { t += bizCollect(s, d.id); }); return t; }
   function bizHire(s, id) {
-    var b = bizGet(s, id), c = bizMgrCost(id); if (!b || b.mgr || b.lvl < BIZ_MGR_LEVEL || s.grana < c) return false;
+    var b = bizGet(s, id), c = bizMgrCost(id, s); if (!b || b.mgr || b.lvl < BIZ_MGR_LEVEL || s.grana < c) return false;
     s.grana -= c; b.mgr = 1; bizCollect(s, id); return true;
   }
   // pick 'a' = safe, 'b' = risky. Returns { win, grana, text } or null.
@@ -1177,21 +1210,22 @@
     var e = d.ev, win = pick === 'a' || rand(s) < e.p, g = 0, text;
     b.ev = 0;
     if (win) { g = Math.round(bizRate(s, id) * (pick === 'a' ? e.ah : e.bh)); s.grana += g; s.totalGrana += g; text = pick === 'a' ? 'Resolvido sem susto.' : e.ok; }
+    else if (b.mgr) { g = -Math.min(Math.floor(s.grana), Math.round(bizRate(s, id) / 2)); s.grana += g; text = e.fail; } // no register to lose
     else { g = -Math.floor(b.stock / 2); b.stock += g; text = e.fail; }
     return { win: win, grana: g, text: text };
   }
   function bizTick(s) {
     for (var i = 0; i < BIZ.length; i++) {
       var d = BIZ[i], b = s.biz[d.id]; if (!b) continue;
-      var rate = d.base * b.lvl;
+      var rate = bizNow(s, d.id), cap = bizRate(s, d.id) * bizCapH(s, d.id);
       if (b.mgr) {
-        b.acc += rate * (1 - BIZ_MGR_CUT) / 3600;
+        b.acc += rate * (1 - bizCut(s, d.id)) / 3600;
         if (b.acc >= 1) { var m = Math.floor(b.acc); b.acc -= m; s.grana += m; s.totalGrana += m; }
-      } else if (b.stock < rate * BIZ_CAP_H) {
+      } else if (b.stock < cap) {
         b.acc += rate / 3600;
-        if (b.acc >= 1) { var a = Math.floor(b.acc); b.acc -= a; b.stock = Math.min(rate * BIZ_CAP_H, b.stock + a); }
+        if (b.acc >= 1) { var a = Math.floor(b.acc); b.acc -= a; b.stock = Math.min(cap, b.stock + a); }
       }
-      if (!b.ev) { b.t += 1; if (b.t >= BIZ_EVENT_SECS) { b.t = 0; b.ev = 1; } }
+      if (!b.ev) { b.t += 1; if (b.t >= bizEvSecs(s, d.id)) { b.t = 0; b.ev = 1; } }
     }
   }
 
@@ -1781,7 +1815,7 @@
     if (s.pique > PIQUE_MAX) return 'pique>max';
     if (s.snack && !DISH_FX[s.snack]) return 'snack';
     if (s.kioskBoost != null && !(s.kioskBoost >= 0 && s.kioskBoost <= KIOSK_BOOST.secs)) return 'kioskBoost';
-    if (s.biz) for (var bz in s.biz) { var bo = s.biz[bz]; if (!bizDef(bz) || !bo || !(bo.lvl >= 1 && bo.lvl <= BIZ_MAX) || !isFinite(bo.stock) || bo.stock < 0 || !isFinite(bo.acc) || !isFinite(bo.t) || bo.t < 0) return 'biz.' + bz; }
+    if (s.biz) for (var bz in s.biz) { var bo = s.biz[bz]; if (!bizDef(bz) || !bo || !(bo.lvl >= 1 && bo.lvl <= BIZ_MAX) || !isFinite(bo.stock) || bo.stock < 0 || !isFinite(bo.acc) || !isFinite(bo.t) || bo.t < 0 || (bo.d !== undefined && !(Array.isArray(bo.d) && bo.d.length === 3 && bo.d.every(function (v) { return v === 0 || v === 1 || v === 2; })))) return 'biz.' + bz; }
     if (!DIFFS[s.diff]) return 'diff';
     if (s.daily) { if (!Array.isArray(s.daily.tasks)) return 'daily'; for (var d = 0; d < s.daily.tasks.length; d++) { var dt = s.daily.tasks[d]; if (!MISSIONS[dt.id] || !isFinite(dt.need) || !isFinite(dt.base)) return 'daily.task'; } }
     if (s.pedido && (!pedido(s.pedido.id) || !isFinite(s.pedido.left) || !isFinite(s.pedido.grana) || s.pedido.grana < 0)) return 'pedido';
@@ -1823,7 +1857,7 @@
     MISSIONS: MISSIONS, DAILY: DAILY, dailyStart: dailyStart, missionHave: missionHave, missionText: missionText, missionReward: missionReward, streakReward: streakReward, claimMission: claimMission, chestReady: chestReady, claimChest: claimChest, dailyClaimable: dailyClaimable,
     TELAO: TELAO, FOGOS: FOGOS, PAPARAZZO: PAPARAZZO, copaShow: copaShow, BIKE: BIKE, BLOCO: BLOCO, novelaOn: novelaOn,
     buyCord: buyCord, buyAbada: buyAbada, buyBoia: buyBoia, BOIA: BOIA, buyMates: buyMates, DISH_FX: DISH_FX, dishCost: dishCost, orderDish: orderDish, snackFx: snackFx, SNACK_SECS: SNACK_SECS, buyBiscoito: buyBiscoito, collectKiosk: collectKiosk,
-    BIZ: BIZ, BIZ_MAX: BIZ_MAX, BIZ_CAP_H: BIZ_CAP_H, BIZ_EVENT_SECS: BIZ_EVENT_SECS, BIZ_MGR_LEVEL: BIZ_MGR_LEVEL, bizGet: bizGet, bizRate: bizRate, bizUpCost: bizUpCost, bizMgrCost: bizMgrCost, bizTotalRate: bizTotalRate, bizStockTotal: bizStockTotal, bizEvents: bizEvents, bizOpen: bizOpen, bizUpgrade: bizUpgrade, bizCollect: bizCollect, bizCollectAll: bizCollectAll, bizHire: bizHire, bizChoose: bizChoose,
+    BIZ: BIZ, BIZ_MAX: BIZ_MAX, BIZ_CAP_H: BIZ_CAP_H, BIZ_EVENT_SECS: BIZ_EVENT_SECS, BIZ_MGR_LEVEL: BIZ_MGR_LEVEL, bizGet: bizGet, bizRate: bizRate, BIZ_DEC_LVL: BIZ_DEC_LVL, BIZ_DEC_TITLE: BIZ_DEC_TITLE, BIZ_DEC_TXT: BIZ_DEC_TXT, BIZ_DEC_NAMES: BIZ_DEC_NAMES, bizPick: bizPick, bizCapH: bizCapH, bizCut: bizCut, bizEvSecs: bizEvSecs, bizNow: bizNow, bizDecPending: bizDecPending, bizDecCost: bizDecCost, bizDecide: bizDecide, bizUpCost: bizUpCost, bizMgrCost: bizMgrCost, bizTotalRate: bizTotalRate, bizStockTotal: bizStockTotal, bizEvents: bizEvents, bizOpen: bizOpen, bizUpgrade: bizUpgrade, bizCollect: bizCollect, bizCollectAll: bizCollectAll, bizHire: bizHire, bizChoose: bizChoose,
     hasLine: hasLine, upgradeKiosk: upgradeKiosk, KIOSK_MENU: KIOSK_MENU, kioskMenu: kioskMenu, nextKioskDish: nextKioskDish, setDiff: setDiff, setHunting: setHunting, line: line, valid: valid
   };
 })(typeof window !== 'undefined' ? window : globalThis);
