@@ -324,7 +324,7 @@
     // (run.mood) moves with random events (a song request, someone who wants her turn, the drink queue, the crowd's opinion).
     // Above `boo` at the end the song pays min + span * mood / 100 of the prize; at or below it the crowd boos her off.
     { id: 10, place: 'Lapa', foe: 'plateia', name: 'Karaokê', unlock: 30, reward: 3, thief: 1, obstacle: 0, forks: [], obstacles: [],
-      karaoke: { song: 40, rate: 0.22, boo: 15, min: 0.3, span: 1.5, comboFrom: 5, comboBonus: 0.1, ret: 3, stunSec: 8 } },
+      karaoke: { song: 40, rate: 0.22, boo: 15, min: 0.4, span: 1.5, comboFrom: 5, comboBonus: 0.1, ret: 3, stunSec: 8, chopp: 0.25 } },
     // Boteco do Jabuti (owner, 2 Dec: "ser o garçom lá"): same chase, Zeca the waiter runs after a customer who skipped the bill.
     // bandeja = chopps on the tray: each trip spills one, a paid bill pays min + (1 - min) * tray / max of the prize.
     { id: 11, place: 'Leblon', boss: 'rei-do-fiado', foe: 'caloteiro', garcom: true, name: 'Boteco do Jabuti', unlock: 38, thief: 1.12, reward: 8, obstacle: 0.27, forks: [110, 260], bandeja: { max: 6, min: 0.5 },
@@ -431,13 +431,15 @@
       return;
     }
     if (rand(s) < k.rate) {
-      var sk = karaokeSkill(s), roll = rand(s), kind, ok;
+      var sk = karaokeSkill(s), roll = rand(s), kind, ok, lost = 0;
       if (roll < 0.3) { kind = 'pedido'; ok = rand(s) < sk; r.mood += ok ? 8 : -6; if (ok) r.combo += 1; else r.combo = 0; }
       else if (roll < 0.5) { kind = 'vez'; ok = rand(s) < sk - 0.1; r.mood += ok ? 10 : -4; if (ok) r.combo += 1; else { r.combo = 0; r.t += 4; } }
-      else if (roll < 0.7) { kind = 'drink'; ok = rand(s) < 0.5; r.t += 3; if (ok) r.mood += 4; }
+      else if (roll < 0.62) { kind = 'drink'; ok = rand(s) < 0.5; r.t += 3; if (ok) r.mood += 4; }
+      // owner 4 Dec: in the middle of the song she knocks over the chopp of the front table and pays for a new one
+      else if (roll < 0.7) { kind = 'chopp'; ok = rand(s) < 0.4 + sk * 0.4; if (!ok) { lost = Math.min(s.grana, Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (k.chopp || 0.25))); s.grana -= lost; } }
       else { kind = 'galera'; ok = rand(s) < sk; r.mood += ok ? 10 : -12; if (ok) r.combo += 1; else r.combo = 0; }
       r.mood = Math.max(0, Math.min(100, r.mood));
-      event(s, 'kev', { k: kind, ok: ok });
+      event(s, 'kev', { k: kind, ok: ok, lost: lost });
     }
     if (r.t >= k.song) {
       if (r.mood > k.boo) { r.phase = 'return'; r.ret = k.ret; event(s, 'cantou'); }
@@ -682,6 +684,8 @@
     kVezFail: ['Furaram a vez da Rosângela! Ela perdeu a vez e voltou pro fim da fila!', 'O animado do fundo tomou o microfone da bancária!'],
     kDrinkOk: ['Fila do drink! Mas um fã trouxe um suco geladinho pra Rosângela!', 'A fila do bar tava imensa, mas o suco chegou na mesa!'],
     kDrink: ['Fila do drink dando a volta no balcão! Rosângela perdeu uns segundos de música.', 'Todo mundo na fila do bar e a música esperando!'],
+    kChoppOk: ['A Rosângela esbarrou no chopp da mesa da frente... e segurou o copo no ar sem errar a letra!', 'Quase! O chopp da mesa balançou, mas não caiu!'],
+    kChopp: ['Rosângela derrubou o chopp da mesa da frente no meio do refrão! Teve que pagar outro.', 'Microfone numa mão, braço solto na outra: lá se foi o chopp do cliente. A conta veio pra ela!'],
     kGaleraOk: ['A galera amou! Palmas, assobios e isqueiro no ar!', 'Plateia de pé! A Rosângela mandou bem demais!'],
     kGaleraFail: ['A galera não gostou da música... ou da cantoria! Vaia no karaokê!', 'Vaia! Alguém na plateia pediu pra trocar de música!'],
     cantou: ['Música terminada! A casa aplaudiu e o cachê tá a caminho!'],

@@ -218,7 +218,7 @@
     'Escadaria Colorida na Lapa: no meio da corrida há um trecho de degraus onde os dois ficam lentos e vence quem tem mais fôlego (nível alto e a Garrafinha d\'Água ajudam). Grana ×4.',
     'Central do Brasil, Trem das 18h: a Rosângela corre pela plataforma e se espreme no vagão lotado. Entrar antes do apito (25 segundos) paga o prêmio cheio e conta pra meta; depois, vem o próximo trem e paga só metade.',
     'Estúdio da Rede Bolha, Ao Vivo: o audiômetro sobe a cada desvio e escolha certa na multidão, cai a cada tropeço e quando o ladrão some. Quanto mais audiência, mais o prêmio: até o dobro. No topo conta como recorde. Grana ×13, até ×26 com a audiência lá em cima.',
-    'Karaokê da Lapa: aqui ninguém corre atrás de ninguém! A Rosângela canta uma música de 40 segundos e a plateia reage: pedem música (ela sabe a letra?), alguém quer cantar na vez dela (dueto?), a fila do drink atrasa tudo e a galera aplaude ou vaia. Plateia boa paga cachê de até ×1,8; abaixo de 15% ela é vaiada e sai do palco. Grana ×6.',
+    'Karaokê da Lapa: aqui ninguém corre atrás de ninguém! A Rosângela canta uma música de 40 segundos e a plateia reage: pedem música (ela sabe a letra?), alguém quer cantar na vez dela (dueto?), a fila do drink atrasa tudo, às vezes ela derruba o chopp da mesa da frente (e paga outro) e a galera aplaude ou vaia. Plateia boa paga cachê de até ×1,8; abaixo de 15% ela é vaiada e sai do palco. Grana ×6.',
     'Boteco do Jabuti, no Leblon: você é o Zeca, garçom há trinta anos. Um freguês saiu sem pagar e o Zeca corre atrás dele com a bandeja na mão (seis chopps). Cada tropeço derruba um chopp: com a bandeja cheia a conta rende o prêmio inteiro, vazia só metade. Grana ×8.',
     'Chuva de Granizo na Cinelândia: a cada 40 segundos cai uma pancada de 15 segundos. Pedra de gelo acerta tanto ela (o ladrão abre distância) quanto ele (ela encosta). Com o Guarda-chuva da Loja ela quase não é atingida. Grana ×3.',
     'Saara, aniversário da Dona Marlene: a Deca vai de loja em loja comprar balões, velas, chapéus de festa e toalha de mesa, pechinchando em cada porta. Lista fechada antes de o comércio baixar as portas paga o prêmio inteiro; depois, só metade.',
@@ -1037,7 +1037,7 @@
       else if (ev.kind === 'grab') { tv(Math.random() < 0.5 ? 'grab' : 'porteiros'); pop(L.stage(S).geral ? 'ALCANÇOU!' : L.stage(S).garcom ? 'PEGOU O CALOTEIRO!' : 'PEGOU A BOLSA!', '#FAC775', 44, 360, 170); }
       else if (ev.kind === 'runBoss') { var bc = L.CHASERS[ev.extra] || L.CHASERS['rei-ouvidor'], bs = L.stage(S).boss ? S.run.stage : ''; tv('runBoss' + bs); pop(bc.name.toUpperCase() + '!', '#E24B4A', 40, 360, 170); }
       else if (ev.kind === 'kev') {
-        var kk = ev.extra, KT = { pedido: [['PEDIDO ATENDIDO!', 'NÃO SEI A LETRA...'], ['kPedidoOk', 'kPedidoFail']], vez: [['DUETO!', 'PERDEU A VEZ'], ['kVezOk', 'kVezFail']], drink: [['SUCO GRÁTIS!', 'FILA DO DRINK +3s'], ['kDrinkOk', 'kDrink']], galera: [['APLAUSOS!', 'VAIA!'], ['kGaleraOk', 'kGaleraFail']] }[kk.k], ix = kk.ok ? 0 : 1;
+        var kk = ev.extra, KT = { pedido: [['PEDIDO ATENDIDO!', 'NÃO SEI A LETRA...'], ['kPedidoOk', 'kPedidoFail']], vez: [['DUETO!', 'PERDEU A VEZ'], ['kVezOk', 'kVezFail']], drink: [['SUCO GRÁTIS!', 'FILA DO DRINK +3s'], ['kDrinkOk', 'kDrink']], chopp: [['SALVOU O CHOPP!', 'DERRUBOU O CHOPP! -' + fmt(kk.lost || 0)], ['kChoppOk', 'kChopp']], galera: [['APLAUSOS!', 'VAIA!'], ['kGaleraOk', 'kGaleraFail']] }[kk.k], ix = kk.ok ? 0 : 1;
         pop(KT[0][ix], kk.ok ? '#97C459' : '#F09595', 38, 360, 200); tv(KT[1][ix]);
       }
       else if (ev.kind === 'derruba') { pop('OPS! ' + ev.extra + ' chopp' + (ev.extra === 1 ? '' : 's'), '#F09595', 34, 330, 200); if (Math.random() < 0.3) tv('derruba'); }
@@ -1881,7 +1881,7 @@
     }
     if (current === 'role' && S.area === 1) {
       h += '<h3>' + L.stage(S).name + '</h3><p>' + STAGE_INFO[S.run.stage || 0] + '</p>';
-      h += L.stage(S).geral ? '<p>Seu Geraldo corre sozinho no meio da Geral, até com o jogo fechado, enquanto tiver pique. A cada ' + L.RUN.bossEvery + ' vitórias aparece o Butico, que é forte mas educado: às vezes ele para pra ser gentil.</p>' : isGym() ? '<p>Tênis melhores fazem ela chegar antes no próximo aparelho; nível mais alto e roupa melhor ajudam a fechar a série. Ela treina sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : L.stage(S).shop ? '<p>Tênis melhores fazem ela chegar antes nas lojas; nível mais alto e os itens da fase ajudam ' + (L.stage(S).shop.hunt ? 'a achar as peças. Ela garimpa' : 'na pechincha. Ela faz as compras') + ' sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : L.stage(S).train ? '<p>Tênis melhores fazem ela chegar antes na porta; nível mais alto ajuda a se espremer pra dentro. A cada ' + L.RUN.bossEvery + ' trens, o SuperDemora segura a porta e paga prêmio de chefe. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : '<p>A Rosângela corre atrás do ladrão no meio da multidão, pega a bolsa de volta e volta ao restaurante, com os porteiros correndo atrás achando que ela não pagou. A cada ' + L.RUN.bossEvery + ' bolsas, quem ataca é o Rei do Ouvidor. Tênis melhores na Loja ajudam. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>';
+      h += L.stage(S).geral ? '<p>Seu Geraldo corre sozinho no meio da Geral, até com o jogo fechado, enquanto tiver pique. A cada ' + L.RUN.bossEvery + ' vitórias aparece o Butico, que é forte mas educado: às vezes ele para pra ser gentil.</p>' : isGym() ? '<p>Tênis melhores fazem ela chegar antes no próximo aparelho; nível mais alto e roupa melhor ajudam a fechar a série. Ela treina sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : L.stage(S).shop ? '<p>Tênis melhores fazem ela chegar antes nas lojas; nível mais alto e os itens da fase ajudam ' + (L.stage(S).shop.hunt ? 'a achar as peças. Ela garimpa' : 'na pechincha. Ela faz as compras') + ' sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : L.stage(S).karaoke ? '<p>A Rosângela canta sozinha, até com o jogo fechado, enquanto tiver pique. Nível mais alto ajuda a acertar a letra e a ganhar a plateia.</p>' : L.stage(S).train ? '<p>Tênis melhores fazem ela chegar antes na porta; nível mais alto ajuda a se espremer pra dentro. A cada ' + L.RUN.bossEvery + ' trens, o SuperDemora segura a porta e paga prêmio de chefe. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>' : '<p>A Rosângela corre atrás do ladrão no meio da multidão, pega a bolsa de volta e volta ao restaurante, com os porteiros correndo atrás achando que ela não pagou. A cada ' + L.RUN.bossEvery + ' bolsas, quem ataca é o Rei do Ouvidor. Tênis melhores na Loja ajudam. Ela corre sozinha, até com o jogo fechado, enquanto tiver pique.</p>';
     } else if (current === 'role') {
       h += '<h3>Copacabana · ' + L.DIFFS[S.diff].name + '</h3>' + (COPA_INFO[S.diff] ? '<p>' + COPA_INFO[S.diff] + '</p>' : '') + '<p>Seu jogador de altinha briga sozinho, até com o jogo fechado, enquanto tiver pique (até 8h). Fase mais difícil, mais grana e mais XP. Volte depois para pegar a grana e melhorar o equipamento.</p>';
       h += '<label class="check"><input type="checkbox" id="autoMate" ' + (S.autoMate ? 'checked' : '') + '> Tomar Mate Tigrão sozinho quando a vida ficar baixa</label>';
@@ -2164,7 +2164,7 @@
       head: ['GARÇOM DO LEBLON CORRE COM BANDEJA CHEIA ATRÁS DE CALOTEIRO E NÃO DERRAMA UM CHOPP!', 'CALOTE NO BOTECO: ZECA NÃO DEIXA FIADO!'],
       sub: ['Trinta anos de balcão deram ao Zeca o equilíbrio de um atleta olímpico', 'Freguês de camisa florida tenta fugir pela calçada e a bandeja vai atrás'],
       side: ['Mesa sete jura que ia pagar depois', 'Cachorro de freguês entra na perseguição', 'Dono do boteco confere o caderninho do fiado'] },
-    ouv10: { bg: 'fundo-karaoke-loop', hero: 'bancaria-sem-bolsa', foe: 'trombadao-bolsa', filter: '', lights: true,
+    ouv10: { bg: 'fundo-karaoke-loop', hero: 'bancaria-cantando', foe: '', filter: '', lights: true,
       head: ['BANCÁRIA PEGA O MICROFONE NA LAPA E A PLATEIA PEDE BIS!', 'DUETO SURPRESA NO KARAOKÊ: ROSÂNGELA DIVIDE O MICROFONE E LEVA A CASA ABAIXO!'],
       sub: ['Pedido de música, fila do drink e muito aplauso: a Lapa vira palco para a bancária do Banco da Brasa', 'Quando a plateia não gosta, o cachê encolhe; quando adora, o dobro de aplausos'],
       side: ['Fila do drink dá a volta no balcão', 'Alguém furou a vez do microfone e o bar inteiro viu', 'Mesa de aniversário pede bis'] },
@@ -2220,7 +2220,7 @@
       (j.lights ? '<div class="jn-lights"></div>' : '') + (j.rain ? '<div class="jn-rain"></div>' : '') +
       (j.fireworks ? '<div class="jn-fogos"></div>' : '') + (j.confetti ? '<div class="jn-confete"></div>' : '') + (j.flash ? '<div class="jn-flash"></div>' : '') +
       (j.tv ? '<div class="jn-badge">📺 ÚLTIMO CAPÍTULO</div>' : '') + (j.bikes ? '<div class="jn-badge">🚲 GREVE</div>' : '') +
-      '<img class="jn-hero" src="' + art + jhero + '.png" alt="" onerror="this.remove()"><img class="jn-foe" src="' + art + j.foe + '.png" alt="" onerror="this.remove()"></div>' +
+      '<img class="jn-hero" src="' + art + jhero + '.png" alt="" onerror="this.remove()">' + (j.foe ? '<img class="jn-foe" src="' + art + j.foe + '.png" alt="" onerror="this.remove()">' : '') + '</div>' +
       '<p class="jn-sub">' + pick(j.sub) + '</p>' +
       '<div class="jn-side">' + sides.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' +
       '<div class="jn-foot">Ficção e paródia · Plantão Sangue na TV, O Bafafá na banca</div>' +
@@ -2258,7 +2258,7 @@
     'Bandeira vermelha: a Vala e a Ressaca chegaram. Compre a Boia do Salva-vidas na Loja!',
     'Central do Brasil na hora do rush. ' + STAGE_INFO[8],
     'O Carnaval está chegando e a Deca não tem fantasia! ' + STAGE_INFO[14],
-    STAGE_INFO[2], 'A Deca ganhou uma caixa rosa vazia: falta a coleção inteira! ' + STAGE_INFO[16], 'Dia de clássico no Maracanã! ' + STAGE_INFO[17], 'Projeto verão: a Rosângela resolveu treinar na praia. ' + STAGE_INFO[20], 'Karaokê na Lapa: o ladrão sumiu pelo bar e a Rosângela subiu no palco! ' + STAGE_INFO[10],
+    STAGE_INFO[2], 'A Deca ganhou uma caixa rosa vazia: falta a coleção inteira! ' + STAGE_INFO[16], 'Dia de clássico no Maracanã! ' + STAGE_INFO[17], 'Projeto verão: a Rosângela resolveu treinar na praia. ' + STAGE_INFO[20], 'Noite de karaokê na Lapa: a Rosângela subiu no palco! ' + STAGE_INFO[10],
     STAGE_INFO[3],
     'Dia de jogo! Copacabana assiste à semifinal no telão da areia, e a Germânia não perdoa. ' + COPA_INFO[4],
     'De volta ao Maracanã! ' + STAGE_INFO[18], 'Calote no Leblon! ' + STAGE_INFO[11],
@@ -3017,9 +3017,12 @@
     function kEnd(mood, combo) { var c = nrun(10, 160); c.run.mood = mood; c.run.combo = combo; c.run.t = kz.song - 1; c.rng = 999; L.tick(c); var ph = c.run.phase, st0 = c.run.stun; var g0 = c.grana, lv = c.run.level; for (var q = 0; q < 6 && c.run.phase === 'return'; q++) L.tick(c); return { phase: ph, stun: st0, pay: c.grana - g0, songs: (c.run.byStage[10] || 0) - 600, caught: c.run.caught }; }
     var kHi = kEnd(100, 0), kMid = kEnd(50, 0), kLo = kEnd(0, 0), kCombo = kEnd(50, kz.comboFrom);
     check('Karaokê: plateia boa paga cachê maior, acima de 15% a música conta e abaixo ela é vaiada', kHi.phase === 'return' && kHi.pay > kMid.pay * 1.3 && kMid.pay > 0 && kLo.phase === 'chase' && kLo.stun === kz.stunSec && kLo.pay === 0 && kLo.caught === 1 && kMid.songs === 1 && Math.abs(kCombo.pay / kMid.pay - (1 + kz.comboBonus)) < 0.02, 'hi ' + kHi.pay + ' mid ' + kMid.pay + ' combo ' + kCombo.pay);
-    var kc = nrun(10, 161), kSeen = { pedido: [0, 0], vez: [0, 0], drink: [0, 0], galera: [0, 0] }, kSongs = 0;
+    var kc = nrun(10, 161), kSeen = { pedido: [0, 0], vez: [0, 0], drink: [0, 0], chopp: [0, 0], galera: [0, 0] }, kSongs = 0;
     for (var kt = 0; kt < 3600; kt++) { L.tick(kc); kc.events.forEach(function (e) { if (e.kind === 'kev') kSeen[e.extra.k][e.extra.ok ? 1 : 0]++; if (e.kind === 'escape') kSongs++; }); kc.events = []; }
     check('Karaokê: pedido de música, vez furada, fila do drink e opinião da galera acontecem, com acertos e erros', Object.keys(kSeen).every(function (k) { return k === 'drink' ? kSeen[k][0] + kSeen[k][1] > 20 : kSeen[k][0] > 5 && kSeen[k][1] > 2; }) && kSongs > 20, JSON.stringify(kSeen) + ' songs ' + kSongs);
+    var kd = nrun(10, 165), kLost = 0, kDrop = 0, kNeg = false; kd.grana = 5; kd.pique = L.PIQUE_MAX;
+    for (var kt2 = 0; kt2 < 3600; kt2++) { L.tick(kd); kd.events.forEach(function (e) { if (e.kind === 'kev' && e.extra.k === 'chopp' && !e.extra.ok) { kDrop++; kLost += e.extra.lost; } }); if (kd.grana < 0) kNeg = true; kd.events = []; }
+    check('Karaokê: ela derruba o chopp da mesa às vezes e paga outro (perde grana, nunca fica negativa)', kSeen.chopp[0] > 2 && kSeen.chopp[1] > 2 && kDrop > 0 && kLost > 0 && !kNeg && L.valid(kd) === null, 'quedas ' + kDrop + ' perdeu ' + kLost + ' neg ' + kNeg + ' valid ' + L.valid(kd));
     var kLow = nrun(10, 162), kHigh = nrun(10, 162); kLow.run.level = 10; kHigh.run.level = 150; var kw = { lo: 0, hi: 0 };
     [kLow, kHigh].forEach(function (c, ix) { for (var k2 = 0; k2 < 2400; k2++) { L.tick(c); c.events.forEach(function (e) { if (e.kind === 'kev' && e.extra.k !== 'drink' && e.extra.ok) kw[ix ? 'hi' : 'lo']++; }); c.events = []; } });
     check('Karaokê: quanto maior o nível da bancária, mais pedidos e duetos dão certo', kw.hi > kw.lo, kw.lo + ' vs ' + kw.hi);
