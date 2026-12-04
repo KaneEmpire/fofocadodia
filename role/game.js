@@ -133,7 +133,7 @@
 
   /* ---------- art: final PNGs if present, drawn placeholders if not ---------- */
   var IMG = {};
-  ['tenis-fit-lona', 'tenis-fit-branquinho', 'tenis-fit-concha', 'tenis-fit-pantufa', 'tenis-fit-bolha', 'tenis-fit-colmeia', 'tenis-fit-molas', 'tenis-fit-voadao', 'tenis-fit-sapatilha', 'tenis-fit-caminhada', 'tenis-fit-corrida', 'tenis-fit-foguete', 'bancaria-fit-olimpico-pes', 'bancaria-fit-nicecorre-pes', 'bancaria-fit-tresmarias-pes', 'bancaria-fit-alozen-pes', 'deca', 'deca-sacolas', 'deca-caixa', 'peca-1', 'peca-2', 'peca-3', 'peca-4', 'peca-5', 'trem-aberto', 'trem-fechado', 'gerente-quiosque', 'barraca-mate', 'barraca-cadeira', 'barraca-camelo', 'barraca-jornal', 'barraca-podrao', 'barraca-salao', 'barraca-rifa', 'barraca-roda', 'barraca-barracao', 'fundo-cinelandia-loop', 'bancaria-tenis-sapatilha', 'bancaria-tenis-caminhada', 'bancaria-tenis-corrida', 'bancaria-tenis-foguete', 'bancaria-sem-bolsa-tenis-sapatilha', 'bancaria-sem-bolsa-tenis-caminhada', 'bancaria-sem-bolsa-tenis-corrida', 'bancaria-sem-bolsa-tenis-foguete', 'altinha', 'altinha-oculos-camelo', 'altinha-oculos-espelhado', 'altinha-oculos-polarizado', 'geraldo', 'butico', 'cambista', 'corneteiro', 'perna-de-pau', 'fundo-geral-loop', 'fundo-rampa-loop', 'item-granameia', 'item-chinelorampa', 'item-chapeujornal', 'item-capasaco', 'item-bandeirao', 'item-biscoitobolso', 'bancaria-tenis-voadao', 'bancaria-tenis-molas', 'bancaria-tenis-bolha', 'bancaria-tenis-branquinho', 'bancaria-tenis-concha', 'bancaria-tenis-lona', 'bancaria-tenis-colmeia', 'bancaria-tenis-pantufa', 'bancaria-sem-bolsa-tenis-voadao', 'bancaria-sem-bolsa-tenis-molas', 'bancaria-sem-bolsa-tenis-bolha', 'bancaria-sem-bolsa-tenis-branquinho', 'bancaria-sem-bolsa-tenis-concha', 'bancaria-sem-bolsa-tenis-lona', 'bancaria-sem-bolsa-tenis-colmeia', 'bancaria-sem-bolsa-tenis-pantufa', 'altinha-oculos-julieta', 'altinha-oculos-lupa', 'altinha-oculos-aviador', 'altinha-oculos-quadradao', 'altinha-oculos-redondinho', 'altinha-oculos-gatinha', 'altinha-oculos-coracao', 'altinha-oculos-persiana', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-oculos-redondinho', 'item-oculos-gatinha', 'item-oculos-quadradao', 'item-oculos-aviador', 'item-oculos-coracao', 'item-oculos-persiana', 'item-oculos-lupa', 'item-oculos-julieta', 'item-tenis-lona', 'item-tenis-branquinho', 'item-tenis-concha', 'item-tenis-pantufa', 'item-tenis-bolha', 'item-tenis-colmeia', 'item-tenis-molas', 'item-tenis-voadao', 'item-tenis-scarpin', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'fundo-lapa-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'fundo-saara-loop', 'biz-mate', 'biz-cadeira', 'biz-camelo', 'biz-jornal', 'biz-podrao', 'biz-salao', 'biz-rifa', 'biz-roda', 'biz-barracao', 'bancaria-cantando', 'garcom', 'caloteiro-bolsa', 'rei-do-fiado-bolsa', 'fundo-central-loop', 'fundo-estudio-loop', 'rei-flanelao-bolsa', 'superdemora-bolsa', 'diretor-bolsa', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo', 'ex-banco-0-0', 'ex-banco-0-1', 'ex-banco-1-0', 'ex-banco-1-1', 'ex-banco-2-0', 'ex-banco-2-1', 'ex-banco-3-0', 'ex-banco-3-1', 'ex-olimpico-0-0', 'ex-olimpico-0-1', 'ex-olimpico-1-0', 'ex-olimpico-1-1', 'ex-olimpico-2-0', 'ex-olimpico-2-1', 'ex-olimpico-3-0', 'ex-olimpico-3-1', 'ex-nicecorre-0-0', 'ex-nicecorre-0-1', 'ex-nicecorre-1-0', 'ex-nicecorre-1-1', 'ex-nicecorre-2-0', 'ex-nicecorre-2-1', 'ex-nicecorre-3-0', 'ex-nicecorre-3-1', 'ex-tresmarias-0-0', 'ex-tresmarias-0-1', 'ex-tresmarias-1-0', 'ex-tresmarias-1-1', 'ex-tresmarias-2-0', 'ex-tresmarias-2-1', 'ex-tresmarias-3-0', 'ex-tresmarias-3-1', 'bancaria-fit-olimpico', 'bancaria-fit-nicecorre', 'bancaria-fit-tresmarias', 'bancaria-fit-alozen', 'ex-alozen-0-0', 'ex-alozen-0-1', 'ex-alozen-1-0', 'ex-alozen-1-1', 'ex-alozen-2-0', 'ex-alozen-2-1', 'ex-alozen-3-0', 'ex-alozen-3-1'].forEach(function (id) {
+  ['tenis-fit-lona', 'tenis-fit-branquinho', 'tenis-fit-concha', 'tenis-fit-pantufa', 'tenis-fit-bolha', 'tenis-fit-colmeia', 'tenis-fit-molas', 'tenis-fit-voadao', 'tenis-fit-sapatilha', 'tenis-fit-caminhada', 'tenis-fit-corrida', 'tenis-fit-foguete', 'bancaria-fit-olimpico-pes', 'bancaria-fit-nicecorre-pes', 'bancaria-fit-tresmarias-pes', 'bancaria-fit-alozen-pes', 'fach-festas', 'fach-tecidos', 'fach-fantasias', 'fach-bazar', 'fach-calcados', 'fach-antiquario', 'banca-oculos', 'banca-mate', 'banca-bijoux', 'banca-pastel', 'gente-sacolas', 'gente-tecido', 'gente-carrinho', 'gente-caixa', 'int-festas', 'int-tecidos', 'int-fantasias', 'int-bazar', 'int-calcados', 'int-antiquario', 'int-brecho', 'int-sebo', 'deca-pechincha', 'deca-carteira', 'deca', 'deca-sacolas', 'deca-caixa', 'peca-1', 'peca-2', 'peca-3', 'peca-4', 'peca-5', 'trem-aberto', 'trem-fechado', 'gerente-quiosque', 'barraca-mate', 'barraca-cadeira', 'barraca-camelo', 'barraca-jornal', 'barraca-podrao', 'barraca-salao', 'barraca-rifa', 'barraca-roda', 'barraca-barracao', 'fundo-cinelandia-loop', 'bancaria-tenis-sapatilha', 'bancaria-tenis-caminhada', 'bancaria-tenis-corrida', 'bancaria-tenis-foguete', 'bancaria-sem-bolsa-tenis-sapatilha', 'bancaria-sem-bolsa-tenis-caminhada', 'bancaria-sem-bolsa-tenis-corrida', 'bancaria-sem-bolsa-tenis-foguete', 'altinha', 'altinha-oculos-camelo', 'altinha-oculos-espelhado', 'altinha-oculos-polarizado', 'geraldo', 'butico', 'cambista', 'corneteiro', 'perna-de-pau', 'fundo-geral-loop', 'fundo-rampa-loop', 'item-granameia', 'item-chinelorampa', 'item-chapeujornal', 'item-capasaco', 'item-bandeirao', 'item-biscoitobolso', 'bancaria-tenis-voadao', 'bancaria-tenis-molas', 'bancaria-tenis-bolha', 'bancaria-tenis-branquinho', 'bancaria-tenis-concha', 'bancaria-tenis-lona', 'bancaria-tenis-colmeia', 'bancaria-tenis-pantufa', 'bancaria-sem-bolsa-tenis-voadao', 'bancaria-sem-bolsa-tenis-molas', 'bancaria-sem-bolsa-tenis-bolha', 'bancaria-sem-bolsa-tenis-branquinho', 'bancaria-sem-bolsa-tenis-concha', 'bancaria-sem-bolsa-tenis-lona', 'bancaria-sem-bolsa-tenis-colmeia', 'bancaria-sem-bolsa-tenis-pantufa', 'altinha-oculos-julieta', 'altinha-oculos-lupa', 'altinha-oculos-aviador', 'altinha-oculos-quadradao', 'altinha-oculos-redondinho', 'altinha-oculos-gatinha', 'altinha-oculos-coracao', 'altinha-oculos-persiana', 'bola', 'item-bola-murcha', 'item-bola-plastico', 'item-bola-couro', 'item-bola-pro', 'item-bola-autografada', 'item-bola-ouro', 'item-oculos-camelo', 'item-oculos-espelhado', 'item-oculos-polarizado', 'item-oculos-redondinho', 'item-oculos-gatinha', 'item-oculos-quadradao', 'item-oculos-aviador', 'item-oculos-coracao', 'item-oculos-persiana', 'item-oculos-lupa', 'item-oculos-julieta', 'item-tenis-lona', 'item-tenis-branquinho', 'item-tenis-concha', 'item-tenis-pantufa', 'item-tenis-bolha', 'item-tenis-colmeia', 'item-tenis-molas', 'item-tenis-voadao', 'item-tenis-scarpin', 'item-tenis-sapatilha', 'item-tenis-caminhada', 'item-tenis-corrida', 'item-tenis-foguete', 'capoeirista', 'pombo-brigao', 'ladrao-canga', 'ambulante', 'agua-viva', 'sol-de-rachar', 'guarda-sol', 'vala', 'ressaca', 'barata-voadora', 'assaltante', 'chefe-arrastao', 'fundo-copacabana', 'quiosque', 'fundo-ouvidor', 'fundo-ouvidor-loop', 'fundo-lapa-loop', 'fundo-karaoke-loop', 'fundo-boteco-loop', 'fundo-saara-loop', 'biz-mate', 'biz-cadeira', 'biz-camelo', 'biz-jornal', 'biz-podrao', 'biz-salao', 'biz-rifa', 'biz-roda', 'biz-barracao', 'bancaria-cantando', 'garcom', 'caloteiro-bolsa', 'rei-do-fiado-bolsa', 'fundo-central-loop', 'fundo-estudio-loop', 'rei-flanelao-bolsa', 'superdemora-bolsa', 'diretor-bolsa', 'porteiros', 'bancaria', 'bancaria-sem-bolsa', 'trombadao', 'trombadao-bolsa', 'rei-ouvidor', 'rei-ouvidor-bolsa', 'paparazzo', 'ex-banco-0-0', 'ex-banco-0-1', 'ex-banco-1-0', 'ex-banco-1-1', 'ex-banco-2-0', 'ex-banco-2-1', 'ex-banco-3-0', 'ex-banco-3-1', 'ex-olimpico-0-0', 'ex-olimpico-0-1', 'ex-olimpico-1-0', 'ex-olimpico-1-1', 'ex-olimpico-2-0', 'ex-olimpico-2-1', 'ex-olimpico-3-0', 'ex-olimpico-3-1', 'ex-nicecorre-0-0', 'ex-nicecorre-0-1', 'ex-nicecorre-1-0', 'ex-nicecorre-1-1', 'ex-nicecorre-2-0', 'ex-nicecorre-2-1', 'ex-nicecorre-3-0', 'ex-nicecorre-3-1', 'ex-tresmarias-0-0', 'ex-tresmarias-0-1', 'ex-tresmarias-1-0', 'ex-tresmarias-1-1', 'ex-tresmarias-2-0', 'ex-tresmarias-2-1', 'ex-tresmarias-3-0', 'ex-tresmarias-3-1', 'bancaria-fit-olimpico', 'bancaria-fit-nicecorre', 'bancaria-fit-tresmarias', 'bancaria-fit-alozen', 'ex-alozen-0-0', 'ex-alozen-0-1', 'ex-alozen-1-0', 'ex-alozen-1-1', 'ex-alozen-2-0', 'ex-alozen-2-1', 'ex-alozen-3-0', 'ex-alozen-3-1'].forEach(function (id) {
     // A busy host (the private playtest page) sometimes drops a few of the 24 requests; retry before giving up,
     // otherwise that enemy stays as the old placeholder drawing for the whole session.
     var tries = 0, base = (SITE.artDir || 'art/game/') + id + '.png';
@@ -747,23 +747,147 @@
     var alvo = sh.items[Math.min(r.door, n - 1)];
     cx.fillText(home ? 'Treino completo! Hora da água de coco' : (atDoor ? 'Fazendo a série: ' : 'Próximo: ') + alvo + (atDoor ? '!' : ''), W / 2, by + 92, bw);
   }
-  function drawSaara(t) { // the Saara: stores along the pavement, Deca haggles (or hunts) at each door
-    var r = S.run, sh = L.stage(S).shop, n = sh.items.length, lim = L.shopLimit(S), late = r.t > lim, heroX = 200, home = r.phase === 'return';
-    var roof = ['#E24B4A', '#378ADD', '#1D9E75', '#EF9F27'];
-    sh.items.forEach(function (item, i) {
-      var x = heroX + 70 + (sh.run * (i + 1) / n - r.dist) * 6 + (home ? (sh.ret - r.ret + 1) * 200 : 0);
-      if (x < -230 || x > W + 40) return;
-      outline(4); rect(x, 285, 190, 205, '#FAEEDA', 10); cx.strokeRect(x + 2, 287, 186, 201);
-      rect(x - 8, 285, 206, 34, roof[i % 4], 10);
-      for (var k = 0; k < 6; k++) { cx.beginPath(); cx.arc(x + 9 + k * 34, 320, 15, 0, Math.PI); cx.fillStyle = k % 2 ? '#fff' : roof[i % 4]; cx.fill(); }
-      rect(x + 50, 380, 90, 108, '#5F5E5A', 6);
-      rect(x + 8, 340, 174, 30, '#fff', 6);
-      cx.fillStyle = '#2C2C2A'; cx.font = 'bold 17px system-ui'; cx.textAlign = 'center'; cx.fillText(sh.stores ? sh.stores[i] : item, x + 95, 361, 166);
-      if (i < r.door) { cx.font = '34px system-ui'; cx.fillText('✅', x + 95, 440); }
+  // Saara with drawn shops, stalls and people (docs/SPEC.md "Saara com lojas de verdade"; art: tools/split_saara.py).
+  // What each thing on a list is bought in: [shop front, inside]. Hunt stores go by their own names.
+  var LOJAS = {
+    'balões': ['festas', 'festas'], 'velas': ['bazar', 'bazar'], 'chapéus de festa': ['festas', 'festas'], 'toalha de mesa': ['tecidos', 'tecidos'],
+    'tiara de sereia': ['fantasias', 'fantasias'], 'saia de tule': ['tecidos', 'tecidos'], 'glitter': ['festas', 'festas'], 'máscara de baile': ['fantasias', 'fantasias'],
+    'chinelo do Seu Tião': ['calcados', 'calcados'], 'dominó da Cidinha': ['bazar', 'bazar'], 'caneca do amigo secreto': ['bazar', 'bazar'], 'pisca-pisca': ['festas', 'festas'],
+    'Antiquário do Nacib': ['antiquario', 'antiquario'], 'Brechó da Zuleica': ['fantasias', 'brecho'], 'Relíquias do Quim': ['antiquario', 'antiquario'], 'Sebo & Louças': ['antiquario', 'sebo'], 'Baú da Vovó': ['fantasias', 'brecho']
+  };
+  function lojaDe(sh, i) { return LOJAS[sh.stores ? sh.stores[i] : sh.items[i]] || ['bazar', 'bazar']; }
+  var BARRACAS = ['banca-oculos', 'banca-mate', 'banca-bijoux', 'banca-pastel'];
+  var PASSANTES = [['gente-sacolas', 0.07, 0, 1], ['gente-tecido', 0.05, 430, -1], ['gente-carrinho', 0.035, 800, 1], ['gente-caixa', 0.06, 1180, -1]]; // [art, speed, start, way]
+  var FALAS = { lista: [['Faz por menos?', 'Tá na etiqueta, freguesa!'], ['Levo dois, tem desconto?', 'Levando três eu penso...'], ['Na outra loja tá mais barato!', 'Então corre lá!'], ['E à vista?', 'À vista a gente conversa.']],
+    garimpo: [['Tem alguma peça da Madame?', 'Deixa eu ver lá no fundo...'], ['Essa tá lascada!', 'É charme de antiguidade!'], ['Cadê, cadê...', 'Olha nessa prateleira!'], ['Faz um precinho de colecionadora?', 'Raridade custa, minha filha.']] };
+  // Deca at the shop door: walks in, the inside opens in a circle, and she comes back out with the bag.
+  var saara = { key: '', stage: -1, door: 0, in: 0, out: 0, inside: false };
+  var HERO_SAARA = 340, PE = 484, TAM = 0.86, ENTRA = 650, ABRE = 300, SAI = 800; // her x, feet and size on the pavement (above the news bar), ms
+  function pessoa(img, x, y, size, t, wear, alpha) { // a hero drawn with the feet at (x, y)
+    cx.save(); cx.globalAlpha = alpha === undefined ? 1 : alpha; cx.translate(x, y); cx.scale(size, size); cx.translate(0, -RUN_GROUND);
+    drawPerson(img, 0, 225, '#378ADD', t, false, wear); cx.restore();
+  }
+  function balao(x, y, text, w) {
+    cx.save(); cx.font = 'bold 24px system-ui'; cx.textAlign = 'center';
+    var bw = Math.min(w || 330, cx.measureText(text).width + 34);
+    outline(4); rect(x - bw / 2, y, bw, 48, '#fff', 16); cx.strokeRect(x - bw / 2 + 8, y + 2, bw - 16, 44);
+    rect(x - bw / 2 + 3, y + 3, bw - 6, 42, '#fff', 14);
+    cx.fillStyle = '#2C2C2A'; cx.fillText(text, x, y + 32, bw - 24); cx.restore();
+  }
+  function dentro(sh, i, t, rh) { // inside shop i
+    var im = IMG['int-' + lojaDe(sh, i)[1]];
+    cx.fillStyle = '#3A2A22'; cx.fillRect(0, 0, W, H);
+    if (im) cx.drawImage(im, -93, 92, 836, H - 92); // starts under the top panel, so the seller's face shows
+    else { cx.fillStyle = '#E9C9A0'; cx.fillRect(0, 92, W, H - 92); }
+    var falas = FALAS[sh.hunt ? 'garimpo' : 'lista'], n = Math.floor(t / 1500), par = falas[Math.floor(n / 2) % falas.length];
+    // standing at the counter: finger up while she talks, wallet and thumbs up while the seller answers
+    var pose = IMG[n % 2 ? 'deca-carteira' : 'deca-pechincha'], pulo = Math.max(0, 1 - (t % 1500) / 220) * 10; // a small hop on each change
+    if (pose) pessoa(pose, 350, 508 - pulo, 1.42, 0, null); // clear of the pause button
+    else pessoa(rh.img, 255 + Math.sin(t / 420) * 14, 500 - Math.abs(Math.sin(t / 260)) * 8, 1.2, 0, rh.wear);
+    if (n % 2) balao(390, 142, par[1], 340); else balao(250, 142, par[0], 380);
+  }
+  // One continuous street (owner, 3 Dec: "fora ainda está estranho"): shops wall to wall, one pavement, and every
+  // thing standing at its own depth: shops at BASE, stalls and people on the pavement, Deca in front.
+  var BASE = 430, FH = 360, PASSO = 8; // foot of the shops, their height (roofs hide under the top panel), pixels per metre
+  var FACHADAS = ['bazar', 'tecidos', 'antiquario', 'festas', 'calcados', 'fantasias'];
+  var VIZINHAS = ['Casa Sol', 'Mil Coisas', 'Ponto Chic', 'Bom Preço', 'Dona Flor', 'Empório 7'];
+  function loja(kind, x, w, nome, alvo) { // alvo: the next shop on the list; neighbours step back
+    var f = IMG['fach-' + kind], top = BASE - FH;
+    if (f) cx.drawImage(f, x, top, w, FH); else rect(x, top, w, FH, '#FAEEDA', 6);
+    if (alvo) rect(x + w * 0.09, top + FH * 0.438, w * 0.82, FH * 0.074, '#FFE45C', 6); // yellow sign
+    cx.fillStyle = '#2C2C2A'; cx.textAlign = 'center'; cx.font = 'bold 20px system-ui'; cx.fillText(nome, x + w / 2, top + FH * 0.475 + 6, w * 0.78);
+    if (alvo === undefined) { cx.fillStyle = 'rgba(226,238,246,.5)'; cx.fillRect(x, top, w, FH); }
+  }
+  function larguraLoja() { var f = IMG['fach-festas']; return f ? FH * f.width / f.height : 203; }
+  function xLoja(sh, r, home, i) { return HERO_SAARA + 40 + (sh.run * (i + 1) / sh.items.length - r.dist) * PASSO + (home ? (sh.ret - r.ret + 1) * 200 : 0); }
+  function chao(mundo) { // pavement of small stones and the curb, scrolling with the shops
+    cx.fillStyle = '#CDBFA8'; cx.fillRect(0, BASE, W, H - BASE);
+    cx.fillStyle = '#B7A78E';
+    for (var row = 0; row < 7; row++) {
+      var y = BASE + 6 + row * 19, desloca = (mundo + row * 23) % 46;
+      for (var x = -desloca; x < W; x += 46) cx.fillRect(x, y, 30 + row, 9);
+    }
+    cx.fillStyle = '#6E6256'; cx.fillRect(0, BASE, W, 4);
+  }
+  function bandeirinhas(mundo) { // the Saara's strings of little flags
+    var cor = ['#E24B4A', '#FAC775', '#1D9E75', '#378ADD', '#F4C0D1'];
+    var inicio = -(mundo % 320);
+    for (var v = inicio - 320; v < W + 320; v += 320) {
+      cx.beginPath(); cx.moveTo(v, 146); cx.quadraticCurveTo(v + 160, 196, v + 320, 146);
+      cx.strokeStyle = '#2C2C2A'; cx.lineWidth = 2; cx.stroke();
+      for (var k = 1; k < 10; k++) {
+        var u = k / 10, px = v + 320 * u, py = 146 + 100 * u * (1 - u);
+        cx.beginPath(); cx.moveTo(px - 11, py); cx.lineTo(px + 11, py); cx.lineTo(px, py + 22); cx.closePath(); cx.fillStyle = cor[k % cor.length]; cx.fill();
+      }
+    }
+  }
+  function rua(sh, t, r, home) {
+    var n = sh.items.length, fw = larguraLoja(), mundo = r.dist * PASSO - (home ? (sh.ret - r.ret + 1) * 200 : 0);
+    cx.fillStyle = '#9FD3EE'; cx.fillRect(0, 0, W, BASE);
+    var barracas = [];
+    // the shops on the list, and neighbours filling every gap so the street never breaks
+    var passo = sh.run / n * PASSO;
+    var primeira = Math.floor(-(xLoja(sh, r, home, 0) + 600) / passo), ultima = Math.ceil((W + 600 - xLoja(sh, r, home, 0)) / passo);
+    for (var i = primeira; i <= ultima; i++) {
+      var x = xLoja(sh, r, home, 0) + i * passo, naLista = i >= 0 && i < n, vao = passo - fw, q = Math.max(1, Math.round(vao / fw)), vw = vao / q;
+      var m = ((i % 6) + 6) % 6;
+      for (var j = 0; j < q; j++) {
+        var vx = x + fw + j * vw;
+        if (vx < W && vx + vw > 0) loja(FACHADAS[(m + j + 2) % 6], vx, vw + 1, VIZINHAS[(m + j) % VIZINHAS.length]);
+      }
+      barracas.push([x + fw + vao / 2, ((i % 4) + 4) % 4]);
+      if (x < W && x + fw > 0) {
+        if (naLista) loja(lojaDe(sh, i)[0], x, fw, sh.stores ? sh.stores[i] : sh.items[i], i === r.door && !home);
+        else loja(FACHADAS[(m + 4) % 6], x, fw, VIZINHAS[(m + 3) % VIZINHAS.length]);
+        if (naLista && i < r.door) { cx.font = '42px system-ui'; cx.textAlign = 'center'; cx.fillText('✅', x + fw * 0.23, BASE - 70); }
+        if (naLista && i === r.door && !home) { cx.font = '40px system-ui'; cx.textAlign = 'center'; cx.fillText('👇', x + fw * 0.23, BASE - 132 - Math.abs(Math.sin(t / 220)) * 10); }
+      }
+    }
+    bandeirinhas(mundo);
+    chao(mundo);
+    barracas.forEach(function (p) {
+      var b = IMG[BARRACAS[p[1]]]; if (!b) return;
+      var bh = 132, bw = bh * b.width / b.height;
+      if (p[0] > -bw && p[0] < W + bw) cx.drawImage(b, p[0] - bw / 2, 450 - bh, bw, bh);
     });
-    var door = L.shopDoor(S), atDoor = !home && r.dist >= door;
+  }
+  function passantes(t) { // people on the pavement, between the stalls and Deca
+    PASSANTES.forEach(function (p) {
+      var im = IMG[p[0]]; if (!im) return;
+      var span = W + 900, u = (t * p[1] + p[2]) % span, x = p[3] > 0 ? u - 200 : W + 200 - u, h = 152, w = h * im.width / im.height;
+      if (x < -w || x > W + w) return;
+      cx.save(); cx.translate(x, 464 - Math.abs(Math.sin(t / 150 + p[2])) * 4); cx.scale(p[3], 1); cx.drawImage(im, -w / 2, -h, w, h); cx.restore();
+    });
+  }
+  function drawSaara(t) { // the Saara: stores along the pavement, Deca haggles (or hunts) inside each one
+    var r = S.run, sh = L.stage(S).shop, n = sh.items.length, lim = L.shopLimit(S), late = r.t > lim, home = r.phase === 'return';
+    var door = L.shopDoor(S), atDoor = !home && r.dist >= door && r.stun <= 0;
     var deca = (home && IMG[sh.hunt ? 'deca-caixa' : 'deca-sacolas']) || IMG.deca, rh = deca ? { img: deca, wear: null } : runHero('bancaria-sem-bolsa');
-    drawPerson(rh.img, atDoor ? heroX + Math.sin(t / 110) * 6 : heroX, 225, '#378ADD', r.stun > 0 || atDoor ? 0 : t, false, rh.wear);
+    if (saara.stage !== S.run.stage) saara = { key: '', stage: S.run.stage, door: r.door, in: 0, out: 0, inside: false };
+    if (r.door > saara.door && saara.inside) saara.out = t; // she just bought: comes out
+    saara.door = r.door; saara.inside = atDoor;
+    var key = r.door + ':' + n;
+    if (atDoor && saara.key !== key) { saara.key = key; saara.in = t; }
+    if (!atDoor) saara.key = '';
+    var e = atDoor ? (S.hunting ? t - saara.in : ENTRA + ABRE) : -1, saindo = saara.out && t - saara.out < SAI ? (t - saara.out) / SAI : -1;
+    var porta, meio = larguraLoja() * 0.23; // the doorway of a shop front
+    if (atDoor && e >= ENTRA + ABRE) dentro(sh, r.door, t, rh);
+    else {
+      rua(sh, t, r, home);
+      passantes(t);
+      if (atDoor && e < ENTRA) { // walking into the doorway
+        var k = e / ENTRA; porta = xLoja(sh, r, home, r.door) + meio;
+        pessoa(rh.img, HERO_SAARA + (porta - HERO_SAARA) * k, PE - (PE - BASE) * k, TAM - 0.36 * k, t, rh.wear, k > 0.7 ? (1 - k) / 0.3 : 1);
+      } else if (!atDoor && saindo >= 0) { // coming out with the bag
+        porta = Math.max(40, Math.min(W - 40, xLoja(sh, r, home, Math.max(0, r.door - 1)) + meio));
+        pessoa(rh.img, porta + (HERO_SAARA - porta) * saindo, BASE + (PE - BASE) * saindo, TAM - 0.36 * (1 - saindo), t, rh.wear, Math.min(1, saindo * 3));
+        cx.font = '54px system-ui'; cx.textAlign = 'center'; cx.fillText('🛍️', porta, 300 - saindo * 90);
+      } else if (!atDoor) pessoa(rh.img, HERO_SAARA, PE, TAM, r.stun > 0 ? 0 : t, rh.wear);
+      if (atDoor && e >= ENTRA) { // the inside opens from the door
+        var raio = 20 + (e - ENTRA) / ABRE * 900;
+        cx.save(); cx.beginPath(); cx.arc(xLoja(sh, r, home, r.door) + meio, 365, raio, 0, Math.PI * 2); cx.clip(); dentro(sh, r.door, t, rh); cx.restore();
+      }
+    }
     var bw = 660, bx = (W - bw) / 2, by = 24;
     rect(bx - 14, by - 12, bw + 28, 124, 'rgba(255,255,255,.93)', 14);
     rect(bx, by, bw, 18, '#F1EFE8', 8);
@@ -773,7 +897,7 @@
     cx.textAlign = 'center'; cx.font = 'bold 30px system-ui';
     var alvo = sh.items[Math.min(r.door, n - 1)];
     cx.fillText(home ? (sh.hunt ? 'Coleção completa! Voltando com a caixa rosa' : 'Lista fechada! Voltando com as sacolas') : atDoor ? (sh.hunt ? 'Garimpando: ' : 'Pechinchando: ') + alvo + '!' : 'Atrás de: ' + alvo, W / 2, by + 92, bw);
-    if (sh.hunt) drawPecas(r.door);
+    if (sh.hunt && !(atDoor && e >= ENTRA)) drawPecas(r.door); // inside the shop the pieces would cover the scene
   }
   // Geral do Maracanã: Seu Geraldo has no shop shoes or glasses; the picture is used as it is.
   function drawGeral(t) {
@@ -884,7 +1008,7 @@
       else if (ev.kind === 'mate') { pop('GLUB!', '#5DCAA5', 34, 190, 210); }
       else if (ev.kind === 'escape') { if (!L.stage(S).train && !L.stage(S).shop && Math.random() < 0.4) tv('escape'); pop((L.stage(S).karaoke ? 'CACHÊ! +' : L.stage(S).train ? 'NO TREM! +' : L.stage(S).shop ? (isGym() ? 'TREINÃO! +' : L.stage(S).shop.hunt ? 'COLEÇÃO! +' : 'SACOLAS! +') : L.stage(S).geral ? 'URUBUUU! +' : 'POLÍCIA! +') + ev.extra.grana, '#97C459', 42, 470, 170); }
       else if (ev.kind === 'comprou') { pop(pick(isGym() ? ['SÉRIE FEITA!', 'MAIS UMA!', 'MONSTRA!', 'SEM ROUBAR!'] : L.stage(S).shop.hunt ? ['ACHEI!', 'RARIDADE!', 'QUE FOFURA!', 'É MINHA!'] : ['FECHADO!', 'LEVEI!', 'COM DESCONTO!', 'É MEU!']), '#97C459', 36, 330, 220); }
-      else if (ev.kind === 'pechincha') { if (Math.random() < 0.35) pop(pick(isGym() ? ['SÓ MAIS DUAS!', 'AI, MEU BRAÇO!', 'FORÇA!', 'CONTA DIREITO!'] : L.stage(S).shop.hunt ? ['SERÁ QUE TEM?', 'CADÊ?', 'SÓ POEIRA...', 'TÁ LASCADA!'] : ['FAZ POR MENOS?', 'TÁ CARO!', 'E À VISTA?', 'LEVO DOIS!']), '#F4C0D1', 28, 300 + Math.random() * 140, 240); }
+      else if (ev.kind === 'pechincha') { if (isGym() && Math.random() < 0.35) pop(pick(isGym() ? ['SÓ MAIS DUAS!', 'AI, MEU BRAÇO!', 'FORÇA!', 'CONTA DIREITO!'] : L.stage(S).shop.hunt ? ['SERÁ QUE TEM?', 'CADÊ?', 'SÓ POEIRA...', 'TÁ LASCADA!'] : ['FAZ POR MENOS?', 'TÁ CARO!', 'E À VISTA?', 'LEVO DOIS!']), '#F4C0D1', 28, 300 + Math.random() * 140, 240); }
       else if (ev.kind === 'fecha') { pop(isGym() ? 'O SOL ESQUENTOU!' : 'AS PORTAS ESTÃO DESCENDO!', '#E24B4A', 34, 360, 200); }
       else if (ev.kind === 'compras') { var lt = ev.extra === 'late'; pop(isGym() ? (lt ? 'TREINOU TORRANDO!' : 'TREINO COMPLETO!') : lt ? 'FECHOU EM CIMA!' : L.stage(S).shop.hunt ? 'COLEÇÃO COMPLETA!' : 'LISTA COMPLETA!', lt ? '#F09595' : '#97C459', 38, 360, 200); }
       else if (ev.kind === 'porta') { if (Math.random() < 0.4) tv('porta'); pop('VAGÃO LOTADO!', '#FAC775', 38, 360, 220); }
