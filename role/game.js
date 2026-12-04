@@ -1102,6 +1102,7 @@
   function hm(min) { var h = Math.floor(min / 60), m = Math.floor(min % 60); return h + 'h' + (m < 10 ? '0' : '') + m; }
   function renderHud() {
     $('grana').textContent = fmt(S.grana);
+    $('btnRole').classList.toggle('paused', !S.hunting);
     if (S.area === 1) { renderRunHud(); return; }
     $('hpLbl').textContent = 'Vida';
     $('lvlTxt').textContent = 'Nível ' + S.level + ' · Jogador de Altinha';
@@ -3180,6 +3181,12 @@
       var did = bizAct('bz-dec-mate-01'); renderPanel();
       check('decisões: the plaza asks, the page offers two paths and the click decides', tag && opts === 2 && did && S.biz.mate.d[0] === 1 && /✓/.test($('panel').querySelector('.biz-dec').textContent) && $('panel').querySelectorAll('[data-act^="bz-dec-mate-0"]').length === 1);
       S = keepS; current = keepT; bizSel = keepSel; bizMsg = keepMsg; fx.length = 0; renderPanel();
+    })();
+    (function () {
+      var keepH = S.hunting; S.hunting = false; renderHud(); var off = $('btnRole').classList.contains('paused');
+      S.hunting = true; renderHud();
+      check('botão pausar: troca o ícone e mantém o texto como nome', off && !$('btnRole').classList.contains('paused') && $('btnRole').textContent.length > 0);
+      S.hunting = keepH; renderHud();
     })();
     check('negocios: offline equals live; old saves get none and stay valid', JSON.stringify(bo1.biz) === JSON.stringify(bo2.biz) && bo1.rng === bo2.rng && Math.abs(L.bizStockTotal(bo1) - 24340) <= 2 && !!oldB.biz && L.valid(oldB) === null, 'stock ' + L.bizStockTotal(bo1));
     check('every kiosk dish has an effect and a joke', L.KIOSK_MENU.every(function (m) { return L.DISH_FX[m.id] && L.DISH_FX[m.id].txt; }));
