@@ -1136,27 +1136,35 @@
   }
   function upgradeKiosk(s) { var c = kioskUpgradeCost(s); if (s.grana < c) return false; s.grana -= c; s.kioskLevel += 1; return true; }
   /* Negócios cariocas (owner, 3 Dec: "transformar a tab quiosque em um jogo de criar diferentes negócios cariocas").
-     Seu Tião's kiosk is unchanged; these nine add income. `fase` = phase of the Caminho that must be open (owner,
+     Seu Tião's kiosk is unchanged; these thirteen add income (owner, 4 Dec: farinha, açaí, pastel and the plant shop added). `fase` = phase of the Caminho that must be open (owner,
      4 Dec: the salão needed player level 25, which only Copacabana raises, so it came very late). Events are counted in the tick and only the player's choice
      rolls the dice, so offline == live holds and nothing here moves the random stream unless the player acts. */
   var BIZ_MAX = 10, BIZ_CAP_H = 8, BIZ_EVENT_SECS = 7200, BIZ_MGR_LEVEL = 5, BIZ_MGR_CUT = 0.1;
   var BIZ = [
     { id: 'mate', emoji: '🧉', name: 'Carrinho de Mate e Biscoito Bobo', fase: 2, open: 2000, base: 170,
       ev: { title: 'Sol de rachar!', a: 'Reforçar o estoque', ah: 1, b: 'Esperar o calor apertar', p: 0.6, bh: 2.5, ok: 'A praia ferveu e o mate sumiu!', fail: 'Veio o toró. Metade do caixa virou prejuízo.' } },
+    { id: 'farinha', emoji: '🌾', name: 'Empório da Farinha de Mandioca', fase: 3, open: 3500, base: 230,
+      ev: { title: 'Saco de farinha furado!', a: 'Varrer e costurar o saco', ah: 0.8, b: 'Vender como farofa pronta', p: 0.6, bh: 2.6, ok: 'A farofa da casa virou febre no almoço de domingo!', fail: 'Farofa sem tempero ninguém quis. Foi tudo pros pombos.' } },
     { id: 'cadeira', emoji: '⛱️', name: 'Aluguel de Cadeira e Guarda-sol', fase: 4, open: 6000, base: 450,
       ev: { title: 'O vento levou o guarda-sol!', a: 'Correr atrás', ah: 1, b: 'Cobrar do banhista', p: 0.5, bh: 3, ok: 'O banhista pagou sem discutir.', fail: 'Deu bate-boca e a freguesia foi embora.' } },
     { id: 'camelo', emoji: '🧢', name: 'Camelô da Uruguaiana', fase: 6, open: 12000, base: 800,
       ev: { title: 'Olha o rapa!', a: 'Juntar a lona', ah: 0.5, b: 'Arriscar mais uma venda', p: 0.55, bh: 3, ok: 'O rapa passou direto. Venda recorde!', fail: 'O rapa levou a mercadoria.' } },
+    { id: 'verde', emoji: '🪴', name: 'Floricultura Mato Verde', fase: 7, open: 16000, base: 1000,
+      ev: { title: 'Encomenda de casamento!', a: 'Entregar os vasos de sempre', ah: 1, b: 'Montar um arco de samambaia gigante', p: 0.6, bh: 2.6, ok: 'A noiva chorou de emoção. Choveu encomenda!', fail: 'O arco desabou em cima do bolo. Ninguém pagou.' } },
     { id: 'jornal', emoji: '📰', name: 'Banca de Jornal O Bafafá', fase: 8, open: 20000, base: 1200,
       ev: { title: 'Manchete bombástica!', a: 'Vender muito', ah: 1, b: 'Subir o preço', p: 0.6, bh: 2.5, ok: 'Ninguém reclamou: a fofoca valia.', fail: 'Era barriga do jornal. Freguês quer o dinheiro de volta.' } },
     { id: 'podrao', emoji: '🌭', name: 'Trailer de Podrão', fase: 10, open: 40000, base: 2200,
       ev: { title: 'Fila da madrugada', a: 'Despachar rápido', ah: 1, b: 'Caprichar no podrão', p: 0.65, bh: 2.2, ok: 'Viralizou: "o melhor podrão do Rio".', fail: 'Demorou tanto que a fila desistiu.' } },
     { id: 'salao', emoji: '💅', name: 'Salão Unha & Fofoca', fase: 12, open: 90000, base: 4600,
       ev: { title: 'Cliente com babado', a: 'Atender mais gente', ah: 1, b: 'Parar pra ouvir', p: 0.6, bh: 2.5, ok: 'O babado era forte: salão lotado a semana toda.', fail: 'O babado era sobre o próprio salão. Climão.' } },
+    { id: 'acai', emoji: '🍇', name: 'Açaí na Tigela da Orla', fase: 13, open: 150000, base: 8000,
+      ev: { title: 'Acabou o gelo!', a: 'Buscar gelo no quiosque', ah: 1, b: 'Inventar o açaí batido "cremoso"', p: 0.55, bh: 2.8, ok: 'O "cremoso" fez fila até o posto 6!', fail: 'Virou suco roxo. A galera da academia reclamou.' } },
     { id: 'rifa', emoji: '🎟️', name: 'Barraca da Rifa do Bicho', fase: 15, open: 250000, base: 12000,
       ev: { title: 'Dia de sorteio na quermesse', a: 'Sortear logo', ah: 1, b: 'Vender mais um bloco de rifas', p: 0.55, bh: 2.8, ok: 'Esgotou tudo! O jacaré de pelúcia fez sucesso.', fail: 'A galera cansou de esperar o sorteio.' } },
     { id: 'roda', emoji: '🥁', name: 'Roda de Samba do Boteco', fase: 19, open: 600000, base: 27000,
       ev: { title: 'O cavaquinho não veio', a: 'Pagar um substituto', ah: 0.8, b: 'Improvisar no gogó', p: 0.5, bh: 3.2, ok: 'A roda pegou fogo no improviso!', fail: 'Desafinou geral e a mesa pediu a conta.' } },
+    { id: 'pastel', emoji: '🥟', name: 'Pastel com Caldo de Cana da Feira', fase: 21, open: 900000, base: 40000,
+      ev: { title: 'A moenda da cana travou', a: 'Vender só pastel', ah: 0.9, b: 'Moer na força do braço', p: 0.5, bh: 3.2, ok: 'Caldo de cana feito no muque: a feira inteira veio ver!', fail: 'O braço cansou antes da fila. Teve pastel sem caldo.' } },
     { id: 'barracao', emoji: '🎭', name: 'Barracão de Fantasia', fase: 23, open: 1200000, base: 50000,
       ev: { title: 'O ensaio é amanhã!', a: 'Entregar o que dá', ah: 1, b: 'Virar a noite', p: 0.6, bh: 2.5, ok: 'Fantasias prontas e lindas. Pagaram na hora.', fail: 'Dormiu em cima das lantejoulas.' } }
   ];
@@ -1169,13 +1177,17 @@
     ['rende +15%, com perrengue a cada 4 h', 'perrengue a cada 1 h: mais chances de ganhar (e de errar)']];
   var BIZ_DEC_NAMES = {
     mate: [['Mate no preço de sempre', 'Mate com limão siciliano'], ['Chamar o primo', 'Vendedor com uniforme'], ['Grito clássico na areia', 'Mate de skate pela orla']],
+    farinha: [['Farinha a granel', 'Farinha artesanal de Saquarema'], ['O tio na balança', 'Balconista que sabe tudo de farofa'], ['Só farinha', 'Farofa pronta de 5 sabores']],
     cadeira: [['Aluguel camarada', 'Área VIP com espreguiçadeira'], ['A família monta tudo', 'Rapaziada treinada'], ['Guarda-sol de sempre', 'Delivery de cadeira correndo']],
     camelo: [['Tudo a 10', 'Réplica premium de nada'], ['Cunhado na lona', 'Vendedor com microfone'], ['Ponto fixo na Uruguaiana', 'Lona itinerante']],
+    verde: [['Muda a preço de feira', 'Orquídea de exposição'], ['A avó que conversa com as plantas', 'Paisagista formado'], ['Samambaia clássica', 'Jardim vertical na varanda']],
     jornal: [['Banca do bairro', 'Revista importada e café'], ['Netos no balcão', 'Jornaleiro formado'], ['Só notícia confirmada', 'Manchete no grito']],
     podrao: [['Podrão raiz', 'Podrão gourmet'], ['A tia na chapa', 'Chapeiro de concurso'], ['Receita da casa', 'Sabor do mês surpresa']],
     salao: [['Unha popular', 'Spa das divas'], ['Sobrinhas no esmalte', 'Manicure de revista'], ['Fofoca com moderação', 'Fofoca ao vivo']],
+    acai: [['Tigela tradicional', 'Tigela fit com 12 complementos'], ['O sobrinho surfista', 'Atendente de academia'], ['Açaí com banana', 'Sabor do verão surpresa']],
     rifa: [['Rifa baratinha', 'Rifa com ursão gigante'], ['Vizinhas vendendo', 'Locutor de quermesse'], ['Sorteio de domingo', 'Sorteio relâmpago']],
     roda: [['Couvert simbólico', 'Mesa reservada'], ['Os amigos do bairro', 'Músicos de estúdio'], ['Samba de raiz', 'Pedido da plateia']],
+    pastel: [['Pastel de feira raiz', 'Pastel gigante de 4 queijos'], ['A família na fritura', 'Pasteleiro campeão da feira'], ['Barraca de sábado', 'Feira todo dia da semana']],
     barracao: [['Fantasia pra todo mundo', 'Alta costura de avenida'], ['Mutirão da comunidade', 'Ateliê profissional'], ['Molde tradicional', 'Enredo maluco']] };
   function bizPick(b, slot) { return (b && b.d && b.d[slot]) || 0; }
   function bizCapH(s, id) { var p = bizPick(bizGet(s, id), 0); return p === 1 ? 16 : p === 2 ? 4 : BIZ_CAP_H; }
