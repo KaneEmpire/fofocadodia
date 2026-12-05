@@ -1552,7 +1552,8 @@
 
   /* Preço de Gringo (owner, 3 Dec): a tourist asks in their own language, serve the right dish; Seu Tião charges
      three times more (the prize is 3x the other games'). One customer at a time. Times in ms. */
-  var GRINGO = { lives: 3, goal: 6, max: 15, patience: 9000, faster: 450, minPatience: 4500, gap: 500, doubleFrom: 3, double: 0.35,
+  var GRINGO = { lives: 3, goal: 6, max: 15, patience: 12000, faster: 300, minPatience: 6500, gap: 500, wrongCut: 0.35, hintAt: 0.6, // easier (owner 4 Dec)
+    doubleFrom: 3, double: 0.35,
     dishes: [{ id: 'coco', name: 'Água de coco' }, { id: 'milho', name: 'Milho' }, { id: 'pastel', name: 'Pastel' }, { id: 'acai', name: 'Açaí' }, { id: 'picole', name: 'Picolé' }, { id: 'batata', name: 'Batata frita' }],
     langs: [
       { id: 'en', name: 'inglês', from: 0, ask: ['Hello! %s, please!', 'Can I get %s?'], and: ' and ', words: ['a coconut water', 'a corn on the cob', 'a fried pastry', 'that purple bowl', 'a popsicle', 'some French fries'] },
@@ -1564,7 +1565,7 @@
       { id: 'ja', name: 'japonês', from: 0, face: 8, ask: ['Konnichiwa! %s, kudasai!', 'Sumimasen, %s o kudasai.'], and: ' to ', words: ['kokonattsu juusu', 'yaki koon', 'age pai', 'asai booru', 'aisu kyandii', 'furaido poteto'] }] };
   function gringoLevel(s) { return Math.min(GRINGO.max - GRINGO.goal, s.act && s.act.grWins || 0); }
   function gringoGoal(s) { return GRINGO.goal + gringoLevel(s); }
-  function gringoSecs(goal) { return 15 + goal * 5; }
+  function gringoSecs(goal) { return 20 + goal * 6; }
   function gringoNext(g) {
     var langs = GRINGO.langs.filter(function (l) { return g.level >= l.from; }), l = langs[Math.floor(vagaoRand(g) * langs.length)], n = GRINGO.dishes.length;
     var wants = [Math.floor(vagaoRand(g) * n)];
@@ -1593,7 +1594,7 @@
   function gringoServe(g, dish) { // 'sale', 'part', 'wrong' or null when there is nobody to serve
     if (g.over || !g.who) return null;
     var i = g.who.wants.indexOf(dish);
-    if (i < 0) { gringoMiss(g); return 'wrong'; }
+    if (i < 0) { g.who.left -= g.who.max * GRINGO.wrongCut; g.who.hint = true; if (g.who.left <= 0) gringoMiss(g); return 'wrong'; } // owner 4 Dec: a wrong dish costs patience, not a heart
     g.who.wants.splice(i, 1);
     if (g.who.wants.length) return 'part';
     g.who = null; g.wait = GRINGO.gap; g.sales += 1;

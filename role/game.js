@@ -2011,7 +2011,7 @@
     var b = e.target.closest('[data-act]'); if (!b) return;
     var a = b.getAttribute('data-act'), ok = true;
     if (a === 'diff-3' && L.setDiff(S, 3)) { $('tvLine').textContent = '"BANDEIRA VERMELHA na orla! Plantão Sangue avisa: hoje só entra quem tem coragem... e boia!"'; ok = true; }
-    else if (a.indexOf('area-') === 0) { var wasA = S.area; ok = L.setArea(S, Number(a.slice(5))); if (ok) { hit('area-' + S.area); tv(S.area === 1 ? 'runStart' : 'start'); if (wasA !== S.area) showJornal(S.area === 1 ? 'ouv' + (S.run.stage || 0) : 'copa'); } }
+    else if (a.indexOf('area-') === 0) { var wasA = S.area; ok = L.setArea(S, Number(a.slice(5))); if (ok) { hit('area-' + S.area); tv(S.area === 1 ? centroOpenLine() : 'start'); if (wasA !== S.area) showJornal(S.area === 1 ? 'ouv' + (S.run.stage || 0) : 'copa'); } }
     else if (a === 'panetone') { ok = L.buyPanetone(S); if (ok) pop('NHAC! +2h', '#EF9F27', 40, 470, 210); }
     else if (a === 'protetor') { ok = L.buyProtetor(S); if (ok) pop(S.area === 1 ? 'PROTEGIDA!' : 'PROTEGIDO!', '#FAC775', 40, 470, 210); }
     else if (a === 'medalha') { ok = L.buyMedalha(S); if (ok) pop('AMÉM!', '#FAC775', 44, 470, 210); }
@@ -2374,7 +2374,9 @@
   } else if (summary && summary.secs >= 120) { showSummary(summary, false); }
   else notePlay();
 
-  if (S.area === 1) tv('runStart');
+  // owner 4 Dec: the karaoke (and any phase with its own intro lines) does not open with the restaurant-robbery news
+  function centroOpenLine() { var k = 'stage' + (S.run.stage || 0); return S.run.stage && L.hasLine(k) ? k : 'runStart'; }
+  if (S.area === 1) tv(centroOpenLine());
   if (location.search.indexOf('selftest') < 0) inviteFromUrl();
   renderHud(); renderPanel();
   setInterval(liveTick, 1000);
@@ -2684,7 +2686,7 @@
       // Preço de Gringo: right dish sells, wrong dish or a long wait costs a heart; pays 3x.
       var gr = L.gringoNew(21, 0), want = gr.who.wants[0], r1 = L.gringoServe(gr, want); L.gringoStep(gr, 600); var wrongD = (gr.who.wants[0] + 1) % 6, r2 = L.gringoServe(gr, wrongD);
       var idleG = L.gringoNew(22, 0); for (var i2 = 0; i2 < 900 && !idleG.over; i2++) L.gringoStep(idleG, 100);
-      check('gringo: prato certo vende, errado perde um coração, parado perde tudo', r1 === 'sale' && r2 === 'wrong' && gr.sales === 1 && gr.lost === 1 && idleG.over && !idleG.won && idleG.lost === L.GRINGO.lives);
+      check('gringo: prato certo vende, errado tira paciência (não coração) e liga a dica, parado perde tudo', r1 === 'sale' && r2 === 'wrong' && gr.sales === 1 && gr.lost === 0 && gr.who && gr.who.hint && gr.who.left < gr.who.max * 0.7 && idleG.over && !idleG.won && idleG.lost === L.GRINGO.lives);
       function gbot(level) { var b = L.gringoNew(30 + level, level), k = 0, ok = true; while (!b.over && k++ < 5000) { L.gringoStep(b, 100); if (k % 15 === 0 && b.who) { var p = b.who, l = L.GRINGO.langs.filter(function (x) { return x.id === p.lang; })[0]; ok = ok && p.wants.every(function (w) { return p.say.toLowerCase().indexOf(l.words[w].toLowerCase()) >= 0; }) && level >= l.from; L.gringoServe(b, p.wants[0]); } } return { g: b, ok: ok }; }
       var gb3 = [0, 4, 9].map(gbot);
       check('gringo: o pedido diz o prato no idioma do nível; um toque a cada 1,5 s vence do 1º ao último', gb3.every(function (x) { return x.ok && x.g.won; }), gb3.map(function (x) { return x.g.sales + '/' + x.g.goal; }).join(' '));
@@ -2695,6 +2697,8 @@
       var n1 = till(0, 0, 3600), b1 = till(3600, 0, 3600), n2 = till(0, 0, 7200), b2 = till(3600, 0, 7200), m1 = till(0, 1, 3600), m3 = till(3600, 1, 3600);
       var full = L.newState(0, 191); full.kioskLevel = 10; var cap = L.kioskRate(full) * L.KIOSK_CAP_H; full.kioskStock = cap; full.kioskBoost = 3600; for (var t2 = 0; t2 < 3600; t2++) L.tick(full);
       check('quiosque 3x: rende o triplo por 1 hora (com ou sem gerente) e depois volta ao normal; caixa cheio ainda ganha o extra', Math.abs(b1.got / n1.got - 3) < 0.01 && Math.abs((b2.got - b1.got) - (n2.got - n1.got)) <= 2 && b1.left === 0 && Math.abs(m3.got / m1.got - 3) < 0.01 && Math.abs((full.kioskStock - cap) - 2 * L.kioskRate(full)) <= 3 && L.valid(full) === null, n1.got + ' vs ' + b1.got + ' · cheio +' + Math.round(full.kioskStock - cap));
+      var grHintW = 0; [0, 9].forEach(function (lv) { for (var sd = 1; sd <= 20; sd++) { var hg = L.gringoNew(sd * 7919, lv), hk = 0; while (!hg.over && hk++ < 20000) { L.gringoStep(hg, 100); var hp = hg.who; if (hp && hp.left / hp.max <= L.GRINGO.hintAt - 0.05) hp.wants.slice().forEach(function (d) { L.gringoServe(hg, d); }); } if (hg.won) grHintW++; } });
+      check('gringo (mais fácil): quem só espera a dica (prato piscando) vence no 1º e no último nível', grHintW === 40, grHintW + '/40');
       var ja = L.GRINGO.langs.filter(function (l) { return l.id === 'ja'; })[0], jaFace = true, jaSeen = 0;
       for (var sd = 1; sd < 300; sd++) { var w = L.gringoNew(sd * 977, 0).who; if (w.lang === 'ja') { jaSeen++; jaFace = jaFace && w.face === 8; } else jaFace = jaFace && w.face < 8; }
       check('gringo japonês: aparece desde o começo, fala japonês e tem o rosto dele', !!ja && ja.words.length === L.GRINGO.dishes.length && jaSeen > 40 && jaFace, jaSeen + ' de 299');
@@ -2712,6 +2716,15 @@
       var sims = 0, wins = 0; for (var sd = 1; sd <= 200; sd++) { var sm = RA.dmSim(sd); if (sm.ok) sims++; if (sm.over === 'me') wins++; }
       var stOk = true; for (var so = 1; so <= 50; so++) { var sg = RA.dmDeal(Math.random), sb = RA.dmStart(sg); var dbl = sg.me.concat(sg.ai).filter(function (t) { return t[0] === t[1]; }); if (dbl.length && (sb.tile[0] !== sb.tile[1] || sb.tile[0] !== Math.max.apply(null, dbl.map(function (t) { return t[0]; })))) stOk = false; }
       raOk = raOk && stOk && sims === 200 && wins > 40 && wins < 160 && RA.voleiHit(0.5, 0.5, 0.2) && !RA.voleiHit(0.7, 0.5, 0.2);
+      if (RA.vbSim) {
+        var vbSeed = 7, vbRnd = function () { vbSeed = (vbSeed * 16807) % 2147483647; return vbSeed / 2147483647; };
+        var vbGood = 0, vbBad = 0, vbEnd = true, vbHitsOk = true;
+        for (var vi = 0; vi < 200; vi++) { var mg = RA.vbSim(0.92, vbRnd), mb = RA.vbSim(0.55, vbRnd); if (mg.me > mg.them) vbGood++; if (mb.me > mb.them) vbBad++; [mg, mb].forEach(function (m) { if (!m.over || Math.max(m.me, m.them) !== RA.VB.win || Math.min(m.me, m.them) >= RA.VB.win) vbEnd = false; if (m.perf > m.hits) vbHitsOk = false; }); }
+        var vbJ = RA.vbJudge(0.5, 0.5, 0.2) === 'perf' && RA.vbJudge(0.56, 0.5, 0.2) === 'ok' && RA.vbJudge(0.61, 0.5, 0.2) === 'miss' && RA.vbJudge(NaN, 0.5, 0.2) === 'miss';
+        var vbD = RA.vbDefend(true, 0) < RA.vbDefend(false, 0) && RA.vbDefend(false, 3) > RA.vbDefend(false, 0) && RA.vbDefend(false, 99) === RA.VB.defGood + RA.VB.rallyMax;
+        var vbM = RA.vbStep(RA.vbStep(RA.vbStep(RA.vbStep({ me: 0, them: 0, step: 0, rally: 0, hits: 0, perf: 0, bestRally: 0, over: false, last: '' }, 'ok', vbRnd), 'ok', vbRnd), 'perf', function () { return 0.99; }), 'miss', vbRnd);
+        check('futevôlei v2: judge (perfeito/boa/caiu), defesa (perfeito < boa, rally soma, com teto), 3 toques e ponto, 200 partidas até 5 (bom vence quase todas, fraco perde quase todas)', vbJ && vbD && vbM.me === 1 && vbM.them === 1 && vbM.hits === 3 && vbM.perf === 1 && vbEnd && vbHitsOk && vbGood > 150 && vbBad < 20, 'bom ' + vbGood + '/200 · fraco ' + vbBad + '/200');
+      }
       check('activities page: quiz has the right word among 3 different choices; 200 bot dominó games end legally', raOk, sims + ' games ok, ' + wins + ' won by the first player');
     } else check('activities page loaded', false);
     var oa3 = L.newState(0, 96); delete oa3.adDay; delete oa3.adCount; L.migrate(oa3);

@@ -117,8 +117,20 @@
     '.act-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#E8C98A;padding:6px;border-radius:10px;border:2px solid var(--line,#141028)}' +
     '.act-grid button{aspect-ratio:1;border:2px solid #b8955a;border-radius:8px;background:#F3DDA8;font-size:20px;cursor:pointer;padding:0}' +
     '.act-grid button.dug{background:#d9bd85;cursor:default}.act-grid button:disabled{cursor:default;opacity:1;color:inherit}.act-grid button:disabled:not(.dug){background:#EAD3A0}' +
-    '.vb-field{position:relative;height:120px;background:linear-gradient(#8fd3ff,#cfefff 60%,#F3DDA8 60%);border:2px solid var(--line,#141028);border-radius:10px;overflow:hidden}' +
-    '.vb-ball{position:absolute;top:18px;font-size:30px;transition:left .25s}.vb-net{position:absolute;left:50%;top:40px;bottom:0;width:3px;background:#333}' +
+    '.vb-field{position:relative;height:130px;background:linear-gradient(#8fd3ff,#cfefff 62%,#F3DDA8 62%);border:2px solid var(--line,#141028);border-radius:10px;overflow:hidden}' +
+    '.vb-ball{position:absolute;top:70px;left:25%;font-size:28px;line-height:1;transform:translateX(-50%);transition:left .35s ease-out,top .35s cubic-bezier(.3,1.4,.6,1);z-index:2}' +
+    '.vb-shadow{position:absolute;top:112px;left:25%;width:26px;height:7px;border-radius:50%;background:rgba(0,0,0,.25);transform:translateX(-50%);transition:left .35s ease-out,transform .35s}' +
+    '.vb-net{position:absolute;left:50%;top:44px;bottom:0;width:4px;margin-left:-2px;background:repeating-linear-gradient(#333 0 4px,#fff 4px 7px)}' +
+    '.vb-side{position:absolute;bottom:4px;font:900 11px/1 system-ui,sans-serif;color:rgba(20,16,40,.45)}.vb-side.l{left:8px}.vb-side.r{right:8px}' +
+    '.vb-pop{position:absolute;left:0;right:0;top:8px;text-align:center;font:900 18px/1 "Arial Black",Impact,sans-serif;opacity:0;z-index:3;text-shadow:0 2px 0 #fff}' +
+    '.vb-pop.on{animation:vbPop .9s ease-out forwards}.vb-pop.good{color:#1D6B3A}.vb-pop.perf{color:#B5179E}.vb-pop.bad{color:#d8182a}.vb-pop.warn{color:#185FA5}' +
+    '@keyframes vbPop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-8px)}}' +
+    '.vb-score{display:flex;justify-content:center;align-items:center;gap:10px;font:800 15px/1 system-ui,sans-serif}.vb-score b{font-size:22px;display:inline-block;min-width:22px;text-align:center}.vb-score i{color:#888;font-style:normal}' +
+    '.vb-step{text-align:center;font:900 14px/1 system-ui,sans-serif;letter-spacing:.5px;color:#141028}.vb-step.def{color:#d8182a}' +
+    '.vb-perf{position:absolute;top:0;bottom:0;background:#3B6D11}' +
+    '.gr-hint{animation:grPulse .8s ease-in-out infinite;box-shadow:0 0 0 3px #FAC775;background:#FFF3CF}@keyframes grPulse{50%{transform:scale(1.07)}}' +
+    '.vb-end{display:grid;gap:6px;text-align:center}.vb-res{font:900 20px/1.1 system-ui,sans-serif;margin:0}.vb-res.win{color:#1D6B3A}.vb-res.lose{color:#d8182a}' +
+    '.vb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vb-stats span{background:#fff;border:2px solid var(--line,#141028);border-radius:10px;padding:4px 2px;display:grid}.vb-stats b{font-size:18px}.vb-stats small{font-size:11px}.vb-prize{font-weight:800;color:#1D6B3A;margin:0}' +
     '.vb-bar{position:relative;height:26px;background:#eee;border:2px solid var(--line,#141028);border-radius:13px;overflow:hidden}' +
     '.vb-zone{position:absolute;top:0;bottom:0;background:#97C459}.vb-mark{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#d8182a}' +
     '.vb-go{font:900 20px/1 "Arial Black",Impact,sans-serif;padding:14px;background:#d8182a;color:#ffe850;border:3px solid var(--line,#141028);border-radius:12px;cursor:pointer;touch-action:manipulation}' +
@@ -225,45 +237,98 @@
     draw();
   }
 
-  /* ---------- Futevôlei de toque ---------- */
+  /* ---------- Futevôlei v2: rally against the Dupla do Leme (owner 2026-12-04: "Melhore a dinâmica do futevôlei tb") ---------- */
+  var VB = { win: 5, defGood: 0.3, defPerf: 0.05, perRally: 0.03, rallyMax: 0.2, perf: 0.3 };
+  var VB_STEP = ['DOMÍNIO', 'LEVANTADA', 'ATAQUE'];
+  function vbJudge(pos, center, width) { var d = Math.abs(pos - center); if (!(d <= width / 2)) return 'miss'; return d <= width * VB.perf / 2 ? 'perf' : 'ok'; }
+  function vbDefend(perfect, rally) { return (perfect ? VB.defPerf : VB.defGood) + Math.min(VB.rallyMax, VB.perRally * Math.max(0, rally)); }
+  function vbNew() { return { me: 0, them: 0, step: 0, rally: 0, hits: 0, perf: 0, bestRally: 0, over: false, last: '' }; }
+  // One touch of the match (pure; the screen and the self-test bot both use it). kind: 'miss' | 'ok' | 'perf'.
+  function vbStep(m, kind, rnd) {
+    if (m.over) return m;
+    if (kind === 'miss') { m.them += 1; m.step = 0; m.rally = 0; m.last = 'caiu'; }
+    else {
+      m.hits += 1; if (kind === 'perf') m.perf += 1;
+      if (m.step === -1) { m.step = 0; m.last = 'defesa'; }
+      else if (m.step < 2) { m.step += 1; m.last = m.step === 1 ? 'dominio' : 'levantada'; }
+      else {
+        m.rally += 1; m.bestRally = Math.max(m.bestRally, m.rally);
+        if (rnd() < vbDefend(kind === 'perf', m.rally - 1)) { m.step = -1; m.last = 'defenderam'; }
+        else { m.me += 1; m.step = 0; m.rally = 0; m.last = kind === 'perf' ? 'ponto-perf' : 'ponto'; }
+      }
+    }
+    if (m.me >= VB.win || m.them >= VB.win) m.over = true;
+    return m;
+  }
+  function vbSim(skill, rnd) { // bot: a touch lands with chance `skill` (defesa: skill - 0.1), a third of the landed ones are perfect
+    var m = vbNew(), guard = 0;
+    while (!m.over && guard++ < 2000) { var p = rnd(), s = m.step === -1 ? skill - 0.1 : skill; vbStep(m, p > s ? 'miss' : p < s * 0.33 ? 'perf' : 'ok', rnd); }
+    return m;
+  }
   function volei() {
     var body = overlay('🏐 Futevôlei de toque');
     var g = G(), left = g.L.actLeft(g.state(), 'volei', g.today());
-    body.innerHTML = '<small>Toque quando o marcador vermelho passar no verde. Cada toque devolve a bola; errou, acabou. ' +
+    body.innerHTML = '<small>Partida até ' + VB.win + ' contra a Dupla do Leme. Seu lado dá 3 toques: <b>domínio, levantada e ataque</b>. Toque (ou Espaço) com o marcador no verde; no meio escuro é <b>perfeito</b> e o ataque quase nunca é defendido. ' +
       (left ? '+' + g.fmt(g.L.voleiPer(g.state())) + ' grana por toque (até ' + g.L.ACT.volei.cap + ') · hoje: ' + left + ' de ' + g.L.ACT.volei.daily + ' com prêmio' : 'Prêmios de hoje já saíram; agora vale o recorde.') +
-      (g.state().act && g.state().act.voleiBest ? ' · recorde: ' + g.state().act.voleiBest : '') + '</small>' +
-      '<div class="vb-field"><div class="vb-net"></div><div class="vb-ball" style="left:20%">⚽</div></div>' +
-      '<div class="vb-bar"><div class="vb-zone"></div><div class="vb-mark"></div></div>' +
-      '<button class="vb-go" type="button">TOCA!</button><p class="act-msg">Toques: 0</p>';
-    var zone = body.querySelector('.vb-zone'), mark = body.querySelector('.vb-mark'), ball = body.querySelector('.vb-ball'), go = body.querySelector('.vb-go'), msg = body.querySelector('.act-msg');
-    var hits = 0, ph = 0, speed = 0.55, width = 0.3, center = 0.5, live = true, last = performance.now(), raf = 0;
-    function place() { zone.style.left = (100 * (center - width / 2)) + '%'; zone.style.width = (100 * width) + '%'; }
+      (g.state().act && g.state().act.voleiBest ? ' · recorde: ' + g.state().act.voleiBest + ' toques' : '') + '</small>' +
+      '<div class="vb-score"><span>Você <b data-me>0</b></span><i>×</i><span><b data-them>0</b> Dupla do Leme</span></div>' +
+      '<div class="vb-field"><div class="vb-net"></div><span class="vb-side l">VOCÊ</span><span class="vb-side r">LEME</span><div class="vb-shadow"></div><div class="vb-ball">⚽</div><div class="vb-pop"></div></div>' +
+      '<div class="vb-step"></div>' +
+      '<div class="vb-bar"><div class="vb-zone"><i class="vb-perf"></i></div><div class="vb-mark"></div></div>' +
+      '<button class="vb-go" type="button">TOCA!</button><p class="act-msg"></p>';
+    var $ = function (s) { return body.querySelector(s); };
+    var zone = $('.vb-zone'), perfEl = $('.vb-perf'), mark = $('.vb-mark'), ball = $('.vb-ball'), shadow = $('.vb-shadow'), pop = $('.vb-pop'), stepEl = $('.vb-step'), go = $('.vb-go'), msg = $('.act-msg');
+    var m = vbNew(), ph = 0, speed = 0.55, width = 0.32, center = 0.5, live = true, last = performance.now(), raf = 0, lockUntil = 0, ptHits = 0;
+    function place() {
+      var hard = Math.min(1, ptHits / 12), def = m.step === -1;
+      speed = Math.min(1.6, 0.55 + 0.04 * m.hits + 0.25 * hard) * (def ? 1.25 : 1);
+      width = Math.max(0.12, 0.32 - 0.004 * m.hits - 0.06 * hard) * (def ? 0.75 : 1);
+      center = Math.max(width / 2 + 0.02, Math.min(1 - width / 2 - 0.02, 0.2 + Math.random() * 0.6));
+      zone.style.left = (100 * (center - width / 2)) + '%'; zone.style.width = (100 * width) + '%';
+      perfEl.style.left = (50 - 50 * VB.perf) + '%'; perfEl.style.width = (100 * VB.perf) + '%';
+      stepEl.className = 'vb-step' + (def ? ' def' : '');
+      stepEl.textContent = def ? '🛡️ DEFESA! Eles atacaram' : (m.step + 1) + '/3 · ' + VB_STEP[m.step];
+    }
+    function ballTo(x, y) { ball.style.left = x + '%'; ball.style.top = y + 'px'; shadow.style.left = x + '%'; shadow.style.transform = 'translateX(-50%) scale(' + (0.5 + y / 160) + ')'; }
+    function say(t, cls) { pop.textContent = t; pop.className = 'vb-pop ' + (cls || ''); void pop.offsetWidth; pop.classList.add('on'); }
+    function score() { $('[data-me]').textContent = m.me; $('[data-them]').textContent = m.them; msg.textContent = 'Toques: ' + m.hits + (m.perf ? ' · perfeitos: ' + m.perf : '') + (m.rally ? ' · rally: ' + m.rally : ''); }
     function now() { // marker position from real elapsed time (a slow phone drops frames, not fairness)
       var t = performance.now(); ph += speed * (t - last) / 1000; last = t;
-      var m = ph % 2; return m <= 1 ? m : 2 - m;
+      var x = ph % 2; return x <= 1 ? x : 2 - x;
     }
-    function frame() {
-      mark.style.left = (100 * now()) + '%';
-      if (live) raf = requestAnimationFrame(frame);
-    }
-    place(); raf = requestAnimationFrame(frame);
-    stopFx = function () { live = false; cancelAnimationFrame(raf); };
+    function frame() { mark.style.left = (100 * now()) + '%'; if (live) raf = requestAnimationFrame(frame); }
+    function key(e) { if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); touch(e); } }
+    document.addEventListener('keydown', key);
+    ballTo(25, 70); place(); score(); raf = requestAnimationFrame(frame);
+    stopFx = function () { live = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', key); };
     function end() {
-      live = false; cancelAnimationFrame(raf); go.disabled = true;
-      var r = g.L.voleiClaim(g.state(), g.today(), hits); g.hit('volei-end');
-      msg.innerHTML = 'A bola caiu! ' + hits + ' toque(s).' + (r.record && hits ? ' Recorde novo!' : '') + (r.grana ? ' ' + prizeTxt(r.grana) : '') + '<br><button class="btn primary" type="button" data-again>Jogar de novo</button>';
+      live = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', key); go.disabled = true;
+      [stepEl, $('.vb-bar'), go].forEach(function (e) { e.style.display = 'none'; });
+      var won = m.me > m.them, r = g.L.voleiClaim(g.state(), g.today(), m.hits); g.hit('volei-end');
+      var stat = function (n, t) { return '<span><b>' + n + '</b><small>' + t + '</small></span>'; };
+      msg.innerHTML = '<div class="vb-end"><p class="vb-res ' + (won ? 'win' : 'lose') + '">' + (won ? '🏆 Vitória! ' : 'Derrota. ') + m.me + ' × ' + m.them + '</p>' +
+        '<p><small>' + (won ? 'A Dupla do Leme pediu revanche amanhã.' : 'A Dupla do Leme comemorou na areia. Bora de novo?') + '</small></p>' +
+        '<div class="vb-stats">' + stat(m.hits, 'toques') + stat(m.perf, 'perfeitos') + stat(m.bestRally, 'maior rally') + '</div>' +
+        (r.record && m.hits ? '<p>Recorde novo! 🏅</p>' : '') + (r.grana ? '<p class="vb-prize">' + prizeTxt(r.grana) + '</p>' : '') +
+        '<button class="btn primary" type="button" data-again>Jogar de novo</button></div>';
       body.querySelector('[data-again]').onclick = volei;
       g.done(r.grana ? '+' + g.fmt(r.grana) + ' GRANA!' : '');
     }
-    go.onclick = function () {
-      if (!live) return;
+    function touch(e) {
+      if (!live || performance.now() < lockUntil) return;
       var pos = now(); mark.style.left = (100 * pos) + '%';
-      if (!voleiHit(pos, center, width)) return end();
-      hits++; msg.textContent = 'Toques: ' + hits;
-      ball.style.left = hits % 2 ? '70%' : '20%';
-      speed = Math.min(1.6, speed + 0.06); width = Math.max(0.1, width - 0.012);
-      center = 0.2 + Math.random() * 0.6; place();
-    };
+      var kind = vbJudge(pos, center, width), before = m.step;
+      vbStep(m, kind, Math.random);
+      if (kind === 'perf') try { if (e && e.isTrusted && navigator.vibrate) navigator.vibrate(15); } catch (er) {}
+      if (m.last === 'caiu') { ptHits = 0; ballTo(before === -1 ? 30 : 22, 92); say('CAIU! Ponto deles', 'bad'); lockUntil = performance.now() + 700; setTimeout(function () { if (live) ballTo(25, 70); }, 600); }
+      else if (m.last === 'ponto' || m.last === 'ponto-perf') { ptHits = 0; ballTo(80, 92); say(m.last === 'ponto-perf' ? 'PERFEITO! PONTO!' : 'PONTO!', 'good'); lockUntil = performance.now() + 700; setTimeout(function () { if (live) ballTo(25, 70); }, 650); }
+      else if (m.last === 'defenderam') { ptHits++; ballTo(75, 10); say('DEFENDERAM! Lá vem…', 'warn'); lockUntil = performance.now() + 500; setTimeout(function () { if (live) ballTo(28, 60); }, 450); }
+      else { ptHits++; if (m.last === 'dominio') ballTo(30, 55); else if (m.last === 'levantada') ballTo(35, 6); else ballTo(25, 60); say(kind === 'perf' ? 'PERFEITO!' : m.last === 'defesa' ? 'DEFENDEU!' : 'BOA!', kind === 'perf' ? 'perf' : 'good'); }
+      score();
+      if (m.over) { setTimeout(end, 650); live = true; go.disabled = true; lockUntil = Infinity; return; }
+      place();
+    }
+    go.onclick = touch;
   }
 
   /* ---------- Dominó com a Cidinha (v2, docs/SPEC.md) ---------- */
@@ -540,7 +605,7 @@
       '<div style="height:8px;border-radius:5px;background:#fff;overflow:hidden;border:1px solid #2C2C2A"><i data-bar style="display:block;height:100%;width:0"></i></div></div>' +
       '<div data-say style="text-align:center;font:800 13px system-ui;min-height:20px;margin:6px 0">Gringo na área! Preço 3x, Seu Tião!</div>' +
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' + C.dishes.map(function (d, n) { return '<button class="btn" type="button" data-dish="' + n + '" style="padding:6px 2px;min-height:80px"><img src="' + dir + 'kiosk-' + d.id + '.png" alt="" style="width:48px;height:48px;object-fit:contain;display:block;margin:0 auto"><small style="display:block;font-size:11px">' + d.name + '</small></button>'; }).join('') + '</div></div>' +
-      '<p class="dm-help">Meta: ' + gm.goal + ' vendas. Entenda o pedido e entregue o prato certo. 3 erros e a gringaiada vai embora.</p>';
+      '<p class="dm-help">Meta: ' + gm.goal + ' vendas. Entenda o pedido e entregue o prato certo. Na dúvida, espere um pouco: o prato certo pisca. Prato errado deixa o gringo impaciente; se ele for embora, você perde 1 coração (3 e acabou).</p>';
     var say = body.querySelector('[data-say]'), q = function (k) { return body.querySelector('[data-' + k + ']'); };
     function draw() {
       q('time').textContent = '🌅 ' + Math.ceil(gm.time / 1000) + 's';
@@ -551,7 +616,10 @@
       var face = q('face'), src = p ? dir + 'gringo-' + (p.face + 1) + '.png' : '';
       face.style.display = p ? 'block' : 'none';
       if (p && face.getAttribute('src') !== src) face.setAttribute('src', src);
-      q('lang').textContent = p ? 'falando ' + p.langName : '';
+      // hint (owner 4 Dec: "facilitar o jogo dos gringos"): at 60% patience, after a wrong dish, or right away for a beginner's first tourist
+      var hint = !!p && (p.hint || p.left / p.max <= C.hintAt || (gm.level === 0 && gm.sales === 0 && gm.lost === 0));
+      q('lang').textContent = p ? 'falando ' + p.langName + (hint ? ' · quer: ' + p.wants.map(function (w) { return C.dishes[w].name; }).join(' + ') : '') : '';
+      body.querySelectorAll('[data-dish]').forEach(function (b) { b.classList.toggle('gr-hint', hint && p.wants.indexOf(+b.getAttribute('data-dish')) >= 0); });
       var f = p ? Math.max(0, p.left / p.max) : 0;
       q('bar').style.width = (100 * f) + '%'; q('bar').style.background = f > 0.55 ? '#97C459' : f > 0.25 ? '#EF9F27' : '#E24B4A';
     }
@@ -575,7 +643,7 @@
       if (done) return;
       var res = L.gringoServe(gm, n);
       if (!res) return;
-      say.textContent = res === 'sale' ? 'Thank you! Preço 3x no bolso 💵' : res === 'part' ? 'Falta mais um prato!' : 'Não era ' + C.dishes[n].name.toLowerCase() + '... o gringo foi embora!';
+      say.textContent = res === 'sale' ? 'Thank you! Preço 3x no bolso 💵' : res === 'part' ? 'Falta mais um prato!' : (gm.who ? 'Não era ' + C.dishes[n].name.toLowerCase() + '! O gringo ficou impaciente: olha a dica.' : 'Não era ' + C.dishes[n].name.toLowerCase() + '... o gringo foi embora!');
       if (res === 'sale' && navigator.vibrate) navigator.vibrate(15);
       draw(); if (gm.over) finish();
     }
@@ -613,5 +681,5 @@
   function open(k) { if (!G() || !OPEN[k]) return; G().hit('act-open-' + k); OPEN[k](); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
-  window.RoleAct = { card: card, open: open, close: close, buildQuiz: buildQuiz, keyWord: keyWord, voleiHit: voleiHit, dmSim: dmSim, dmStart: dmStart, dmDeal: dmDeal, dmSides: dmSides, dmPlace: dmPlace };
+  window.RoleAct = { card: card, open: open, close: close, buildQuiz: buildQuiz, keyWord: keyWord, voleiHit: voleiHit, vbJudge: vbJudge, vbDefend: vbDefend, vbStep: vbStep, vbSim: vbSim, VB: VB, dmSim: dmSim, dmStart: dmStart, dmDeal: dmDeal, dmSides: dmSides, dmPlace: dmPlace };
 })();
