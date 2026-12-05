@@ -120,6 +120,54 @@
     peruca: { name: 'Peruca de Disfarce', cost: 70000, praia: 6, flash: 0.4, txt: 'Ninguém reconhece: os flashes do Paparazzo acontecem 60% menos' },
     exclusiva: { name: 'Contrato de Exclusividade', cost: 85000, praia: 6, furo: 2.5, txt: 'O Bafafá paga pra ver: o furo de reportagem acontece bem mais' }
   };
+  // Um item top por fase (owner, 5 Dec: "itens mais caros"; docs/SPEC.md "Um item top por fase"). [id, name, area, sub, path position, joke]
+  // Their own effect keys, so they add to the older items instead of competing with them: see topFx.
+  [['cadeirarei', 'Trono de Praia do Rei', 0, 0, 1, 'Reclina em sete posições e o pombo respeita'],
+    ['guardablindado', 'Guarda-Sol Blindado', 0, 1, 2, 'Aguenta ventania, bolada e opinião alheia'],
+    ['sapatodoce', 'Sapato de Mil Passos', 1, 0, 3, 'Palmilha de nuvem para quem almoça correndo'],
+    ['carrinholuxo', 'Carrinho de Praia Turbinado', 0, 2, 4, 'Tem sombra, som e porta-biscoito'],
+    ['personalescada', 'Aula com a Personal da Escadaria', 1, 7, 5, 'Ela grita "mais um degrau" até dar certo'],
+    ['carregador', 'Carregador Particular', 1, 13, 6, 'Leva as sacolas e ainda negocia'],
+    ['cartaodiamante', 'Cartão Cliente Diamante', 1, 1, 7, 'Fura a fila da liquidação com classe'],
+    ['guardatitanio', 'Guarda-chuva de Titânio', 1, 12, 8, 'O granizo bate e pede desculpa'],
+    ['jetboia', 'Jet Boia Dourada', 0, 3, 9, 'Passa por cima da ressaca acenando'],
+    ['assentovip', 'Assento Reservado Vitalício', 1, 8, 10, 'O trem espera. Quase sempre'],
+    ['costureira', 'Costureira Exclusiva', 1, 14, 11, 'Fantasia sob medida antes de o bloco sair'],
+    ['capaespacial', 'Capa Espacial', 1, 2, 12, 'Testada em toró e promessa de político'],
+    ['certificado', 'Certificado de Autenticidade', 1, 16, 13, 'Assinado por alguém muito sério'],
+    ['cativa', 'Cadeira Cativa', 1, 17, 14, 'Entra pela porta da frente, sem rampa lotada'],
+    ['personalorla', 'Treinador da Orla', 1, 20, 15, 'Conta a série e finge que não viu a pausa'],
+    ['cantora', 'Professora de Canto Italiana', 1, 10, 16, 'Mamma mia, agora afina'],
+    ['tenisled', 'Tênis de LED', 1, 3, 17, 'Ilumina a calçada e assusta o ladrão'],
+    ['telaobolso', 'Telão de Bolso', 0, 4, 18, 'Assiste ao gol da Germânia e nem liga'],
+    ['cartola', 'Capa de Chuva do Cartola', 1, 18, 19, 'Quem manda no estádio não se molha'],
+    ['bandejaprata', 'Bandeja de Prata Maciça', 1, 11, 20, 'Pesa tanto que ninguém derruba'],
+    ['noelcontratado', 'Papai Noel Contratado', 1, 15, 21, 'Abre caminho no Saara tocando o sino'],
+    ['tvbolso', 'TV de Bolso 8K', 1, 4, 22, 'Corre sem perder o último capítulo'],
+    ['brancogrife', 'Branco de Grife', 0, 5, 23, 'Pulou sete ondas com etiqueta e tudo'],
+    ['bandeiraoseda', 'Bandeirão de Seda', 1, 19, 24, 'A Geral levanta e deixa passar'],
+    ['destaque', 'Fantasia de Destaque', 1, 5, 25, 'Pluma até o teto: o bloco abre alas'],
+    ['seguranca', 'Segurança Particular', 0, 6, 26, 'De terno na areia, coitado'],
+    ['bikeeletrica', 'Bicicleta Elétrica', 1, 6, 27, 'Greve? Que greve?'],
+    ['camarim', 'Camarim Estrelado', 1, 9, 28, 'Estrela na porta e toalha quentinha']
+  ].forEach(function (r) {
+    var g = { name: r[1], top: true, cost: 5000 * Math.round((100000 + (r[4] - 1) * 900000 / 27) / 5000), ouro: 0.4 }, sub = r[3], help;
+    if (r[2] === 0) { g.praia = sub; g.escudo = 0.85; help = '15% menos dano'; }
+    else {
+      g.stage = sub;
+      if ([13, 14, 15, 16, 20].indexOf(sub) >= 0) { g.labia = 0.05; help = sub === 20 ? 'série mais rápida' : 'fecha negócio mais rápido'; }
+      else if (sub === 8) { g.folga = 4; help = '4 s a mais antes do trem'; }
+      else if (sub === 10) { g.gogo = 0.06; help = 'a plateia gosta mais'; }
+      else { g.passo = 0.02; help = '+2% de velocidade'; }
+    }
+    g.txt = r[5] + ': +40% de grana e ' + help;
+    GEAR[r[0]] = g;
+  });
+  // Effect `k` of the owned top item of the phase being played (beach or stage), or `d`.
+  function topFx(s, k, d) {
+    var g = s.gear; if (g) for (var id in g) { var it = GEAR[id]; if (it && it.top && it[k] != null && (s.area === 0 ? it.praia === s.diff : it.stage === s.run.stage)) return it[k]; }
+    return d;
+  }
   // Effect `k` of an owned item of the stage being played, or `d`.
   function fase(s, k, d) { var g = s.gear; if (g) for (var id in g) { var it = GEAR[id]; if (it && it.stage === s.run.stage && it[k] != null) return it[k]; } return d; }
   // Same for the beach items: effect `k` of an owned item of the Copacabana difficulty being played, or `d`.
@@ -367,10 +415,10 @@
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
-  function haggleChance(s) { var h = stage(s).shop.haggle; return Math.min(h.max, h.base + (s.run.level - 1) * h.perLevel) + fase(s, 'pechincha', 0) + fase(s, 'serie', 0) + roupaFx(s, 'rSerie'); }
+  function haggleChance(s) { var h = stage(s).shop.haggle; return Math.min(h.max, h.base + (s.run.level - 1) * h.perLevel) + fase(s, 'pechincha', 0) + fase(s, 'serie', 0) + topFx(s, 'labia', 0) + roupaFx(s, 'rSerie'); }
   function shopLimit(s) { var sh = stage(s).shop; return sh ? sh.limit + fase(s, 'prazo', 0) : 0; }
   function shopDoor(s) { var sh = stage(s).shop; return sh.run * Math.min(sh.items.length, s.run.door + 1) / sh.items.length; }
-  function trainLimit(s) { var st = stage(s), c = CHASERS[s.run.chaser]; return st.train ? st.train.limit + (c && c.trainBonus || 0) + fase(s, 'prazo', 0) : 0; }
+  function trainLimit(s) { var st = stage(s), c = CHASERS[s.run.chaser]; return st.train ? st.train.limit + (c && c.trainBonus || 0) + fase(s, 'prazo', 0) + topFx(s, 'folga', 0) : 0; }
   function stairsFactor(s, st) { var k = st.stairs; return Math.min(k.cap, k.base + (s.run.level - 1) * k.perLevel + (has(s, 'garrafa') ? GEAR.garrafa.stairs : 0) + fase(s, 'degrau', 0)); }
   var BIKE = { her: 0.55, win: 8, lose: 6 };
   var BLOCO = { right: 0.45, medal: 0.7, lose: 6, confetti: 3, apito: 3 };
@@ -395,7 +443,7 @@
     return { level: 1, xp: 0, shoes: 0, escapes: 0, caught: 0, dist: 0, gap: RUN.startGap, chaser: 'trombadao', meter: 0, bossWins: 0, stun: 0, fan: 0, phase: 'chase', ret: 0, fork: 0, forkN: 0, stage: 0, medal: 0, spray: 0, sprayed: 0, clock: 0, t: 0, aud: 0, byStage: {}, onTime: 0, topWins: 0, byBoss: {}, combo: 0, tray: 0, mood: 0, pg: 0, sa1: 0, sa2: 0, sa3: 0, sa4: 0, mk1: 0, mk2: 0, mk3: 0, ma1: 0, roupa: '' };
   }
   function runXpToNext(level) { return Math.round(40 * Math.pow(level, 2.1)); }
-  function runSpeed(s) { return RUN.heroSpd * (1 + SHOES[s.run.shoes].spd + (snackFx(s).spd || 0) + (has(s, 'xuxinha') ? GEAR.xuxinha.spd : 0) + fase(s, 'vel', 0) + lookFx(s, 'spd')) * (1 + (s.run.level - 1) * RUN.heroLvl); }
+  function runSpeed(s) { return RUN.heroSpd * (1 + SHOES[s.run.shoes].spd + (snackFx(s).spd || 0) + (has(s, 'xuxinha') ? GEAR.xuxinha.spd : 0) + fase(s, 'vel', 0) + topFx(s, 'passo', 0) + lookFx(s, 'spd')) * (1 + (s.run.level - 1) * RUN.heroLvl); }
   function thiefSpeed(s) { return RUN.thiefSpd * CHASERS[s.run.chaser].spd * stage(s).thief * (1 + (s.run.level - 1) * RUN.thiefLvl); }
   function dodgeChance(s) {
     var d = Math.min(0.92, 0.6 + (s.run.level - 1) * 0.01 + SHOES[s.run.shoes].dodge + (snackFx(s).dodge || 0) + lookFx(s, 'dodge'));
@@ -413,14 +461,14 @@
   }
 
   // Karaoke night (owner, 2 Dec). Skill = chance a request, duet or the crowd goes her way.
-  function karaokeSkill(s) { return Math.min(0.9, 0.5 + (s.run.level - 1) * 0.006 + fase(s, 'voz', 0)); }
+  function karaokeSkill(s) { return Math.min(0.9, 0.5 + (s.run.level - 1) * 0.006 + fase(s, 'voz', 0) + topFx(s, 'gogo', 0)); }
   function karaokeTick(s) {
     var r = s.run, k = stage(s).karaoke, st = stage(s), c = CHASERS[r.chaser];
     if (r.phase === 'return') { // applause: the song is over, the cachê is counted
       r.ret -= 1;
       if (r.ret > 0) return;
       var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
-      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (k.min + k.span * r.mood / 100) * (r.combo >= k.comboFrom ? 1 + k.comboBonus : 1) * (1 + fase(s, 'premio', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (k.min + k.span * r.mood / 100) * (r.combo >= k.comboFrom ? 1 + k.comboBonus : 1) * (1 + fase(s, 'premio', 0)) * (1 + topFx(s, 'ouro', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
       r.byStage[st.id] = (r.byStage[st.id] || 0) + 1;
       s.grana += grana; s.totalGrana += grana; r.escapes += 1;
       s.lastLoot = 'Música cantada! A plateia aplaudiu (' + Math.round(r.mood) + '%) e o cachê foi de ' + grana + ' grana';
@@ -460,7 +508,7 @@
       r.ret -= 1;
       if (r.ret > 0) return;
       var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08));
-      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + topFx(s, 'ouro', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
       var late = r.t > trainLimit(s);
       if (late) grana = Math.round(grana * fase(s, 'atraso', tr.late)); else r.onTime += 1;
       event(s, 'trem', late ? 'late' : 'ok');
@@ -495,7 +543,7 @@
       r.ret -= 1;
       if (r.ret > 0) return;
       var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08) * (sh.gym ? GERAL_XP : 1)); // like the Geral: an added phase barely levels her, so later goals keep their length
-      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')) * (1 + roupaFx(s, 'rBonus')));
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + topFx(s, 'ouro', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')) * (1 + roupaFx(s, 'rBonus')));
       var late = r.t > shopLimit(s);
       if (late) grana = Math.round(grana * fase(s, 'atraso', sh.late));
       event(s, 'compras', late ? 'late' : 'ok');
@@ -539,7 +587,7 @@
       r.ret -= 1;
       if (r.ret > 0) return;
       var xp = Math.round(c.xp * st.reward * (1 + (r.level - 1) * 0.08) * (st.geral ? GERAL_XP : 1));
-      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
+      var grana = Math.round(c.grana * st.reward * (1 + (r.level - 1) * 0.06) * (0.8 + rand(s) * 0.4) * (1 + fase(s, 'premio', 0)) * (1 + topFx(s, 'ouro', 0)) * (1 + lookFx(s, 'grana')) * (1 + lookFx(s, 'premio')));
       if (st.live) { grana = Math.round(grana * (1 + r.aud / 100)); if (r.aud >= 100) { r.topWins += 1; r.aud = st.live.reset; event(s, 'topo'); } }
       if (st.bandeja) { var bm = fase(s, 'borda', st.bandeja.min); grana = Math.round(grana * (bm + (1 - bm) * Math.max(0, r.tray) / st.bandeja.max)); }
       r.byStage[st.id] = (r.byStage[st.id] || 0) + 1;
@@ -960,7 +1008,7 @@
     var sh = copaShow(s), mult = d.reward * (en.viral ? 5 : 1) * (sh.honra || sh.fogos ? FOGOS.grana : 1);
     if (base.flash && rand(s) < PAPARAZZO.furo * praia(s, 'furo', 1)) { mult *= 3; event(s, 'furo'); }
     var xp = Math.round(base.xp * mult * (1 + (s.level - 1) * 0.05) * (1 + lookFx(s, 'xp')));
-    var grana = Math.round(base.grana * mult * (1 + (s.level - 1) * 0.04) * (0.8 + rand(s) * 0.4) * (has(s, 'canga') ? 1 + GEAR.canga.grana : 1) * (1 + praia(s, 'premio', 0)) * (1 + lookFx(s, 'grana')));
+    var grana = Math.round(base.grana * mult * (1 + (s.level - 1) * 0.04) * (0.8 + rand(s) * 0.4) * (has(s, 'canga') ? 1 + GEAR.canga.grana : 1) * (1 + praia(s, 'premio', 0)) * (1 + topFx(s, 'ouro', 0)) * (1 + lookFx(s, 'grana')));
     s.grana += grana; s.totalGrana += grana;
     s.kills += 1;
     s.bestiary[en.id] = (s.bestiary[en.id] || 0) + 1;
@@ -1053,7 +1101,7 @@
     if (s.boia && ENEMIES[s.enemy.id].sea) taken *= BOIA.cut;
     if (s.sun > 0 && ENEMIES[s.enemy.id].burn) taken *= PROTETOR.solCut;
     if (dd.fogos && copaShow(s).fogos) taken *= FOGOS.atk; // everyone is looking at the fireworks
-    taken *= praia(s, 'leve', 1) * (ENEMIES[s.enemy.id].sea ? praia(s, 'mar', 1) : 1) * (s.enemy.id === 'agua-viva' ? praia(s, 'agua', 1) : 1);
+    taken *= topFx(s, 'escudo', 1) * praia(s, 'leve', 1) * (ENEMIES[s.enemy.id].sea ? praia(s, 'mar', 1) : 1) * (s.enemy.id === 'agua-viva' ? praia(s, 'agua', 1) : 1);
     s.hp -= taken;
     var en0 = ENEMIES[s.enemy.id];
     if (en0.flash && rand(s) < en0.flash * praia(s, 'flash', 1)) { if (rand(s) < s.oculos / 3) event(s, 'flashBlock'); else { s.enemy.daze = 1; event(s, 'flash'); } }
@@ -1862,7 +1910,7 @@
     xpToNext: xpToNext, maxHp: maxHp, heroAtk: heroAtk, heroDef: heroDef,
     kioskRate: kioskRate, kioskNow: kioskNow, KIOSK_BOOST: KIOSK_BOOST, kioskUpgradeCost: kioskUpgradeCost, unlockedDiffs: unlockedDiffs, PHASES: PHASES, phaseName: phaseName, goalHave: goalHave, goalMet: goalMet, phaseUnlocked: phaseUnlocked, openPhases: openPhases, currentPhase: currentPhase, setPhase: setPhase,
     AD: AD, adLeft: adLeft, adCan: adCan, adReward: adReward,
-    GEAR: GEAR, roupaDe: roupaDe, vestir: vestir, tripMult: tripMult, loseAt: loseAt, fase: fase, praia: praia, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
+    GEAR: GEAR, roupaDe: roupaDe, vestir: vestir, tripMult: tripMult, loseAt: loseAt, fase: fase, praia: praia, topFx: topFx, phaseOf: phaseOf, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
     PEDIDOS: PEDIDOS, pedidoSecs: pedidoSecs, pedidoPay: pedidoPay, startPedido: startPedido, pedidoReady: pedidoReady, collectPedido: collectPedido,
     RANK_METRICS: RANK_METRICS, FRIENDS_MAX: FRIENDS_MAX, cleanNick: cleanNick, nickOk: nickOk, setProfile: setProfile, profileCode: profileCode, parseCode: parseCode, addFriend: addFriend, removeFriend: removeFriend, ranking: ranking,
     EVENTS: EVENTS, eventActive: eventActive, eventNext: eventNext, evEnter: evEnter, evGoals: evGoals, evClaim: evClaim, evTrophies: evTrophies, evReady: evReady, evTrophyPrize: evTrophyPrize, CONQ: CONQ, conqProgress: conqProgress, conqNext: conqNext, claimAllConq: claimAllConq, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,

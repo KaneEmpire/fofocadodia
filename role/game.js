@@ -1264,6 +1264,7 @@
       exclusiva: function () { return '📰 furo ' + String(g.furo).replace('.', ',') + 'x mais'; }
     }[id];
     if (f) return f();
+    if (g.top) return '⭐ 💰 +' + pct(g.ouro) + ' grana · ' + (g.escudo ? '🛡️ -' + pct(1 - g.escudo) + ' dano' : g.labia ? (g.stage === 20 ? '💪 série mais rápida (+' + Math.round(g.labia * 100) + ')' : '🏷️ +' + pct(g.labia) + ' de chance') : g.folga ? '⏱️ +' + g.folga + 's antes do trem' : g.gogo ? '🎤 plateia +' + pct(g.gogo) : '🏃 +' + pct(g.passo) + ' velocidade');
     if (g.atk != null) return '⚔️ +' + pct(g.atk) + ' ataque';
     if (g.crit != null) return '💥 +' + pct(g.crit) + ' golpe crítico';
     if (g.leve != null) return '🛡️ -' + pct(1 - g.leve) + ' dano';
@@ -2846,12 +2847,25 @@
     }
     var faseBase = {}, faseBad = [], faseOut = [], faseN = 0;
     Object.keys(L.GEAR).forEach(function (id) {
-      var g = L.GEAR[id]; if (g.stage == null) return; faseN++;
+      var g = L.GEAR[id]; if (g.stage == null || g.top) return; faseN++;
       if (faseBase[g.stage] == null) faseBase[g.stage] = faseRun(g.stage, null);
       var v = faseRun(g.stage, id), pc = Math.round(100 * (v / faseBase[g.stage] - 1));
       faseOut.push(id + ' ' + (pc >= 0 ? '+' : '') + pc + '%'); if (!(v > faseBase[g.stage] * 1.01)) faseBad.push(id);
     });
     check('itens de fase: cada um rende mais na própria fase', faseN === 48 && !faseBad.length, faseOut.join(', ') + (faseBad.length ? ' | fracos: ' + faseBad.join(' ') : ''));
+    var topBad = [], topPct = [], topN = 0, tops = Object.keys(L.GEAR).filter(function (id) { return L.GEAR[id].top; });
+    tops.forEach(function (id) {
+      var g = L.GEAR[id]; if (g.stage == null) return; topN++;
+      if (faseBase[g.stage] == null) faseBase[g.stage] = faseRun(g.stage, null);
+      var v = faseRun(g.stage, id), pc = Math.round(100 * (v / faseBase[g.stage] - 1));
+      topPct.push(id + ' +' + pc + '%'); if (!(v > faseBase[g.stage] * 1.15)) topBad.push(id + ' ' + pc + '%');
+    });
+    check('itens top: 21 de fase, cada um rende bem mais na própria fase', topN === 21 && !topBad.length, topPct.join(', ') + (topBad.length ? ' | fracos: ' + topBad.join(' ') : ''));
+    var paths = {}, costs = tops.map(function (id) { var g = L.GEAR[id], area = g.praia != null ? 0 : 1, i = L.phaseOf(area, area ? g.stage : g.praia); paths[i] = 1; return [i, g.cost]; }).sort(function (a, b) { return a[0] - b[0]; });
+    var tp = L.newState(0, 120); tp.gear.camarim = 1; tp.area = 1; tp.run.stage = 9; var tpIn = L.topFx(tp, 'ouro', 0); tp.run.stage = 0; var tpOut = L.topFx(tp, 'ouro', 0);
+    var tp2 = L.newState(0, 121); tp2.grana = 1e9; var tpEarly = L.buyGear(tp2, 'camarim'), tpNow = L.buyGear(tp2, 'cadeirarei');
+    check('itens top: um por fase, preço sobe no caminho (100 mil a 1 milhão), só valem lá e só vendem com a fase aberta',
+      tops.length === 28 && Object.keys(paths).length === 28 && costs[0][1] === 100000 && costs[27][1] === 1000000 && costs.every(function (c, i) { return !i || c[1] > costs[i - 1][1]; }) && tpIn === 0.4 && tpOut === 0 && !tpEarly && tpNow && L.valid(tp2) === null, costs.length + ' itens');
     var fz1 = L.newState(0, 108); fz1.gear.galocha = 1; fz1.run.stage = 12; var fzIn = L.fase(fz1, 'tombo', 1); fz1.run.stage = 0; var fzNo = L.fase(fz1, 'tombo', 1);
     var fz2 = L.newState(0, 109); fz2.grana = 1e9; var fzEarly = L.buyGear(fz2, 'ponto');
     check('itens de fase: só valem na fase deles e só vendem com a fase aberta', fzIn === 0.6 && fzNo === 1 && !fzEarly && L.valid(fz1) === null);
@@ -2871,13 +2885,21 @@
       var met = { atk: 'kills', premio: 'grana', chefe: 'boss', agua: 'dano', burn: 'burn', crit: 'kills', mar: 'dano', maratk: 'kills', gol: 'kills', leve: 'dano', flash: 'flash', furo: 'furo' };
       var less = { dano: 1, burn: 1, flash: 1 }, base = {}, bad = [], log = [], n = 0;
       Object.keys(L.GEAR).forEach(function (id) {
-        var g = L.GEAR[id]; if (g.praia == null) return; n++;
+        var g = L.GEAR[id]; if (g.praia == null || g.top) return; n++;
         var k = Object.keys(met).filter(function (x) { return g[x] != null; })[0], m = met[k];
         if (!base[g.praia]) base[g.praia] = run(g.praia, null);
         var a = base[g.praia][m], b = run(g.praia, id)[m], pc = Math.round(100 * (b / (a || 1) - 1));
         log.push(id + ' ' + m + ' ' + (pc >= 0 ? '+' : '') + pc + '%'); if (!(less[m] ? b < a * 0.99 : b > a * 1.01)) bad.push(id + ' ' + a + '->' + b);
       });
       check('itens das praias: 2 por fase e cada um ajuda na própria praia', n === 14 && !bad.length, log.join(', ') + (bad.length ? ' | fracos: ' + bad.join(' ; ') : ''));
+      var tb = [], tl = [];
+      Object.keys(L.GEAR).forEach(function (id) {
+        var g = L.GEAR[id]; if (!g.top || g.praia == null) return;
+        if (!base[g.praia]) base[g.praia] = run(g.praia, null);
+        var a = base[g.praia], b = run(g.praia, id), up = b.grana / (a.grana || 1), dn = b.dano / (a.dano || 1);
+        tl.push(id + ' grana ' + Math.round(100 * up) + '% dano ' + Math.round(100 * dn) + '%'); if (!(up > 1.15 && dn < 0.99)) tb.push(id);
+      });
+      check('itens top de praia: 7, mais grana e menos dano', tl.length === 7 && !tb.length, tl.join(', ') + (tb.length ? ' | fracos: ' + tb.join(' ') : ''));
       var p1 = L.newState(0, 310); p1.gear.raquete = 1; var inA = L.praia(p1, 'atk', 0); p1.diff = 1; var outA = L.praia(p1, 'atk', 0); p1.diff = 0; p1.area = 1; var runA = L.praia(p1, 'atk', 0);
       var p2 = L.newState(0, 311); p2.grana = 1e9; var early = L.buyGear(p2, 'peruca'), okNow = L.buyGear(p2, 'peneira');
       check('itens das praias: só valem na praia deles e só vendem com a fase aberta', inA === 0.08 && outA === 0 && runA === 0 && !early && okNow && L.valid(p1) === null);
