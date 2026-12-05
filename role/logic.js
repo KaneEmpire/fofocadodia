@@ -770,7 +770,7 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return s; }
+  function migrate(s) { if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (s.act && s.act.sandBest == null) s.act.sandBest = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return s; }
   // Phases added to the middle of the path later: a save already past that spot gets them as done. `feitas` counts
   // phases by position, so it moves up by one for each new phase inside it.
   function addPhases(s, paced) {
@@ -1377,16 +1377,8 @@
 
   /* Atividades enquanto espera (docs/SPEC.md, owner 2026-12-02): Quiz da Fofoca, Caça na areia, Futevôlei, Dominó.
      The page plays them (atividades.js) and reports the result; prizes and daily limits live here, in s.act. */
-  var ACT = { quiz: { daily: 3, share: 0.4 }, areia: { daily: 5, size: 25 }, volei: { daily: 3, per: 0.03, cap: 30 }, domino: { daily: 3, win: 0.6, lose: 0.1 }, vagao: { daily: 3, win: 0.8, perRow: 0.1, trains: 5 }, camelo: { daily: 3, win: 0.8, per: 0.05, trains: 5 }, gringo: { daily: 3, per: 0.15 } };
-  var AREIA = [ // what can be under the sand; w = weight out of 100
-    { id: 'moedas', w: 46, e: '🪙', name: 'Moedas perdidas', g: 0.15 },
-    { id: 'relogio', w: 14, e: '⌚', name: 'Relógio de camelô', g: 0.4 },
-    { id: 'mate', w: 12, e: '🧉', name: 'Um Mate Tigrão fechado', mates: 1 },
-    { id: 'chinelo', w: 10, e: '🩴', name: 'Um pé de chinelo velho', g: 0 },
-    { id: 'tampinha', w: 9, e: '🧢', name: 'Tampinha e areia molhada', g: 0 },
-    { id: 'pulseira', w: 6, e: '📿', name: 'Pulseira do bloco', g: 0.8 },
-    { id: 'tesouro', w: 3, e: '💰', name: 'Tesouro do Réveillon passado!', g: 2 }];
-  function actFresh() { return { day: '', n: { quiz: 0, areia: 0, volei: 0, domino: 0, vagao: 0, camelo: 0, gringo: 0 }, dug: [], quiz: [], voleiBest: 0, dominoWins: 0, vgWins: 0, cmWins: 0, grWins: 0 }; }
+  var ACT = { quiz: { daily: 3, share: 0.4 }, areia: { daily: 3, lives: 2, share: [0.3, 0.5, 0.7, 0.9, 1.1], phases: [{ n: 'Posto 2', w: 7, h: 8, m: 7 }, { n: 'Posto 6', w: 8, h: 9, m: 12 }, { n: 'Arpoador', w: 8, h: 11, m: 17 }, { n: 'Leme', w: 9, h: 11, m: 21 }, { n: 'Réveillon', w: 9, h: 13, m: 27 }] }, volei: { daily: 3, per: 0.03, cap: 30 }, domino: { daily: 3, win: 0.6, lose: 0.1 }, vagao: { daily: 3, win: 0.8, perRow: 0.1, trains: 5 }, camelo: { daily: 3, win: 0.8, per: 0.05, trains: 5 }, gringo: { daily: 3, per: 0.15 } };
+  function actFresh() { return { day: '', n: { quiz: 0, areia: 0, volei: 0, domino: 0, vagao: 0, camelo: 0, gringo: 0 }, dug: [], quiz: [], voleiBest: 0, dominoWins: 0, vgWins: 0, cmWins: 0, grWins: 0, sandBest: 0 }; }
   function actDay(s, day) { // rolls the counters over to a new day; false if the day is not valid or the clock went back
     if (!s.act) s.act = actFresh();
     var dn = dayNum(day); if (!isFinite(dn)) return false;
@@ -1401,20 +1393,18 @@
     return a.day === day ? Math.max(0, ACT[kind].daily - (a.n[kind] || 0)) : ACT[kind].daily;
   }
   function actGive(s, g) { g = Math.max(0, Math.round(g)); s.grana += g; s.totalGrana += g; return g; }
-  function areiaCell(day, i) { // same find for everyone on that day and square
-    var h = (dayNum(day) * 2654435761 + (i + 1) * 40503) >>> 0;
-    h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = (h ^ (h >>> 13)) >>> 0;
-    var r = h % 100, acc = 0;
-    for (var k = 0; k < AREIA.length; k++) { acc += AREIA[k].w; if (r < acc) return AREIA[k]; }
-    return AREIA[0];
-  }
-  function areiaDig(s, day, i) {
-    i = Math.floor(i);
-    if (!(i >= 0 && i < ACT.areia.size) || !actLeft(s, 'areia', day) || !actDay(s, day) || s.act.dug.indexOf(i) >= 0) return null;
-    var f = areiaCell(day, i), g = f.g ? actGive(s, missionReward(s) * f.g) : 0;
-    if (f.mates) s.mates += f.mates;
-    s.act.dug.push(i); s.act.n.areia += 1;
-    return { find: f, grana: g, mates: f.mates || 0 };
+  // Caça na areia (minefield): the board is played in atividades.js; only a cleared board pays. s.act.sandBest = phases beaten.
+  function areiaPhase(s) { return Math.min(ACT.areia.phases.length - 1, s.act && s.act.sandBest || 0); } // newest phase open
+  function areiaClaim(s, day, ph, won) {
+    if (!(ph === Math.floor(ph) && ph >= 0 && ph <= areiaPhase(s)) || !actDay(s, day)) return null;
+    var r = { grana: 0, mates: 0, unlocked: false, won: !!won };
+    if (!won) return r;
+    if (ph === (s.act.sandBest || 0)) { s.act.sandBest = ph + 1; r.unlocked = ph + 1 < ACT.areia.phases.length; }
+    if (actLeft(s, 'areia', day)) {
+      if (!s.act.n.areia) { r.mates = 1; s.mates += 1; }
+      r.grana = actGive(s, missionReward(s) * ACT.areia.share[ph]); s.act.n.areia += 1;
+    }
+    return r;
   }
   function quizClaim(s, day, qi, right) {
     qi = Math.floor(qi);
@@ -1844,7 +1834,7 @@
     if (s.daily) { if (!Array.isArray(s.daily.tasks)) return 'daily'; for (var d = 0; d < s.daily.tasks.length; d++) { var dt = s.daily.tasks[d]; if (!MISSIONS[dt.id] || !isFinite(dt.need) || !isFinite(dt.base)) return 'daily.task'; } }
     if (s.pedido && (!pedido(s.pedido.id) || !isFinite(s.pedido.left) || !isFinite(s.pedido.grana) || s.pedido.grana < 0)) return 'pedido';
     if (s.altinha && (!isFinite(s.altinha.n) || !isFinite(s.altinha.best) || s.altinha.n < 0 || s.altinha.best < 0)) return 'altinha';
-    if (s.act) { var an = s.act.n; if (!an || !Array.isArray(s.act.dug) || !Array.isArray(s.act.quiz) || !isFinite(s.act.voleiBest) || s.act.voleiBest < 0 || !isFinite(s.act.dominoWins)) return 'act'; for (var ak in ACT) if (!isFinite(an[ak]) || an[ak] < 0) return 'act.' + ak; }
+    if (s.act) { var an = s.act.n; if (!an || !Array.isArray(s.act.dug) || !Array.isArray(s.act.quiz) || !isFinite(s.act.voleiBest) || s.act.voleiBest < 0 || !isFinite(s.act.dominoWins)) return 'act'; if (s.act.sandBest != null && !(s.act.sandBest >= 0 && s.act.sandBest <= ACT.areia.phases.length)) return 'act.sandBest'; for (var ak in ACT) if (!isFinite(an[ak]) || an[ak] < 0) return 'act.' + ak; }
     if (s.bicho && (!BICHOS[s.bicho.pick] || !isFinite(s.bicho.cost) || s.bicho.cost < 0 || !isFinite(dayNum(s.bicho.day)))) return 'bicho';
     if (s.ev) { if (typeof s.ev !== 'object') return 'ev'; for (var ek in s.ev) { var eo = s.ev[ek]; if (!eo || !eo.start || !eo.claimed) return 'ev.' + ek; for (var sk in eo.start) if (!isFinite(eo.start[sk]) || eo.start[sk] < 0) return 'ev.start'; } }
     if (s.streak && (typeof s.streak.n !== 'number' || !isFinite(s.streak.n) || s.streak.n < 0)) return 'streak';
@@ -1867,7 +1857,7 @@
     RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, geralItem: geralItem, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, haggleChance: haggleChance, shopLimit: shopLimit, shopDoor: shopDoor, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoClaim: vagaoClaim, CAMELO: CAMELO, camelNew: camelNew, camelStep: camelStep, camelSell: camelSell, camelClaim: camelClaim, GRINGO: GRINGO, gringoNew: gringoNew, gringoStep: gringoStep, gringoServe: gringoServe, gringoClaim: gringoClaim, gringoGoal: gringoGoal, gringoLevel: gringoLevel, camelGoal: camelGoal, camelLevel: camelLevel, camelSecs: camelSecs, camelPatience: camelPatience, vagaoGoal: vagaoGoal, vagaoSecs: vagaoSecs, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
     runXpToNext: runXpToNext, runSpeed: runSpeed, thiefSpeed: thiefSpeed, dodgeChance: dodgeChance, ouvidorOpen: ouvidorOpen,
     setArea: setArea, buyShoes: buyShoes, MODELOS: MODELOS, hasModelo: hasModelo, lookOf: lookOf, lookFx: lookFx, buyModelo: buyModelo, useModelo: useModelo,
-    ACT: ACT, AREIA: AREIA, actLeft: actLeft, areiaCell: areiaCell, areiaDig: areiaDig, quizClaim: quizClaim, voleiPer: voleiPer, voleiClaim: voleiClaim, dominoClaim: dominoClaim,
+    ACT: ACT, actLeft: actLeft, areiaPhase: areiaPhase, areiaClaim: areiaClaim, quizClaim: quizClaim, voleiPer: voleiPer, voleiClaim: voleiClaim, dominoClaim: dominoClaim,
     newState: newState, tick: tick, catchUp: catchUp,
     xpToNext: xpToNext, maxHp: maxHp, heroAtk: heroAtk, heroDef: heroDef,
     kioskRate: kioskRate, kioskNow: kioskNow, KIOSK_BOOST: KIOSK_BOOST, kioskUpgradeCost: kioskUpgradeCost, unlockedDiffs: unlockedDiffs, PHASES: PHASES, phaseName: phaseName, goalHave: goalHave, goalMet: goalMet, phaseUnlocked: phaseUnlocked, openPhases: openPhases, currentPhase: currentPhase, setPhase: setPhase,

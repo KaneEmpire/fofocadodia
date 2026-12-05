@@ -2631,10 +2631,34 @@
     var ac = L.newState(0, 97); ac.level = 10; ac.grana = 0; var D1 = '2026-12-02', D2 = '2026-12-03';
     var q1 = L.quizClaim(ac, D1, 0, true), q1b = L.quizClaim(ac, D1, 0, true), q2 = L.quizClaim(ac, D1, 1, false), q3 = L.quizClaim(ac, D1, 2, true), q4 = L.quizClaim(ac, D1, 3, true);
     check('quiz: 3 a day, a question pays once, wrong pays nothing', q1 && q1.grana > 0 && q1b === null && q2 && q2.grana === 0 && q3 && q3.grana > 0 && q4 === null && L.actLeft(ac, 'quiz', D1) === 0 && L.actLeft(ac, 'quiz', D2) === 3 && L.valid(ac) === null, 'quiz +' + (q1 && q1.grana));
-    var sameDay = true; for (var ci = 0; ci < 25; ci++) if (L.areiaCell(D1, ci) !== L.areiaCell(D1, ci)) sameDay = false;
-    var kinds = {}; for (var dd = 0; dd < 40; dd++) for (var cj = 0; cj < 25; cj++) kinds[L.areiaCell('2027-01-' + ('0' + (1 + dd % 28)).slice(-2), cj).id] = 1;
-    var m0 = ac.mates, digs = 0, dupe = L.areiaDig(ac, D1, 0) && L.areiaDig(ac, D1, 0) === null; digs = 1; for (var di = 1; di < 25 && L.areiaDig(ac, D1, di); di++) digs++;
-    check('caça na areia: same find per day and square, all finds appear, 5 digs a day, no square twice', sameDay && Object.keys(kinds).length === L.AREIA.length && dupe && digs === L.ACT.areia.daily && L.valid(ac) === null, digs + ' digs, ' + Object.keys(kinds).length + ' kinds');
+    var M = window.RoleAct, mnOk = !!M, mnWhy = '';
+    if (M) {
+      var seed = 7, rnd = function () { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+      L.ACT.areia.phases.forEach(function (P, pi) {
+        for (var t = 0; t < 20; t++) {
+          var bd = M.mnNew(P.w, P.h, P.m, 2), first = Math.floor(rnd() * P.w * P.h);
+          var r0 = M.mnDig(bd, first, rnd), mines = bd.mine.reduce(function (a, x) { return a + x; }, 0);
+          var nums = bd.num.every(function (n, i) { return n === M.mnAround(bd, i).filter(function (k) { return bd.mine[k]; }).length; });
+          var flood = M.mnAround(bd, first).every(function (k) { return bd.open[k]; });
+          for (var i = 0; i < P.w * P.h; i++) if (!bd.mine[i]) M.mnDig(bd, i, rnd);
+          if (!(r0 === 'open' && !bd.mine[first] && mines === P.m && nums && flood && bd.over === 'win' && bd.left === 0 && bd.lives === 2)) { mnOk = false; mnWhy = 'fase ' + (pi + 1); }
+        }
+      });
+      var lb = M.mnNew(7, 8, 7, 2); M.mnDig(lb, 0, rnd);
+      var crabs = []; lb.mine.forEach(function (x, i) { if (x) crabs.push(i); });
+      M.mnFlag(lb, crabs[0]); var blocked = M.mnDig(lb, crabs[0], rnd) === null; M.mnFlag(lb, crabs[0]);
+      var b1 = M.mnDig(lb, crabs[0], rnd), alive = lb.over === null, b2 = M.mnDig(lb, crabs[1], rnd), dead = lb.over === 'lose' && M.mnDig(lb, crabs[2], rnd) === null;
+      var cb = M.mnNew(3, 3, 1, 2); cb.placed = true; cb.mine[0] = 1; cb.left = 8; cb.num = [0, 1, 0, 1, 1, 0, 0, 0, 0];
+      M.mnDig(cb, 4, rnd); var noChord = M.mnChord(cb, 4, rnd) === null; M.mnFlag(cb, 0); var chord = M.mnChord(cb, 4, rnd) === 'open' && cb.over === 'win';
+      if (!(blocked && b1 === 'crab' && alive && b2 === 'crab' && dead && noChord && chord)) { mnOk = false; mnWhy += ' vidas/bandeira/atalho'; }
+    }
+    check('caça na areia: 5 fases, 1ª cavada segura, números certos, 2 vidas, bandeira e atalho', mnOk, mnWhy);
+    var mn = L.newState(0, 97); mn.level = 10; mn.grana = 0; var m0 = mn.mates;
+    var lock = L.areiaClaim(mn, D1, 1, true), lose = L.areiaClaim(mn, D1, 0, false), w1 = L.areiaClaim(mn, D1, 0, true), w2 = L.areiaClaim(mn, D1, 1, true), w3 = L.areiaClaim(mn, D1, 2, true), w4 = L.areiaClaim(mn, D1, 3, true);
+    var w5 = L.areiaClaim(mn, D2, 4, true), oldS = L.newState(0, 98); delete oldS.act.sandBest; L.migrate(oldS);
+    check('caça na areia: fase trancada não vale, só vitória paga, 3 por dia, 1 mate no dia, fases destravam, save antigo ok',
+      lock === null && lose.grana === 0 && w1.grana > 0 && w2.grana > w1.grana && w3.grana > w2.grana && w1.mates === 1 && w2.mates === 0 && w1.unlocked && w4.grana === 0 && w4.unlocked && w5.grana > w3.grana && w5.unlocked === false && mn.mates === m0 + 2 && mn.act.sandBest === 5 && L.areiaPhase(mn) === 4 && oldS.act.sandBest === 0 && L.valid(mn) === null && L.valid(oldS) === null,
+      [w1.grana, w2.grana, w3.grana, w5.grana].join(' / '));
     var v1 = L.voleiClaim(ac, D1, 12), vCap = L.voleiClaim(ac, D1, 999), v3 = L.voleiClaim(ac, D1, 5), v4 = L.voleiClaim(ac, D1, 1000);
     check('futevôlei: prize per return capped at 30, 3 a day, record kept after', v1.grana === L.voleiPer(ac) * 12 && vCap.grana === L.voleiPer(ac) * 30 && v3.grana > 0 && v4.grana === 0 && v4.record && ac.act.voleiBest === 1000 && L.valid(ac) === null);
     var dW = L.dominoClaim(ac, D1, true), dL = L.dominoClaim(ac, D1, false); L.dominoClaim(ac, D1, true); var dX = L.dominoClaim(ac, D1, true);

@@ -114,9 +114,13 @@
     '.act-q{font-size:16px;font-weight:800;line-height:1.3;background:#fff;border:2px solid var(--line,#141028);border-radius:10px;padding:10px}' +
     '.act-ch{display:grid;gap:6px}.act-ch .btn{font-size:15px;padding:10px}' +
     '.act-ch .btn:disabled{opacity:1;filter:none;color:#141028}.act-ch .btn.right{background:#97C459}.act-ch .btn.wrong{background:#F09595}' +
-    '.act-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#E8C98A;padding:6px;border-radius:10px;border:2px solid var(--line,#141028)}' +
-    '.act-grid button{aspect-ratio:1;border:2px solid #b8955a;border-radius:8px;background:#F3DDA8;font-size:20px;cursor:pointer;padding:0}' +
-    '.act-grid button.dug{background:#d9bd85;cursor:default}.act-grid button:disabled{cursor:default;opacity:1;color:inherit}.act-grid button:disabled:not(.dug){background:#EAD3A0}' +
+    '.act-card.mn-wide{max-width:440px;padding:10px}.mn-wide .act-body{display:grid;gap:7px}.mn-wide .act-msg{margin:0}' +
+    '.mn-phases{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.mn-phases .btn{display:grid;padding:4px 1px;min-width:0}.mn-phases b{font-size:15px}.mn-phases small{font-size:10px;line-height:1.1;overflow:hidden}' +
+    '.mn-hud{display:flex;justify-content:space-between;font-weight:900;font-size:16px}' +
+    '.mn-grid{display:grid;gap:2px;margin:0 auto;min-width:min(100%,260px);background:#b8955a;padding:3px;border-radius:10px;border:2px solid var(--line,#141028);box-sizing:border-box;touch-action:manipulation}' +
+    '.mn-grid button{aspect-ratio:1;min-width:0;border:0;border-radius:5px;background:#E9C273;box-shadow:inset 0 -4px 0 rgba(120,85,30,.45);font:900 16px/1 system-ui,sans-serif;padding:0;cursor:pointer;color:#141028;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
+    '.mn-grid button.open{background:#FFF6DE;box-shadow:none}.mn-grid button.bit{background:#F09595;box-shadow:none}.mn-grid button.crab{background:#FAC775}' +
+    '.mn-grid .n1{color:#185FA5}.mn-grid .n2{color:#1D6B3A}.mn-grid .n3{color:#c01828}.mn-grid .n4{color:#5b2a86}.mn-grid .n5,.mn-grid .n6,.mn-grid .n7,.mn-grid .n8{color:#8a4b00}' +
     '.vb-field{position:relative;height:130px;background:linear-gradient(#8fd3ff,#cfefff 62%,#F3DDA8 62%);border:2px solid var(--line,#141028);border-radius:10px;overflow:hidden}' +
     '.vb-ball{position:absolute;top:70px;left:25%;font-size:28px;line-height:1;transform:translateX(-50%);transition:left .35s ease-out,top .35s cubic-bezier(.3,1.4,.6,1);z-index:2}' +
     '.vb-shadow{position:absolute;top:112px;left:25%;width:26px;height:7px;border-radius:50%;background:rgba(0,0,0,.25);transform:translateX(-50%);transition:left .35s ease-out,transform .35s}' +
@@ -212,29 +216,111 @@
     });
   }
 
-  /* ---------- Caça na areia ---------- */
-  function areia() {
-    var body = overlay('🔍 Caça na areia');
-    function draw(msg) {
-      var g = G(), S = g.state(), day = g.today(), left = g.L.actLeft(S, 'areia', day);
-      var dug = (S.act && S.act.day === day) ? S.act.dug : [], h = '<small>Passe o detector e cave. ' + (left ? 'Escavações hoje: ' + left + ' de ' + g.L.ACT.areia.daily : 'O detector descansa até amanhã.') + '</small><div class="act-grid">';
-      for (var i = 0; i < g.L.ACT.areia.size; i++) {
-        var was = dug.indexOf(i) >= 0;
-        h += '<button type="button" data-i="' + i + '" class="' + (was ? 'dug' : '') + '"' + (was || !left ? ' disabled' : '') + ' aria-label="' + (was ? g.L.areiaCell(day, i).name : 'Cavar aqui') + '">' + (was ? g.L.areiaCell(day, i).e : '') + '</button>';
-      }
-      body.innerHTML = h + '</div><p class="act-msg">' + (msg || '') + '</p>';
-      Array.prototype.forEach.call(body.querySelectorAll('[data-i]:not([disabled])'), function (b) {
-        b.onclick = function () {
-          var r = g.L.areiaDig(g.state(), g.today(), +b.getAttribute('data-i'));
-          if (!r) return draw();
-          g.hit('areia-' + r.find.id);
-          var m = r.find.e + ' ' + r.find.name + (r.grana ? ' · ' + prizeTxt(r.grana) : r.mates ? ' · +1 Mate Tigrão' : ' · nada de valor, só a piada');
-          g.done(r.grana ? '+' + g.fmt(r.grana) + ' GRANA!' : r.mates ? '+1 MATE!' : '');
-          draw(esc(m));
-        };
-      });
+  /* ---------- Caça na areia: campo minado (owner 2026-12-05: "like a mine field game... bigger, with different phases") ---------- */
+  // Board engine (pure; the screen and the self-test use it). Squares are numbered row by row. The "mines" are crabs.
+  function mnNew(w, h, m, lives) { var z = function () { var a = []; for (var i = 0; i < w * h; i++) a.push(0); return a; }; return { w: w, h: h, m: m, lives: lives, mine: z(), num: z(), open: z(), flag: z(), placed: false, left: w * h - m, over: null }; }
+  function mnAround(b, i) {
+    var x = i % b.w, y = (i - x) / b.w, out = [];
+    for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+      var nx = x + dx, ny = y + dy; if ((dx || dy) && nx >= 0 && nx < b.w && ny >= 0 && ny < b.h) out.push(ny * b.w + nx);
     }
-    draw();
+    return out;
+  }
+  function mnPlace(b, first, rnd) { // crabs are hidden after the first dig, never on it or next to it
+    var safe = [first].concat(mnAround(b, first)), pool = [];
+    for (var i = 0; i < b.w * b.h; i++) if (safe.indexOf(i) < 0) pool.push(i);
+    for (var k = 0; k < b.m; k++) b.mine[pool.splice(Math.floor(rnd() * pool.length), 1)[0]] = 1;
+    for (var j = 0; j < b.w * b.h; j++) b.num[j] = mnAround(b, j).filter(function (n) { return b.mine[n]; }).length;
+    b.placed = true;
+  }
+  function mnDig(b, i, rnd) { // 'open' | 'crab' | null (nothing happened)
+    if (b.over || !(i >= 0 && i < b.w * b.h) || b.open[i] || b.flag[i]) return null;
+    if (!b.placed) mnPlace(b, i, rnd);
+    if (b.mine[i]) { b.open[i] = 1; b.lives -= 1; if (b.lives <= 0) b.over = 'lose'; return 'crab'; }
+    var todo = [i];
+    while (todo.length) {
+      var c = todo.pop(); if (b.open[c] || b.flag[c]) continue;
+      b.open[c] = 1; b.left -= 1;
+      if (!b.num[c]) mnAround(b, c).forEach(function (n) { if (!b.open[n]) todo.push(n); });
+    }
+    if (!b.left) b.over = 'win';
+    return 'open';
+  }
+  function mnFlag(b, i) { if (b.over || b.open[i]) return false; b.flag[i] = b.flag[i] ? 0 : 1; return true; }
+  function mnChord(b, i, rnd) { // an open number with that many crabs marked (or already found) digs the other neighbours
+    if (b.over || !b.open[i] || b.mine[i] || !b.num[i]) return null;
+    var ns = mnAround(b, i);
+    if (ns.filter(function (n) { return b.flag[n] || (b.open[n] && b.mine[n]); }).length !== b.num[i]) return null;
+    var res = null; ns.forEach(function (n) { var r = mnDig(b, n, rnd); if (r && res !== 'crab') res = r; });
+    return res;
+  }
+  var MN_FINDS = ['🪙 um punhado de moedas', '⌚ um relógio de camelô', '🩴 um pé de chinelo velho', '📿 uma pulseira do bloco', '🔑 a chave de alguém', '🧢 um boné cheio de areia'];
+  var mnGame = null; // the board in play survives closing the window
+
+  function areia(pick) {
+    var body = overlay('🔍 Caça na areia'), A = G().L.ACT.areia, top = G().L.areiaPhase(G().state());
+    document.querySelector('.act-card').classList.add('mn-wide');
+    var ph = typeof pick === 'number' ? Math.min(pick, top) : (mnGame && !mnGame.b.over ? mnGame.ph : top);
+    if (!mnGame || mnGame.ph !== ph || mnGame.b.over) { var P = A.phases[ph]; mnGame = { ph: ph, b: mnNew(P.w, P.h, P.m, A.lives), flagging: false, msg: 'Cave em qualquer lugar: a primeira é sempre segura.' }; }
+    var gm = mnGame, b = gm.b;
+    body.innerHTML = '<div class="mn-phases">' + A.phases.map(function (p, i) {
+      return '<button class="btn' + (i === gm.ph ? ' on' : '') + '" type="button" data-ph="' + i + '"' + (i > top ? ' disabled' : '') + '><b>' + (i > top ? '🔒' : i + 1) + '</b><small>' + p.n + '</small></button>';
+    }).join('') + '</div><div class="mn-hud"><span data-crabs></span><span data-lives></span></div><small data-prize></small>' +
+      '<div class="mn-grid" style="grid-template-columns:repeat(' + b.w + ',1fr);width:min(100%,calc((92vh - 305px) * ' + (b.w / b.h).toFixed(3) + '))">' +
+      b.mine.map(function (_, i) { return '<button type="button" data-i="' + i + '"></button>'; }).join('') + '</div>' +
+      '<p class="act-msg"></p><div class="act-row"><button class="btn" type="button" data-mode="dig">⛏️ Cavar</button><button class="btn" type="button" data-mode="flag">🚩 Marcar</button><button class="btn" type="button" data-new>↻ Nova praia</button></div>';
+    var cells = body.querySelectorAll('[data-i]');
+    function paint() {
+      var g = G(), left = g.L.actLeft(g.state(), 'areia', g.today()), flags = 0, found = 0;
+      Array.prototype.forEach.call(cells, function (c, i) {
+        var crab = b.mine[i] && (b.open[i] || b.over), open = b.open[i] && !b.mine[i];
+        flags += b.flag[i] && !b.open[i] ? 1 : 0; found += b.mine[i] && b.open[i] ? 1 : 0;
+        c.textContent = crab ? '🦀' : open ? (b.num[i] || '') : b.flag[i] ? '🚩' : '';
+        c.className = (open ? 'open n' + b.num[i] : '') + (crab && b.open[i] ? ' bit' : crab ? ' crab' : '');
+        c.setAttribute('aria-label', crab ? 'Caranguejo' : open ? 'Aberto, ' + b.num[i] + ' por perto' : b.flag[i] ? 'Marcado' : 'Areia fechada');
+      });
+      body.querySelector('[data-crabs]').textContent = '🦀 ' + Math.max(0, b.m - flags - found);
+      body.querySelector('[data-lives]').textContent = new Array(Math.max(0, b.lives) + 1).join('❤️') + new Array(A.lives - Math.max(0, b.lives) + 1).join('🖤');
+      body.querySelector('[data-prize]').textContent = left ? 'Limpe a praia toda e ganhe grana · hoje: ' + left + ' de ' + A.daily + ' com prêmio' : 'Prêmios de hoje já saíram: agora é por esporte.';
+      body.querySelector('.act-msg').innerHTML = gm.msg;
+      var nx = body.querySelector('[data-next]'); if (nx) nx.onclick = function () { areia(gm.ph + 1); };
+      Array.prototype.forEach.call(body.querySelectorAll('[data-mode]'), function (m) { m.classList.toggle('on', (m.getAttribute('data-mode') === 'flag') === gm.flagging); });
+    }
+    function finish() {
+      var g = G(), won = b.over === 'win', r = g.L.areiaClaim(g.state(), g.today(), gm.ph, won) || { grana: 0, mates: 0 };
+      g.hit('areia-' + (won ? 'win-' : 'lose-') + (gm.ph + 1));
+      if (!won) gm.msg = 'Beliscado! Os caranguejos ganharam essa. Toque em ↻ Nova praia.';
+      else {
+        gm.msg = 'Praia limpa! Você ainda achou ' + MN_FINDS[Math.floor(Math.random() * MN_FINDS.length)] + '.' +
+          (r.grana ? '<br>' + prizeTxt(r.grana) + (r.mates ? ' · +1 Mate Tigrão' : '') : '') +
+          (r.unlocked ? '<br><button class="btn primary" type="button" data-next>Próxima fase: ' + A.phases[gm.ph + 1].n + '</button>' : '');
+        g.done(r.grana ? '+' + g.fmt(r.grana) + ' GRANA!' : '');
+      }
+    }
+    function act(i, flag) {
+      if (b.over) return;
+      var res = null;
+      if (b.open[i]) res = mnChord(b, i, Math.random);
+      else if (flag) { mnFlag(b, i); }
+      else res = mnDig(b, i, Math.random);
+      if (res) gm.msg = res === 'crab' ? 'Ai! Beliscão de caranguejo. Cuidado!' : '';
+      if (b.over) finish();
+      paint();
+    }
+    var press = null, held = false;
+    function drop() { clearTimeout(press); press = null; }
+    Array.prototype.forEach.call(cells, function (c) {
+      var i = +c.getAttribute('data-i');
+      c.onpointerdown = function (e) { held = false; drop(); if (e.button === 0 && !b.open[i]) press = setTimeout(function () { press = null; held = true; act(i, true); }, 420); };
+      c.onpointerup = c.onpointerleave = c.onpointercancel = drop;
+      c.oncontextmenu = function (e) { e.preventDefault(); drop(); if (!held) { if (e.pointerType === 'touch') held = true; act(i, true); } };
+      c.onclick = function () { if (held) { held = false; return; } act(i, gm.flagging); };
+    });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-ph]'), function (x) { x.onclick = function () { if (+x.getAttribute('data-ph') !== gm.ph) areia(+x.getAttribute('data-ph')); }; });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-mode]'), function (x) { x.onclick = function () { gm.flagging = x.getAttribute('data-mode') === 'flag'; paint(); }; });
+    body.querySelector('[data-new]').onclick = function () { mnGame = null; areia(gm.ph); };
+    stopFx = drop;
+    paint();
   }
 
   /* ---------- Futevôlei v2: rally against the Dupla do Leme (owner 2026-12-04: "Melhore a dinâmica do futevôlei tb") ---------- */
@@ -661,7 +747,7 @@
   /* ---------- card in the Rolê tab ---------- */
   var KINDS = [
     { k: 'quiz', t: '📰 Quiz da Fofoca', d: 'Complete as manchetes da Novela da Fofoca' },
-    { k: 'areia', t: '🔍 Caça na areia', d: 'Detector de metal: o que tem enterrado hoje?' },
+    { k: 'areia', t: '🔍 Caça na areia', d: 'Campo minado na praia: limpe a areia sem pisar nos caranguejos' },
     { k: 'volei', t: '🏐 Futevôlei de toque', d: 'Toque na hora certa e não deixe a bola cair' },
     { k: 'domino', t: '🎲 Jogue dominó no almoço com a Cidinha', d: 'A rainha da mesa da praça (e o Tonny) te esperam' },
     { k: 'vagao', t: '🚃 Vagão Lotado', d: 'Encaixe a galera no trem antes das portas fecharem' },
@@ -681,5 +767,5 @@
   function open(k) { if (!G() || !OPEN[k]) return; G().hit('act-open-' + k); OPEN[k](); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
-  window.RoleAct = { card: card, open: open, close: close, buildQuiz: buildQuiz, keyWord: keyWord, voleiHit: voleiHit, vbJudge: vbJudge, vbDefend: vbDefend, vbStep: vbStep, vbSim: vbSim, VB: VB, dmSim: dmSim, dmStart: dmStart, dmDeal: dmDeal, dmSides: dmSides, dmPlace: dmPlace };
+  window.RoleAct = { mnNew: mnNew, mnPlace: mnPlace, mnDig: mnDig, mnFlag: mnFlag, mnChord: mnChord, mnAround: mnAround, card: card, open: open, close: close, buildQuiz: buildQuiz, keyWord: keyWord, voleiHit: voleiHit, vbJudge: vbJudge, vbDefend: vbDefend, vbStep: vbStep, vbSim: vbSim, VB: VB, dmSim: dmSim, dmStart: dmStart, dmDeal: dmDeal, dmSides: dmSides, dmPlace: dmPlace };
 })();
