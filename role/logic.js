@@ -216,11 +216,17 @@
     'ladrao-canga':   { name: 'Ladrão de Canga',   hp: 18, atk: 1.8, xp: 6,  grana: 5,  weight: 3, minDiff: 0 },
     'ambulante':      { name: 'Ambulante do Grito', hp: 22, atk: 1.6, xp: 7,  grana: 5,  weight: 2, minDiff: 0, distract: 0.3 },
     'agua-viva':      { name: 'Água-Viva Grudenta', hp: 22, atk: 2.2, xp: 9,  grana: 5,  weight: 3, minDiff: 1 },
-    'sol-de-rachar':  { name: 'Sol de Rachar',     hp: 30, atk: 2.4, xp: 11, grana: 7,  weight: 2, minDiff: 1, burn: 0.3 },
-    'guarda-sol':     { name: 'Guarda-Sol Voador', hp: 30, atk: 2.6, xp: 12, grana: 8,  weight: 2, minDiff: 2, fly: true },
+    'sol-de-rachar':  { name: 'Sol de Rachar',     hp: 30, atk: 2.4, xp: 11, grana: 7,  weight: 2, minDiff: 1, burn: 0.3, noNight: true },
+    'guarda-sol':     { name: 'Guarda-Sol Voador', hp: 30, atk: 2.6, xp: 12, grana: 8,  weight: 2, minDiff: 2, fly: true, noNight: true },
     'vala':           { name: 'A Vala',            hp: 48, atk: 4.5, xp: 18, grana: 10, weight: 2, minDiff: 3, sea: true },
     'ressaca':        { name: 'Ressaca',           hp: 60, atk: 5,  xp: 22, grana: 12, weight: 1, minDiff: 3, sea: true },
     'paparazzo':      { name: 'Paparazzo',         hp: 34, atk: 3,  xp: 14, grana: 10, weight: 4, minDiff: 6, flash: 0.35, person: true },
+    // Réveillon at night only (owner, 7 Dec): no sun; a runaway rocket that explodes and a vendor selling a spot on the sand.
+    'rojao':          { name: 'Rojão Desgovernado', hp: 30, atk: 2.4, xp: 11, grana: 7, weight: 2, minDiff: 5, onlyNight: true, fly: true, boom: 0.2 },
+    'cercadinho':     { name: 'Quiosqueiro do Cercadinho', hp: 30, atk: 2.2, xp: 11, grana: 9, weight: 2, minDiff: 5, onlyNight: true, distract: 0.25, person: true },
+    'espumante':      { name: 'Estourador de Espumante', hp: 30, atk: 2.2, xp: 11, grana: 9, weight: 2, minDiff: 5, onlyNight: true, boom: 0.15, distract: 0.2, person: true },
+    'tio-selfie':     { name: 'Tio do Pau de Selfie', hp: 30, atk: 2.2, xp: 11, grana: 8, weight: 2, minDiff: 5, onlyNight: true, flash: 0.3, person: true },
+    'sete-ondas':     { name: 'Pulador das Sete Ondas', hp: 32, atk: 2.3, xp: 12, grana: 8, weight: 2, minDiff: 5, onlyNight: true, boom: 0.2, person: true },
     'chefe-arrastao': { name: 'Chefe do Arrastão', hp: 170, atk: 6, xp: 150, grana: 120, weight: 0, boss: true }
   };
 
@@ -748,6 +754,11 @@
     'ambulante': ['Olha o Mate Tigrão! Olha o Biscoito Bobo! O ambulante mais barulhento da orla chegou!'],
     'guarda-sol': ['Dica do Plantão: dia de vento? Finca bem o guarda-sol na areia, senão ele sai voando!'],
     'agua-viva': ['Dica do Plantão: queimou com água-viva? Não esfrega! Lava com água do mar e procura o salva-vidas.'],
+    'rojao': ['Alerta do Plantão: rojão desgovernado na areia! Fogos é com profissional, minha gente!', 'O foguete errou o céu e escolheu a orla. KABUM!'],
+    'cercadinho': ['Cercadinho VIP na areia pública? O Quiosqueiro jura que o metro quadrado subiu na virada!', 'Reserva seu lugar na areia! Pagamento adiantado, vista para as costas de alguém.'],
+    'espumante': ['PLOC! O Estourador de Espumante abriu a garrafa três horas antes da virada!', 'Cuidado com a rolha, minha gente: aponta pro mar, nunca pro povo!'],
+    'tio-selfie': ['O Tio do Pau de Selfie quer filmar os fogos... na frente de todo mundo!', 'Dica do Plantão: na multidão, celular bem guardado e bastão baixo!'],
+    'sete-ondas': ['Já está na quarta onda e não olha pra trás! Sai da frente do Pulador das Sete Ondas!', 'Dica do Plantão: mar à noite pede cuidado, pula as ondas só no rasinho!'],
     'sol-de-rachar': ['Dica do Plantão: protetor solar, chapéu e muita água! O sol do Rio no verão não perdoa!', 'Insolação não é brincadeira: sombra entre 10h e 16h, minha gente!'],
     'vala': ['Dica do Plantão: pego pela vala? NÃO nade contra! Nade de lado, paralelo à praia, até sair.', 'Cansou na vala? Flutua e acena pro salva-vidas! E desconfia daquela faixa de mar calminha sem onda!', 'Dica do Plantão: nade sempre perto do posto do salva-vidas!'],
     'ressaca': ['Bandeira vermelha é pra respeitar! Hoje o mar não está pra peixe, nem pra você!', 'Dica do Plantão: banho de mar à noite? Nem pensar! Não dá pra ver corrente nem buraco.']
@@ -1088,7 +1099,7 @@
     var id;
     if (forceBoss) id = 'chefe-arrastao';
     else {
-      var pool = Object.keys(ENEMIES).filter(function (k) { return !ENEMIES[k].boss && (ENEMIES[k].minDiff || 0) <= s.diff; });
+      var pool = Object.keys(ENEMIES).filter(function (k) { var e = ENEMIES[k]; return !e.boss && (e.minDiff || 0) <= s.diff && !(e.noNight && d.fogos) && !(e.onlyNight && !d.fogos); });
       var px = snackFx(s).pomboX || 1, wt = function (k) { return ENEMIES[k].weight * (k === 'pombo-brigao' ? px : 1) * (k === 'ladrao-canga' && has(s, 'canga') ? GEAR.canga.cangaX : 1); };
       var total = pool.reduce(function (a, k) { return a + wt(k); }, 0);
       var r = rand(s) * total;
@@ -1215,8 +1226,9 @@
     if (s.sun > 0 && ENEMIES[s.enemy.id].burn) taken *= PROTETOR.solCut;
     if (dd.fogos && copaShow(s).fogos) taken *= FOGOS.atk; // everyone is looking at the fireworks
     taken *= topFx(s, 'escudo', 1) * praia(s, 'leve', 1) * (ENEMIES[s.enemy.id].sea ? praia(s, 'mar', 1) : 1) * (s.enemy.id === 'agua-viva' ? praia(s, 'agua', 1) : 1);
-    s.hp -= taken;
     var en0 = ENEMIES[s.enemy.id];
+    if (en0.boom && rand(s) < en0.boom) { taken *= 1.8; event(s, 'estouro'); } // the rocket goes off
+    s.hp -= taken;
     if (en0.flash && rand(s) < en0.flash * praia(s, 'flash', 1)) { if (rand(s) < s.oculos / 3) event(s, 'flashBlock'); else { s.enemy.daze = 1; event(s, 'flash'); } }
     if (en0.burn && !(s.sun > 0) && !snackFx(s).noBurn && s.pique > 1 && rand(s) < en0.burn * praia(s, 'burn', 1)) { s.pique -= 1; s.burns = (s.burns || 0) + 1; event(s, 'burn'); }
 
