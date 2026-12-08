@@ -2268,6 +2268,7 @@
       if (window.RoleAct && S.area === 1 && L.stage(S).train) h += vagaoCard(); // mini game of the Central, up front
       h += dailyCard();
       h += altinhaCard();
+      if (window.RoleOstras) h += window.RoleOstras.card(); // a promessa (ostras.js), hidden unless on
       if (window.RoleAct) h += window.RoleAct.card(); // atividades enquanto espera (atividades.js)
       h += bichoCard();
       h += conqTeaser();
@@ -2442,6 +2443,7 @@
     else if (a.indexOf('unfriend-') === 0) { if (confirm('Tirar este amigo do ranking?')) L.removeFriend(S, a.slice(9)); }
     else if (a === 'altinha') { beforeMinigame(altinhaOpen); return; }
     else if (a.indexOf('vestir-') === 0) { ok = L.vestir(S, a.slice(7)); if (ok) pop('VESTIU!', '#F4C0D1', 36, 330, 200); }
+    else if (a === 'ostras' && window.RoleOstras) { window.RoleOstras.open(); return; }
     else if (a.indexOf('act-') === 0 && window.RoleAct) { beforeMinigame(function () { window.RoleAct.open(a.slice(4)); }); return; }
     else if (a.indexOf('bicho-') === 0) { var bi = +a.slice(6); ok = L.buyBicho(S, today(), bi, Math.floor(Math.random() * 4294967296)); if (ok) { hit('bicho-buy'); $('tvLine').textContent = '"Bilhete do Bicho da Sorte na mão: ' + L.BICHOS[bi].name + '! O sorteio sai amanhã."'; } }
     else if (a === 'chest') { var ch = L.claimChest(S); ok = !!ch; if (ok) { hit('chest'); pop('BAÚ! +' + fmt(ch.grana), '#FAC775', 40, 360, 200); $('tvLine').textContent = '"Abriu o Baú do dia: ' + fmt(ch.grana) + ' de grana, ' + ch.mates + ' Mate Tigrão e mais pique! Amanhã tem outro!"'; } }
@@ -4013,6 +4015,19 @@
         check('SP negócios (' + route + '): SP wallet only, phase gate, manager pays while away', only && gate && paid && hired && back && blocked && mgr && rioRule && L.rioHourly(c) < 1e7 && L.valid(c) === null, [only, gate, paid, hired, back, blocked, mgr, rioRule, rio, rw].join(' '));
       });
       check('SP negócios: about 48 h to pay back, in phase order, own choices', L.BIZ.filter(function (d) { return d.sp; }).every(function (d, i, a) { var h = d.open / d.base; return h > 46 && h < 50 && d.fase >= 36 && d.fase <= 43 && (i === 0 || (d.fase > a[i - 1].fase && d.open > a[i - 1].open)) && !!L.BIZ_DEC_NAMES[d.id]; }));
+      var OS = window.RoleOstras, o = OS.fresh(), H = 3600000;
+      var k0 = OS.knife(o).per, g1 = OS.open1(o, 0, 0), g2 = OS.open1(o, 20, 0); o.n = 150; var k1 = OS.knife(o).per; o.n = 15000; var k2 = OS.knife(o).per;
+      check('ostras: three knives by count, combo up to 2x', k0 === 1 && g1 === 1 && g2 === 2 && k1 === 15 && k2 === 90 && OS.mult(999) === 2 && OS.zone(999) >= 0.13, [k0, g1, g2, k1, k2].join(' '));
+      o = OS.fresh(); var used = 0; for (var i = 0; i < 9; i++) if (OS.startRound(o, 'a')) used++;
+      check('ostras: six crates a day, then practice; a new day brings six again', used === 6 && OS.left(o, 'a') === 0 && OS.left(o, 'b') === 6 && OS.startRound(o, 'b'));
+      o = OS.fresh(); var none = OS.pending(o, 9 * H); OS.add(o, 50000, H); var cap = OS.pending(o, 100 * H), took = OS.collect(o, 3 * H), again = OS.collect(o, 3 * H);
+      check('ostras: the cousin starts at 50 mil, 800 per hour, at most 8 h', none === 0 && cap === 6400 && took === 1600 && again === 0 && o.n === 51600, [none, cap, took, again, o.n].join(' '));
+      o = OS.fresh(); OS.add(o, 2000, 0); var m1 = OS.claim(o).length, m2 = OS.claim(o).length; OS.add(o, 5e6, 0); var m3 = OS.claim(o).length;
+      check('ostras: each mark pays once and the count stops at one million', m1 === 2 && m2 === 0 && m3 === 4 && o.n === 1000000 && !OS.startRound(o, 'z') && OS.pending(o, 1e9) === 0, [m1, m2, m3, o.n].join(' '));
+      var days = OS.simulate();
+      check('ostras: a steady player takes 25 to 45 days', days >= 25 && days <= 45, days + ' days');
+      var sv = L.newState(0, 7); sv.ostras = { n: 1234, day: 'x', used: 2, t: 0, paid: 2 };
+      check('ostras: the count survives the save and old saves stay valid', L.valid(sv) === null && L.migrate(JSON.parse(JSON.stringify(sv))).ostras.n === 1234 && OS.on && OS.card().indexOf('data-act="ostras"') > 0);
       check('SP: the new megaphone did not replace the Camelô one from the Centro run', L.GEAR.megafone.corrida === true && L.GEAR.megafonepromo.stage === 28);
       L.SP.on = was;
       var cn = window.RoleCenaSP, ids = cn ? cn.OPENING.concat(cn.ENDING.holding, cn.ENDING.venda) : [];
