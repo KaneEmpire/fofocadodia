@@ -95,6 +95,25 @@
     bilheteouro: { name: 'Bilhete Dourado', cost: 5000000, stage: 29, premio: 0.2, txt: 'Passa na catraca com classe: +20% de grana' },
     sacoleiro: { name: 'Sacoleiro Particular', top: true, sp: true, cost: 20000000, stage: 28, passo: 0.02, ouro: 0.4, txt: 'Ele carrega, ela corre: +40% de grana e +2% de velocidade' },
     vagaovip: { name: 'Vagão Particular', top: true, sp: true, cost: 30000000, stage: 29, passo: 0.02, ouro: 0.4, txt: 'Porta que abre só pra ela: +40% de grana e +2% de velocidade' },
+    // São Paulo, phases 38-43 (owner, 7 Dec)
+    tamanco: { name: 'Chinelo no Compasso', cost: 6000000, stage: 30, batida: 0.15, txt: 'Marca o tempo sozinho: erra bem menos a batida' },
+    lanternasorte: { name: 'Lanterna da Sorte', cost: 7000000, stage: 30, premio: 0.2, txt: 'Ilumina a bolsa certa: +20% de grana' },
+    karaokeouro: { name: 'Karaokê Portátil Dourado', top: true, sp: true, cost: 40000000, stage: 30, passo: 0.02, ouro: 0.4, txt: 'Canta e corre: +40% de grana e +2% de velocidade' },
+    papelmanteiga: { name: 'Embrulho Reforçado', cost: 8000000, stage: 31, borda: 0.8, txt: 'A mortadela não foge: mesmo sem fatia paga 80%' },
+    fidelidade: { name: 'Cartão Fidelidade', cost: 9000000, stage: 31, premio: 0.2, txt: 'Dez sanduíches, uma bolsa mais gorda: +20% de grana' },
+    chapaouro: { name: 'Chapeiro Particular', top: true, sp: true, cost: 55000000, stage: 31, passo: 0.02, ouro: 0.4, txt: 'Lanche sempre pronto: +40% de grana e +2% de velocidade' },
+    caraparede: { name: 'Cara de Paisagem', cost: 10000000, stage: 32, silencio: 0.25, txt: 'Fica imóvel como profissional: quase não leva bronca' },
+    chapeumoedas: { name: 'Chapéu de Moedas', cost: 12000000, stage: 32, premio: 0.2, txt: 'Passa o chapéu na volta: +20% de grana' },
+    triorua: { name: 'Banda de Rua Particular', top: true, sp: true, cost: 70000000, stage: 32, passo: 0.02, ouro: 0.4, txt: 'A Paulista abre caminho: +40% de grana e +2% de velocidade' },
+    patins: { name: 'Patins Turbinados', cost: 13000000, stage: 33, bicicleta: 0.85, txt: 'Chega na bicicleta antes dele quase sempre' },
+    isotonico: { name: 'Isotônico da Madrugada', cost: 15000000, stage: 33, degrau: 0.15, txt: 'Sobe a ladeira sem perder o fôlego' },
+    personal5h: { name: 'Personal das Cinco da Manhã', top: true, sp: true, cost: 90000000, stage: 33, passo: 0.02, ouro: 0.4, txt: 'Grita "só mais uma!": +40% de grana e +2% de velocidade' },
+    capacete_rosa: { name: 'Capacete Cor-de-rosa', cost: 17000000, stage: 34, her: 0.12, txt: 'Retrovisor nenhum pega: só 12% acertam ela' },
+    banana: { name: 'Casca de Banana Estratégica', cost: 19000000, stage: 34, escorrega: 0.03, txt: 'Na garoa, o ladrão escorrega muito mais' },
+    helicoptero: { name: 'Helicóptero de Aplicativo', top: true, sp: true, cost: 120000000, stage: 34, passo: 0.02, ouro: 0.4, txt: 'Marginal? Que Marginal? +40% de grana e +2% de velocidade' },
+    pulseiravip: { name: 'Pulseira VIP', cost: 22000000, stage: 35, ibope: 3, txt: 'Cada desvio vira assunto na fila: o hype sobe mais' },
+    saltofirme: { name: 'Salto Equilibrista', cost: 25000000, stage: 35, equilibrio: 0.2, txt: 'A fila empurra e ela nem balança' },
+    hostessparticular: { name: 'Hostess Particular', top: true, sp: true, cost: 150000000, stage: 35, passo: 0.02, ouro: 0.4, txt: 'O nome dela está em todas as listas: +40% de grana e +2% de velocidade' },
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
     luvaescalada: { name: 'Luva de Escalada', cost: 130000, stage: 25, equilibrio: 0.15, txt: 'Segura firme no corrimão: a ventania balança pouco' },
@@ -376,6 +395,12 @@
     'sanfoneiro-mascarado': { name: 'Sanfoneiro Mascarado', spd: 1.08, xp: 220, grana: 260, boss: true },
     'rei-do-rio': { name: 'Rei do Rio', spd: 1.1, xp: 260, grana: 320, boss: true },
     'rei-paraguaizinho': { name: 'Rei do Paraguaizinho', spd: 1.1, xp: 280, grana: 340, boss: true },
+    'mestre-karaoke': { name: 'Mestre do Karaokê', spd: 1.1, xp: 290, grana: 355, boss: true },
+    'barao-mortadela': { name: 'Barão da Mortadela', spd: 1.09, xp: 300, grana: 370, boss: true },
+    'estatua-viva': { name: 'Estátua Viva', spd: 1.11, xp: 310, grana: 385, boss: true },
+    'coach-5h': { name: 'Coach das Cinco', spd: 1.12, xp: 320, grana: 400, boss: true },
+    'motoboy-fantasma': { name: 'Motoboy Fantasma', spd: 1.12, xp: 330, grana: 415, boss: true },
+    'hostess-lista': { name: 'Hostess da Lista', spd: 1.11, xp: 340, grana: 430, boss: true },
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
@@ -488,7 +513,29 @@
     { id: 29, place: 'Sé', boss: 'furador-de-fila', leve: true, sp: true, name: 'Hora do Rush', unlock: 122, thief: 1.17, reward: 16, obstacle: 0.28, forks: [140, 290],
       ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, stairs: { from: 150, len: 110, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: 'Catraca', ate: 'Plataforma lotada',
       skin: { onda: 'ABRIU A PORTA!', balHer: 'EMPURRARAM!', balHim: 'ELE FOI NA ONDA!' },
-      obstacles: ['catraca emperrada', 'mochila nas costas de alguém', 'escada rolante parada', 'fila do pão de queijo', 'mala de rodinha atravessada', 'guarda-chuva pingando', 'gente parada do lado esquerdo', 'cartaz de piso molhado'] }
+      obstacles: ['catraca emperrada', 'mochila nas costas de alguém', 'escada rolante parada', 'fila do pão de queijo', 'mala de rodinha atravessada', 'guarda-chuva pingando', 'gente parada do lado esquerdo', 'cartaz de piso molhado'] },
+    { id: 30, place: 'Liberdade', boss: 'mestre-karaoke', leve: true, sp: true, name: 'Festival das Lanternas', unlock: 126, thief: 1.14, reward: 22.7, obstacle: 0.28, forks: [110, 230, 340], sides: 3,
+      samba: { base: 0.6, perLevel: 0.003, max: 0.9, combo: 10, speed: 0.008, pay: 0.05 }, de: 'Portal vermelho', ate: 'Praça',
+      skin: { compasso: 'NO REFRÃO!', atravessou: 'DESAFINOU!' },
+      obstacles: ['lanterna baixa', 'fila do guioza', 'carrinho de lámen', 'caixa de som do karaokê', 'barraca de bonsai', 'guarda-chuva transparente', 'banco de praça lotado', 'vendedor de balão de peixe'] },
+    { id: 31, place: 'Mercadão', boss: 'barao-mortadela', leve: true, sp: true, name: 'Sanduíche Gigante', unlock: 130, thief: 1.12, reward: 34.5, obstacle: 0.28, forks: [130, 270],
+      bandeja: { max: 6, min: 0.5 }, de: 'Banca de frutas', ate: 'Vitral',
+      obstacles: ['caixa de pitaya', 'amostra grátis insistente', 'carrinho de gelo', 'peça de mortadela rolando', 'saco de bacalhau', 'turista de boca cheia', 'pilha de azeitonas', 'escada molhada'] },
+    { id: 32, place: 'Paulista', boss: 'estatua-viva', leve: true, sp: true, name: 'Domingo de Rua Aberta', unlock: 134, thief: 1.11, reward: 41.1, obstacle: 0.28, forks: [110, 230, 340], sides: 3,
+      opera: { cycle: 20, loud: 13, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, de: 'Vão do museu', ate: 'Consolação',
+      skin: { pausa: 'CAIU A MOEDA: ESTÁTUA!', forte: 'LIBEROU!', shhHer: 'SE MEXEU!', shhHim: 'ELE SE MEXEU!' },
+      obstacles: ['patinete largado', 'roda de capoeira', 'bateria de rua', 'cachorro de roupinha', 'feira de pulseira', 'ciclista de fone', 'mímico carente', 'fila do sorvete artesanal'] },
+    { id: 33, place: 'Ibirapuera', boss: 'coach-5h', leve: true, sp: true, name: 'Madrugada Fitness', unlock: 138, thief: 1.22, reward: 33.2, obstacle: 0.28, forks: [140, 290],
+      bikes: 0.05, stairs: { from: 130, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: 'Portão 3', ate: 'Lago',
+      obstacles: ['ganso mal-humorado', 'grupo de corrida em bando', 'patinador sem freio', 'tapete de ioga', 'raiz gigante', 'coach gravando vídeo', 'carrinho de água de coco', 'poça de orvalho'] },
+    { id: 34, place: 'Marginal', boss: 'motoboy-fantasma', leve: true, sp: true, name: 'Trânsito Parado', unlock: 142, thief: 1.12, reward: 36.5, obstacle: 0.28, forks: [120, 270],
+      granizo: { cycle: 13, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, slip: 0.02, de: 'Ponte', ate: 'Próxima ponte',
+      skin: { granizo: 'CORREDOR DE MOTO!', pedHer: 'RETROVISOR!', pedHim: 'BUZINOU NELE!' },
+      obstacles: ['porta de carro abrindo', 'vendedor de água no corredor', 'caminhão atravessado', 'cone solto', 'para-choque no chão', 'motorista dormindo de porta aberta', 'poça de óleo', 'caixa de entrega voadora'] },
+    { id: 35, place: 'Vila Madalena', boss: 'hostess-lista', leve: true, sp: true, name: 'A Fila do Bar da Moda', unlock: 146, thief: 1.12, reward: 20, obstacle: 0.28, forks: [130, 270],
+      live: { dodge: 6, fork: 10, trip: 8, caught: 20, decay: 1, reset: 40 }, ondas: { cycle: 13, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, de: 'Beco', ate: 'Porta do bar',
+      skin: { onda: 'A FILA ANDOU!', balHer: 'EMPURRARAM!', balHim: 'BARRARAM ELE!' },
+      obstacles: ['cordão de isolamento', 'mesa na calçada', 'influenciador filmando', 'balde de gelo', 'degrau de mosaico', 'garçom com bandeja', 'fila do banheiro', 'patinete na porta'] }
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
@@ -856,6 +903,24 @@
     runBoss29: ['URGENTE! O Furador de Fila Supremo passou na frente de todo mundo com a bolsa!'],
     runBossWin28: ['O Rei do Paraguaizinho devolveu a bolsa e ainda ofereceu garantia de três minutos!'],
     runBossWin29: ['O Furador de Fila finalmente pegou o fim da fila! Bolsa de volta!'],
+    stage30: ['Liberdade acesa de lanternas! A Rosângela subiu pra cantar e levaram a bolsa!'],
+    stage31: ['Mercadão lotado! Ela largou o sanduíche pela metade pra correr atrás da bolsa!'],
+    stage32: ['Domingo na Paulista! A bolsa sumiu no meio de uma roda de estátuas vivas!'],
+    stage33: ['Cinco da manhã no Ibirapuera! O coach mandou correr e o ladrão obedeceu com a bolsa dela!'],
+    stage34: ['Marginal parada há três horas! Só quem anda é o ladrão da bolsa!'],
+    stage35: ['Vila Madalena! Duas horas de fila e o meliante furou levando a bolsa!'],
+    runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
+    runBoss31: ['URGENTE! O Barão da Mortadela escondeu a bolsa dentro de um sanduíche de um quilo!'],
+    runBoss32: ['URGENTE! A Estátua Viva não era estátua: levantou e levou a bolsa!'],
+    runBoss33: ['URGENTE! O Coach das Cinco correu com a bolsa gritando que é mentalidade!'],
+    runBoss34: ['URGENTE! O Motoboy Fantasma passou no corredor e a bolsa foi junto!'],
+    runBoss35: ['URGENTE! A Hostess da Lista confiscou a bolsa: o nome dela não está na lista!'],
+    runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
+    runBossWin31: ['O Barão da Mortadela devolveu a bolsa, um pouco engordurada!'],
+    runBossWin32: ['A Estátua Viva devolveu a bolsa e voltou a não se mexer, de vergonha!'],
+    runBossWin33: ['O Coach das Cinco pediu pra descansar! Bolsa de volta!'],
+    runBossWin34: ['O Motoboy Fantasma apareceu, entregou a bolsa e pediu cinco estrelas!'],
+    runBossWin35: ['A Hostess achou o nome dela: VIP! Bolsa devolvida com pulseirinha!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
     stage25: ['Bondinho do Pão de Açúcar! O ladrão subiu o morro com a bolsa e a ventania não ajuda ninguém!'],
     stage26: ['Feira de São Cristóvão! Forró, barraca e o Trombadão no meio do baile! Atrás dele, no compasso!'],
@@ -1094,7 +1159,13 @@
     { area: 1, sub: 27, goal: 'stageBags', need: 2400, grant: 'co1', goalTxt: 'Recuperar 2.400 bolsas no Corcovado (final do Rio)' },
     // São Paulo: only open after the holding/sale choice. No `grant`: an old save never gets these as already done.
     { area: 1, sub: 28, sp: true, goal: 'stageBags', need: 750, goalTxt: 'Recuperar 750 bolsas na 25 de Março' },
-    { area: 1, sub: 29, sp: true, goal: 'stageBags', need: 1200, goalTxt: 'Recuperar 1.200 bolsas na Estação da Sé' }
+    { area: 1, sub: 29, sp: true, goal: 'stageBags', need: 1200, goalTxt: 'Recuperar 1.200 bolsas na Estação da Sé' },
+    { area: 1, sub: 30, sp: true, goal: 'stageBags', need: 950, goalTxt: 'Recuperar 950 bolsas na Liberdade' },
+    { area: 1, sub: 31, sp: true, goal: 'stageBags', need: 900, goalTxt: 'Recuperar 900 bolsas no Mercadão' },
+    { area: 1, sub: 32, sp: true, goal: 'stageBags', need: 800, goalTxt: 'Recuperar 800 bolsas na Paulista' },
+    { area: 1, sub: 33, sp: true, goal: 'stageBags', need: 1000, goalTxt: 'Recuperar 1.000 bolsas no Ibirapuera' },
+    { area: 1, sub: 34, sp: true, goal: 'stageBags', need: 1000, goalTxt: 'Recuperar 1.000 bolsas na Marginal' },
+    { area: 1, sub: 35, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Vila Madalena' }
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
@@ -1340,7 +1411,7 @@
     if (!collectKiosk(s)) s.collects = (s.collects || 0) + 1; // today's "collect the till" mission must not get stuck
     return true;
   }
-  function upgradeKiosk(s) { var c = kioskUpgradeCost(s); if (spSold(s) || s.grana < c) return false; s.grana -= c; s.kioskLevel += 1; return true; }
+  function upgradeKiosk(s) { var c = kioskUpgradeCost(s); if (spSold(s) || spCity(s) === 'sp' || s.grana < c) return false; s.grana -= c; s.kioskLevel += 1; return true; }
   /* Negócios cariocas (owner, 3 Dec: "transformar a tab quiosque em um jogo de criar diferentes negócios cariocas").
      Seu Tião's kiosk is unchanged; these thirteen add income (owner, 4 Dec: farinha, açaí, pastel and the plant shop added). `fase` = phase of the Caminho that must be open (owner,
      4 Dec: the salão needed player level 25, which only Copacabana raises, so it came very late). Events are counted in the tick and only the player's choice
@@ -1380,7 +1451,20 @@
     { id: 'barca', emoji: '🥪', name: 'Lanchonete da Barca', fase: 29, open: 6000000, base: 270000,
       ev: { title: 'Barca balançando!', a: 'Segurar as bandejas', ah: 0.9, b: 'Vender o pastel de ondas', p: 0.55, bh: 3, ok: 'Quem estava enjoado comprou o antienjoo e levou o lanche!', fail: 'Uma onda veio e o café virou cartão-postal de Niterói.' } },
     { id: 'estudio', emoji: '📺', name: 'Estúdio Fofoca ao Vivo', fase: 31, open: 10000000, base: 440000,
-      ev: { title: 'Furo de última hora!', a: 'Soltar a nota normal', ah: 1, b: 'Entrar ao vivo agora', p: 0.6, bh: 2.7, ok: 'A audiência bateu recorde e o patrocinador mandou a cota extra!', fail: 'Entrou ao vivo com o microfone desligado. Ninguém ouviu.' } }
+      ev: { title: 'Furo de última hora!', a: 'Soltar a nota normal', ah: 1, b: 'Entrar ao vivo agora', p: 0.6, bh: 2.7, ok: 'A audiência bateu recorde e o patrocinador mandou a cota extra!', fail: 'Entrou ao vivo com o microfone desligado. Ninguém ouviu.' } },
+    // São Paulo (owner, 7 Dec): same management as Rio, own wallet, about 48 h to pay back at level 1.
+    { id: 'box25', sp: true, emoji: '🛍️', name: 'Box na 25 de Março', fase: 36, open: 20000000, base: 420000,
+      ev: { title: 'Chegou o caminhão de capinhas!', a: 'Vender no preço de sempre', ah: 1, b: 'Lançar o pacote de três', p: 0.6, bh: 2.5, ok: 'Sacoleira levou a carga inteira!', fail: 'Eram capinhas de um celular que ninguém tem.' } },
+    { id: 'padoca', sp: true, emoji: '🥖', name: 'Padoca da Rosa', fase: 37, open: 35000000, base: 730000,
+      ev: { title: 'Fila do pão na chapa!', a: 'Atender no ritmo', ah: 1, b: 'Inventar o pingado gigante', p: 0.6, bh: 2.5, ok: 'Virou a padoca do bairro inteiro!', fail: 'O pingado transbordou no notebook do cliente.' } },
+    { id: 'yaki', sp: true, emoji: '🍜', name: 'Yakisoba da Calçada', fase: 38, open: 60000000, base: 1250000,
+      ev: { title: 'Começou a garoa!', a: 'Puxar o toldo', ah: 0.9, b: 'Anunciar caldo pro frio', p: 0.55, bh: 2.8, ok: 'Fila de guarda-chuva dando a volta na praça!', fail: 'Abriu o sol e ninguém quis caldo.' } },
+    { id: 'truck', sp: true, emoji: '🥪', name: 'Food Truck de Mortadela', fase: 39, open: 100000000, base: 2100000,
+      ev: { title: 'Festival de rua!', a: 'Estacionar no lugar de sempre', ah: 1, b: 'Disputar a vaga da frente', p: 0.55, bh: 2.8, ok: 'Primeiro da fila: vendeu até a peça de enfeite!', fail: 'Levou multa e perdeu o almoço.' } },
+    { id: 'moto', sp: true, emoji: '🏍️', name: 'Frota de Motoboy', fase: 41, open: 170000000, base: 3500000,
+      ev: { title: 'Temporal na cidade!', a: 'Entregar com calma', ah: 0.8, b: 'Cobrar taxa de chuva', p: 0.5, bh: 3, ok: 'Todo mundo pagou pra não sair de casa!', fail: 'A frota inteira parou debaixo do viaduto.' } },
+    { id: 'cowork', sp: true, emoji: '💻', name: 'Coworking da Garoa', fase: 43, open: 280000000, base: 5800000,
+      ev: { title: 'Uma startup quer o andar inteiro!', a: 'Alugar o de sempre', ah: 1, b: 'Aceitar pagamento em ações', p: 0.4, bh: 4, ok: 'A startup vendeu por uma fortuna!', fail: 'A startup virou um grupo de mensagem.' } }
   ];
   /* Decisões de gestão (owner, 4 Dec): at levels 3, 6 and 9 each business takes a choice with a downside. b.d[slot]
      is 0 (not chosen, behaves as before), 1 or 2. Slots: 0 price, 1 team, 2 style. docs/SPEC.md has the table. */
@@ -1406,7 +1490,13 @@
     cafe: [['Cafezinho de sempre', 'Café com pão de queijo de camarote'], ['A tia da copa', 'Barista de gravata'], ['Balcão do saguão', 'Carrinho de café pelos corredores']],
     camarote: [['Ingresso camarada', 'Open bar de guaraná e espumante'], ['Os primos na porta', 'Recepcionista de lista'], ['Mesa simples', 'Pista com DJ de samba']],
     barca: [['Sanduíche de queijo', 'Sanduíche natural com suco'], ['O cunhado no balcão', 'Atendente com colete'], ['Cardápio fixo', 'Prato do dia surpresa']],
-    estudio: [['Fofoca de bancada', 'Fofoca com convidado famoso'], ['O sobrinho na câmera', 'Equipe de rede nacional'], ['Programa gravado', 'Direto da rua']] };
+    estudio: [['Fofoca de bancada', 'Fofoca com convidado famoso'], ['O sobrinho na câmera', 'Equipe de rede nacional'], ['Programa gravado', 'Direto da rua']],
+    box25: [['Preço de atacado', 'Capinha "de grife" sem grife'], ['A prima no caixa', 'Vendedor de megafone'], ['Box arrumadinho', 'Banca na calçada também']],
+    padoca: [['Pão na chapa de sempre', 'Fermentação natural de 48 horas'], ['A família no balcão', 'Padeiro premiado'], ['Balcão clássico', 'Bufê de café da manhã']],
+    yaki: [['Porção honesta', 'Yakisoba trufado'], ['O tio na chapa', 'Cozinheiro de restaurante'], ['Receita da casa', 'Molho secreto do dia']],
+    truck: [['Sanduíche clássico', 'Mortadela importada'], ['O cunhado dirigindo', 'Chef de televisão'], ['Ponto fixo', 'Rota de festivais']],
+    moto: [['Taxa popular', 'Entrega premium'], ['Os primos de moto', 'Pilotos com uniforme'], ['Só entrega perto', 'Entrega em qualquer ponte']],
+    cowork: [['Mesa compartilhada', 'Sala de vidro com café especial'], ['Um estagiário pra tudo', 'Gerente de comunidade'], ['Silêncio e foco', 'Happy hour toda sexta']] };
   function bizPick(b, slot) { return (b && b.d && b.d[slot]) || 0; }
   function bizCapH(s, id) { var p = bizPick(bizGet(s, id), 0); return p === 1 ? 16 : p === 2 ? 4 : BIZ_CAP_H; }
   function bizCut(s, id) { var p = bizPick(bizGet(s, id), 1); return p === 1 ? 0.05 : p === 2 ? 0.25 : BIZ_MGR_CUT; }
@@ -1416,7 +1506,7 @@
   function bizDecPending(s, id) { var b = bizGet(s, id); return b ? BIZ_DEC_LVL.filter(function (lv, i) { return b.lvl >= lv && !bizPick(b, i); }).length : 0; }
   function bizDecCost(s, id, slot) { var d = bizDef(id); return d && bizPick(bizGet(s, id), slot) ? Math.round(BIZ_DEC_REFORM * d.open) : 0; }
   function bizDecide(s, id, slot, pick) {
-    var b = bizGet(s, id); if (!b || spSold(s) || (pick !== 1 && pick !== 2) || !(b.lvl >= BIZ_DEC_LVL[slot]) || bizPick(b, slot) === pick) return false;
+    var b = bizGet(s, id); if (!b || !bizMine(s, bizDef(id)) || (pick !== 1 && pick !== 2) || !(b.lvl >= BIZ_DEC_LVL[slot]) || bizPick(b, slot) === pick) return false;
     var c = bizDecCost(s, id, slot); if (s.grana < c) return false;
     s.grana -= c; if (!b.d) b.d = [0, 0, 0]; b.d[slot] = pick; return true;
   }
@@ -1431,18 +1521,23 @@
   function kioskNow(s) { return kioskRate(s) * (s.kioskBoost > 0 ? KIOSK_BOOST.mult : 1); }
   function bizUpCost(s, id) { var b = bizGet(s, id), d = bizDef(id); return b && d && b.lvl < BIZ_MAX ? Math.round(0.4 * d.open * Math.pow(1.4, b.lvl - 1)) : 0; }
   function bizMgrCost(id, s) { var d = bizDef(id); return d ? d.open * (s && bizPick(bizGet(s, id), 1) === 1 ? 1 : 2) : 0; }
-  function bizTotalRate(s) { var t = 0; BIZ.forEach(function (d) { var b = bizGet(s, d.id); if (b) t += bizNow(s, d.id) * (b.mgr ? 1 - bizCut(s, d.id) : 1); }); return t; }
-  function bizStockTotal(s) { var t = 0; BIZ.forEach(function (d) { var b = bizGet(s, d.id); if (b) t += b.stock; }); return t; }
-  function bizEvents(s) { return BIZ.filter(function (d) { var b = bizGet(s, d.id); return b && b.ev; }).length; }
+  function bizTotalRate(s) { var t = 0; bizHere(s).forEach(function (d) { var b = bizGet(s, d.id); if (b) t += bizNow(s, d.id) * (b.mgr ? 1 - bizCut(s, d.id) : 1); }); return t; }
+  function bizStockTotal(s) { var t = 0; bizHere(s).forEach(function (d) { var b = bizGet(s, d.id); if (b) t += b.stock; }); return t; }
+  function bizEvents(s) { return bizHere(s).filter(function (d) { var b = bizGet(s, d.id); return b && b.ev; }).length; }
+  function spCity(s) { return s.sp && s.sp.city === 'sp' ? 'sp' : 'rio'; }
+  // the businesses of the city she is in; the ones sold to the Sargento are not hers any more
+  function bizHere(s) { var sp = spCity(s) === 'sp'; return BIZ.filter(function (d) { return !!d.sp === sp && (sp || !spSold(s)); }); }
+  // money can only move in the city she is in, so s.grana is always the right wallet
+  function bizMine(s, d) { return d.sp ? spCity(s) === 'sp' : !spSold(s) && spCity(s) === 'rio'; }
   function bizOpen(s, id) {
-    var d = bizDef(id); if (!d || spSold(s) || bizGet(s, id) || openPhases(s) < d.fase || s.grana < d.open) return false;
+    var d = bizDef(id); if (!d || !bizMine(s, d) || bizGet(s, id) || openPhases(s) < d.fase || s.grana < d.open) return false;
     s.grana -= d.open; if (!s.biz) s.biz = {}; s.biz[id] = { lvl: 1, stock: 0, acc: 0, mgr: 0, t: 0, ev: 0 }; return true;
   }
-  function bizUpgrade(s, id) { var c = bizUpCost(s, id); if (!c || spSold(s) || s.grana < c) return false; s.grana -= c; bizGet(s, id).lvl += 1; return true; }
-  function bizCollect(s, id) { var b = bizGet(s, id); if (!b || b.stock <= 0) return 0; var g = b.stock; s.grana += g; s.totalGrana += g; b.stock = 0; return g; }
-  function bizCollectAll(s) { var t = 0; BIZ.forEach(function (d) { t += bizCollect(s, d.id); }); return t; }
+  function bizUpgrade(s, id) { var c = bizUpCost(s, id); if (!c || !bizMine(s, bizDef(id)) || s.grana < c) return false; s.grana -= c; bizGet(s, id).lvl += 1; return true; }
+  function bizCollect(s, id) { var b = bizGet(s, id); if (!b || b.stock <= 0) return 0; var g = b.stock; if (bizDef(id).sp && s.sp) spGive(s, g); else s.grana += g; s.totalGrana += g; b.stock = 0; return g; }
+  function bizCollectAll(s) { var t = 0; bizHere(s).forEach(function (d) { t += bizCollect(s, d.id); }); return t; }
   function bizHire(s, id) {
-    var b = bizGet(s, id), c = bizMgrCost(id, s); if (!b || s.sp || b.mgr || b.lvl < BIZ_MGR_LEVEL || s.grana < c) return false;
+    var b = bizGet(s, id), c = bizMgrCost(id, s); if (!b || (s.sp && !bizDef(id).sp) || !bizMine(s, bizDef(id)) || b.mgr || b.lvl < BIZ_MGR_LEVEL || s.grana < c) return false;
     s.grana -= c; b.mgr = 1; bizCollect(s, id); return true;
   }
   // pick 'a' = safe, 'b' = risky. Returns { win, grana, text } or null.
@@ -1450,11 +1545,12 @@
     var b = bizGet(s, id), d = bizDef(id); if (!b || !d || !b.ev || (pick !== 'a' && pick !== 'b')) return null;
     var e = d.ev, win = pick === 'a' || rand(s) < e.p, g = 0, text;
     b.ev = 0;
-    if (s.sp) {
+    if (s.sp && !d.sp) {
       g = win ? Math.round(bizRate(s, id) * SP.share * (pick === 'a' ? e.ah : e.bh)) : -Math.min(Math.floor(spWallet(s, 'sp')), Math.round(bizRate(s, id) * SP.share / 2));
       spGive(s, g); if (g > 0) s.totalGrana += g;
       return { win: win, grana: g, text: win ? (pick === 'a' ? 'Resolvido sem susto.' : e.ok) : e.fail };
     }
+    if (d.sp && spCity(s) !== 'sp') { b.ev = 1; return null; }
     if (win) { g = Math.round(bizRate(s, id) * (pick === 'a' ? e.ah : e.bh)); s.grana += g; s.totalGrana += g; text = pick === 'a' ? 'Resolvido sem susto.' : e.ok; }
     else if (b.mgr) { g = -Math.min(Math.floor(s.grana), Math.round(bizRate(s, id) / 2)); s.grana += g; text = e.fail; } // no register to lose
     else { g = -Math.floor(b.stock / 2); b.stock += g; text = e.fail; }
@@ -1462,12 +1558,12 @@
   }
   function bizTick(s) {
     for (var i = 0; i < BIZ.length; i++) {
-      var d = BIZ[i], b = s.biz[d.id]; if (!b || spSold(s)) continue;
+      var d = BIZ[i], b = s.biz[d.id]; if (!b || (!d.sp && spSold(s))) continue;
       var rate = bizNow(s, d.id), cap = bizRate(s, d.id) * bizCapH(s, d.id);
-      if (s.sp) {} // holding: no till of its own, only the troubles from far away
+      if (s.sp && !d.sp) {} // holding: no till of its own, only the troubles from far away
       else if (b.mgr) {
         b.acc += rate * (1 - bizCut(s, d.id)) / 3600;
-        if (b.acc >= 1) { var m = Math.floor(b.acc); b.acc -= m; s.grana += m; s.totalGrana += m; }
+        if (b.acc >= 1) { var m = Math.floor(b.acc); b.acc -= m; if (d.sp) spGive(s, m); else s.grana += m; s.totalGrana += m; }
       } else if (b.stock < cap) {
         b.acc += rate / 3600;
         if (b.acc >= 1) { var a = Math.floor(b.acc); b.acc -= a; b.stock = Math.min(cap, b.stock + a); }
@@ -1482,7 +1578,7 @@
   var SP = { on: false, rioPhases: 35, share: 0.4, saleHours: 7 * 24 };
   function spReady(s) { return SP.on && !s.sp && phaseUnlocked(s, SP.rioPhases - 1) && goalMet(s, SP.rioPhases - 1); }
   function spSold(s) { return !!(s.sp && s.sp.route === 'venda'); }
-  function rioHourly(s) { var t = kioskRate(s); BIZ.forEach(function (d) { t += bizRate(s, d.id); }); return t; }
+  function rioHourly(s) { var t = kioskRate(s); BIZ.forEach(function (d) { if (!d.sp) t += bizRate(s, d.id); }); return t; }
   function holdingHourly(s) { return rioHourly(s) * SP.share; }
   function saleValue(s) { return Math.round(holdingHourly(s) * SP.saleHours); }
   function spChoose(s, route) {
@@ -2165,7 +2261,36 @@
       alert: ['"A minha bolsa!" Levaram na catraca da Sé em pleno horário de pico!', 'O meliante entrou na multidão com a bolsa dela!'],
       escape: ['A segurança do metrô segurou o meliante na porta do trem!', 'Bolsa recuperada antes da porta fechar!'],
       porteiros: 'A plataforma inteira aplaudiu, sem tirar o fone!', caught: 'Entrou no trem e a porta fechou! Ela tenta de novo!', forkLeft: 'Esquerda? Era o sentido contrário! Perdeu uns metros!',
-      ev: { onda: ['Abriu a porta do trem! Lá vem a multidão!', 'Segura, que desembarcou um vagão inteiro!'], balHer: ['Empurraram a Rosângela e o ladrão ganhou terreno!'], balHim: ['O ladrão foi arrastado pela multidão pro lado errado!'] } }
+      ev: { onda: ['Abriu a porta do trem! Lá vem a multidão!', 'Segura, que desembarcou um vagão inteiro!'], balHer: ['Empurraram a Rosângela e o ladrão ganhou terreno!'], balHim: ['O ladrão foi arrastado pela multidão pro lado errado!'] } },
+    30: { de: 'Portal vermelho', fim: 'Praça', volta: 'Voltando ao portal com a bolsa!', solto: 'O {c} foi entregue aos organizadores do festival', pegou: 'Agora é voltar desviando das lanternas...', retry: 'volta pro portal vermelho',
+      alert: ['"Minha bolsa!" Levaram no meio do festival das lanternas!', 'O meliante sumiu entre as barracas de lámen com a bolsa dela!'],
+      escape: ['A fila do guioza inteira cercou o meliante!', 'Bolsa recuperada! A praça pediu bis!'],
+      porteiros: 'A praça soltou lanterna em homenagem a ela!', caught: 'Sumiu entre as lanternas! Ela tenta de novo!', forkLeft: 'Esquerda? Era o palco do karaokê! Perdeu uns metros!',
+      ev: { compasso: ['No refrão! A Rosângela corre no ritmo da música!'], atravessou: ['Desafinou feio e perdeu o passo!'], fork3Ok: ['Lado certo! Lá está ele, escondido atrás das lanternas!'], fork3Bad: ['Lado errado! Era só mais uma fila de guioza!'] } },
+    31: { de: 'Banca de frutas', fim: 'Vitral', volta: 'Voltando à banca com a bolsa!', solto: 'O {c} foi entregue ao fiscal do mercado', pegou: 'Agora é voltar sem aceitar amostra grátis...', retry: 'volta pra banca de frutas',
+      alert: ['"A minha bolsa!" Levaram bem na hora da primeira mordida!', 'O meliante entrou nos corredores do mercado com a bolsa dela!'],
+      escape: ['O pessoal da banca trancou o corredor com caixas de manga!', 'Bolsa recuperada! E o sanduíche ainda estava quente!'],
+      porteiros: 'Os feirantes bateram palma com as facas guardadas!', caught: 'Sumiu atrás dos bacalhaus! Ela tenta de novo!', forkLeft: 'Esquerda? Era a degustação! Perdeu uns metros!' },
+    32: { de: 'Vão do museu', fim: 'Consolação', volta: 'Voltando ao vão com a bolsa!', solto: 'O {c} foi entregue ao guarda da avenida', pegou: 'Agora é voltar sem virar atração...', retry: 'volta pro vão do museu',
+      alert: ['"Minha bolsa!" Levaram em plena Paulista fechada pra carro!', 'O meliante entrou na multidão do domingo com a bolsa dela!'],
+      escape: ['A roda de capoeira fechou em volta do meliante!', 'Bolsa recuperada! A Paulista inteira filmou!'],
+      porteiros: 'Os artistas de rua tocaram o tema da vitória!', caught: 'Se pintou de prata e sumiu! Ela tenta de novo!', forkLeft: 'Esquerda? Era um show de banda cover! Perdeu uns metros!',
+      ev: { shhHer: ['Se mexeu na hora errada! O público vaiou!'], shhHim: ['O ladrão espirrou no meio da estátua!'], fork3Ok: ['Lado certo! Lá vai ele, no meio dos artistas de rua!'], fork3Bad: ['Lado errado! Era só uma aula de dança na avenida!'] } },
+    33: { de: 'Portão 3', fim: 'Lago', volta: 'Voltando ao portão com a bolsa!', solto: 'O {c} foi entregue à guarda do parque', pegou: 'Agora é voltar sem entrar no treino de ninguém...', retry: 'volta pro portão 3',
+      alert: ['"A bolsa!" Levaram no escuro, antes do sol nascer!', 'O meliante entrou na pista de corrida com a bolsa dela!'],
+      escape: ['Os gansos do lago cercaram o meliante!', 'Bolsa recuperada antes das seis da manhã!'],
+      porteiros: 'O grupo de corrida deu volta olímpica!', caught: 'Sumiu no meio do pelotão! Ela tenta de novo!', forkLeft: 'Esquerda? Era a aula de ioga! Perdeu uns metros!',
+      ev: { escada: ['Subida da passarela! Agora é fôlego contra fôlego!'], bikeHer: ['A Rosângela pegou uma bike do parque! Pedala!'], bikeHim: ['O ladrão saiu pedalando pela ciclovia!'] } },
+    34: { de: 'Ponte', fim: 'Próxima ponte', volta: 'Voltando pelo corredor com a bolsa!', solto: 'O {c} foi entregue à polícia de trânsito', pegou: 'Agora é voltar de carro em carro...', retry: 'volta pra ponte',
+      alert: ['"Minha bolsa!" Levaram pela janela no trânsito parado!', 'O meliante saiu correndo entre os carros com a bolsa dela!'],
+      escape: ['Trezentos motoristas buzinaram até o meliante se entregar!', 'Bolsa recuperada! O trânsito continua igual!'],
+      porteiros: 'Os caminhoneiros tocaram a buzina de comemoração!', caught: 'Sumiu atrás de uma carreta! Ela tenta de novo!', forkLeft: 'Esquerda? Era a faixa dos caminhões! Perdeu uns metros!',
+      ev: { granizo: ['Corredor de moto aberto! Cuidado com o retrovisor!'], pedradaHer: ['Levou um retrovisor no ombro!'], pedradaHim: ['O motoboy buzinou no ouvido do ladrão!'] } },
+    35: { de: 'Beco', fim: 'Porta do bar', volta: 'Voltando ao beco com a bolsa!', solto: 'O {c} foi entregue ao segurança do bar', pegou: 'Agora é voltar sem perder o lugar na fila...', retry: 'volta pro beco',
+      alert: ['"Minha bolsa!" Levaram na fila do bar da moda!', 'O meliante furou o cordão com a bolsa dela!'],
+      escape: ['A fila inteira se uniu: ninguém fura aqui!', 'Bolsa recuperada! E ela ainda entrou sem pagar!'],
+      porteiros: 'O bar inteiro levantou o copo pra ela!', caught: 'Entrou na área VIP e sumiu! Ela tenta de novo!', forkLeft: 'Esquerda? Era a fila do banheiro! Perdeu uns metros!',
+      ev: { onda: ['A fila andou de uma vez! Segura o empurrão!'], balHer: ['Empurraram a Rosângela pra fora do cordão!'], balHim: ['O segurança barrou o ladrão!'], topo: ['HYPE NO MÁXIMO! A fila inteira só fala dela: prêmio gordo!'] } }
   };
   function scene(id) { return SCENE[id] || SCENE[0]; }
   Object.keys(SCENE).forEach(function (id) {
@@ -2230,7 +2355,7 @@
     MISSIONS: MISSIONS, DAILY: DAILY, dailyStart: dailyStart, missionHave: missionHave, missionText: missionText, missionReward: missionReward, streakReward: streakReward, claimMission: claimMission, chestReady: chestReady, claimChest: claimChest, dailyClaimable: dailyClaimable,
     TELAO: TELAO, FOGOS: FOGOS, PAPARAZZO: PAPARAZZO, copaShow: copaShow, BIKE: BIKE, BLOCO: BLOCO, novelaOn: novelaOn, operaQuiet: operaQuiet, lvlChance: lvlChance,
     buyCord: buyCord, buyAbada: buyAbada, buyBoia: buyBoia, BOIA: BOIA, buyMates: buyMates, DISH_FX: DISH_FX, dishCost: dishCost, orderDish: orderDish, snackFx: snackFx, SNACK_SECS: SNACK_SECS, buyBiscoito: buyBiscoito, collectKiosk: collectKiosk,
-    BIZ: BIZ, BIZ_MAX: BIZ_MAX, BIZ_CAP_H: BIZ_CAP_H, BIZ_EVENT_SECS: BIZ_EVENT_SECS, BIZ_MGR_LEVEL: BIZ_MGR_LEVEL, bizGet: bizGet, bizRate: bizRate, BIZ_DEC_LVL: BIZ_DEC_LVL, BIZ_DEC_TITLE: BIZ_DEC_TITLE, BIZ_DEC_TXT: BIZ_DEC_TXT, BIZ_DEC_NAMES: BIZ_DEC_NAMES, bizPick: bizPick, bizCapH: bizCapH, bizCut: bizCut, bizEvSecs: bizEvSecs, bizNow: bizNow, bizDecPending: bizDecPending, bizDecCost: bizDecCost, bizDecide: bizDecide, bizUpCost: bizUpCost, bizMgrCost: bizMgrCost, bizTotalRate: bizTotalRate, bizStockTotal: bizStockTotal, bizEvents: bizEvents, bizOpen: bizOpen, bizUpgrade: bizUpgrade, bizCollect: bizCollect, bizCollectAll: bizCollectAll, bizHire: bizHire, bizChoose: bizChoose,
+    BIZ: BIZ, BIZ_MAX: BIZ_MAX, BIZ_CAP_H: BIZ_CAP_H, BIZ_EVENT_SECS: BIZ_EVENT_SECS, BIZ_MGR_LEVEL: BIZ_MGR_LEVEL, bizGet: bizGet, bizRate: bizRate, BIZ_DEC_LVL: BIZ_DEC_LVL, BIZ_DEC_TITLE: BIZ_DEC_TITLE, BIZ_DEC_TXT: BIZ_DEC_TXT, BIZ_DEC_NAMES: BIZ_DEC_NAMES, bizPick: bizPick, bizCapH: bizCapH, bizCut: bizCut, bizEvSecs: bizEvSecs, bizNow: bizNow, bizDecPending: bizDecPending, bizDecCost: bizDecCost, bizDecide: bizDecide, bizUpCost: bizUpCost, bizMgrCost: bizMgrCost, bizTotalRate: bizTotalRate, bizStockTotal: bizStockTotal, bizEvents: bizEvents, bizOpen: bizOpen, bizUpgrade: bizUpgrade, bizCollect: bizCollect, bizCollectAll: bizCollectAll, bizHere: bizHere, bizHire: bizHire, bizChoose: bizChoose,
     hasLine: hasLine, upgradeKiosk: upgradeKiosk, KIOSK_MENU: KIOSK_MENU, kioskMenu: kioskMenu, nextKioskDish: nextKioskDish, setDiff: setDiff, setHunting: setHunting, line: line, valid: valid
   };
 })(typeof window !== 'undefined' ? window : globalThis);
