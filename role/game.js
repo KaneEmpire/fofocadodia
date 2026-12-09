@@ -1814,6 +1814,7 @@
     if (bizMsg) h += '<div class="praca-msg" role="status">' + bizMsg + '</div>';
     h += '<div class="praca-ceu' + (sp ? ' sp' : '') + '" aria-hidden="true"></div><div class="praca-chao">';
     var rdy = L.pedidoReady(S);
+    if (sp) h += lote('vendinha', 'central', IMG['barraca-camelo'], '🧉', 'Camelô do Terminal', 'Mate e Biscoito', '', false);
     if (!sp) h += lote('quiosque', 'central', IMG.quiosque, '🥥', 'Quiosque do Tião', 'Nível ' + S.kioskLevel + (S.kioskMgr ? ' · 👔' : '') + (rdy ? ' · pedido entregue!' : ''), S.kioskMgr || S.sp ? '' : coin('collect', S.kioskStock), rdy);
     L.bizHere(S).forEach(function (d) {
       var b = L.bizGet(S, d.id), img = IMG['barraca-' + d.id] || IMG['biz-' + d.id], cls = (IMG['barraca-' + d.id] ? '' : 'foto ');
@@ -1822,6 +1823,11 @@
       else h += lote(d.id, cls + 'fechado', img, d.emoji, BIZ_SHORT[d.id], '🔒 fase ' + d.fase, '', false);
     });
     return h + '</div><p class="hint">Toque numa barraca para cuidar dela. Cada uma guarda até ' + L.BIZ_CAP_H + 'h de vendas (as decisões mudam isso).</p></div>';
+  }
+  function snackRows() { // Seu Tião in Rio; the Camelô do Terminal in São Paulo charges L.SP_SNACK times more
+    var mc = L.mateCost(S, 5), bc = L.biscoitoCost(S), biscOk = S.grana >= bc && S.pique < L.PIQUE_MAX;
+    return item('5 Mate Tigrão', 'Recupera ' + (L.has(S, 'pochete') ? 75 : 60) + '% da vida quando aperta · ' + fmt(mc) + ' grana', btn('Pedir', 'mates', S.grana >= mc ? '' : 'off'), 'item-mate')
+      + item('Biscoito Bobo', '+1h de pique (até 8h) · ' + fmt(bc) + ' grana. Cuidado com os pombos!', btn('Pedir', 'biscoito', biscOk ? '' : 'off'), 'biscoito-bobo');
   }
   function pracaBack() { return '<div class="praca-volta">' + btn('← Voltar à praça', 'lot-', '') + '</div>' + (bizMsg ? '<div class="praca-msg" role="status">' + bizMsg + '</div>' : ''); }
   function bizDecisions(d, b) {
@@ -2329,6 +2335,10 @@
         + (S.run.fan ? item('Ventilador de Mão', 'Recupera o fôlego em ' + L.DEZ.leque.stunSec + 's', '', 'item-ventilador', '😮‍💨 fôlego em ' + L.DEZ.leque.stunSec + 's') : '');
     } else if (current === 'quiosque' && !bizSel) {
       h += praca();
+    } else if (current === 'quiosque' && bizSel === 'vendinha' && inSP()) {
+      h += pracaBack() + '<h3>Camelô do Terminal</h3>';
+      if (IMG['barraca-camelo']) h += '<img class="kiosk-art" src="' + IMG['barraca-camelo'].src + '" alt="Camelô do Terminal">';
+      h += '<p>Em São Paulo não tem Seu Tião. O camelô do terminal trouxe Mate Tigrão e Biscoito Bobo do Rio... e cobra ' + L.SP_SNACK + ' vezes mais caro. "É frete, freguesa!"</p>' + snackRows();
     } else if (current === 'quiosque' && bizSel !== 'quiosque') {
       if (bizSel !== 'quiosque' && !L.bizHere(S).some(function (d) { return d.id === bizSel; }) && !(L.spSold(S) && !inSP())) { bizSel = ''; h += praca(); } else h += pracaBack() + bizPage(L.BIZ.filter(function (d) { return d.id === bizSel; })[0]);
     } else if (current === 'quiosque') {
@@ -2353,9 +2363,7 @@
       if (S.snackLeft > 0) { var on = L.dish(S.snack); if (on) h += item('Na mesa: ' + on.name, 'Mais ' + hm(S.snackLeft / 60) + ' de rolê. ' + L.DISH_FX[on.id].txt, '', 'kiosk-' + on.id); }
       if (L.adCan(S, 'kiosk') && L.adLeft(S, today())) h += vidOn() ? item('📺 Vídeo com prêmio: +1h de vendas', 'Assista a um vídeo curto e o Seu Tião vende mais 1h (+' + fmt(L.kioskRate(S)) + ' grana no caixa) · hoje: ' + L.adLeft(S, today()) + ' de ' + L.AD.daily, btn('Assistir', 'ad-kiosk'))
         : item('📺 Em breve: vídeo que dá +1h de vendas', 'Ainda não está ligado no beta. Toque em "Quero" se você assistiria.', btn('Quero', 'ad-kiosk'));
-      h += item('5 Mate Tigrão', 'Recupera ' + (L.has(S, 'pochete') ? 75 : 60) + '% da vida quando aperta · ' + fmt(L.MATE_COST * 5) + ' grana', btn('Pedir', 'mates', S.grana >= L.MATE_COST * 5 ? '' : 'off'), 'item-mate');
-      var biscOk = S.grana >= L.BISCOITO.cost && S.pique < L.PIQUE_MAX;
-      h += item('Biscoito Bobo', '+1h de pique (até 8h) · ' + fmt(L.BISCOITO.cost) + ' grana. Cuidado com os pombos!', btn('Pedir', 'biscoito', biscOk ? '' : 'off'), 'biscoito-bobo');
+      h += snackRows();
       L.ISOPOR.forEach(function (m) {
         var c = L.dishCost(m, S), active = S.snackLeft > 0 && S.snack === m.id;
         h += item(m.name + ' (do isopor)', L.DISH_FX[m.id].txt + ' · ' + fmt(c) + ' grana', active ? btn('Na mesa', 'dish-' + m.id, 'on') : btn('Pedir', 'dish-' + m.id, S.grana >= c ? '' : 'off'), 'kiosk-' + m.id);
@@ -2925,6 +2933,9 @@
     var bought = L.buyBiscoito(bz);
     check('biscoito +1h pique', bought && bz.pique === 160 && bz.grana === 1000 - L.BISCOITO.cost, 'pique ' + bz.pique);
     bz.pique = L.PIQUE_MAX; check('biscoito refused at full pique', !L.buyBiscoito(bz));
+    var spz = L.newState(0, 9); spz.grana = 1000000; spz.pique = 100; spz.sp = { city: 'sp' }; var rioM = L.mateCost(L.newState(0, 9), 5), spM = L.mateCost(spz, 5);
+    var spBought = L.buyMates(spz, 5) && L.buyBiscoito(spz) && spz.grana === 1000000 - spM - L.biscoitoCost(spz);
+    check('SP: Camelô do Terminal sells mate and biscoito at ' + L.SP_SNACK + 'x the Rio price (dono, 9 dez)', rioM === L.MATE_COST * 5 && spM === rioM * L.SP_SNACK && L.biscoitoCost(spz) === L.BISCOITO.cost * L.SP_SNACK && spBought, fmt(spM) + ' / ' + fmt(L.biscoitoCost(spz)));
     var bd = L.newState(0, 99); for (var j = 0; j < 4 * 3600; j++) L.tick(bd);
     check('pombo dropped biscoitos', (bd.biscoitos || 0) > 0 && L.valid(bd) === null, (bd.biscoitos || 0) + ' in 4h');
 

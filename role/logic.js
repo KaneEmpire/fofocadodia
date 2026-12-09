@@ -361,6 +361,12 @@
   // Biscoito Bobo (parody snack): sold in the shop for pique; the pombo steals it and drops it when beaten.
   // The drop pays a small grana bonus, never pique (pombos are too common: pique drops made it endless).
   var BISCOITO = { cost: 60, pique: 60, dropChance: 0.1, dropGrana: 2 };
+  // São Paulo has no Seu Tião: the Camelô do Terminal sells the same Mate Tigrão and Biscoito Bobo, much dearer
+  // (owner, 9 Dec: "precisamos de uma vendinha ou um camelo que venda, mas em SP eles tem q custar mto mais").
+  var SP_SNACK = 1000; // owner, 9 Dec: "suba pra 1000x"
+  function snackMult(s) { return spCity(s) === 'sp' ? SP_SNACK : 1; }
+  function mateCost(s, n) { return MATE_COST * (n || 1) * snackMult(s); }
+  function biscoitoCost(s) { return BISCOITO.cost * snackMult(s); }
 
   /* ---------- Phase 2: Centro, Rua do Ouvidor (chase mode, after a true story) ---------- */
   // A thief (ADULT) steals Rosângela's bag inside a lunch restaurant. Someone warns her, she chases him
@@ -1395,7 +1401,7 @@
   function buyCord(s) { var n = CORDS[s.cord + 1]; if (!n || s.grana < n.cost) return false; s.grana -= n.cost; s.cord += 1; return true; }
   function buyAbada(s) { var n = ABADAS[s.abada + 1]; if (!n || s.grana < n.cost) return false; s.grana -= n.cost; s.abada += 1; return true; }
   function buyBoia(s) { if (s.boia || s.grana < BOIA.cost) return false; s.grana -= BOIA.cost; s.boia = 1; return true; }
-  function buyMates(s, n) { var c = MATE_COST * n; if (s.grana < c) return false; s.grana -= c; s.mates += n; return true; }
+  function buyMates(s, n) { var c = mateCost(s, n); if (s.grana < c) return false; s.grana -= c; s.mates += n; return true; }
   function setArea(s, a) {
     if (a === 1 && !ouvidorOpen(s)) return false;
     if (a !== 0 && a !== 1) return false;
@@ -1428,8 +1434,8 @@
   }
   function buyShoes(s) { var n = SHOES[s.run.shoes + 1]; if (!n || s.grana < n.cost) return false; s.grana -= n.cost; s.run.shoes += 1; return true; }
   function buyBiscoito(s) {
-    if (s.grana < BISCOITO.cost || s.pique >= PIQUE_MAX) return false;
-    s.grana -= BISCOITO.cost; s.pique = Math.min(PIQUE_MAX, s.pique + BISCOITO.pique); return true;
+    var c = biscoitoCost(s); if (s.grana < c || s.pique >= PIQUE_MAX) return false;
+    s.grana -= c; s.pique = Math.min(PIQUE_MAX, s.pique + BISCOITO.pique); return true;
   }
   function collectKiosk(s) { var g = s.kioskStock; if (g <= 0) return 0; s.grana += g; s.totalGrana += g; s.kioskStock = 0; s.collects = (s.collects || 0) + 1; return g; }
   function hireKioskMgr(s) {
@@ -2392,7 +2398,7 @@
     BICHOS: BICHOS, BICHO: BICHO, bichoCost: bichoCost, bichoCan: bichoCan, bichoDrawn: bichoDrawn, buyBicho: buyBicho, bichoResolve: bichoResolve,
     MISSIONS: MISSIONS, DAILY: DAILY, dailyStart: dailyStart, missionHave: missionHave, missionText: missionText, missionReward: missionReward, streakReward: streakReward, claimMission: claimMission, chestReady: chestReady, claimChest: claimChest, dailyClaimable: dailyClaimable,
     TELAO: TELAO, FOGOS: FOGOS, PAPARAZZO: PAPARAZZO, copaShow: copaShow, BIKE: BIKE, BLOCO: BLOCO, novelaOn: novelaOn, operaQuiet: operaQuiet, lvlChance: lvlChance,
-    buyCord: buyCord, buyAbada: buyAbada, buyBoia: buyBoia, BOIA: BOIA, buyMates: buyMates, DISH_FX: DISH_FX, dishCost: dishCost, orderDish: orderDish, snackFx: snackFx, SNACK_SECS: SNACK_SECS, buyBiscoito: buyBiscoito, collectKiosk: collectKiosk,
+    buyCord: buyCord, buyAbada: buyAbada, buyBoia: buyBoia, BOIA: BOIA, buyMates: buyMates, DISH_FX: DISH_FX, dishCost: dishCost, orderDish: orderDish, snackFx: snackFx, SNACK_SECS: SNACK_SECS, buyBiscoito: buyBiscoito, mateCost: mateCost, biscoitoCost: biscoitoCost, SP_SNACK: SP_SNACK, collectKiosk: collectKiosk,
     BIZ: BIZ, BIZ_MAX: BIZ_MAX, BIZ_CAP_H: BIZ_CAP_H, BIZ_EVENT_SECS: BIZ_EVENT_SECS, BIZ_MGR_LEVEL: BIZ_MGR_LEVEL, bizGet: bizGet, bizRate: bizRate, BIZ_DEC_LVL: BIZ_DEC_LVL, BIZ_DEC_TITLE: BIZ_DEC_TITLE, BIZ_DEC_TXT: BIZ_DEC_TXT, BIZ_DEC_NAMES: BIZ_DEC_NAMES, bizPick: bizPick, bizCapH: bizCapH, bizCut: bizCut, bizEvSecs: bizEvSecs, bizNow: bizNow, bizDecPending: bizDecPending, bizDecCost: bizDecCost, bizDecide: bizDecide, bizUpCost: bizUpCost, bizMgrCost: bizMgrCost, bizTotalRate: bizTotalRate, bizStockTotal: bizStockTotal, bizEvents: bizEvents, bizOpen: bizOpen, bizUpgrade: bizUpgrade, bizCollect: bizCollect, bizCollectAll: bizCollectAll, bizHere: bizHere, bizHire: bizHire, bizChoose: bizChoose,
     hasLine: hasLine, upgradeKiosk: upgradeKiosk, KIOSK_MENU: KIOSK_MENU, kioskMenu: kioskMenu, nextKioskDish: nextKioskDish, setDiff: setDiff, setHunting: setHunting, line: line, valid: valid
   };
