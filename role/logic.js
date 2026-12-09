@@ -363,7 +363,7 @@
   var BISCOITO = { cost: 60, pique: 60, dropChance: 0.1, dropGrana: 2 };
   // São Paulo has no Seu Tião: the Camelô do Terminal sells the same Mate Tigrão and Biscoito Bobo, much dearer
   // (owner, 9 Dec: "precisamos de uma vendinha ou um camelo que venda, mas em SP eles tem q custar mto mais").
-  var SP_SNACK = 1000; // owner, 9 Dec: "suba pra 1000x"
+  var SP_SNACK = 100; // owner, 9 Dec: "suba pra 1000x", then "diminua para 100x"
   function snackMult(s) { return spCity(s) === 'sp' ? SP_SNACK : 1; }
   function mateCost(s, n) { return MATE_COST * (n || 1) * snackMult(s); }
   function biscoitoCost(s) { return BISCOITO.cost * snackMult(s); }
