@@ -117,6 +117,9 @@
     // São Paulo, phases 44-49 (owner, 9 Dec: "comece a desenvolver novas fases para sao paulo")
     campainha: { name: 'Campainha Estridente', cost: 27000000, stage: 36, bicicleta: 0.85, txt: 'Trim-trim e a bicicleta compartilhada é dela antes dele quase sempre' },
     joelhopatins: { name: 'Joelheira de Patins', cost: 30000000, stage: 36, equilibrio: 0.2, txt: 'O povo do elevado empurra e ela nem balança' },
+    fonedj: { name: 'Fone de DJ', cost: 33000000, stage: 37, batida: 0.15, txt: 'Ouve a batida da caixa de som de longe: erra bem menos o compasso' },
+    purpurina: { name: 'Purpurina da Augusta', cost: 36000000, stage: 37, premio: 0.2, txt: 'Brilha na calçada inteira: +20% de grana' },
+    cabinedj: { name: 'Cabine de DJ Particular', top: true, sp: true, cost: 220000000, stage: 37, passo: 0.02, ouro: 0.4, txt: 'A rua inteira dança no ritmo dela: +40% de grana e +2% de velocidade' },
     tuktuk: { name: 'Tuk-tuk Particular', top: true, sp: true, cost: 180000000, stage: 36, passo: 0.02, ouro: 0.4, txt: 'Buzininha e caminho livre no elevado: +40% de grana e +2% de velocidade' },
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
@@ -406,6 +409,7 @@
     'motoboy-fantasma': { name: 'Motoboy Fantasma', spd: 1.12, xp: 330, grana: 415, boss: true },
     'hostess-lista': { name: 'Hostess da Lista', spd: 1.11, xp: 340, grana: 430, boss: true },
     'patinador-turbo': { name: 'Patinador Turbo', spd: 1.12, xp: 350, grana: 440, boss: true },
+    'dj-calcada': { name: 'DJ da Calçada', spd: 1.12, xp: 360, grana: 450, boss: true },
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
@@ -545,7 +549,12 @@
     { id: 36, place: 'Minhocão', boss: 'patinador-turbo', leve: true, sp: true, name: 'Domingo no Elevado', unlock: 150, thief: 1.14, reward: 45, obstacle: 0.28, forks: [130, 270],
       bikes: 0.05, ondas: { cycle: 14, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, de: 'Rampa de acesso', ate: 'Fim do elevado',
       skin: { onda: 'LIBEROU O ELEVADO!', balHer: 'ATROPELO DE PATINS!', balHim: 'ELE FOI NA ONDA!' },
-      obstacles: ['cadeira de praia no asfalto', 'roda de ciclistas', 'cachorro com coleira longa', 'piquenique na pista', 'aula de dança ao ar livre', 'patinete deitado', 'carrinho de pipoca', 'faixa de pedestre pintada à mão'] }
+      obstacles: ['cadeira de praia no asfalto', 'roda de ciclistas', 'cachorro com coleira longa', 'piquenique na pista', 'aula de dança ao ar livre', 'patinete deitado', 'carrinho de pipoca', 'faixa de pedestre pintada à mão'] },
+    // 45: Friday night on Rua Augusta: run on the beat of the sound boxes, three-way forks.
+    { id: 37, place: 'Rua Augusta', boss: 'dj-calcada', leve: true, sp: true, name: 'Sexta na Augusta', unlock: 154, thief: 1.14, reward: 33, obstacle: 0.28, forks: [110, 230, 340], sides: 3,
+      samba: { base: 0.6, perLevel: 0.003, max: 0.9, combo: 10, speed: 0.008, pay: 0.05 }, de: 'Esquina de cima', ate: 'Esquina de baixo',
+      skin: { compasso: 'NO GRAVE!', atravessou: 'PERDEU A BATIDA!' },
+      obstacles: ['caixa de som na calçada', 'fila da balada', 'mesa de bar na rua', 'carrinho de espetinho', 'roda de dança', 'poste com lambe-lambe', 'grupo tirando selfie', 'cone de obra'] }
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
@@ -919,6 +928,7 @@
     stage33: ['Cinco da manhã no Ibirapuera! O coach mandou correr e o ladrão obedeceu com a bolsa dela!'],
     stage34: ['Marginal parada há três horas! Só quem anda é o ladrão da bolsa!'],
     stage35: ['Vila Madalena! Duas horas de fila e o meliante furou levando a bolsa!'],
+    stage37: ['Sexta à noite na Augusta! A rua inteira dança e o ladrão sai no grave com a bolsa!'],
     stage36: ['Domingo no Minhocão! Elevado fechado pros carros e aberto pro ladrão de bolsa!'],
     runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
     runBoss31: ['URGENTE! O Barão da Mortadela escondeu a bolsa dentro de um sanduíche de um quilo!'],
@@ -926,6 +936,7 @@
     runBoss33: ['URGENTE! O Coach das Cinco correu com a bolsa gritando que é mentalidade!'],
     runBoss34: ['URGENTE! O Motoboy Fantasma passou no corredor e a bolsa foi junto!'],
     runBoss35: ['URGENTE! A Hostess da Lista confiscou a bolsa: o nome dela não está na lista!'],
+    runBoss37: ['URGENTE! O DJ da Calçada soltou o grave e a bolsa sumiu no meio da pista!'],
     runBoss36: ['URGENTE! O Patinador Turbo passou de patins e a bolsa foi junto!'],
     runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
     runBossWin31: ['O Barão da Mortadela devolveu a bolsa, um pouco engordurada!'],
@@ -933,6 +944,7 @@
     runBossWin33: ['O Coach das Cinco pediu pra descansar! Bolsa de volta!'],
     runBossWin34: ['O Motoboy Fantasma apareceu, entregou a bolsa e pediu cinco estrelas!'],
     runBossWin35: ['A Hostess achou o nome dela: VIP! Bolsa devolvida com pulseirinha!'],
+    runBossWin37: ['O DJ da Calçada errou a virada, a música parou e a bolsa voltou!'],
     runBossWin36: ['O Patinador Turbo freou de cara no canteiro e devolveu a bolsa!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
     stage25: ['Bondinho do Pão de Açúcar! O ladrão subiu o morro com a bolsa e a ventania não ajuda ninguém!'],
@@ -1179,7 +1191,8 @@
     { area: 1, sub: 33, sp: true, goal: 'stageBags', need: 1000, goalTxt: 'Recuperar 1.000 bolsas no Ibirapuera' },
     { area: 1, sub: 34, sp: true, goal: 'stageBags', need: 1000, goalTxt: 'Recuperar 1.000 bolsas na Marginal' },
     { area: 1, sub: 35, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Vila Madalena' },
-    { area: 1, sub: 36, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Minhocão' }
+    { area: 1, sub: 36, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Minhocão' },
+    { area: 1, sub: 37, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Rua Augusta' }
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
@@ -2310,7 +2323,12 @@
       alert: ['"Minha bolsa!" Levaram no meio do piquenique do Minhocão!', 'O meliante desceu o elevado com a bolsa dela!'],
       escape: ['O elevado inteiro fez corrente humana: ninguém passa!', 'Bolsa recuperada! E ainda ganhou pipoca!'],
       porteiros: 'Os ciclistas tocaram a campainha pra ela!', caught: 'Sumiu no meio da aula de dança! Ela tenta de novo!', forkLeft: 'Esquerda? Era a fila da pipoca! Perdeu uns metros!',
-      ev: { onda: ['Liberou o elevado! Todo mundo subiu de uma vez!'], balHer: ['Um patinador atropelou a Rosângela!'], balHim: ['O ladrão foi levado pela onda de gente!'] } }
+      ev: { onda: ['Liberou o elevado! Todo mundo subiu de uma vez!'], balHer: ['Um patinador atropelou a Rosângela!'], balHim: ['O ladrão foi levado pela onda de gente!'] } },
+    37: { de: 'Esquina de cima', fim: 'Esquina de baixo', volta: 'Subindo a Augusta com a bolsa!', solto: 'O {c} foi entregue ao segurança da balada', pegou: 'Agora é subir a ladeira no ritmo...', retry: 'volta pra esquina de cima',
+      alert: ['"Minha bolsa!" Levaram na porta da balada!', 'O meliante desceu a Augusta dançando com a bolsa dela!'],
+      escape: ['A fila da balada inteira fechou a calçada: ninguém passa!', 'Bolsa recuperada! A rua soltou o grave pra ela!'],
+      porteiros: 'Os seguranças das baladas aplaudiram de braço cruzado!', caught: 'Sumiu numa roda de dança! Ela tenta de novo!', forkLeft: 'Esquerda? Era a fila do banheiro do bar! Perdeu uns metros!',
+      ev: { compasso: ['No grave! A Rosângela corre no ritmo da caixa de som!'], atravessou: ['Perdeu a batida e tropeçou no próprio passo!'], fork3Ok: ['Lado certo! Lá está ele, na porta da balada!'], fork3Bad: ['Lado errado! Era só mais um bar lotado!'] } }
   };
   function scene(id) { return SCENE[id] || SCENE[0]; }
   Object.keys(SCENE).forEach(function (id) {
