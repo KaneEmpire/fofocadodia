@@ -2268,6 +2268,7 @@
       if (window.RoleAct && S.area === 1 && L.stage(S).train) h += vagaoCard(); // mini game of the Central, up front
       h += dailyCard();
       h += altinhaCard();
+      if (window.RoleSorte) h += window.RoleSorte.card(); // Não Deixa Cair (sorte.js)
       if (window.RoleOstras) h += window.RoleOstras.card(); // a promessa (ostras.js), hidden unless on
       if (window.RoleAct) h += window.RoleAct.card(); // atividades enquanto espera (atividades.js)
       h += bichoCard();
@@ -2444,6 +2445,7 @@
     else if (a === 'altinha') { beforeMinigame(altinhaOpen); return; }
     else if (a.indexOf('vestir-') === 0) { ok = L.vestir(S, a.slice(7)); if (ok) pop('VESTIU!', '#F4C0D1', 36, 330, 200); }
     else if (a === 'ostras' && window.RoleOstras) { window.RoleOstras.open(); return; }
+    else if (a === 'sorte' && window.RoleSorte) { beforeMinigame(function () { window.RoleSorte.open(); }); return; }
     else if (a.indexOf('act-') === 0 && window.RoleAct) { beforeMinigame(function () { window.RoleAct.open(a.slice(4)); }); return; }
     else if (a.indexOf('bicho-') === 0) { var bi = +a.slice(6); ok = L.buyBicho(S, today(), bi, Math.floor(Math.random() * 4294967296)); if (ok) { hit('bicho-buy'); $('tvLine').textContent = '"Bilhete do Bicho da Sorte na mão: ' + L.BICHOS[bi].name + '! O sorteio sai amanhã."'; } }
     else if (a === 'chest') { var ch = L.claimChest(S); ok = !!ch; if (ok) { hit('chest'); pop('BAÚ! +' + fmt(ch.grana), '#FAC775', 40, 360, 200); $('tvLine').textContent = '"Abriu o Baú do dia: ' + fmt(ch.grana) + ' de grana, ' + ch.mates + ' Mate Tigrão e mais pique! Amanhã tem outro!"'; } }
@@ -2848,7 +2850,7 @@
   window.addEventListener('pagehide', save);
 
   /* ---------- start ---------- */
-  // São Paulo is still being built: only this PC sees it, with ?sp (docs/SPEC.md).
+  // São Paulo is open to all (L.SP.on, 9 Dec); ?sp on this PC is kept for the test links.
   if (isLocal && /[?&]sp(&|=|$)/.test(location.search)) L.SP.on = true;
   // ?sp=demo plays the scene on a made-up empire, to look at it: nothing is saved.
   if (window.RoleCenaSP && L.SP.on) {
@@ -3960,6 +3962,7 @@
     check('Bandeira Vermelha is playable with the boia', sb3.boia === 1 && sb3.onDiff[3] >= 20 && sb3.bosses > sb3.mid * 2, sb3.onDiff.join('/') + ' bosses ' + sb3.bosses);
 
     // São Paulo, step 1: the choice, the two wallets and old saves (hidden in the game until L.SP.on)
+    check('SP: aberta a todos que completaram a fase 35 (dono, 9 dez)', L.SP.on === true && L.SP.rioPhases === 35);
     (function () {
       function done() { var c = L.newState(T0, 5); c.feitas = 35; c.grana = 1000; c.kioskStock = 500; c.biz = { mate: { lvl: 5, stock: 300, acc: 0, mgr: 0, t: 0, ev: 0 }, farinha: { lvl: 2, stock: 0, acc: 0, mgr: 1, t: 0, ev: 0 } }; c.hunting = false; return c; }
       var was = L.SP.on;
@@ -4028,6 +4031,29 @@
       check('ostras: a steady player takes 25 to 45 days', days >= 25 && days <= 45, days + ' days');
       var sv = L.newState(0, 7); sv.ostras = { n: 1234, day: 'x', used: 2, t: 0, paid: 2 };
       check('ostras: the count survives the save and old saves stay valid', L.valid(sv) === null && L.migrate(JSON.parse(JSON.stringify(sv))).ostras.n === 1234 && OS.on && OS.card().indexOf('data-act="ostras"') > 0);
+      if (window.RoleSorte) (function () { // Não Deixa Cair (sorte.js): same maths as games/fair-games/engine
+        var SO = window.RoleSorte, n = 0, rnd = function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; };
+        check('sorte: sha256 vector and the same results as the Node engine', SO.seal('abc') === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad' && SO.seal('server') === 'b3eacd33433b31b5252351032c9b3e7a2e7aa7738d5decdf0dd6c62680853c06' &&
+          Math.abs(SO.float('server', 'client', 0) - 0.8782961692195386) < 1e-12 && SO.point('server', 'client', 0) === 8.13 && SO.point('server', 'client', 7) === 1.02 && SO.point(new Array(65).join('a'), 'role', 3) === 9.66,
+          [SO.point('server', 'client', 0), SO.point('server', 'client', 7), SO.point(new Array(65).join('a'), 'role', 3)].join(' '));
+        var r1 = SO.rtp(1.5, 300000, 11), r2 = SO.rtp(2, 300000, 12), r3 = SO.rtp(10, 300000, 13), r4 = SO.rtp(99, 300000, 14);
+        check('sorte: 99% comes back at any stopping point, never below 1x, ceiling 25x', [r1, r2, r3, r4].every(function (v) { return Math.abs(v - 0.99) < 0.03; }) && SO.crashFrom(0) === 1 && SO.crashFrom(0.5) === 1.98 && SO.multAt(0) === 1 && SO.multAt(999) === 25 && Math.abs(SO.multAt(SO.secsFor(2) + 0.001) - 2) < 0.011,
+          [r1, r2, r3, r4].map(function (v) { return v.toFixed(4); }).join(' '));
+        var sv = L.newState(0, 7), o = SO.fresh(rnd); sv.grana = 1000;
+        var st = SO.stakes(600, 1000), few = SO.stakes(600, 150), none = SO.stakes(600, 5), tiny = SO.stakes(6, 1000);
+        var a = SO.start(o, sv, 'd1', 100, rnd), mid = sv.grana, twice = SO.start(o, sv, 'd1', 100, rnd), back = SO.refund(o, sv), afterBack = sv.grana;
+        var b = SO.start(o, sv, 'd1', 100, rnd), pay = SO.finish(o, sv, 3, 2), won = sv.grana;
+        var c = SO.start(o, sv, 'd1', 100, rnd), lost = SO.finish(o, sv, 1.5, 0), late = (SO.start(o, sv, 'd1', 100, rnd), SO.finish(o, sv, 1.5, 1.6)), g3 = sv.grana;
+        check('sorte: stake leaves on the kick, comes back times the value when caught, is lost when the ball drops', st.join() === '100,300,600' && few.join() === '100' && none.length === 0 && tiny.join() === '10' && a && a.counts && mid === 900 && twice === null && back === 100 && afterBack === 1000 &&
+          b.counts && pay === 200 && won === 1100 && c.counts && lost === 0 && late === 0 && g3 === 900 && o.best === 2 && o.hist.join() === '3,1.5,1.5', [mid, afterBack, pay, won, g3, o.hist.join('/')].join(' '));
+        var poor = SO.start(o, sv, 'd1', 5000, rnd); for (var i = 0; i < 20; i++) { if (SO.start(o, sv, 'd1', 10, rnd)) SO.finish(o, sv, 1, 0); }
+        var used = o.used, gBefore = sv.grana, tr = SO.start(o, sv, 'd1', 0, rnd), trPay = SO.finish(o, sv, 5, 4), noMore = SO.start(o, sv, 'd1', 10, rnd);
+        check('sorte: ten rounds a day for grana, then practice only', poor === null && used === 10 && SO.left(o, 'd1') === 0 && tr && !tr.counts && trPay === 0 && sv.grana === gBefore && noMore === null && SO.left(o, 'd2') === 10, [used, trPay, sv.grana - gBefore].join(' '));
+        var oldSeed = o.seed, oldSeal = SO.seal(o.seed), nOld = o.nonce, first = SO.point(o.seed, o.client, 0), rolled = SO.roll(o, 'd2', rnd), again = SO.roll(o, 'd2', rnd);
+        check('sorte: next day the old seed is opened and matches its seal; a new one is sealed', rolled && !again && o.prev.seed === oldSeed && SO.seal(o.prev.seed) === oldSeal && o.prev.n === nOld && o.seed !== oldSeed && o.nonce === 0 && SO.opened(o)[0] === first && first === a.point && SO.left(o, 'd2') === 10);
+        sv.sorte = o;
+        check('sorte: the state survives the save and the card is in the Rolê tab', L.valid(sv) === null && L.migrate(JSON.parse(JSON.stringify(sv))).sorte.prev.seed === oldSeed && SO.on && SO.card().indexOf('data-act="sorte"') > 0);
+      })();
       check('SP: the new megaphone did not replace the Camelô one from the Centro run', L.GEAR.megafone.corrida === true && L.GEAR.megafonepromo.stage === 28);
       L.SP.on = was;
       var cn = window.RoleCenaSP, ids = cn ? cn.OPENING.concat(cn.ENDING.holding, cn.ENDING.venda) : [];

@@ -1575,7 +1575,8 @@
   /* São Paulo, chapter 2 (owner, 7 Dec; docs/SPEC.md). Hidden until SP.on: the choice is "holding" (Rio keeps paying
      40%) or "venda" (7 days of that, paid at once; Rio stops). Each city has its own wallet: s.grana is the one of the
      city the hero is in, s.sp.other the other one. */
-  var SP = { on: false, rioPhases: 35, share: 0.4, saleHours: 7 * 24 };
+  // Open to everyone since 9 Dec (owner: "libere as fases de sao paulo para qualquer jogador que ja tenha completado a fase 35"); spReady still asks for phase 35 done.
+  var SP = { on: true, rioPhases: 35, share: 0.4, saleHours: 7 * 24 };
   function spReady(s) { return SP.on && !s.sp && phaseUnlocked(s, SP.rioPhases - 1) && goalMet(s, SP.rioPhases - 1); }
   function spSold(s) { return !!(s.sp && s.sp.route === 'venda'); }
   function rioHourly(s) { var t = kioskRate(s); BIZ.forEach(function (d) { if (!d.sp) t += bizRate(s, d.id); }); return t; }
