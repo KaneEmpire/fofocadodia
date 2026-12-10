@@ -75,9 +75,39 @@
     '.ost-bar{height:14px;border:3px solid var(--line);border-radius:9px;background:#fff;overflow:hidden;margin:6px 0}.ost-bar i{display:block;height:100%;background:#1D9E75}' +
     '.ost-shell{height:150px;max-width:100%;object-fit:contain;touch-action:none}.ost-meter{position:relative;height:34px;border:3px solid var(--line);border-radius:10px;background:#F1EFE8;margin:8px 0;overflow:hidden}' +
     '.ost-zone{position:absolute;top:0;bottom:0;background:#97C459}.ost-mark{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#2C2C2A}' +
-    '.ost-tap{width:100%;font-size:24px;padding:16px;touch-action:none}.ost-say{min-height:24px;font-weight:700}.ost-news{border:3px solid var(--line);border-radius:10px;background:#FFF4DE;padding:8px;margin:8px 0;font-weight:700}';
+    '.ost-tap{width:100%;font-size:24px;padding:16px;touch-action:none}.ost-say{min-height:24px;font-weight:700}.ost-news{border:3px solid var(--line);border-radius:10px;background:#FFF4DE;padding:8px;margin:8px 0;font-weight:700}' +
+    /* animation (owner, 9 Dec: "Melhore a animação do jogo das ostras") */
+    '.ost-stage{position:relative;height:170px;display:flex;align-items:center;justify-content:center;overflow:visible}.ost-stage:before{content:"";position:absolute;bottom:6px;left:50%;width:150px;height:18px;margin-left:-75px;border-radius:50%;background:rgba(0,0,0,.12)}' +
+    '.ost-shell{position:relative;animation:ostIdle 1.6s ease-in-out infinite}.ost-shell.hit{animation:ostHit .28s ease-out}.ost-shell.miss{animation:ostMiss .5s ease-in-out}' +
+    '@keyframes ostIdle{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}' +
+    '@keyframes ostHit{0%{transform:scale(1)}35%{transform:scale(1.22,.86) rotate(-6deg)}70%{transform:scale(.94,1.08) rotate(4deg)}100%{transform:scale(1)}}' +
+    '@keyframes ostMiss{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px) rotate(-8deg)}40%{transform:translateX(10px) rotate(6deg)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}' +
+    '.ost-fx{position:absolute;left:50%;top:45%;pointer-events:none;font-weight:900;white-space:nowrap;z-index:3}.ost-plus{font-size:30px;color:#0F6E56;-webkit-text-stroke:1.5px #fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}.ost-bit{font-size:20px}' +
+    '.ost-combo{position:absolute;left:0;right:0;top:4px;font-size:26px;font-weight:900;color:#D85A30;-webkit-text-stroke:1.5px #fff;pointer-events:none;z-index:4;animation:ostCombo 1.1s ease-out forwards}' +
+    '@keyframes ostCombo{0%{transform:scale(.3) rotate(-10deg);opacity:0}25%{transform:scale(1.25) rotate(3deg);opacity:1}45%{transform:scale(1)}100%{transform:translateY(-24px);opacity:0}}' +
+    '.ost-meter.ok{box-shadow:0 0 0 4px #97C459}.ost-meter.bad{background:#F7C1C1}.ost-meter.bad .ost-zone{opacity:.4}.ost-mark{border-radius:3px;box-shadow:0 0 0 2px #fff;transition:background .15s}' +
+    '.ost-zone{transition:left .18s ease-out,width .18s ease-out;background:repeating-linear-gradient(90deg,#97C459 0 10px,#8ABB4C 10px 20px)}.ost-hot .ost-zone{animation:ostGlow .6s ease-in-out infinite alternate}@keyframes ostGlow{to{background:#C0DD97;box-shadow:0 0 14px #97C459 inset}}' +
+    '.ost-n.bump{animation:ostBump .25s ease-out}@keyframes ostBump{50%{transform:scale(1.15);color:#1D9E75}}' +
+    '.ost-t{display:inline-block}.ost-t.late{color:#A32D2D;animation:ostLate .5s ease-in-out infinite alternate}@keyframes ostLate{to{transform:scale(1.25)}}' +
+    '.ost-card-shake{animation:ostMiss .4s ease-in-out}.ost-tap:active{transform:translateY(3px) scale(.98)}' +
+    '@media (prefers-reduced-motion:reduce){.ost-shell,.ost-shell.hit,.ost-shell.miss,.ost-combo,.ost-n.bump,.ost-t.late,.ost-card-shake,.ost-hot .ost-zone{animation:none}}';
+  var CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function again(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); } // restart a CSS animation
+  function fx(stage, html, cls, dx, dy, ms, rot) { // one flying bit: text or emoji
+    if (CALM || !stage.animate) return;
+    var s = document.createElement('span'); s.className = 'ost-fx ' + cls; s.innerHTML = html; stage.appendChild(s);
+    var a = s.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + dx * 0.6 + 'px),calc(-50% + ' + dy * 0.6 + 'px)) scale(1.15) rotate(' + rot / 2 + 'deg)', opacity: 1, offset: 0.4 },
+      { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(.9) rotate(' + rot + 'deg)', opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    a.onfinish = function () { s.remove(); };
+  }
+  function burst(stage, v, streak) { // the oyster pops: number up, drops and sparkles around, a pearl now and then
+    fx(stage, '+' + G().fmt(v), 'ost-plus', (Math.random() - 0.5) * 60, -95, 800, (Math.random() - 0.5) * 20);
+    var bits = streak >= 10 ? ['✨', '💧', '✨', '💧', '⭐', '💧', '✨'] : ['💧', '✨', '💧', '💧', '✨'];
+    bits.forEach(function (e, i) { var ang = (i / bits.length) * Math.PI * 2 + Math.random() * 0.6, d = 60 + Math.random() * 45; fx(stage, e, 'ost-bit', Math.cos(ang) * d, Math.sin(ang) * d * 0.7 - 20, 550 + Math.random() * 250, (Math.random() - 0.5) * 180); });
+    if (streak % 7 === 6) fx(stage, '⚪', 'ost-bit', (Math.random() - 0.5) * 120, -130, 1100, 360); // a pearl flies by (just for fun)
+  }
   var raf = 0, timer = 0;
-  function stop() { cancelAnimationFrame(raf); clearInterval(timer); raf = timer = 0; }
+  function stop() { cancelAnimationFrame(raf); clearInterval(timer); raf = timer = 0; var c = document.querySelector('.ost-over .act-card'); if (c) c.classList.remove('ost-card-shake'); }
   function close() { stop(); var el = document.querySelector('.ost-over'); if (!el) return; el.remove(); G().done(); }
   function body() {
     var el = document.querySelector('.ost-over');
@@ -128,22 +158,29 @@
     var o = state(), counts = startRound(o, G().today()), practice = { n: o.n, t: o.t }, streak = 0, opened = 0, until = Date.now() + ROUND * 1000, hurt = 0, pos = 0, at = 0.5, last = 0, dir = 1;
     G().done();
     var b = body();
-    b.innerHTML = '<div><b data-t></b>' + (counts ? '' : ' · treino') + '</div>' + counter(o) + img('ostra-fechada', 'ost-shell') +
+    b.innerHTML = '<div><b class="ost-t" data-t></b>' + (counts ? '' : ' · treino') + '</div>' + counter(o) + '<div class="ost-stage">' + img('ostra-fechada', 'ost-shell') + '</div>' +
       '<div class="ost-meter" aria-hidden="true"><span class="ost-zone"></span><span class="ost-mark"></span></div><button class="btn on ost-tap" type="button">ABRIR</button><p class="ost-say" aria-live="polite">Toque quando o risco estiver no verde</p>';
-    var q = function (s) { return b.querySelector(s); }, shell = q('.ost-shell'), z = q('.ost-zone'), m = q('.ost-mark'), say = q('.ost-say');
+    var q = function (s) { return b.querySelector(s); }, shell = q('.ost-shell'), stage = q('.ost-stage'), meter = q('.ost-meter'), nEl = q('[data-n]'), card = b.closest('.act-card'), z = q('.ost-zone'), m = q('.ost-mark'), say = q('.ost-say');
     function place() { var w = zone(streak); at = w / 2 + 0.06 + Math.random() * (0.88 - w); z.style.left = (at - w / 2) * 100 + '%'; z.style.width = w * 100 + '%'; }
     function tap(e) {
       e.preventDefault();
       var now = Date.now(); if (now < hurt || now >= until) return;
       if (Math.abs(pos - at) <= zone(streak) / 2) {
         var v = counts ? open1(o, streak, now) : Math.round(knife(practice).per * mult(streak));
-        streak += 1; opened += v;
+        var was = mult(streak); streak += 1; opened += v;
         shell.src = 'art/game/ostra-aberta.png'; say.textContent = '+' + G().fmt(v) + (mult(streak) > 1 ? ' · combo ' + mult(streak) + 'x' : '');
+        again(shell, 'hit'); again(nEl, 'bump'); burst(stage, v, streak);
+        meter.classList.remove('bad'); again(meter, 'ok'); setTimeout(function () { meter.classList.remove('ok'); }, 160);
+        meter.classList.toggle('ost-hot', mult(streak) > 1);
+        if (mult(streak) > was && !CALM) { var c = document.createElement('div'); c.className = 'ost-combo'; c.textContent = 'COMBO ' + mult(streak) + 'x!' + (mult(streak) >= 2 ? ' 🔥' : ''); stage.appendChild(c); setTimeout(function () { c.remove(); }, 1150); }
         setTimeout(function () { if (Date.now() >= hurt) shell.src = 'art/game/ostra-fechada.png'; }, 220);
         q('[data-n]').textContent = G().fmt(o.n); q('[data-bar]').style.width = pct(o) + '%';
         place();
       } else {
-        streak = 0; hurt = now + 1000; shell.src = 'art/game/rosa-ostra-dedo.png'; say.textContent = 'AI, O DEDO! Tião, que faca é essa?!';
+        streak = 0; hurt = now + 1000; shell.src = 'art/game/rosa-ostra-dedo.png';
+        again(shell, 'miss'); meter.classList.add('bad'); meter.classList.remove('ost-hot'); if (card) again(card, 'ost-card-shake');
+        fx(stage, '💢', 'ost-bit', 40, -70, 700, 30); fx(stage, '🩹', 'ost-bit', -45, -50, 900, -40);
+        setTimeout(function () { meter.classList.remove('bad'); }, 1000); say.textContent = 'AI, O DEDO! Tião, que faca é essa?!';
         setTimeout(function () { shell.src = 'art/game/ostra-fechada.png'; say.textContent = ''; }, 1000);
       }
     }
@@ -158,7 +195,7 @@
     }
     function clock() {
       var s = Math.ceil((until - Date.now()) / 1000);
-      q('[data-t]').textContent = '⏱ ' + Math.max(0, s) + ' s';
+      q('[data-t]').textContent = '⏱ ' + Math.max(0, s) + ' s'; q('[data-t]').classList.toggle('late', s > 0 && s <= 5);
       if (s <= 0 || (counts && o.n >= GOAL)) hub('<div class="ost-news">' + (counts ? 'Caixote vazio: +' + G().fmt(opened) + ' ostras' : 'Treino: ' + G().fmt(opened) + ' ostras (não contam)') + '</div>');
     }
     place(); clock(); raf = requestAnimationFrame(frame); timer = setInterval(clock, 200);
