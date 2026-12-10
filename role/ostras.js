@@ -21,10 +21,18 @@
   function mult(streak) { return Math.min(2, 1 + Math.floor(streak / 5) * 0.25); }
   function zone(streak) { return Math.max(0.13, 0.26 - streak * 0.004); } // width of the hinge on the bar
   function left(o, day) { return o.day === day ? Math.max(0, DAILY - o.used) : DAILY; }
-  function startRound(o, day) { // true: this crate counts; false: practice only
+  function extras(o) { return o.extra || 0; } // bought crates: they never expire
+  function price(o) { return (o.bought || 0) + 1; } // owner, 9 Dec: starts at 1 grana, +1 each crate bought
+  function buy(o, s) {
+    var c = price(o); if (o.n >= GOAL || !(s.grana >= c)) return false;
+    s.grana -= c; o.bought = (o.bought || 0) + 1; o.extra = extras(o) + 1; return true;
+  }
+  function startRound(o, day) { // true: this crate counts; false: practice only. The free crates of the day go first.
     if (o.day !== day) { o.day = day; o.used = 0; }
-    if (o.used >= DAILY || o.n >= GOAL) return false;
-    o.used += 1; return true;
+    if (o.n >= GOAL) return false;
+    if (o.used < DAILY) { o.used += 1; return true; }
+    if (extras(o) > 0) { o.extra -= 1; return true; }
+    return false;
   }
   function add(o, v, now) {
     var before = o.n; o.n = Math.min(GOAL, o.n + Math.max(0, Math.floor(v)));
@@ -58,7 +66,7 @@
   }
 
   var api = window.RoleOstras = { on: true, GOAL: GOAL, DAILY: DAILY, ROUND: ROUND, KNIVES: KNIVES, HELPER: HELPER, MARKS: MARKS,
-    fresh: fresh, knife: knife, mult: mult, zone: zone, left: left, startRound: startRound, open1: open1, add: add, pending: pending, collect: collect, claim: claim, simulate: simulate };
+    fresh: fresh, knife: knife, mult: mult, zone: zone, left: left, extras: extras, price: price, buy: buy, startRound: startRound, open1: open1, add: add, pending: pending, collect: collect, claim: claim, simulate: simulate };
 
   /* ---------- screen ---------- */
   function G() { return window.RoleGame; }
@@ -101,6 +109,7 @@
   function hub(extra) {
     stop();
     var o = state(), day = G().today(), now = Date.now(), got = collect(o, now), news = (extra || '') + pay(o), l = left(o, day), k = knife(o), done = o.n >= GOAL;
+    var x = extras(o), S = G().state(), c = price(o);
     var next = KNIVES.filter(function (x) { return x.at > o.n; })[0], mark = MARKS[o.paid];
     var b = body();
     b.innerHTML = img(done ? 'rosa-ostra-festa' : 'rosa-ostra-abrindo', 'ost-rosa') + counter(o) +
@@ -108,8 +117,11 @@
         '<p>🔪 ' + k.name + ': ' + k.per + (k.per > 1 ? ' ostras' : ' ostra') + ' por acerto' + (next ? '<br><small>' + next.name + ' com ' + G().fmt(next.at) + '</small>' : '') + '</p>' +
         '<p><small>' + (o.n >= HELPER.at ? '🧢 O ' + HELPER.name + ' abre ' + HELPER.perHour + ' por hora (até ' + HELPER.capH + ' h)' + (got ? ' · trouxe +' + G().fmt(got) : '') : '🧢 Com ' + G().fmt(HELPER.at) + ' o ' + HELPER.name + ' vem ajudar') + '</small></p>' +
         '<p><small>' + (mark ? 'Próxima manchete em ' + G().fmt(mark.n) : '') + '</small></p>') + news +
-      (done ? '' : '<button class="btn' + (l ? ' on' : '') + ' ost-tap" type="button" data-go>' + (l ? 'Abrir um caixote (' + l + ' de ' + DAILY + ')' : 'Treinar (sem contar)') + '</button>');
+      (done ? '' : '<button class="btn' + (l || x ? ' on' : '') + ' ost-tap" type="button" data-go>' + (l ? 'Abrir um caixote (' + l + ' de ' + DAILY + ')' : x ? 'Abrir caixote extra (' + x + ')' : 'Treinar (sem contar)') + '</button>' +
+        '<p><small>' + (l && x ? 'Caixotes extras guardados: ' + x + ' · ' : '') + 'Caixote extra do Seu Tião: ' + G().fmt(c) + ' grana (sobe 1 a cada compra)</small></p>' +
+        '<button class="btn' + (S.grana >= c ? ' on' : '') + '" type="button" data-buy>Comprar caixote extra · ' + G().fmt(c) + ' grana</button>');
     var go = b.querySelector('[data-go]'); if (go) go.onclick = play;
+    var by = b.querySelector('[data-buy]'); if (by) by.onclick = function () { if (buy(o, S)) { G().done(); hub('<div class="ost-news">📦 Caixote extra comprado! Tem ' + extras(o) + ' guardado' + (extras(o) > 1 ? 's' : '') + '.</div>'); } else hub('<div class="ost-news">Falta grana: o caixote custa ' + G().fmt(c) + '.</div>'); };
     if (got || news) G().done();
   }
   function play() {
@@ -155,8 +167,8 @@
   api.close = close;
   api.card = function () { // in the Rolê tab
     var g = G(); if (!api.on || !g) return '';
-    var o = g.state().ostras, l = o ? left(o, g.today()) : DAILY;
+    var o = g.state().ostras, l = o ? left(o, g.today()) + extras(o) : DAILY;
     return '<div class="daily"><div class="daily-top"><b>🦪 Um milhão de ostras</b></div><div class="daily-row"><div><span><b>' + (o ? g.fmt(o.n) + ' de ' + g.fmt(GOAL) : 'A promessa da Rosângela') + '</b></span><small>' +
-      (!o ? 'Ela quer abrir um milhão antes de voltar à vida normal' : o.n >= GOAL ? 'Promessa cumprida' : l ? 'caixotes hoje: ' + l + ' de ' + DAILY : 'caixotes de hoje já foram') + '</small></div><button class="btn' + (l ? ' on' : '') + '" data-act="ostras">' + (o ? 'Abrir' : 'Ver') + '</button></div></div>';
+      (!o ? 'Ela quer abrir um milhão antes de voltar à vida normal' : o.n >= GOAL ? 'Promessa cumprida' : l ? 'caixotes para abrir: ' + l : 'caixotes de hoje já foram') + '</small></div><button class="btn' + (l ? ' on' : '') + '" data-act="ostras">' + (o ? 'Abrir' : 'Ver') + '</button></div></div>';
   };
 })();

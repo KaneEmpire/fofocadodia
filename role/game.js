@@ -4072,6 +4072,9 @@
       check('ostras: the cousin starts at 50 mil, 800 per hour, at most 8 h', none === 0 && cap === 6400 && took === 1600 && again === 0 && o.n === 51600, [none, cap, took, again, o.n].join(' '));
       o = OS.fresh(); OS.add(o, 2000, 0); var m1 = OS.claim(o).length, m2 = OS.claim(o).length; OS.add(o, 5e6, 0); var m3 = OS.claim(o).length;
       check('ostras: each mark pays once and the count stops at one million', m1 === 2 && m2 === 0 && m3 === 4 && o.n === 1000000 && !OS.startRound(o, 'z') && OS.pending(o, 1e9) === 0, [m1, m2, m3, o.n].join(' '));
+      o = OS.fresh(); var bs = { grana: 6 }, p1 = OS.price(o), b1 = OS.buy(o, bs), p2 = OS.price(o), b2 = OS.buy(o, bs), b3 = OS.buy(o, bs), b4 = OS.buy(o, bs), xu = 0;
+      for (var xi = 0; xi < 12; xi++) if (OS.startRound(o, 'a')) xu++;
+      check('ostras: extra crates cost 1, 2, 3… grana, never expire and open after the six of the day', p1 === 1 && b1 && p2 === 2 && b2 && b3 && !b4 && bs.grana === 0 && OS.price(o) === 4 && xu === 9 && OS.extras(o) === 0 && OS.left(o, 'b') === 6, [p1, p2, bs.grana, xu].join(' '));
       var days = OS.simulate();
       check('ostras: a steady player takes 25 to 45 days', days >= 25 && days <= 45, days + ' days');
       var sv = L.newState(0, 7); sv.ostras = { n: 1234, day: 'x', used: 2, t: 0, paid: 2 };
