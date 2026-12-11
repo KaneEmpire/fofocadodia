@@ -342,7 +342,7 @@
   }
   // Bonus of what is being worn (glasses + shoes) for one effect.
   function lookFx(s, key) {
-    return ['oculos', 'tenis'].reduce(function (sum, kind) { var m = modelo(kind, lookOf(s, kind)); return sum + ((m && m.fx && m.fx[key]) || 0); }, 0);
+    return ['oculos', 'tenis'].reduce(function (sum, kind) { var m = modelo(kind, lookOf(s, kind)); return sum + ((m && m.fx && m.fx[key]) || 0); }, cameloFx(s, key)); // + Camelô upgrades in SP
   }
   function buyModelo(s, kind, id) {
     var m = modelo(kind, id); if (!m || !m.cost || hasModelo(s, kind, id) || s.grana < m.cost) return false;
@@ -363,7 +363,40 @@
   var BISCOITO = { cost: 60, pique: 60, dropChance: 0.1, dropGrana: 2 };
   // São Paulo has no Seu Tião: the Camelô do Terminal sells the same Mate Tigrão and Biscoito Bobo, much dearer
   // (owner, 9 Dec: "precisamos de uma vendinha ou um camelo que venda, mas em SP eles tem q custar mto mais").
-  var SP_SNACK = 100; // owner, 9 Dec: "suba pra 1000x", then "diminua para 100x"
+  // Camelô do Terminal upgrades (owner, 11 Dec: "itens de melhoria no camelô e que ajudam nas fases"). docs/SPEC.md.
+  // Each one is bought once, counts only in São Paulo, and adds to every SP phase (same keys as the glasses and sneaker models).
+  var CAMELO_UP = [
+    { id: 'capinha', ic: '📱', name: 'Capinha Brilhante', cost: 2000000, fx: { grana: 0.05 }, txt: 'Brilha tanto que o povo dá gorjeta: +5% de grana' },
+    { id: 'bone', ic: '🧢', name: 'Boné de Aba Reta', cost: 2600000, fx: { crit: 0.01 }, txt: 'Aba no olho, mira certeira: +1% de golpe crítico' },
+    { id: 'garrafa', ic: '🥤', name: 'Garrafinha Térmica', cost: 3400000, fx: { spd: 0.01 }, txt: 'Água gelada o dia todo: +1% de velocidade' },
+    { id: 'carregador', ic: '🔋', name: 'Carregador "Dura Mais"', cost: 4400000, fx: { xp: 0.05 }, txt: 'Celular sempre ligado no mapa: +5% de experiência' },
+    { id: 'guardachuva', ic: '☂️', name: 'Guarda-chuva de Garoa', cost: 5700000, fx: { dodge: 0.01 }, txt: 'Fechado vira escudo: +1% de esquiva' },
+    { id: 'pochete', ic: '👝', name: 'Pochete Antifurto', cost: 7400000, fx: { grana: 0.06 }, txt: 'Zíper escondido, nada cai: +6% de grana' },
+    { id: 'palmilha', ic: '👟', name: 'Palmilha de Gel', cost: 9700000, fx: { spd: 0.015 }, txt: 'Pisa na nuvem até no paralelepípedo: +1,5% de velocidade' },
+    { id: 'oculos', ic: '🕶️', name: 'Óculos Espelhado', cost: 12500000, fx: { crit: 0.01 }, txt: 'O ladrão se vê no reflexo e trava: +1% de golpe crítico' },
+    { id: 'marmita', ic: '🍱', name: 'Marmita de Isopor', cost: 16300000, fx: { xp: 0.05 }, txt: 'Almoço garantido, cabeça no lugar: +5% de experiência' },
+    { id: 'leque', ic: '🪭', name: 'Leque de Plástico', cost: 21200000, fx: { dodge: 0.01 }, txt: 'Abanou, desviou: +1% de esquiva' },
+    { id: 'cinto', ic: '🪙', name: 'Cinto Porta-Moedas', cost: 27600000, fx: { grana: 0.08 }, txt: 'Troco sempre à mão: +8% de grana' },
+    { id: 'fone', ic: '🎧', name: 'Fone Sem Fio Genérico', cost: 35800000, fx: { xp: 0.05 }, txt: 'Audiolivro de pechincha no ouvido: +5% de experiência' },
+    { id: 'tiara', ic: '👑', name: 'Tiara de LED', cost: 46600000, fx: { crit: 0.015 }, txt: 'Pisca na cara do ladrão: +1,5% de golpe crítico' },
+    { id: 'tenismola', ic: '🦘', name: 'Tênis de Mola', cost: 60600000, fx: { spd: 0.015 }, txt: 'Cada passo é um pulinho: +1,5% de velocidade' },
+    { id: 'apito', ic: '📯', name: 'Apito de Fiscal', cost: 78700000, fx: { dodge: 0.015 }, txt: 'Apitou, abriram caminho: +1,5% de esquiva' },
+    { id: 'relogio', ic: '⌚', name: 'Relógio Dourado do Terminal', cost: 102000000, fx: { grana: 0.1 }, txt: 'Parece de ouro, e o povo acredita: +10% de grana' },
+    { id: 'radinho', ic: '📻', name: 'Radinho de Pilha', cost: 133000000, fx: { xp: 0.1 }, txt: 'Notícia do trânsito antes de todo mundo: +10% de experiência' },
+    { id: 'patinete', ic: '🛴', name: 'Patinete Dobrável', cost: 173000000, fx: { spd: 0.02 }, txt: 'Desce a ladeira voando: +2% de velocidade' },
+    { id: 'maleta', ic: '💼', name: 'Maleta de Sacoleira', cost: 225000000, fx: { grana: 0.1, dodge: 0.01 }, txt: 'Cabe tudo e ainda serve de escudo: +10% de grana e +1% de esquiva' },
+    { id: 'barraca', ic: '⛺', name: 'Barraca Própria no Terminal', cost: 292000000, fx: { grana: 0.15, spd: 0.02 }, txt: 'Agora ela é a dona do ponto: +15% de grana e +2% de velocidade' }
+  ];
+  function hasCamelo(s, id) { return !!(s.CAMELO_UP && s.CAMELO_UP[id]); }
+  function cameloFx(s, key) {
+    if (spCity(s) !== 'sp' || !s.CAMELO_UP) return 0;
+    return CAMELO_UP.reduce(function (sum, c) { return sum + (s.CAMELO_UP[c.id] ? c.fx[key] || 0 : 0); }, 0);
+  }
+  function buyCamelo(s, id) {
+    var c = CAMELO_UP.filter(function (x) { return x.id === id; })[0];
+    if (!c || spCity(s) !== 'sp' || hasCamelo(s, id) || !(s.grana >= c.cost)) return false;
+    s.grana -= c.cost; s.CAMELO_UP = s.CAMELO_UP || {}; s.CAMELO_UP[id] = 1; return true;
+  }  var SP_SNACK = 100; // owner, 9 Dec: "suba pra 1000x", then "diminua para 100x"
   function snackMult(s) { return spCity(s) === 'sp' ? SP_SNACK : 1; }
   function mateCost(s, n) { return MATE_COST * (n || 1) * snackMult(s); }
   function biscoitoCost(s) { return BISCOITO.cost * snackMult(s); }
@@ -2398,7 +2431,7 @@
     BICHOS: BICHOS, BICHO: BICHO, bichoCost: bichoCost, bichoCan: bichoCan, bichoDrawn: bichoDrawn, buyBicho: buyBicho, bichoResolve: bichoResolve,
     MISSIONS: MISSIONS, DAILY: DAILY, dailyStart: dailyStart, missionHave: missionHave, missionText: missionText, missionReward: missionReward, streakReward: streakReward, claimMission: claimMission, chestReady: chestReady, claimChest: claimChest, dailyClaimable: dailyClaimable,
     TELAO: TELAO, FOGOS: FOGOS, PAPARAZZO: PAPARAZZO, copaShow: copaShow, BIKE: BIKE, BLOCO: BLOCO, novelaOn: novelaOn, operaQuiet: operaQuiet, lvlChance: lvlChance,
-    buyCord: buyCord, buyAbada: buyAbada, buyBoia: buyBoia, BOIA: BOIA, buyMates: buyMates, DISH_FX: DISH_FX, dishCost: dishCost, orderDish: orderDish, snackFx: snackFx, SNACK_SECS: SNACK_SECS, buyBiscoito: buyBiscoito, mateCost: mateCost, biscoitoCost: biscoitoCost, SP_SNACK: SP_SNACK, collectKiosk: collectKiosk,
+    buyCord: buyCord, buyAbada: buyAbada, buyBoia: buyBoia, BOIA: BOIA, buyMates: buyMates, DISH_FX: DISH_FX, dishCost: dishCost, orderDish: orderDish, snackFx: snackFx, SNACK_SECS: SNACK_SECS, buyBiscoito: buyBiscoito, mateCost: mateCost, biscoitoCost: biscoitoCost, SP_SNACK: SP_SNACK, CAMELO_UP: CAMELO_UP, hasCamelo: hasCamelo, cameloFx: cameloFx, buyCamelo: buyCamelo, collectKiosk: collectKiosk,
     BIZ: BIZ, BIZ_MAX: BIZ_MAX, BIZ_CAP_H: BIZ_CAP_H, BIZ_EVENT_SECS: BIZ_EVENT_SECS, BIZ_MGR_LEVEL: BIZ_MGR_LEVEL, bizGet: bizGet, bizRate: bizRate, BIZ_DEC_LVL: BIZ_DEC_LVL, BIZ_DEC_TITLE: BIZ_DEC_TITLE, BIZ_DEC_TXT: BIZ_DEC_TXT, BIZ_DEC_NAMES: BIZ_DEC_NAMES, bizPick: bizPick, bizCapH: bizCapH, bizCut: bizCut, bizEvSecs: bizEvSecs, bizNow: bizNow, bizDecPending: bizDecPending, bizDecCost: bizDecCost, bizDecide: bizDecide, bizUpCost: bizUpCost, bizMgrCost: bizMgrCost, bizTotalRate: bizTotalRate, bizStockTotal: bizStockTotal, bizEvents: bizEvents, bizOpen: bizOpen, bizUpgrade: bizUpgrade, bizCollect: bizCollect, bizCollectAll: bizCollectAll, bizHere: bizHere, bizHire: bizHire, bizChoose: bizChoose,
     hasLine: hasLine, upgradeKiosk: upgradeKiosk, KIOSK_MENU: KIOSK_MENU, kioskMenu: kioskMenu, nextKioskDish: nextKioskDish, setDiff: setDiff, setHunting: setHunting, line: line, valid: valid
   };

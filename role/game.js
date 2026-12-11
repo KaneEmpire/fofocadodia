@@ -1824,6 +1824,14 @@
     });
     return h + '</div><p class="hint">Toque numa barraca para cuidar dela. Cada uma guarda até ' + L.BIZ_CAP_H + 'h de vendas (as decisões mudam isso).</p></div>';
   }
+  function cameloRows() { // Camelô do Terminal upgrades: São Paulo only, every SP phase (L.CAMELO_UP)
+    var own = L.CAMELO_UP.filter(function (c) { return L.hasCamelo(S, c.id); }).length, h = '<h3>Melhorias do Camelô · ' + own + ' de ' + L.CAMELO_UP.length + '</h3><p><small>Cada uma vale em todas as fases de São Paulo. "Original do terminal, freguesa!"</small></p>';
+    L.CAMELO_UP.forEach(function (c) {
+      var got = L.hasCamelo(S, c.id);
+      h += item(c.name, c.txt + (got ? '' : ' · ' + fmt(c.cost) + ' grana'), got ? '<span class="fx">✅ Comprado</span>' : btn('Comprar', 'cam-' + c.id, S.grana >= c.cost ? '' : 'off'), 'item-cam-' + c.id, ''); // art: art-src/camelo, 11 Dec
+    });
+    return h;
+  }
   function snackRows() { // Seu Tião in Rio; the Camelô do Terminal in São Paulo charges L.SP_SNACK times more
     var mc = L.mateCost(S, 5), bc = L.biscoitoCost(S), biscOk = S.grana >= bc && S.pique < L.PIQUE_MAX;
     return item('5 Mate Tigrão', 'Recupera ' + (L.has(S, 'pochete') ? 75 : 60) + '% da vida quando aperta · ' + fmt(mc) + ' grana', btn('Pedir', 'mates', S.grana >= mc ? '' : 'off'), 'item-mate')
@@ -2339,6 +2347,7 @@
       h += pracaBack() + '<h3>Camelô do Terminal</h3>';
       if (IMG['barraca-camelo']) h += '<img class="kiosk-art" src="' + IMG['barraca-camelo'].src + '" alt="Camelô do Terminal">';
       h += '<p>Em São Paulo não tem Seu Tião. O camelô do terminal trouxe Mate Tigrão e Biscoito Bobo do Rio... e cobra ' + L.SP_SNACK + ' vezes mais caro. "É frete, freguesa!"</p>' + snackRows();
+      h += cameloRows();
     } else if (current === 'quiosque' && bizSel !== 'quiosque') {
       if (bizSel !== 'quiosque' && !L.bizHere(S).some(function (d) { return d.id === bizSel; }) && !(L.spSold(S) && !inSP())) { bizSel = ''; h += praca(); } else h += pracaBack() + bizPage(L.BIZ.filter(function (d) { return d.id === bizSel; })[0]);
     } else if (current === 'quiosque') {
@@ -2440,6 +2449,7 @@
     else if (a === 'medalha') { ok = L.buyMedalha(S); if (ok) pop('AMÉM!', '#FAC775', 44, 470, 210); }
     else if (a === 'spray') { ok = L.buySpray(S); if (ok) pop('NA BOLSA!', '#E24B4A', 40, 470, 210); }
     else if (a === 'leque') { ok = L.buyLeque(S); if (ok) pop('FRESQUINHA!', '#85B7EB', 40, 470, 210); }
+    else if (a.indexOf('cam-') === 0) { var cid = a.slice(4), cc = L.CAMELO_UP.filter(function (x) { return x.id === cid; })[0]; ok = L.buyCamelo(S, cid); if (ok) { hit('cam-' + cid); pop(cc.name.toUpperCase() + '!', '#FAC775', 30, 360, 200); $('tvLine').textContent = '"Comprinha no camelô: ' + cc.name + '! ' + cc.txt + '!"'; } }
     else if (a.indexOf('gear-') === 0) { var gid = a.slice(5); ok = L.buyGear(S, gid); if (ok) { hit('gear-' + gid); pop(L.GEAR[gid].name.toUpperCase() + '!', '#FAC775', 30, 360, 200); $('tvLine').textContent = '"Compra nova na orla: ' + L.GEAR[gid].name + '! ' + L.GEAR[gid].txt + '!"'; } }
     else if (a === 'boia') { ok = L.buyBoia(S); if (ok) { pop('BOIA!', '#E24B4A', 44, 190, 200); $('tvLine').textContent = '"' + L.tip('vala', 0.99) + '"'; } }
     else if (a === 'shoes') { ok = L.buyShoes(S); if (ok) pop('TÊNIS NOVO!', '#5DCAA5', 40, 470, 210); }
@@ -2935,6 +2945,16 @@
     bz.pique = L.PIQUE_MAX; check('biscoito refused at full pique', !L.buyBiscoito(bz));
     var spz = L.newState(0, 9); spz.grana = 1000000; spz.pique = 100; spz.sp = { city: 'sp' }; var rioM = L.mateCost(L.newState(0, 9), 5), spM = L.mateCost(spz, 5);
     var spBought = L.buyMates(spz, 5) && L.buyBiscoito(spz) && spz.grana === 1000000 - spM - L.biscoitoCost(spz);
+    (function () { // Camelô upgrades (dono, 11 dez)
+      var rio = L.newState(0, 9); rio.grana = 1e10; var noRio = !L.buyCamelo(rio, 'capinha');
+      var c = L.newState(0, 9); c.sp = { city: 'sp' }; c.grana = L.CAMELO_UP[0].cost; var spdBefore = L.runSpeed(c);
+      var b1 = L.buyCamelo(c, 'capinha'), twice = !L.buyCamelo(c, 'capinha'), poor = !L.buyCamelo(c, 'bone'), g1 = L.cameloFx(c, 'grana');
+      c.grana = 1e10; L.CAMELO_UP.forEach(function (x) { L.buyCamelo(c, x.id); });
+      var all = L.CAMELO_UP.every(function (x) { return L.hasCamelo(c, x.id); }), gAll = L.cameloFx(c, 'grana'), sAll = L.cameloFx(c, 'spd'), faster = L.runSpeed(c) > spdBefore;
+      c.sp.city = 'rio'; var off = L.cameloFx(c, 'grana') === 0;
+      var ladder = L.CAMELO_UP.length === 20 && L.CAMELO_UP.every(function (x, i, a) { return i === 0 || x.cost > a[i - 1].cost; }) && L.CAMELO_UP.every(function (x) { return x.ic && x.name && x.txt; });
+      check('SP: 20 Camelô upgrades, bought once, only in SP, they add up and stop counting back in Rio (dono, 11 dez)', noRio && b1 && twice && poor && Math.abs(g1 - 0.05) < 1e-9 && all && gAll > 0.5 && gAll < 0.6 && sAll > 0.079 && faster && off && ladder && L.valid(c) === null, [g1, gAll.toFixed(2), sAll.toFixed(3)].join(' '));
+    })();
     check('SP: Camelô do Terminal sells mate and biscoito at ' + L.SP_SNACK + 'x the Rio price (dono, 9 dez)', rioM === L.MATE_COST * 5 && spM === rioM * L.SP_SNACK && L.biscoitoCost(spz) === L.BISCOITO.cost * L.SP_SNACK && spBought, fmt(spM) + ' / ' + fmt(L.biscoitoCost(spz)));
     var bd = L.newState(0, 99); for (var j = 0; j < 4 * 3600; j++) L.tick(bd);
     check('pombo dropped biscoitos', (bd.biscoitos || 0) > 0 && L.valid(bd) === null, (bd.biscoitos || 0) + ' in 4h');
