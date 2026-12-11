@@ -138,6 +138,16 @@
     farolmilha: { name: 'Farol de Milha', cost: 68000000, stage: 42, farol: 0.35, txt: 'Enxerga a curva de noite: roda bem menos no escuro' },
     macacaopiloto: { name: 'Macacão de Piloto', cost: 72000000, stage: 42, premio: 0.2, txt: 'Patrocínio de padaria no peito: +20% de grana' },
     kartoficial: { name: 'Kart Oficial da Equipe', top: true, sp: true, cost: 420000000, stage: 42, passo: 0.02, ouro: 0.4, txt: 'Motor regulado e pneu novo: +40% de grana e +2% de velocidade' },
+    // São Paulo, phases 51-53 (owner, 11 Dec: plan to 100; CEASA, back to the Mercadão and to Liberdade)
+    luvacarregador: { name: 'Luva de Carregador', cost: 76000000, stage: 43, borda: 0.95, txt: 'Caixote caindo ou não, a carga paga quase inteira (95%)' },
+    aventalceasa: { name: 'Avental do CEASA', cost: 80000000, stage: 43, premio: 0.2, txt: 'Bolso cheio de troco de feirante: +20% de grana' },
+    caminhaofrutas: { name: 'Caminhão de Frutas Particular', top: true, sp: true, cost: 460000000, stage: 43, passo: 0.02, ouro: 0.4, txt: 'A carga vai de caminhão até a loja: +40% de grana e +2% de velocidade' },
+    espatulachapa: { name: 'Espátula de Chapeiro', cost: 84000000, stage: 44, batida: 0.15, txt: 'Vira o pastel no tempo certo: erra bem menos a batida da chapa' },
+    aventalconcurso: { name: 'Avental do Concurso', cost: 88000000, stage: 44, premio: 0.2, txt: 'O jurado gostou do avental: +20% de grana' },
+    pastelariaparticular: { name: 'Pastelaria Particular', top: true, sp: true, cost: 500000000, stage: 44, passo: 0.02, ouro: 0.4, txt: 'Óleo sempre quente e massa pronta: +40% de grana e +2% de velocidade' },
+    lequeseda: { name: 'Leque de Seda', cost: 92000000, stage: 45, equilibrio: 0.2, txt: 'A multidão da feira empurra e ela nem balança' },
+    gatosorte: { name: 'Gatinho da Sorte', cost: 96000000, stage: 45, premio: 0.2, txt: 'Acena com a patinha e a bolsa engorda: +20% de grana' },
+    barracafeira: { name: 'Barraca Particular na Feira', top: true, sp: true, cost: 540000000, stage: 45, passo: 0.02, ouro: 0.4, txt: 'Um cantinho só dela na praça: +40% de grana e +2% de velocidade' },
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
     luvaescalada: { name: 'Luva de Escalada', cost: 130000, stage: 25, equilibrio: 0.15, txt: 'Segura firme no corrimão: a ventania balança pouco' },
@@ -482,6 +492,9 @@
     'rei-do-atacado': { name: 'Rei do Atacado', spd: 1.12, xp: 400, grana: 490, boss: true },
     'caio-kart': { name: 'Caio', spd: 1, xp: 120, grana: 160, rival: true }, // 50: no thief, Caio is the rival in the kart race
     'caio-madrugada': { name: 'Caio na Madrugada', spd: 1.1, xp: 410, grana: 500, boss: true, rival: true },
+    'rei-do-caixote': { name: 'Rei do Caixote', spd: 1.12, xp: 420, grana: 510, boss: true },
+    'pasteleiro-fantasma': { name: 'Pasteleiro Fantasma', spd: 1.12, xp: 430, grana: 520, boss: true },
+    'colecionador-de-leque': { name: 'Colecionador de Leque', spd: 1.12, xp: 440, grana: 530, boss: true },
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
@@ -649,7 +662,21 @@
     { id: 42, place: 'Kartódromo da Granja Viana', foe: 'caio-kart', boss: 'caio-madrugada', leve: true, sp: true, name: '24 Horas de Kart', unlock: 174, thief: 1.12, reward: 5.6, obstacle: 0.26, forks: [110, 250, 350],
       kart: { night: { cycle: 48, dark: 20, spin: 0.1, him: 0.7 }, spin: 4, pit: 0.04, pitHer: 0.6, pitWin: 7, pitLose: 6, vacuo: { near: 10, boost: 0.12 } }, de: 'Largada', ate: 'Bandeirada',
       skin: { forkR: 'POR DENTRO!', forkL: 'POR FORA...' },
-      obstacles: ['zebra da curva', 'mancha de óleo', 'kart rodado na pista', 'pneu de barreira solto', 'cone da organização', 'retardatário', 'poça da madrugada', 'curva do S'] }
+      obstacles: ['zebra da curva', 'mancha de óleo', 'kart rodado na pista', 'pneu de barreira solto', 'cone da organização', 'retardatário', 'poça da madrugada', 'curva do S'] },
+    // 51: CEASA at 4 a.m. buying fruit for the shop: a pile of crates (bandeja reskin), Caio catches the falling ones.
+    { id: 43, place: 'CEASA', boss: 'rei-do-caixote', leve: true, sp: true, name: 'Madrugada das Caixas', unlock: 178, thief: 1.12, reward: 75, obstacle: 0.28, forks: [130, 280],
+      bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: 'Portão do galpão', ate: 'Caminhão da loja',
+      obstacles: ['pilha de caixote', 'carrinho de carga', 'laranja rolando', 'empilhadeira dando ré', 'feirante gritando preço', 'poça do lava-jato', 'palete no chão', 'caminhão manobrando'] },
+    // 52: back at the Mercadão for a pastel contest: fry on the beat (samba reskin).
+    { id: 44, place: 'Mercadão', boss: 'pasteleiro-fantasma', leve: true, sp: true, name: 'Concurso do Pastel', unlock: 182, thief: 1.14, reward: 57.5, obstacle: 0.28, forks: [110, 230, 340], sides: 3,
+      samba: { base: 0.6, perLevel: 0.003, max: 0.9, combo: 10, speed: 0.008, pay: 0.05 }, de: 'Banca de frutas', ate: 'Mesa do júri',
+      skin: { compasso: 'NO PONTO!', atravessou: 'QUEIMOU O PASTEL!' },
+      obstacles: ['fila do concurso', 'panela de óleo', 'jurado provando', 'saco de farinha', 'turista com câmera', 'caixa de palmito', 'mesa de massa aberta', 'balcão de mortadela'] },
+    // 53: back in Liberdade for the Sunday fair: crowd waves (ondas) and Caio cuts the thief off.
+    { id: 45, place: 'Liberdade', boss: 'colecionador-de-leque', leve: true, sp: true, name: 'Feira de Domingo', unlock: 186, thief: 1.13, reward: 69.5, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 13, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, caio: { ajuda: 0.05, pull: 5 }, de: 'Saída do metrô', ate: 'Portal vermelho',
+      skin: { onda: 'A FEIRA ENCHEU!', balHer: 'EMPURRARAM!', balHim: 'ELE SE PERDEU NA MULTIDÃO!' },
+      obstacles: ['barraca de guioza', 'fila do tempurá', 'banca de leque', 'vaso de bonsai', 'turista de mapa aberto', 'carrinho de sorvete', 'lanterna baixa', 'banquinho de plástico'] }
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
@@ -1039,6 +1066,9 @@
     stage40: ['Beco do Grafite, Vila Madalena! O Caio mostra os murais, o spray voa e um ladrão some com a bolsa entre as latas!'],
     stage41: ['Quatro da manhã no Brás! A Rosângela compra mercadoria pra loja, o Caio carrega sacola e o ladrão leva a bolsa!'],
     stage42: ['24 Horas de Kart na Granja Viana! Sem ladrão hoje: é a Rosângela contra o Caio, e quem perder paga o jantar!'],
+    stage43: ['Quatro da manhã no CEASA! A Rosângela compra fruta pra loja, o Caio carrega caixote e o ladrão leva a bolsa!'],
+    stage44: ['Concurso do Pastel no Mercadão! A Rosângela frita no ritmo da chapa e o ladrão leva a bolsa do júri!'],
+    stage45: ['Domingo de feira na Liberdade! A multidão aperta, o Caio conhece os atalhos e o ladrão leva a bolsa!'],
     stage36: ['Domingo no Minhocão! Elevado fechado pros carros e aberto pro ladrão de bolsa!'],
     runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
     runBoss31: ['URGENTE! O Barão da Mortadela escondeu a bolsa dentro de um sanduíche de um quilo!'],
@@ -1052,6 +1082,9 @@
     runBoss40: ['URGENTE! O Grafiteiro Sem Moldura pintou a bolsa de cinza e saiu com ela pelo beco!'],
     runBoss41: ['URGENTE! O Rei do Atacado jogou a bolsa no meio de um fardo de cem peças!'],
     runBoss42: ['Turno da madrugada! O Caio tomou três cafés, acendeu o farol e virou outro piloto!'],
+    runBoss43: ['URGENTE! O Rei do Caixote escondeu a bolsa numa pilha de mil caixotes de laranja!'],
+    runBoss44: ['URGENTE! O Pasteleiro Fantasma enfiou a bolsa dentro de um pastel gigante!'],
+    runBoss45: ['URGENTE! O Colecionador de Leque abriu cem leques e sumiu com a bolsa no meio!'],
     runBoss36: ['URGENTE! O Patinador Turbo passou de patins e a bolsa foi junto!'],
     runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
     runBossWin31: ['O Barão da Mortadela devolveu a bolsa, um pouco engordurada!'],
@@ -1065,6 +1098,9 @@
     runBossWin40: ['O Grafiteiro Sem Moldura escorregou na própria tinta e a bolsa voltou!'],
     runBossWin41: ['O Rei do Atacado vendeu a bolsa de volta por um real! Ou melhor: devolveu!'],
     runBossWin42: ['Amanheceu e a Rosângela passou o Caio da madrugada na última curva! Ele paga o café da manhã também!'],
+    runBossWin43: ['O Rei do Caixote tropeçou na própria pilha! Bolsa de volta e caixote de manga de brinde!'],
+    runBossWin44: ['O Pasteleiro Fantasma foi desclassificado! A Rosângela levou a bolsa e o troféu de pastel!'],
+    runBossWin45: ['O Colecionador de Leque fechou os leques e devolveu a bolsa! O Caio ganhou um leque de lembrança!'],
     runBossWin36: ['O Patinador Turbo freou de cara no canteiro e devolveu a bolsa!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
     stage25: ['Bondinho do Pão de Açúcar! O ladrão subiu o morro com a bolsa e a ventania não ajuda ninguém!'],
@@ -1317,7 +1353,10 @@
     { area: 1, sub: 39, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Marginal Pinheiros' },
     { area: 1, sub: 40, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Beco do Grafite' },
     { area: 1, sub: 41, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Brás' },
-    { area: 1, sub: 42, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Ganhar 1.100 voltas do Caio nas 24 Horas de Kart' }
+    { area: 1, sub: 42, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Ganhar 1.100 voltas do Caio nas 24 Horas de Kart' },
+    { area: 1, sub: 43, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no CEASA' },
+    { area: 1, sub: 44, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Concurso do Pastel' },
+    { area: 1, sub: 45, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Feira da Liberdade' }
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
@@ -1619,7 +1658,10 @@
       ev: { title: 'Uma startup quer o andar inteiro!', a: 'Alugar o de sempre', ah: 1, b: 'Aceitar pagamento em ações', p: 0.4, bh: 4, ok: 'A startup vendeu por uma fortuna!', fail: 'A startup virou um grupo de mensagem.' } },
     // owner, 11 Dec: "qdo ela tiver os 20 itens, devemos abrir a opção de abrir uma loja". Opens only with every Camelô upgrade.
     { id: 'lojarosa', sp: true, camelo: true, emoji: '🏬', name: 'Loja da Rosângela', fase: 36, open: 450000000, base: 9400000,
-      ev: { title: 'Fila na porta da loja!', a: 'Atender com calma', ah: 1, b: 'Fazer liquidação relâmpago', p: 0.5, bh: 3, ok: 'Vendeu o estoque inteiro em uma hora!', fail: 'A liquidação virou empurra-empurra e quebraram a vitrine.' } }
+      ev: { title: 'Fila na porta da loja!', a: 'Atender com calma', ah: 1, b: 'Fazer liquidação relâmpago', p: 0.5, bh: 3, ok: 'Vendeu o estoque inteiro em uma hora!', fail: 'A liquidação virou empurra-empurra e quebraram a vitrine.' } },
+    // owner, 11 Dec: "precisamos criar mais negocios que acompanhem a evolucao do jogo" (docs/PLANO_SP_51_100.md)
+    { id: 'frutas', sp: true, emoji: '🍉', name: 'Banca de Frutas do CEASA', fase: 51, open: 750000000, base: 15500000,
+      ev: { title: 'Chegou a safra da manga!', a: 'Vender no preço de sempre', ah: 1, b: 'Fazer a promoção da caixa fechada', p: 0.55, bh: 2.8, ok: 'Os restaurantes levaram tudo de madrugada!', fail: 'Era manga verde. Ninguém quis.' } }
   ];
   /* Decisões de gestão (owner, 4 Dec): at levels 3, 6 and 9 each business takes a choice with a downside. b.d[slot]
      is 0 (not chosen, behaves as before), 1 or 2. Slots: 0 price, 1 team, 2 style. docs/SPEC.md has the table. */
@@ -1652,6 +1694,7 @@
     truck: [['Sanduíche clássico', 'Mortadela importada'], ['O cunhado dirigindo', 'Chef de televisão'], ['Ponto fixo', 'Rota de festivais']],
     moto: [['Taxa popular', 'Entrega premium'], ['Os primos de moto', 'Pilotos com uniforme'], ['Só entrega perto', 'Entrega em qualquer ponte']],
     lojarosa: [['Vitrine simples', 'Vitrine com luz de neon'], ['A prima no caixa', 'Vendedora com microfone'], ['Preço de camelô', 'Preço de shopping']],
+    frutas: [['Preço de feira', 'Fruta selecionada de exportação'], ['O Caio no caixote', 'Carregadores contratados'], ['Só no CEASA', 'Entrega em restaurante de madrugada']],
     cowork: [['Mesa compartilhada', 'Sala de vidro com café especial'], ['Um estagiário pra tudo', 'Gerente de comunidade'], ['Silêncio e foco', 'Happy hour toda sexta']] };
   function bizPick(b, slot) { return (b && b.d && b.d[slot]) || 0; }
   function bizCapH(s, id) { var p = bizPick(bizGet(s, id), 0); return p === 1 ? 16 : p === 2 ? 4 : BIZ_CAP_H; }
@@ -2482,7 +2525,21 @@
       alert: ['Bandeira verde! A Rosângela e o Caio largam lado a lado!', 'Mais uma volta nas 24 Horas: quem perder lava o kart!'],
       escape: ['Bandeirada! A Rosângela cruzou na frente do Caio!', 'Ganhou a volta! O Caio pediu revanche na hora!'],
       porteiros: 'A equipe do box bateu na placa de tempo!', caught: 'O Caio abriu vantagem e levou a volta! Ela tenta de novo!', forkLeft: 'Por fora? A curva era por dentro! Perdeu uns metros!',
-      ev: { noite: ['Anoiteceu na Granja Viana! Farol aceso e olho na zebra!'], dia: ['Amanheceu! O sol nasce e a pista seca!'], rodouHer: ['A Rosângela rodou na curva do S! O Caio passou buzinando!'], rodouHim: ['O Caio rodou no escuro e ficou de ré na grama!'], boxHer: ['Pit stop perfeito! A Rosângela saiu do box na frente!'], boxHim: ['A equipe do Caio trocou o pneu em tempo recorde!'], vacuo: ['No vácuo do Caio! Ela cola na traseira dele!'], grab: ['ULTRAPASSOU! A Rosângela passou o Caio por dentro!', 'Passou! Agora é segurar até a bandeirada!'], forkRight: ['Por dentro! Fechou a curva e ganhou terreno!'] } }
+      ev: { noite: ['Anoiteceu na Granja Viana! Farol aceso e olho na zebra!'], dia: ['Amanheceu! O sol nasce e a pista seca!'], rodouHer: ['A Rosângela rodou na curva do S! O Caio passou buzinando!'], rodouHim: ['O Caio rodou no escuro e ficou de ré na grama!'], boxHer: ['Pit stop perfeito! A Rosângela saiu do box na frente!'], boxHim: ['A equipe do Caio trocou o pneu em tempo recorde!'], vacuo: ['No vácuo do Caio! Ela cola na traseira dele!'], grab: ['ULTRAPASSOU! A Rosângela passou o Caio por dentro!', 'Passou! Agora é segurar até a bandeirada!'], forkRight: ['Por dentro! Fechou a curva e ganhou terreno!'] } },
+    43: { de: 'Portão do galpão', fim: 'Caminhão da loja', volta: 'Voltando pro caminhão com a bolsa e os caixotes!', solto: 'O {c} foi entregue à segurança do CEASA', pegou: 'Agora é voltar sem derrubar caixote...', retry: 'volta pro portão do galpão',
+      alert: ['"Minha bolsa!" Levaram enquanto ela escolhia manga!', 'O meliante correu entre as pilhas de caixote com a bolsa dela!'],
+      escape: ['Os carregadores fecharam o corredor com um palete!', 'Bolsa recuperada! E as frutas da loja vieram junto!'],
+      porteiros: 'Os feirantes deram uma banana de presente!', caught: 'Sumiu atrás de um caminhão! Ela tenta de novo!', forkLeft: 'Esquerda? Era o corredor das cebolas! Perdeu uns metros!',
+      ev: { derruba: ['Caiu um caixote de laranja no chão do CEASA!'], caioSegura: ['O Caio pegou o caixote no ar! Nem uma laranja caiu!', 'Caixote salvo! O Caio já está com seis nos braços!'] } },
+    44: { de: 'Banca de frutas', fim: 'Mesa do júri', volta: 'Voltando pra chapa com a bolsa!', solto: 'O {c} foi entregue ao fiscal do concurso', pegou: 'Agora é voltar sem queimar o pastel...', retry: 'volta pra banca de frutas',
+      alert: ['"Minha bolsa!" Levaram no meio do concurso!', 'O meliante correu pelo Mercadão com a bolsa e um pastel na boca!'],
+      escape: ['Os pasteleiros fecharam o corredor com a mesa de massa!', 'Bolsa recuperada! E o pastel saiu no ponto!'],
+      porteiros: 'O júri deu nota dez!', caught: 'Sumiu atrás da banca de mortadela! Ela tenta de novo!', forkLeft: 'Esquerda? Era a fila do bacalhau! Perdeu uns metros!' },
+    45: { de: 'Saída do metrô', fim: 'Portal vermelho', volta: 'Voltando pela feira com a bolsa!', solto: 'O {c} foi entregue ao guarda da praça', pegou: 'Agora é voltar sem esbarrar na barraca de guioza...', retry: 'volta pra saída do metrô',
+      alert: ['"Minha bolsa!" Levaram enquanto ela provava um guioza!', 'O meliante sumiu entre as barracas com a bolsa dela!'],
+      escape: ['Os feirantes fecharam a rua com as barracas!', 'Bolsa recuperada! O Caio comprou um leque pra ela!'],
+      porteiros: 'A feira inteira aplaudiu!', caught: 'Sumiu no meio da multidão! Ela tenta de novo!', forkLeft: 'Esquerda? Era a fila do tempurá! Perdeu uns metros!',
+      ev: { caio: ['O Caio conhece um atalho pela galeria e fechou o caminho do ladrão!', 'O Caio pediu ajuda à moça do leque: fecharam a passagem!'] } }
   };
   function scene(id) { return SCENE[id] || SCENE[0]; }
   Object.keys(SCENE).forEach(function (id) {
