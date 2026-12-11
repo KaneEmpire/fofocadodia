@@ -128,6 +128,16 @@
     luvaspedal: { name: 'Luvas de Ciclista', cost: 45000000, stage: 39, bicicleta: 0.85, txt: 'Pega o vácuo do pelotão antes dele quase sempre' },
     marchaleve: { name: 'Marcha Leve', cost: 48000000, stage: 39, degrau: 0.15, txt: 'Sobe a ponte sem perder o fôlego' },
     biketurbo: { name: 'Bike Turbo Particular', top: true, sp: true, cost: 300000000, stage: 39, passo: 0.02, ouro: 0.4, txt: 'Motorzinho silencioso na ciclovia: +40% de grana e +2% de velocidade' },
+    // São Paulo, phases 48-50 (owner, 11 Dec: graffiti alley, Brás at dawn and the 24-hour kart race against Caio)
+    oculosprotecao: { name: 'Óculos de Proteção', cost: 52000000, stage: 40, her: 0.15, txt: 'O jato de spray quase nunca pega nela' },
+    jaquetarespingada: { name: 'Jaqueta Respingada', cost: 56000000, stage: 40, premio: 0.2, txt: 'Virou obra de arte ambulante: +20% de grana' },
+    muralparticular: { name: 'Mural Particular', top: true, sp: true, cost: 340000000, stage: 40, passo: 0.02, ouro: 0.4, txt: 'Um muro inteiro com o rosto dela: +40% de grana e +2% de velocidade' },
+    carrinhodobravel: { name: 'Carrinho Dobrável', cost: 60000000, stage: 41, borda: 0.95, txt: 'Com sacola caindo ou não, a compra paga quase inteira (95%)' },
+    pochetefeirante: { name: 'Pochete de Feirante', cost: 64000000, stage: 41, premio: 0.2, txt: 'Troco sempre à mão: +20% de grana' },
+    vanparticular: { name: 'Van de Mercadoria Particular', top: true, sp: true, cost: 380000000, stage: 41, passo: 0.02, ouro: 0.4, txt: 'A mercadoria vai de van até a loja: +40% de grana e +2% de velocidade' },
+    farolmilha: { name: 'Farol de Milha', cost: 68000000, stage: 42, farol: 0.35, txt: 'Enxerga a curva de noite: roda bem menos no escuro' },
+    macacaopiloto: { name: 'Macacão de Piloto', cost: 72000000, stage: 42, premio: 0.2, txt: 'Patrocínio de padaria no peito: +20% de grana' },
+    kartoficial: { name: 'Kart Oficial da Equipe', top: true, sp: true, cost: 420000000, stage: 42, passo: 0.02, ouro: 0.4, txt: 'Motor regulado e pneu novo: +40% de grana e +2% de velocidade' },
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
     luvaescalada: { name: 'Luva de Escalada', cost: 130000, stage: 25, equilibrio: 0.15, txt: 'Segura firme no corrimão: a ventania balança pouco' },
@@ -468,6 +478,10 @@
     'dj-calcada': { name: 'DJ da Calçada', spd: 1.12, xp: 360, grana: 450, boss: true },
     'rei-da-marquise': { name: 'Rei da Marquise', spd: 1.12, xp: 370, grana: 460, boss: true },
     'rei-do-pedal': { name: 'Rei do Pedal', spd: 1.12, xp: 380, grana: 470, boss: true },
+    'grafiteiro-sem-moldura': { name: 'Grafiteiro Sem Moldura', spd: 1.12, xp: 390, grana: 480, boss: true },
+    'rei-do-atacado': { name: 'Rei do Atacado', spd: 1.12, xp: 400, grana: 490, boss: true },
+    'caio-kart': { name: 'Caio', spd: 1, xp: 120, grana: 160, rival: true }, // 50: no thief, Caio is the rival in the kart race
+    'caio-madrugada': { name: 'Caio na Madrugada', spd: 1.1, xp: 410, grana: 500, boss: true, rival: true },
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
@@ -621,7 +635,21 @@
     // 47: pedalling on the Marginal Pinheiros cycle path with Caio at sunset: bikes (catch the peloton's slipstream) + the climb of the bridge.
     { id: 39, place: 'Marginal Pinheiros', boss: 'rei-do-pedal', leve: true, sp: true, name: 'Pedal no Fim de Tarde', unlock: 162, thief: 1.2, reward: 56, obstacle: 0.28, forks: [140, 290],
       bikes: 0.05, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: 'Entrada da ciclovia', ate: 'Ponte estaiada',
-      obstacles: ['ciclista parado no meio', 'capivara atravessando', 'garrafinha rolando', 'grupo de pedal em fila', 'cone de obra', 'poça de chuva', 'ciclista de fone', 'bicicleta de entrega'] }
+      obstacles: ['ciclista parado no meio', 'capivara atravessando', 'garrafinha rolando', 'grupo de pedal em fila', 'cone de obra', 'poça de chuva', 'ciclista de fone', 'bicicleta de entrega'] },
+    // 48: Caio shows her a graffiti alley: spray jets (granizo reskin) and Caio closes the alley ahead of the thief now and then.
+    { id: 40, place: 'Beco do Grafite', boss: 'grafiteiro-sem-moldura', leve: true, sp: true, name: 'Passeio de Arte', unlock: 166, thief: 1.13, reward: 60, obstacle: 0.28, forks: [120, 260],
+      granizo: { cycle: 14, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, caio: { ajuda: 0.05, pull: 5 }, de: 'Entrada do beco', ate: 'Fim do muro',
+      skin: { granizo: 'JATO DE SPRAY!', pedHer: 'TINTA NELA!', pedHim: 'PINTOU O LADRÃO!' },
+      obstacles: ['escada de grafiteiro', 'lata de tinta no chão', 'turista fotografando o muro', 'cavalete de artista', 'balde de rolo', 'grupo de excursão', 'mesa de bar do beco', 'cachorro do ateliê'] },
+    // 49: 4 a.m. at the Brás with Caio, buying stock for her shop: a pile of bags (bandeja reskin) and Caio catches the falling ones.
+    { id: 41, place: 'Brás', boss: 'rei-do-atacado', leve: true, sp: true, name: 'Madrugada da Feirinha', unlock: 170, thief: 1.12, reward: 70, obstacle: 0.28, forks: [130, 280],
+      bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: 'Portão da feirinha', ate: 'Ponto da van',
+      obstacles: ['fardo de roupa no chão', 'carrinho de carga', 'banca de capinha', 'fila do pastel da madrugada', 'arara de roupa', 'sacoleira com dez sacolas', 'caixa de papelão', 'vendedor gritando preço'] },
+    // 50: the 24-hour kart race at Granja Viana. No thief: Caio is the rival, r.gap is his lead. She wins the stint by overtaking him.
+    { id: 42, place: 'Kartódromo da Granja Viana', foe: 'caio-kart', boss: 'caio-madrugada', leve: true, sp: true, name: '24 Horas de Kart', unlock: 174, thief: 1.12, reward: 5.6, obstacle: 0.26, forks: [110, 250, 350],
+      kart: { night: { cycle: 48, dark: 20, spin: 0.1, him: 0.7 }, spin: 4, pit: 0.04, pitHer: 0.6, pitWin: 7, pitLose: 6, vacuo: { near: 10, boost: 0.12 } }, de: 'Largada', ate: 'Bandeirada',
+      skin: { forkR: 'POR DENTRO!', forkL: 'POR FORA...' },
+      obstacles: ['zebra da curva', 'mancha de óleo', 'kart rodado na pista', 'pneu de barreira solto', 'cone da organização', 'retardatário', 'poça da madrugada', 'curva do S'] }
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
@@ -808,7 +836,7 @@
       s.grana += grana; s.totalGrana += grana; r.escapes += 1;
       if (c.boss) { if (r.chaser === 'rei-ouvidor') r.bossWins += 1; else r.byBoss[r.chaser] = (r.byBoss[r.chaser] || 0) + 1; r.meter = 0; event(s, 'runBossWin', r.chaser); }
       else r.meter = Math.min(RUN.bossEvery, r.meter + 1);
-      s.lastLoot = st.geral ? (c.boss ? 'Butico devolveu a bandeira e ainda apertou a mão do Seu Geraldo · +' : 'Seu Geraldo recuperou ' + st.geral.item + '! Urubu FC, minha vida · +') + grana + ' grana' : st.garcom ? 'Conta cobrada! O ' + c.name + ' pagou tudo e ainda deixou gorjeta · +' + grana + ' grana' : 'Bolsa recuperada! ' + (c.boss && st.id ? 'O ' + c.name + ' se rendeu' : scene(st.id).solto.replace('o {c}', 'o ' + c.name).replace('O {c}', 'O ' + c.name)) + ' · +' + grana + ' grana';
+      s.lastLoot = st.kart ? 'Bandeirada! Ganhou do ' + c.name + ' e o jantar é por conta dele · +' + grana + ' grana' : st.geral ? (c.boss ? 'Butico devolveu a bandeira e ainda apertou a mão do Seu Geraldo · +' : 'Seu Geraldo recuperou ' + st.geral.item + '! Urubu FC, minha vida · +') + grana + ' grana' : st.garcom ? 'Conta cobrada! O ' + c.name + ' pagou tudo e ainda deixou gorjeta · +' + grana + ' grana' : 'Bolsa recuperada! ' + (c.boss && st.id ? 'O ' + c.name + ' se rendeu' : scene(st.id).solto.replace('o {c}', 'o ' + c.name).replace('O {c}', 'O ' + c.name)) + ' · +' + grana + ' grana';
       event(s, 'escape', { grana: grana });
       r.xp += xp;
       while (r.xp >= runXpToNext(r.level)) { r.xp -= runXpToNext(r.level); r.level += 1; event(s, 'runLevel', r.level); }
@@ -838,6 +866,15 @@
       if (r.gap > 0 && rand(s) < on.him) { r.gap -= on.push; event(s, 'balanco', 'him'); }
     }
     if (st.stairs) { var sk = st.stairs, on = r.dist >= sk.from && r.dist < sk.from + sk.len; if (on) { v *= stairsFactor(s, st); t *= sk.thief * (c.tired || 1); } if (r.dist < sk.from && r.dist + v >= sk.from) event(s, 'escada'); }
+    var kt = st.kart;
+    if (kt) { // 50, 24 Horas de Kart: night falls, karts spin, both pit, and close behind him she gets the slipstream
+      var kc = r.clock % kt.night.cycle, dark = kc >= kt.night.cycle - kt.night.dark;
+      if (kc === kt.night.cycle - kt.night.dark) event(s, 'noite'); else if (kc === 0) event(s, 'dia');
+      if (dark && rand(s) < kt.night.spin * fase(s, 'farol', 1)) { r.gap += kt.spin; event(s, 'rodou', 'her'); }
+      if (dark && r.gap > 0 && rand(s) < kt.night.spin * kt.night.him) { r.gap -= kt.spin; event(s, 'rodou', 'him'); }
+      if (rand(s) < kt.pit) { if (rand(s) < fase(s, 'box', kt.pitHer)) { r.gap -= kt.pitWin; event(s, 'box', 'her'); } else { r.gap += kt.pitLose; event(s, 'box', 'him'); } }
+      if (r.gap > 0 && r.gap < kt.vacuo.near) { v *= 1 + kt.vacuo.boost; if (r.clock % 9 === 0) event(s, 'vacuo'); }
+    }
     r.dist += v;
     r.gap += quiet ? 0 : (t - v) + (rand(s) - 0.5) * RUN.noise;
     var forkAt = st.forks[r.forkN];
@@ -852,7 +889,7 @@
     } else if (!quiet && rand(s) < (st.novela ? (novelaOn(s) ? st.novela.calm : st.novela.rush) : st.obstacle)) {
       var ob = st.obstacles[Math.floor(rand(s) * st.obstacles.length)];
       if (rand(s) < dodgeChance(s)) { s.lastRun = { kind: 'dodge', what: ob }; if (st.live) r.aud = Math.min(100, r.aud + st.live.dodge + fase(s, 'ibope', 0)); }
-      else { r.gap += RUN.trip * tripMult(s, st) * (has(s, 'joelheira') ? GEAR.joelheira.trip : 1) * fase(s, 'tombo', 1) * (1 + rand(s)); s.lastRun = { kind: 'trip', what: ob }; if (st.live) r.aud = Math.max(0, r.aud - st.live.trip); if (st.bandeja && r.tray > 0) { r.tray -= 1; event(s, 'derruba', r.tray); } }
+      else { r.gap += RUN.trip * tripMult(s, st) * (has(s, 'joelheira') ? GEAR.joelheira.trip : 1) * fase(s, 'tombo', 1) * (1 + rand(s)); s.lastRun = { kind: 'trip', what: ob }; if (st.live) r.aud = Math.max(0, r.aud - st.live.trip); if (st.bandeja && r.tray > 0) { if (st.caio && rand(s) < st.caio.segura) event(s, 'caioSegura'); else { r.tray -= 1; event(s, 'derruba', r.tray); } } }
       var gc = snackFx(s).garcom;
       if (gc && r.gap > 0 && rand(s) < gc) { r.gap -= RUN.trip; event(s, 'garcom'); } // a friendly waiter trips the thief
     }
@@ -865,6 +902,7 @@
         if (rand(s) < fase(s, 'her', has(s, 'guarda') ? gz.guarda : 0.5)) { r.gap += gz.stone; event(s, 'pedrada', 'her'); } else { r.gap -= gz.stone; event(s, 'pedrada', 'him'); }
       }
     }
+    if (st.caio && st.caio.ajuda && r.gap > 0 && rand(s) < st.caio.ajuda) { r.gap = Math.max(0.1, r.gap - st.caio.pull); event(s, 'caio'); } // 48: Caio closes the alley
     if (st.slip && r.gap > 0 && rand(s) < st.slip + fase(s, 'escorrega', 0)) { r.gap -= RUN.trip; event(s, 'slip'); } // rain: the thief slips too
     if (st.confetti && rand(s) < st.confetti * fase(s, 'confete', 1)) { r.gap += BLOCO.confetti; event(s, 'confete'); } // a confetti cloud hides him
     if (st.apito && r.gap > 0 && rand(s) < st.apito + fase(s, 'apito', 0)) { r.gap -= BLOCO.apito; event(s, 'apito'); } // the mestre de bateria points
@@ -879,13 +917,13 @@
     if (r.gap <= 0) { // she reaches him and grabs the bag back
       r.gap = 0; r.phase = 'return'; r.ret = snackFx(s).ret || RUN.returnSec;
       if (has(s, 'bilhete')) { if (rand(s) < GEAR.bilhete.fail) event(s, 'bilheteFail'); else r.ret = Math.max(1, r.ret - GEAR.bilhete.ret); }
-      s.lastLoot = st.geral ? 'Seu Geraldo alcançou e pegou ' + geralItem(s) + '! Agora é voltar pro lugar...' : st.garcom ? 'Pegou o caloteiro! Agora é só levar a conta de volta pro balcão...' : 'Pegou a bolsa de volta! ' + scene(st.id).pegou;
+      s.lastLoot = st.kart ? 'Ultrapassou o ' + c.name + '! Agora é segurar até a bandeirada...' : st.geral ? 'Seu Geraldo alcançou e pegou ' + geralItem(s) + '! Agora é voltar pro lugar...' : st.garcom ? 'Pegou o caloteiro! Agora é só levar a conta de volta pro balcão...' : 'Pegou a bolsa de volta! ' + scene(st.id).pegou;
       event(s, 'grab');
     } else if (r.gap >= loseAt(s) || r.dist >= RUN.length) { // he vanished in the crowd; nothing lost but time
       r.caught += 1; r.stun = r.fan ? DEZ.leque.stunSec : RUN.stunSec;
       r.meter = Math.max(0, r.meter - 3);
       if (st.live) r.aud = Math.max(0, r.aud - st.live.caught);
-      s.lastLoot = st.geral ? 'O ' + c.name + ' sumiu no mar de gente com ' + geralItem(s) + '! Seu Geraldo respira e tenta de novo.' : st.garcom ? 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Zeca volta ao bar e tenta de novo.' : 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Rosângela ' + scene(st.id).retry + ' e tenta de novo.';
+      s.lastLoot = st.kart ? 'O ' + c.name + ' abriu vantagem e levou a volta! Rosângela volta pro box e tenta de novo.' : st.geral ? 'O ' + c.name + ' sumiu no mar de gente com ' + geralItem(s) + '! Seu Geraldo respira e tenta de novo.' : st.garcom ? 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Zeca volta ao bar e tenta de novo.' : 'O ' + c.name + ' sumiu na multidão (' + st.name + ')! Rosângela ' + scene(st.id).retry + ' e tenta de novo.';
       event(s, 'caught');
     }
   }
@@ -998,6 +1036,9 @@
     stage37: ['Sexta à noite na Augusta! A rua inteira dança e o ladrão sai no grave com a bolsa!'],
     stage38: ['Aula de patins na Marquise do Ibirapuera! O Caio apita, a turma para... e o ladrão desliza com a bolsa!'],
     stage39: ['Pôr do sol na ciclovia do Rio Pinheiros! A Rosângela e o Caio pedalam, e o ladrão pedala mais rápido com a bolsa!'],
+    stage40: ['Beco do Grafite, Vila Madalena! O Caio mostra os murais, o spray voa e um ladrão some com a bolsa entre as latas!'],
+    stage41: ['Quatro da manhã no Brás! A Rosângela compra mercadoria pra loja, o Caio carrega sacola e o ladrão leva a bolsa!'],
+    stage42: ['24 Horas de Kart na Granja Viana! Sem ladrão hoje: é a Rosângela contra o Caio, e quem perder paga o jantar!'],
     stage36: ['Domingo no Minhocão! Elevado fechado pros carros e aberto pro ladrão de bolsa!'],
     runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
     runBoss31: ['URGENTE! O Barão da Mortadela escondeu a bolsa dentro de um sanduíche de um quilo!'],
@@ -1008,6 +1049,9 @@
     runBoss37: ['URGENTE! O DJ da Calçada soltou o grave e a bolsa sumiu no meio da pista!'],
     runBoss38: ['URGENTE! O Rei da Marquise fez um giro de 360 graus e saiu deslizando com a bolsa!'],
     runBoss39: ['URGENTE! O Rei do Pedal de bermuda de lycra levou a bolsa na ciclovia!'],
+    runBoss40: ['URGENTE! O Grafiteiro Sem Moldura pintou a bolsa de cinza e saiu com ela pelo beco!'],
+    runBoss41: ['URGENTE! O Rei do Atacado jogou a bolsa no meio de um fardo de cem peças!'],
+    runBoss42: ['Turno da madrugada! O Caio tomou três cafés, acendeu o farol e virou outro piloto!'],
     runBoss36: ['URGENTE! O Patinador Turbo passou de patins e a bolsa foi junto!'],
     runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
     runBossWin31: ['O Barão da Mortadela devolveu a bolsa, um pouco engordurada!'],
@@ -1018,6 +1062,9 @@
     runBossWin37: ['O DJ da Calçada errou a virada, a música parou e a bolsa voltou!'],
     runBossWin38: ['O Rei da Marquise não parou no apito, caiu sentado e a bolsa voltou!'],
     runBossWin39: ['O Rei do Pedal furou o pneu na subida da ponte e a bolsa voltou!'],
+    runBossWin40: ['O Grafiteiro Sem Moldura escorregou na própria tinta e a bolsa voltou!'],
+    runBossWin41: ['O Rei do Atacado vendeu a bolsa de volta por um real! Ou melhor: devolveu!'],
+    runBossWin42: ['Amanheceu e a Rosângela passou o Caio da madrugada na última curva! Ele paga o café da manhã também!'],
     runBossWin36: ['O Patinador Turbo freou de cara no canteiro e devolveu a bolsa!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
     stage25: ['Bondinho do Pão de Açúcar! O ladrão subiu o morro com a bolsa e a ventania não ajuda ninguém!'],
@@ -1267,7 +1314,10 @@
     { area: 1, sub: 36, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Minhocão' },
     { area: 1, sub: 37, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Rua Augusta' },
     { area: 1, sub: 38, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Marquise do Ibirapuera' },
-    { area: 1, sub: 39, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Marginal Pinheiros' }
+    { area: 1, sub: 39, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Marginal Pinheiros' },
+    { area: 1, sub: 40, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Beco do Grafite' },
+    { area: 1, sub: 41, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Brás' },
+    { area: 1, sub: 42, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Ganhar 1.100 voltas do Caio nas 24 Horas de Kart' }
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
@@ -2417,7 +2467,22 @@
       alert: ['"Minha bolsa!" Levaram da cestinha da bicicleta!', 'O meliante disparou pela ciclovia com a bolsa dela!'],
       escape: ['Um pelotão inteiro de ciclistas fechou a ciclovia!', 'Bolsa recuperada! E o pôr do sol ainda estava lindo!'],
       porteiros: 'Os ciclistas tocaram a campainha em coro!', caught: 'Sumiu no meio do pelotão! Ela tenta de novo!', forkLeft: 'Esquerda? Era a saída pra avenida! Perdeu uns metros!',
-      ev: { escada: ['Subida da ponte! Marcha leve e perna forte!'], bikeHer: ['A Rosângela pegou o vácuo de um pelotão! Voa!'], bikeHim: ['O ladrão pegou o vácuo de um caminhão de entrega!'] } }
+      ev: { escada: ['Subida da ponte! Marcha leve e perna forte!'], bikeHer: ['A Rosângela pegou o vácuo de um pelotão! Voa!'], bikeHim: ['O ladrão pegou o vácuo de um caminhão de entrega!'] } },
+    40: { de: 'Entrada do beco', fim: 'Fim do muro', volta: 'Voltando pelo beco com a bolsa!', solto: 'O {c} foi entregue ao guarda da praça', pegou: 'Agora é voltar sem esbarrar em tinta fresca...', retry: 'volta pra entrada do beco',
+      alert: ['"Minha bolsa!" Levaram enquanto ela fotografava um mural!', 'O meliante correu pelo beco com a bolsa, pulando lata de tinta!'],
+      escape: ['Os grafiteiros fecharam o beco com uma escada!', 'Bolsa recuperada! O Caio já quer pintar a cena no muro!'],
+      porteiros: 'Os artistas do beco aplaudiram com a lata na mão!', caught: 'Sumiu atrás de um mural novo! Ela tenta de novo!', forkLeft: 'Esquerda? Era um beco sem saída, só com mural! Perdeu uns metros!',
+      ev: { granizo: ['Jato de spray no beco! Tinta pra todo lado!'], pedradaHer: ['Pegou tinta rosa na Rosângela! Virou arte!'], pedradaHim: ['O ladrão levou um jato de spray e ficou verde!'], caio: ['O Caio deu a volta no quarteirão e fechou o beco na frente do ladrão!', 'O Caio conhece todo grafiteiro do beco: fecharam a saída!'] } },
+    41: { de: 'Portão da feirinha', fim: 'Ponto da van', volta: 'Voltando pra van com a bolsa e as sacolas!', solto: 'O {c} foi entregue à segurança da feira', pegou: 'Agora é voltar sem derrubar sacola...', retry: 'volta pro portão da feirinha',
+      alert: ['"Minha bolsa!" Levaram no meio do empurra-empurra da feirinha!', 'O meliante sumiu entre as araras com a bolsa dela!'],
+      escape: ['Os feirantes fecharam o corredor com um fardo de jeans!', 'Bolsa recuperada! E a mercadoria da loja veio junto!'],
+      porteiros: 'Os feirantes gritaram: leva três, paga dois!', caught: 'Sumiu entre as araras! Ela tenta de novo!', forkLeft: 'Esquerda? Era o corredor das capinhas! Perdeu uns metros!',
+      ev: { derruba: ['Caiu uma sacola de mercadoria no chão do Brás!'], caioSegura: ['O Caio pegou a sacola no ar! Que reflexo!', 'Sacola salva! O Caio já está com seis nos braços!'] } },
+    42: { de: 'Largada', fim: 'Bandeirada', volta: 'Volta de honra! O Caio vem atrás, rindo!', solto: 'O {c} vai pagar o jantar', pegou: 'Agora é segurar a ponta até a bandeirada...', retry: 'volta pro box', pop: 'LARGADA!',
+      alert: ['Bandeira verde! A Rosângela e o Caio largam lado a lado!', 'Mais uma volta nas 24 Horas: quem perder lava o kart!'],
+      escape: ['Bandeirada! A Rosângela cruzou na frente do Caio!', 'Ganhou a volta! O Caio pediu revanche na hora!'],
+      porteiros: 'A equipe do box bateu na placa de tempo!', caught: 'O Caio abriu vantagem e levou a volta! Ela tenta de novo!', forkLeft: 'Por fora? A curva era por dentro! Perdeu uns metros!',
+      ev: { noite: ['Anoiteceu na Granja Viana! Farol aceso e olho na zebra!'], dia: ['Amanheceu! O sol nasce e a pista seca!'], rodouHer: ['A Rosângela rodou na curva do S! O Caio passou buzinando!'], rodouHim: ['O Caio rodou no escuro e ficou de ré na grama!'], boxHer: ['Pit stop perfeito! A Rosângela saiu do box na frente!'], boxHim: ['A equipe do Caio trocou o pneu em tempo recorde!'], vacuo: ['No vácuo do Caio! Ela cola na traseira dele!'], grab: ['ULTRAPASSOU! A Rosângela passou o Caio por dentro!', 'Passou! Agora é segurar até a bandeirada!'], forkRight: ['Por dentro! Fechou a curva e ganhou terreno!'] } }
   };
   function scene(id) { return SCENE[id] || SCENE[0]; }
   Object.keys(SCENE).forEach(function (id) {
