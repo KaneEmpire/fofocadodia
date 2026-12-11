@@ -385,18 +385,28 @@
     { id: 'radinho', ic: '📻', name: 'Radinho de Pilha', cost: 133000000, fx: { xp: 0.1 }, txt: 'Notícia do trânsito antes de todo mundo: +10% de experiência' },
     { id: 'patinete', ic: '🛴', name: 'Patinete Dobrável', cost: 173000000, fx: { spd: 0.02 }, txt: 'Desce a ladeira voando: +2% de velocidade' },
     { id: 'maleta', ic: '💼', name: 'Maleta de Sacoleira', cost: 225000000, fx: { grana: 0.1, dodge: 0.01 }, txt: 'Cabe tudo e ainda serve de escudo: +10% de grana e +1% de esquiva' },
-    { id: 'barraca', ic: '⛺', name: 'Barraca Própria no Terminal', cost: 292000000, fx: { grana: 0.15, spd: 0.02 }, txt: 'Agora ela é a dona do ponto: +15% de grana e +2% de velocidade' }
+    // owner, 11 Dec: item 20 is the shop itself (a stall would clash with the Box na 25 business): buying it opens the Loja da Rosângela
+    { id: 'loja', ic: '🏬', name: 'Loja da Rosângela', cost: 450000000, fx: {}, opens: 'lojarosa', txt: 'Com as outras 19 melhorias ela vira lojista: abre a Loja da Rosângela, um negócio novo na praça de São Paulo' }
   ];
-  function hasCamelo(s, id) { return !!(s.CAMELO_UP && s.CAMELO_UP[id]); }
+  // the first publish (11 Dec, clo1) saved the upgrades under s.CAMELO_UP by mistake: move them to s.camelo
+  function cameloFix(s) { if (s && s.CAMELO_UP) { s.camelo = s.camelo || {}; for (var k in s.CAMELO_UP) s.camelo[k] = 1; delete s.CAMELO_UP; } }
+  function hasCamelo(s, id) { return !!(s.camelo && s.camelo[id]); }
   function cameloFx(s, key) {
-    if (spCity(s) !== 'sp' || !s.CAMELO_UP) return 0;
-    return CAMELO_UP.reduce(function (sum, c) { return sum + (s.CAMELO_UP[c.id] ? c.fx[key] || 0 : 0); }, 0);
+    if (spCity(s) !== 'sp' || !s.camelo) return 0;
+    return CAMELO_UP.reduce(function (sum, c) { return sum + (s.camelo[c.id] ? c.fx[key] || 0 : 0); }, 0);
   }
+  function cameloAll(s) { return CAMELO_UP.every(function (c) { return hasCamelo(s, c.id); }); }
+  // a business still closed: phase not reached; the Rosângela shop never opens here, only through Camelô item 20 (buyCamelo)
+  function bizLocked(s, d) { return openPhases(s) < d.fase || !!d.camelo; }
   function buyCamelo(s, id) {
     var c = CAMELO_UP.filter(function (x) { return x.id === id; })[0];
     if (!c || spCity(s) !== 'sp' || hasCamelo(s, id) || !(s.grana >= c.cost)) return false;
-    s.grana -= c.cost; s.CAMELO_UP = s.CAMELO_UP || {}; s.CAMELO_UP[id] = 1; return true;
-  }  var SP_SNACK = 100; // owner, 9 Dec: "suba pra 1000x", then "diminua para 100x"
+    if (c.opens && (!CAMELO_UP.every(function (x) { return x === c || hasCamelo(s, x.id); }) || bizGet(s, c.opens))) return false; // the shop comes last
+    s.grana -= c.cost; s.camelo = s.camelo || {}; s.camelo[id] = 1;
+    if (c.opens) { if (!s.biz) s.biz = {}; s.biz[c.opens] = { lvl: 1, stock: 0, acc: 0, mgr: 0, t: 0, ev: 0 }; }
+    return true;
+  }
+  var SP_SNACK = 100; // owner, 9 Dec: "suba pra 1000x", then "diminua para 100x"
   function snackMult(s) { return spCity(s) === 'sp' ? SP_SNACK : 1; }
   function mateCost(s, n) { return MATE_COST * (n || 1) * snackMult(s); }
   function biscoitoCost(s) { return BISCOITO.cost * snackMult(s); }
@@ -1088,7 +1098,7 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { if (s.sp === undefined) s.sp = null; if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (s.act && s.act.sandBest == null) s.act.sandBest = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return s; }
+  function migrate(s) { cameloFix(s); if (s.sp === undefined) s.sp = null; if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (s.act && s.act.sandBest == null) s.act.sandBest = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return s; }
   // Phases added to the middle of the path later: a save already past that spot gets them as done. `feitas` counts
   // phases by position, so it moves up by one for each new phase inside it.
   function addPhases(s, paced) {
@@ -1530,7 +1540,10 @@
     { id: 'moto', sp: true, emoji: '🏍️', name: 'Frota de Motoboy', fase: 41, open: 170000000, base: 3500000,
       ev: { title: 'Temporal na cidade!', a: 'Entregar com calma', ah: 0.8, b: 'Cobrar taxa de chuva', p: 0.5, bh: 3, ok: 'Todo mundo pagou pra não sair de casa!', fail: 'A frota inteira parou debaixo do viaduto.' } },
     { id: 'cowork', sp: true, emoji: '💻', name: 'Coworking da Garoa', fase: 43, open: 280000000, base: 5800000,
-      ev: { title: 'Uma startup quer o andar inteiro!', a: 'Alugar o de sempre', ah: 1, b: 'Aceitar pagamento em ações', p: 0.4, bh: 4, ok: 'A startup vendeu por uma fortuna!', fail: 'A startup virou um grupo de mensagem.' } }
+      ev: { title: 'Uma startup quer o andar inteiro!', a: 'Alugar o de sempre', ah: 1, b: 'Aceitar pagamento em ações', p: 0.4, bh: 4, ok: 'A startup vendeu por uma fortuna!', fail: 'A startup virou um grupo de mensagem.' } },
+    // owner, 11 Dec: "qdo ela tiver os 20 itens, devemos abrir a opção de abrir uma loja". Opens only with every Camelô upgrade.
+    { id: 'lojarosa', sp: true, camelo: true, emoji: '🏬', name: 'Loja da Rosângela', fase: 36, open: 450000000, base: 9400000,
+      ev: { title: 'Fila na porta da loja!', a: 'Atender com calma', ah: 1, b: 'Fazer liquidação relâmpago', p: 0.5, bh: 3, ok: 'Vendeu o estoque inteiro em uma hora!', fail: 'A liquidação virou empurra-empurra e quebraram a vitrine.' } }
   ];
   /* Decisões de gestão (owner, 4 Dec): at levels 3, 6 and 9 each business takes a choice with a downside. b.d[slot]
      is 0 (not chosen, behaves as before), 1 or 2. Slots: 0 price, 1 team, 2 style. docs/SPEC.md has the table. */
@@ -1562,6 +1575,7 @@
     yaki: [['Porção honesta', 'Yakisoba trufado'], ['O tio na chapa', 'Cozinheiro de restaurante'], ['Receita da casa', 'Molho secreto do dia']],
     truck: [['Sanduíche clássico', 'Mortadela importada'], ['O cunhado dirigindo', 'Chef de televisão'], ['Ponto fixo', 'Rota de festivais']],
     moto: [['Taxa popular', 'Entrega premium'], ['Os primos de moto', 'Pilotos com uniforme'], ['Só entrega perto', 'Entrega em qualquer ponte']],
+    lojarosa: [['Vitrine simples', 'Vitrine com luz de neon'], ['A prima no caixa', 'Vendedora com microfone'], ['Preço de camelô', 'Preço de shopping']],
     cowork: [['Mesa compartilhada', 'Sala de vidro com café especial'], ['Um estagiário pra tudo', 'Gerente de comunidade'], ['Silêncio e foco', 'Happy hour toda sexta']] };
   function bizPick(b, slot) { return (b && b.d && b.d[slot]) || 0; }
   function bizCapH(s, id) { var p = bizPick(bizGet(s, id), 0); return p === 1 ? 16 : p === 2 ? 4 : BIZ_CAP_H; }
@@ -1596,7 +1610,7 @@
   // money can only move in the city she is in, so s.grana is always the right wallet
   function bizMine(s, d) { return d.sp ? spCity(s) === 'sp' : !spSold(s) && spCity(s) === 'rio'; }
   function bizOpen(s, id) {
-    var d = bizDef(id); if (!d || !bizMine(s, d) || bizGet(s, id) || openPhases(s) < d.fase || s.grana < d.open) return false;
+    var d = bizDef(id); if (!d || !bizMine(s, d) || bizGet(s, id) || bizLocked(s, d) || s.grana < d.open) return false;
     s.grana -= d.open; if (!s.biz) s.biz = {}; s.biz[id] = { lvl: 1, stock: 0, acc: 0, mgr: 0, t: 0, ev: 0 }; return true;
   }
   function bizUpgrade(s, id) { var c = bizUpCost(s, id); if (!c || !bizMine(s, bizDef(id)) || s.grana < c) return false; s.grana -= c; bizGet(s, id).lvl += 1; return true; }
@@ -2431,7 +2445,7 @@
     BICHOS: BICHOS, BICHO: BICHO, bichoCost: bichoCost, bichoCan: bichoCan, bichoDrawn: bichoDrawn, buyBicho: buyBicho, bichoResolve: bichoResolve,
     MISSIONS: MISSIONS, DAILY: DAILY, dailyStart: dailyStart, missionHave: missionHave, missionText: missionText, missionReward: missionReward, streakReward: streakReward, claimMission: claimMission, chestReady: chestReady, claimChest: claimChest, dailyClaimable: dailyClaimable,
     TELAO: TELAO, FOGOS: FOGOS, PAPARAZZO: PAPARAZZO, copaShow: copaShow, BIKE: BIKE, BLOCO: BLOCO, novelaOn: novelaOn, operaQuiet: operaQuiet, lvlChance: lvlChance,
-    buyCord: buyCord, buyAbada: buyAbada, buyBoia: buyBoia, BOIA: BOIA, buyMates: buyMates, DISH_FX: DISH_FX, dishCost: dishCost, orderDish: orderDish, snackFx: snackFx, SNACK_SECS: SNACK_SECS, buyBiscoito: buyBiscoito, mateCost: mateCost, biscoitoCost: biscoitoCost, SP_SNACK: SP_SNACK, CAMELO_UP: CAMELO_UP, hasCamelo: hasCamelo, cameloFx: cameloFx, buyCamelo: buyCamelo, collectKiosk: collectKiosk,
+    buyCord: buyCord, buyAbada: buyAbada, buyBoia: buyBoia, BOIA: BOIA, buyMates: buyMates, DISH_FX: DISH_FX, dishCost: dishCost, orderDish: orderDish, snackFx: snackFx, SNACK_SECS: SNACK_SECS, buyBiscoito: buyBiscoito, mateCost: mateCost, biscoitoCost: biscoitoCost, SP_SNACK: SP_SNACK, CAMELO_UP: CAMELO_UP, cameloAll: cameloAll, cameloFix: cameloFix, bizLocked: bizLocked, hasCamelo: hasCamelo, cameloFx: cameloFx, buyCamelo: buyCamelo, collectKiosk: collectKiosk,
     BIZ: BIZ, BIZ_MAX: BIZ_MAX, BIZ_CAP_H: BIZ_CAP_H, BIZ_EVENT_SECS: BIZ_EVENT_SECS, BIZ_MGR_LEVEL: BIZ_MGR_LEVEL, bizGet: bizGet, bizRate: bizRate, BIZ_DEC_LVL: BIZ_DEC_LVL, BIZ_DEC_TITLE: BIZ_DEC_TITLE, BIZ_DEC_TXT: BIZ_DEC_TXT, BIZ_DEC_NAMES: BIZ_DEC_NAMES, bizPick: bizPick, bizCapH: bizCapH, bizCut: bizCut, bizEvSecs: bizEvSecs, bizNow: bizNow, bizDecPending: bizDecPending, bizDecCost: bizDecCost, bizDecide: bizDecide, bizUpCost: bizUpCost, bizMgrCost: bizMgrCost, bizTotalRate: bizTotalRate, bizStockTotal: bizStockTotal, bizEvents: bizEvents, bizOpen: bizOpen, bizUpgrade: bizUpgrade, bizCollect: bizCollect, bizCollectAll: bizCollectAll, bizHere: bizHere, bizHire: bizHire, bizChoose: bizChoose,
     hasLine: hasLine, upgradeKiosk: upgradeKiosk, KIOSK_MENU: KIOSK_MENU, kioskMenu: kioskMenu, nextKioskDish: nextKioskDish, setDiff: setDiff, setHunting: setHunting, line: line, valid: valid
   };
