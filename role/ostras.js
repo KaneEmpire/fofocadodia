@@ -27,6 +27,14 @@
     var c = price(o); if (o.n >= GOAL || !(s.grana >= c)) return false;
     s.grana -= c; o.bought = (o.bought || 0) + 1; o.extra = extras(o) + 1; return true;
   }
+  function buyAll(o, s) { // owner, 11 Dec: one button spends all the grana on crates. k crates from price p cost k*p + k(k-1)/2
+    if (o.n >= GOAL) return 0;
+    var p = price(o), g = Math.max(0, Math.floor(s.grana || 0)), k = Math.floor((Math.sqrt((2 * p - 1) * (2 * p - 1) + 8 * g) - (2 * p - 1)) / 2);
+    while (k > 0 && k * p + k * (k - 1) / 2 > g) k -= 1;
+    while ((k + 1) * p + (k + 1) * k / 2 <= g) k += 1;
+    if (k <= 0) return 0;
+    s.grana -= k * p + k * (k - 1) / 2; o.bought = (o.bought || 0) + k; o.extra = extras(o) + k; return k;
+  }
   function startRound(o, day) { // true: this crate counts; false: practice only. The free crates of the day go first.
     if (o.day !== day) { o.day = day; o.used = 0; }
     if (o.n >= GOAL) return false;
@@ -66,7 +74,7 @@
   }
 
   var api = window.RoleOstras = { on: true, GOAL: GOAL, DAILY: DAILY, ROUND: ROUND, KNIVES: KNIVES, HELPER: HELPER, MARKS: MARKS,
-    fresh: fresh, knife: knife, mult: mult, zone: zone, left: left, extras: extras, price: price, buy: buy, startRound: startRound, open1: open1, add: add, pending: pending, collect: collect, claim: claim, simulate: simulate };
+    fresh: fresh, knife: knife, mult: mult, zone: zone, left: left, extras: extras, price: price, buy: buy, buyAll: buyAll, startRound: startRound, open1: open1, add: add, pending: pending, collect: collect, claim: claim, simulate: simulate };
 
   /* ---------- screen ---------- */
   function G() { return window.RoleGame; }
@@ -149,8 +157,10 @@
         '<p><small>' + (mark ? 'Próxima manchete em ' + G().fmt(mark.n) : '') + '</small></p>') + news +
       (done ? '' : '<button class="btn' + (l || x ? ' on' : '') + ' ost-tap" type="button" data-go>' + (l ? 'Abrir um caixote (' + l + ' de ' + DAILY + ')' : x ? 'Abrir caixote extra (' + x + ')' : 'Treinar (sem contar)') + '</button>' +
         '<p><small>' + (l && x ? 'Caixotes extras guardados: ' + x + ' · ' : '') + 'Caixote extra do Seu Tião: ' + G().fmt(c) + ' grana (sobe 1 a cada compra)</small></p>' +
-        '<button class="btn' + (S.grana >= c ? ' on' : '') + '" type="button" data-buy>Comprar caixote extra · ' + G().fmt(c) + ' grana</button>');
+        '<button class="btn' + (S.grana >= c ? ' on' : '') + '" type="button" data-buy>Comprar caixote extra · ' + G().fmt(c) + ' grana</button>' +
+        '<button class="btn' + (S.grana >= c ? ' on' : '') + '" type="button" data-buyall>Comprar com toda a grana · ' + G().fmt(Math.floor(S.grana)) + '</button>');
     var go = b.querySelector('[data-go]'); if (go) go.onclick = play;
+    var ba = b.querySelector('[data-buyall]'); if (ba) ba.onclick = function () { var k = buyAll(o, S); if (k) { G().done(); hub('<div class="ost-news">📦 Seu Tião trouxe ' + G().fmt(k) + ' caixote' + (k > 1 ? 's' : '') + ' extra' + (k > 1 ? 's' : '') + '! Tem ' + G().fmt(extras(o)) + ' guardado' + (extras(o) > 1 ? 's' : '') + '.</div>'); } else hub('<div class="ost-news">Falta grana: o caixote custa ' + G().fmt(c) + '.</div>'); };
     var by = b.querySelector('[data-buy]'); if (by) by.onclick = function () { if (buy(o, S)) { G().done(); hub('<div class="ost-news">📦 Caixote extra comprado! Tem ' + extras(o) + ' guardado' + (extras(o) > 1 ? 's' : '') + '.</div>'); } else hub('<div class="ost-news">Falta grana: o caixote custa ' + G().fmt(c) + '.</div>'); };
     if (got || news) G().done();
   }

@@ -4075,6 +4075,8 @@
       o = OS.fresh(); var bs = { grana: 6 }, p1 = OS.price(o), b1 = OS.buy(o, bs), p2 = OS.price(o), b2 = OS.buy(o, bs), b3 = OS.buy(o, bs), b4 = OS.buy(o, bs), xu = 0;
       for (var xi = 0; xi < 12; xi++) if (OS.startRound(o, 'a')) xu++;
       check('ostras: extra crates cost 1, 2, 3… grana, never expire and open after the six of the day', p1 === 1 && b1 && p2 === 2 && b2 && b3 && !b4 && bs.grana === 0 && OS.price(o) === 4 && xu === 9 && OS.extras(o) === 0 && OS.left(o, 'b') === 6, [p1, p2, bs.grana, xu].join(' '));
+      o = OS.fresh(); o.bought = 2; var as = { grana: 20 }, ak = OS.buyAll(o, as), az = OS.buyAll(o, { grana: 1 }), bigS = { grana: 1e9 }, bo = OS.fresh(), bk = OS.buyAll(bo, bigS);
+      check('ostras: "toda a grana" buys as many crates as fit (3+4+5+6 = 18 of 20) and nothing when short', ak === 4 && as.grana === 2 && o.extra === 4 && OS.price(o) === 7 && az === 0 && bk > 0 && bigS.grana >= 0 && bigS.grana < OS.price(bo), [ak, as.grana, bk, bigS.grana].join(' '));
       var days = OS.simulate();
       check('ostras: a steady player takes 25 to 45 days', days >= 25 && days <= 45, days + ' days');
       var sv = L.newState(0, 7); sv.ostras = { n: 1234, day: 'x', used: 2, t: 0, paid: 2 };
