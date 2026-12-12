@@ -1659,9 +1659,21 @@
     // owner, 11 Dec: "qdo ela tiver os 20 itens, devemos abrir a opção de abrir uma loja". Opens only with every Camelô upgrade.
     { id: 'lojarosa', sp: true, camelo: true, emoji: '🏬', name: 'Loja da Rosângela', fase: 36, open: 450000000, base: 9400000,
       ev: { title: 'Fila na porta da loja!', a: 'Atender com calma', ah: 1, b: 'Fazer liquidação relâmpago', p: 0.5, bh: 3, ok: 'Vendeu o estoque inteiro em uma hora!', fail: 'A liquidação virou empurra-empurra e quebraram a vitrine.' } },
+    // owner, 12 Dec: "revise os negocios e crie mais negocios em sao paulo": three to fill the 43 -> 51 gap, one for the Liberdade revisit.
+    { id: 'brecho', sp: true, emoji: '🧥', name: 'Brechó da Augusta', fase: 45, open: 360000000, base: 7500000,
+      ev: { title: 'Chegou um casaco de vó com cara de antigo!', a: 'Pôr na arara normal', ah: 1, b: 'Leiloar no grupo da Augusta', p: 0.55, bh: 2.8, ok: 'Três estilistas brigaram pelo casaco!', fail: 'Era cortina velha costurada. Ninguém deu lance.' } },
+    { id: 'bike', sp: true, emoji: '🚲', name: 'Bicicletaria do Pedal', fase: 47, open: 460000000, base: 9600000,
+      ev: { title: 'Pneu furado em massa na ciclovia!', a: 'Remendar na ordem da fila', ah: 1, b: 'Lançar o socorro de bike em 10 minutos', p: 0.55, bh: 2.8, ok: 'A ciclovia inteira virou cliente!', fail: 'A bike do socorro furou o pneu no caminho.' } },
+    { id: 'galeria', sp: true, emoji: '🎨', name: 'Galeria do Beco', fase: 48, open: 520000000, base: 10800000,
+      ev: { title: 'Um colecionador quer uma tela gigante!', a: 'Vender os quadrinhos de sempre', ah: 1, b: 'Pintar a tela gigante ao vivo', p: 0.5, bh: 3, ok: 'Vendeu a tela ainda molhada!', fail: 'Choveu e a tela escorreu pela calçada.' } },
     // owner, 11 Dec: "precisamos criar mais negocios que acompanhem a evolucao do jogo" (docs/PLANO_SP_51_100.md)
     { id: 'frutas', sp: true, emoji: '🍉', name: 'Banca de Frutas do CEASA', fase: 51, open: 750000000, base: 15500000,
-      ev: { title: 'Chegou a safra da manga!', a: 'Vender no preço de sempre', ah: 1, b: 'Fazer a promoção da caixa fechada', p: 0.55, bh: 2.8, ok: 'Os restaurantes levaram tudo de madrugada!', fail: 'Era manga verde. Ninguém quis.' } }
+      ev: { title: 'Chegou a safra da manga!', a: 'Vender no preço de sempre', ah: 1, b: 'Fazer a promoção da caixa fechada', p: 0.55, bh: 2.8, ok: 'Os restaurantes levaram tudo de madrugada!', fail: 'Era manga verde. Ninguém quis.' } },
+    { id: 'mochi', sp: true, emoji: '🍡', name: 'Doceria do Mochi da Liberdade', fase: 53, open: 960000000, base: 20000000,
+      ev: { title: 'Fila do mochi de morango!', a: 'Fazer no ritmo de sempre', ah: 1, b: 'Lançar o mochi gigante de pote', p: 0.55, bh: 2.8, ok: 'Virou foto obrigatória da feira de domingo!', fail: 'O mochi gigante grudou na mesa e no cliente.' } },
+    // owner, 12 Dec: "um omakase pequeno e exclusivo no itaim", then "na fase 60"
+    { id: 'omakase', sp: true, emoji: '🍣', name: 'Omakase do Itaim', fase: 60, open: 2250000000, base: 47000000,
+      ev: { title: 'Chegou um peixe raro no mercado!', a: 'Servir no menu de sempre', ah: 1, b: 'Fazer um jantar secreto só com reserva', p: 0.5, bh: 3, ok: 'A lista de espera passou de três meses!', fail: 'Ninguém achou o endereço secreto. Balcão vazio.' } }
   ];
   /* Decisões de gestão (owner, 4 Dec): at levels 3, 6 and 9 each business takes a choice with a downside. b.d[slot]
      is 0 (not chosen, behaves as before), 1 or 2. Slots: 0 price, 1 team, 2 style. docs/SPEC.md has the table. */
@@ -1694,6 +1706,11 @@
     truck: [['Sanduíche clássico', 'Mortadela importada'], ['O cunhado dirigindo', 'Chef de televisão'], ['Ponto fixo', 'Rota de festivais']],
     moto: [['Taxa popular', 'Entrega premium'], ['Os primos de moto', 'Pilotos com uniforme'], ['Só entrega perto', 'Entrega em qualquer ponte']],
     lojarosa: [['Vitrine simples', 'Vitrine com luz de neon'], ['A prima no caixa', 'Vendedora com microfone'], ['Preço de camelô', 'Preço de shopping']],
+    brecho: [['Tudo a 20 na arara', 'Peça vintage selecionada'], ['A amiga no provador', 'Consultora de estilo'], ['Arara na calçada', 'Desfile no meio da Augusta']],
+    bike: [['Conserto camarada', 'Revisão completa com lavagem'], ['O vizinho com a chave de boca', 'Mecânico de equipe de corrida'], ['Só na loja', 'Oficina volante na ciclovia']],
+    galeria: [['Pôster baratinho', 'Tela original assinada'], ['Os amigos do beco', 'Curador de galeria'], ['Parede do beco', 'Vernissage com DJ']],
+    omakase: [['Menu do dia', 'Degustação de 20 tempos'], ['O sous-chef da casa', 'Mestre sushiman de Osaka'], ['Balcão de 8 lugares', 'Endereço secreto só por convite']],
+    mochi: [['Mochi tradicional', 'Mochi recheado de sorvete'], ['A tia na massa', 'Doceira de confeitaria'], ['Balcão da feira', 'Caixinha de presente para viagem']],
     frutas: [['Preço de feira', 'Fruta selecionada de exportação'], ['O Caio no caixote', 'Carregadores contratados'], ['Só no CEASA', 'Entrega em restaurante de madrugada']],
     cowork: [['Mesa compartilhada', 'Sala de vidro com café especial'], ['Um estagiário pra tudo', 'Gerente de comunidade'], ['Silêncio e foco', 'Happy hour toda sexta']] };
   function bizPick(b, slot) { return (b && b.d && b.d[slot]) || 0; }
