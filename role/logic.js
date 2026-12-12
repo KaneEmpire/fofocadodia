@@ -1985,17 +1985,30 @@
   /* Vagão Lotado (owner, 3 Dec): falling groups of passengers in a packed car. A full row is a row that fits;
      enough rows before the doors close and she is in. Each win raises the goal by one row, up to `max` (owner, 3 Dec),
      with more time and a bigger prize. Pure state here, the page only draws it. y = 0 is the top. */
-  var VAGAO = { w: 6, h: 10, secs: 75, secsPerRow: 15, goal: 4, max: 12, fall: 700,
-    shapes: [[[0, 0], [0, 1]], [[0, 0], [1, 0], [2, 0]], [[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[0, 0], [0, 1], [0, 2], [1, 2]]] };
+  // Owner, 11 Dec: a bigger car (8x14, was 6x10) with more time per row, two new groups (the line of 4, the zig-zag)
+  // and a peek at the next group (g.next).
+  var VAGAO = { w: 8, h: 14, secs: 90, secsPerRow: 18, goal: 4, max: 12, fall: 650,
+    shapes: [[[0, 0], [0, 1]], [[0, 0], [1, 0], [2, 0]], [[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[0, 0], [0, 1], [0, 2], [1, 2]],
+      [[0, 0], [1, 0], [2, 0], [3, 0]], [[1, 0], [2, 0], [0, 1], [1, 1]]] };
   function vagaoRand(g) { g.rng = (Math.imul(g.rng, 1664525) + 1013904223) >>> 0; return g.rng / 4294967296; }
   function vagaoFits(g, cells, x, y) {
     return cells.every(function (c) { var cx = x + c[0], cy = y + c[1]; return cx >= 0 && cx < g.w && cy >= 0 && cy < g.h && !g.cells[cy * g.w + cx]; });
   }
-  function vagaoSpawn(g) {
-    var k = Math.floor(vagaoRand(g) * VAGAO.shapes.length), sh = VAGAO.shapes[k].map(function (c) { return c.slice(); });
-    var p = { cells: sh, x: 2, y: 0, color: 1 + Math.floor(vagaoRand(g) * 7) };
+  function vagaoPick(g) {
+    var k = Math.floor(vagaoRand(g) * VAGAO.shapes.length);
+    return { cells: VAGAO.shapes[k].map(function (c) { return c.slice(); }), color: 1 + Math.floor(vagaoRand(g) * 7) };
+  }
+  function vagaoSpawn(g) { // the waiting group gets in; a new one waits on the platform
+    var n = g.next || vagaoPick(g); g.next = vagaoPick(g);
+    var wide = Math.max.apply(null, n.cells.map(function (c) { return c[0]; })) + 1;
+    var p = { cells: n.cells, x: Math.floor((g.w - wide) / 2), y: 0, color: n.color };
     if (!vagaoFits(g, p.cells, p.x, p.y)) { g.over = true; g.piece = null; return; }
     g.piece = p;
+  }
+  function vagaoLand(g) { // where the group would stop if dropped now (the shadow on the floor)
+    if (!g.piece) return null;
+    var y = g.piece.y; while (vagaoFits(g, g.piece.cells, g.piece.x, y + 1)) y += 1;
+    return y;
   }
   function vagaoGoal(s) { return Math.min(VAGAO.max, VAGAO.goal + (s.act && s.act.vgWins || 0)); }
   function vagaoSecs(goal) { return VAGAO.secs + VAGAO.secsPerRow * Math.max(0, goal - VAGAO.goal); }
@@ -2012,7 +2025,7 @@
   function vagaoRotate(g) {
     if (g.over) return false;
     var p = g.piece, maxY = Math.max.apply(null, p.cells.map(function (c) { return c[1]; }));
-    var turned = p.cells.map(function (c) { return [maxY - c[1], c[0]]; }), kick = [0, -1, 1, -2];
+    var turned = p.cells.map(function (c) { return [maxY - c[1], c[0]]; }), kick = [0, -1, 1, -2, 2, -3]; // the line of 4 needs a longer kick off the wall
     for (var i = 0; i < kick.length; i++) if (vagaoFits(g, turned, p.x + kick[i], p.y)) { p.cells = turned; p.x += kick[i]; return true; }
     return false;
   }
@@ -2586,7 +2599,7 @@
     KIOSK_MGR: KIOSK_MGR, hireKioskMgr: hireKioskMgr,
     TICK_CAP: TICK_CAP, PIQUE_MAX: PIQUE_MAX, BOSS_KILLS: BOSS_KILLS, KIOSK_CAP_H: KIOSK_CAP_H,
     DIFFS: DIFFS, ENEMIES: ENEMIES, CORDS: CORDS, ABADAS: ABADAS, COSTUMES: COSTUMES, MATE_COST: MATE_COST, BISCOITO: BISCOITO, TIPS: TIPS, tip: tip, DEZ: DEZ, buyPanetone: buyPanetone, buyProtetor: buyProtetor, PROTETOR: PROTETOR, TOALHAS: TOALHAS, OCULOS: OCULOS, buyToalha: buyToalha, buyOculos: buyOculos, buyLeque: buyLeque, buyMedalha: buyMedalha, buySpray: buySpray, CENTRO: CENTRO,
-    RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, geralItem: geralItem, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, haggleChance: haggleChance, shopLimit: shopLimit, shopDoor: shopDoor, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoClaim: vagaoClaim, CAMELO: CAMELO, camelNew: camelNew, camelStep: camelStep, camelSell: camelSell, camelClaim: camelClaim, GRINGO: GRINGO, gringoNew: gringoNew, gringoStep: gringoStep, gringoServe: gringoServe, gringoClaim: gringoClaim, gringoGoal: gringoGoal, gringoLevel: gringoLevel, camelGoal: camelGoal, camelLevel: camelLevel, camelSecs: camelSecs, camelPatience: camelPatience, vagaoGoal: vagaoGoal, vagaoSecs: vagaoSecs, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
+    RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, geralItem: geralItem, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, haggleChance: haggleChance, shopLimit: shopLimit, shopDoor: shopDoor, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoLand: vagaoLand, vagaoClaim: vagaoClaim, CAMELO: CAMELO, camelNew: camelNew, camelStep: camelStep, camelSell: camelSell, camelClaim: camelClaim, GRINGO: GRINGO, gringoNew: gringoNew, gringoStep: gringoStep, gringoServe: gringoServe, gringoClaim: gringoClaim, gringoGoal: gringoGoal, gringoLevel: gringoLevel, camelGoal: camelGoal, camelLevel: camelLevel, camelSecs: camelSecs, camelPatience: camelPatience, vagaoGoal: vagaoGoal, vagaoSecs: vagaoSecs, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
     runXpToNext: runXpToNext, runSpeed: runSpeed, thiefSpeed: thiefSpeed, dodgeChance: dodgeChance, ouvidorOpen: ouvidorOpen, scene: scene, lineKey: lineKey,
     setArea: setArea, buyShoes: buyShoes, MODELOS: MODELOS, hasModelo: hasModelo, lookOf: lookOf, lookFx: lookFx, buyModelo: buyModelo, useModelo: useModelo,
     ACT: ACT, actLeft: actLeft, areiaPhase: areiaPhase, areiaClaim: areiaClaim, quizClaim: quizClaim, voleiPer: voleiPer, voleiClaim: voleiClaim, dominoClaim: dominoClaim,

@@ -558,15 +558,21 @@
     for (var i = 1; i <= 8; i++) { var im = new Image(); im.onload = done; im.src = dir + 'passageiro-' + i + '.png'; VG_ARTE.push(im); }
   }
   function vagao() {
-    var g = G(), L = g.L, V = L.VAGAO, body = overlay('🚃 Vagão Lotado'), size = 34;
+    var g = G(), L = g.L, V = L.VAGAO, body = overlay('🚃 Vagão Lotado');
+    body.parentNode.style.maxWidth = '520px'; // owner, 11 Dec: a bigger game on screen
+    // cell size: fill the screen (room for the "next" panel on the side and the buttons below), 24 to 44 px
+    var size = Math.max(24, Math.min(44, Math.floor(Math.min((Math.min(innerWidth, 520) - 160) / V.w, (innerHeight - 310) / V.h))));
     var goal = L.vagaoGoal(g.state()), gm = L.vagaoNew(Math.floor(Math.random() * 4294967295), goal), left = L.vagaoSecs(goal) * 1000, fallIn = V.fall, last = Date.now(), timer = null, done = false;
-    body.innerHTML = '<div class="vg-top" style="display:flex;justify-content:space-between;font:800 14px system-ui;margin-bottom:6px"><span data-time></span><span data-rows></span></div>' +
-      '<div style="position:relative;width:max-content;margin:0 auto"><canvas width="' + V.w * size + '" height="' + V.h * size + '" aria-label="Vagão do trem" style="display:block;border:6px solid #5F5E5A;border-radius:14px;background:#D3D1C7;max-width:100%"></canvas></div>' +
+    body.innerHTML = '<div class="vg-top" style="display:flex;justify-content:space-between;font:800 15px system-ui;margin-bottom:6px"><span data-time></span><span data-rows></span></div>' +
+      '<div style="display:flex;gap:8px;justify-content:center;align-items:flex-start;min-width:0">' +
+      '<div style="position:relative;width:max-content"><canvas width="' + V.w * size + '" height="' + V.h * size + '" aria-label="Vagão do trem" style="display:block;border:6px solid #5F5E5A;border-radius:14px;background:#D3D1C7;max-width:100%"></canvas></div>' +
+      '<div style="flex:none;width:74px;text-align:center;font:800 11px system-ui"><div style="margin-bottom:4px">Próximo na plataforma</div>' +
+      '<canvas data-next width="' + 4 * 16 + '" height="' + 3 * 16 + '" aria-label="Próximo grupo a entrar" style="display:block;margin:0 auto;border:3px solid #5F5E5A;border-radius:10px;background:#EDEBE3"></canvas></div></div>' +
       '<div class="act-row" style="margin-top:8px"><button class="btn" type="button" data-v="l" aria-label="Esquerda" style="min-width:64px;font-size:20px">◀</button><button class="btn" type="button" data-v="r" aria-label="Girar" style="min-width:64px;font-size:20px">⟳</button><button class="btn" type="button" data-v="d" aria-label="Direita" style="min-width:64px;font-size:20px">▶</button><button class="btn primary" type="button" data-v="b" aria-label="Empurrar para baixo" style="min-width:64px;font-size:20px">⬇</button></div>' +
       '<p class="dm-help">Gire e encaixe a galera. Fileira cheia = todo mundo acomodado. Complete ' + goal + ' fileiras antes das portas fecharem. Cada vitória pede mais uma.</p>';
-    var cv = body.querySelector('canvas'), c = cv.getContext('2d');
-    function pessoa(x, y, color) {
-      var px = x * size, py = y * size, face = VG_ARTE[(x * 3 + color) % 8];
+    var cv = body.querySelector('canvas'), c0 = cv.getContext('2d'), c = c0, nx = body.querySelector('[data-next]'), cn = nx.getContext('2d'), size0 = size;
+    function pessoa(x, y, color, ox, oy) {
+      var px = x * size + (ox || 0), py = y * size + (oy || 0), face = VG_ARTE[(x * 3 + color) % 8];
       if (face && face.complete && face.naturalWidth) { // a tile in the group's colour with a commuter squeezed into it
         c.fillStyle = VG_CORES[color]; c.fillRect(px + 1, py + 1, size - 2, size - 2);
         c.drawImage(face, px + 1, py + 2, size - 2, size - 3);
@@ -580,7 +586,20 @@
     function draw() {
       c.clearRect(0, 0, cv.width, cv.height);
       for (var y = 0; y < gm.h; y++) for (var x = 0; x < gm.w; x++) if (gm.cells[y * gm.w + x]) pessoa(x, y, gm.cells[y * gm.w + x]);
+      var land = L.vagaoLand(gm);
+      if (gm.piece && land > gm.piece.y) { // shadow: where the group stops if pushed down now
+        c.save(); c.globalAlpha = 0.28; c.fillStyle = VG_CORES[gm.piece.color];
+        gm.piece.cells.forEach(function (p) { c.fillRect((gm.piece.x + p[0]) * size + 2, (land + p[1]) * size + 2, size - 4, size - 4); });
+        c.restore();
+      }
       if (gm.piece) gm.piece.cells.forEach(function (p) { pessoa(gm.piece.x + p[0], gm.piece.y + p[1], gm.piece.color); });
+      cn.clearRect(0, 0, nx.width, nx.height);
+      if (gm.next && !gm.over) { // the next group, centred in its little window
+        var cs = gm.next.cells, wx = Math.max.apply(null, cs.map(function (p) { return p[0]; })) + 1, wy = Math.max.apply(null, cs.map(function (p) { return p[1]; })) + 1;
+        c = cn; size = 16;
+        cs.forEach(function (p) { pessoa(p[0], p[1], gm.next.color, (nx.width - wx * 16) / 2, (nx.height - wy * 16) / 2); });
+        c = c0; size = size0;
+      }
       body.querySelector('[data-time]').textContent = '🚪 Portas fecham em ' + Math.max(0, Math.ceil(left / 1000)) + 's';
       body.querySelector('[data-rows]').textContent = 'Fileiras ' + gm.rows + '/' + goal;
     }
@@ -606,7 +625,7 @@
       draw(); if (gm.over) finish();
     }
     body.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { act(b.getAttribute('data-v')); }; });
-    function key(e) { var a = { ArrowLeft: 'l', ArrowRight: 'd', ArrowUp: 'r', ArrowDown: 'b' }[e.key]; if (a) { e.preventDefault(); act(a); } }
+    function key(e) { var a = { ArrowLeft: 'l', ArrowRight: 'd', ArrowUp: 'r', ArrowDown: 'b', ' ': 'b' }[e.key]; if (a) { e.preventDefault(); act(a); } }
     document.addEventListener('keydown', key);
     timer = setInterval(function () {
       var now = Date.now(), dt = Math.min(500, now - last); last = now; // a hidden tab does not eat the clock

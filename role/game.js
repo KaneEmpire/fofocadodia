@@ -3352,6 +3352,9 @@
       var cleared = f.rows === 1 && f.cells.every(function (v) { return !v; });
       var w = L.vagaoNew(7); w.rows = L.VAGAO.goal - 1; for (var q2 = 2; q2 < w.w; q2++) w.cells[(w.h - 1) * w.w + q2] = 1; w.piece = { cells: [[0, 0], [1, 0]], x: 0, y: 0, color: 3 }; L.vagaoDrop(w);
       var o = L.vagaoNew(8), drops = 0; while (!o.over && drops < 100) { L.vagaoDrop(o); drops++; }
+      var nx = L.vagaoNew(11), nxt = JSON.stringify(nx.next); L.vagaoDrop(nx);
+      var sh = L.vagaoNew(12), land = L.vagaoLand(sh), sy = sh.piece.y; L.vagaoDrop(sh);
+      check('Vagão: vagão 8x14, a próxima peça aparece antes e é a que entra; a sombra marca onde ela para', L.VAGAO.w === 8 && L.VAGAO.h === 14 && !!nx.next && JSON.stringify({ cells: nx.piece.cells, color: nx.piece.color }) === nxt && land > sy && sh.cells.some(Boolean), 'próxima ' + nxt + ', sombra em ' + land);
       check('Vagão: fileira cheia some, a quarta vence, empilhar até o teto perde', cleared && w.won && w.over && o.over && !o.won && drops < 40, 'fileira ' + cleared + ', venceu ' + w.won + ', encheu em ' + drops);
       var p = L.newState(0, 99); p.feitas = 35; p.level = 60; p.bossWins = 2; var D = '2026-12-03', on0 = p.run.onTime || 0;
       var c1 = L.vagaoClaim(p, D, 4), c2 = L.vagaoClaim(p, D, 2), c0 = L.vagaoClaim(p, D, 0), g2 = L.vagaoGoal(p), c3 = L.vagaoClaim(p, D, 5), c4 = L.vagaoClaim(p, D, 6);
@@ -3359,7 +3362,7 @@
       var n = L.newState(0, 101); n.level = 10; var seq = [];
       for (var d = 1; d <= 10; d++) { var goal = L.vagaoGoal(n); seq.push(goal); L.vagaoClaim(n, '2026-12-' + (d < 10 ? '0' + d : d), goal); }
       var miss = L.vagaoClaim(n, '2026-12-11', 11), big = L.vagaoNew(9, 6); big.rows = 4; for (var q3 = 2; q3 < big.w; q3++) big.cells[(big.h - 1) * big.w + q3] = 1; big.piece = { cells: [[0, 0], [1, 0]], x: 0, y: 0, color: 3 }; L.vagaoDrop(big);
-      check('Vagão: cada vitória pede uma fileira a mais, até 12, com mais tempo', g2 === 5 && seq.join() === '4,5,6,7,8,9,10,11,12,12' && !miss.won && L.vagaoGoal(n) === 12 && big.rows === 5 && !big.won && !big.over && L.vagaoSecs(4) === 75 && L.vagaoSecs(6) === 105 && L.valid(n) === null, seq.join(' '));
+      check('Vagão: cada vitória pede uma fileira a mais, até 12, com mais tempo', g2 === 5 && seq.join() === '4,5,6,7,8,9,10,11,12,12' && !miss.won && L.vagaoGoal(n) === 12 && big.rows === 5 && !big.won && !big.over && L.vagaoSecs(4) === 90 && L.vagaoSecs(6) === 126 && L.valid(n) === null, seq.join(' '));
       var zb = document.createElement('div'); zb.className = 'act-over'; zb.innerHTML = '<button class="btn" type="button">x</button>'; document.body.appendChild(zb);
       var ta = [document.documentElement, document.body, zb, zb.firstChild].map(function (el) { return getComputedStyle(el).touchAction; }); zb.remove();
       check('toque duplo não dá zoom: página, janela do mini game e botões', ta.every(function (v) { return v === 'manipulation'; }), ta.join(' '));
