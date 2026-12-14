@@ -148,6 +148,16 @@
     lequeseda: { name: 'Leque de Seda', cost: 92000000, stage: 45, equilibrio: 0.2, txt: 'A multidão da feira empurra e ela nem balança' },
     gatosorte: { name: 'Gatinho da Sorte', cost: 96000000, stage: 45, premio: 0.2, txt: 'Acena com a patinha e a bolsa engorda: +20% de grana' },
     barracafeira: { name: 'Barraca Particular na Feira', top: true, sp: true, cost: 540000000, stage: 45, passo: 0.02, ouro: 0.4, txt: 'Um cantinho só dela na praça: +40% de grana e +2% de velocidade' },
+    // São Paulo, phases 54-56 (owner, 12 Dec: "pode fazer as fases 54 a 56")
+    sacolanatal: { name: 'Sacola de Presente Gigante', cost: 100000000, stage: 46, her: 0.15, txt: 'Vira escudo na promoção: só 15% das caixas de presente acertam ela' },
+    botaneve: { name: 'Bota de Neve de Mentira', cost: 104000000, stage: 46, equilibrio: 0.2, txt: 'A multidão da véspera empurra e ela nem balança' },
+    trenoparticular: { name: 'Trenó Particular de Entregas', top: true, sp: true, cost: 580000000, stage: 46, passo: 0.02, ouro: 0.4, txt: 'Renas de pelúcia puxando as sacolas: +40% de grana e +2% de velocidade' },
+    fitametrica: { name: 'Fita Métrica de Estilista', cost: 108000000, stage: 47, ibope: 8, txt: 'Cada desvio vira pose de passarela: a plateia sobe mais' },
+    brochelantejoula: { name: 'Broche de Lantejoula', cost: 112000000, stage: 47, premio: 0.2, txt: 'Brilha mais que o holofote: +20% de grana' },
+    passarelaparticular: { name: 'Passarela Particular', top: true, sp: true, cost: 620000000, stage: 47, passo: 0.02, ouro: 0.4, txt: 'Tapete vermelho até a porta: +40% de grana e +2% de velocidade' },
+    tenisprova: { name: 'Tênis de Prova', cost: 116000000, stage: 48, degrau: 0.15, txt: 'Sobe a ladeira da corrida sem perder o fôlego' },
+    medalhaparticipacao: { name: 'Medalha de Participação', cost: 120000000, stage: 48, premio: 0.2, txt: 'Todo mundo ganha, ela ganha mais: +20% de grana' },
+    carroapoio: { name: 'Carro de Apoio Particular', top: true, sp: true, cost: 660000000, stage: 48, passo: 0.02, ouro: 0.4, txt: 'Água, banana e torcida a cada quilômetro: +40% de grana e +2% de velocidade' },
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
     luvaescalada: { name: 'Luva de Escalada', cost: 130000, stage: 25, equilibrio: 0.15, txt: 'Segura firme no corrimão: a ventania balança pouco' },
@@ -495,6 +505,9 @@
     'rei-do-caixote': { name: 'Rei do Caixote', spd: 1.12, xp: 420, grana: 510, boss: true },
     'pasteleiro-fantasma': { name: 'Pasteleiro Fantasma', spd: 1.12, xp: 430, grana: 520, boss: true },
     'colecionador-de-leque': { name: 'Colecionador de Leque', spd: 1.12, xp: 440, grana: 530, boss: true },
+    'papai-noel-falsificado': { name: 'Papai Noel Falsificado', spd: 1.12, xp: 450, grana: 540, boss: true },
+    'estilista-copiao': { name: 'Estilista Copião', spd: 1.12, xp: 460, grana: 550, boss: true },
+    'corredor-de-fantasia': { name: 'Corredor de Fantasia', spd: 1.12, xp: 470, grana: 560, boss: true },
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
@@ -676,7 +689,20 @@
     { id: 45, place: 'Liberdade', boss: 'colecionador-de-leque', leve: true, sp: true, name: 'Feira de Domingo', unlock: 186, thief: 1.13, reward: 69.5, obstacle: 0.28, forks: [120, 260],
       ondas: { cycle: 13, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, caio: { ajuda: 0.05, pull: 5 }, de: 'Saída do metrô', ate: 'Portal vermelho',
       skin: { onda: 'A FEIRA ENCHEU!', balHer: 'EMPURRARAM!', balHim: 'ELE SE PERDEU NA MULTIDÃO!' },
-      obstacles: ['barraca de guioza', 'fila do tempurá', 'banca de leque', 'vaso de bonsai', 'turista de mapa aberto', 'carrinho de sorvete', 'lanterna baixa', 'banquinho de plástico'] }
+      obstacles: ['barraca de guioza', 'fila do tempurá', 'banca de leque', 'vaso de bonsai', 'turista de mapa aberto', 'carrinho de sorvete', 'lanterna baixa', 'banquinho de plástico'] },
+    // 54: back at the 25 de Março on Christmas Eve: the flash sale throws gift boxes (granizo) and the shop doors let crowds out (ondas).
+    { id: 46, place: '25 de Março', boss: 'papai-noel-falsificado', leve: true, sp: true, name: 'Véspera de Natal', unlock: 190, thief: 1.13, reward: 82.5, obstacle: 0.28, forks: [120, 260],
+      granizo: { cycle: 14, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, ondas: { cycle: 13, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, de: 'Ladeira Porto Geral', ate: 'Loja de enfeites',
+      skin: { granizo: 'PROMOÇÃO DE NATAL!', pedHer: 'CAIXA DE PRESENTE NELA!', pedHim: 'PRESENTE NA CABEÇA DELE!', onda: 'ABRIU A LOJA!', balHer: 'EMPURRARAM!', balHim: 'ELE SE PERDEU NAS SACOLAS!' },
+      obstacles: ['árvore de Natal de plástico', 'pilha de pisca-pisca', 'cliente com dez sacolas', 'Papai Noel tirando foto', 'caixa de bola de Natal', 'rena inflável', 'fila do panetone', 'vendedor de gorro'] },
+    // 55: Bom Retiro, a fashion show on the street: the crowd's hype pays more (live), like the studio.
+    { id: 47, place: 'Bom Retiro', boss: 'estilista-copiao', leve: true, sp: true, name: 'Desfile na Rua', unlock: 194, thief: 1.13, reward: 59.4, obstacle: 0.28, forks: [130, 270],
+      live: { dodge: 6, fork: 10, trip: 8, caught: 20, decay: 1, reset: 40 }, de: 'Oficina de costura', ate: 'Fim da passarela',
+      obstacles: ['arara de roupa', 'manequim de vitrine', 'rolo de tecido', 'fotógrafo deitado no chão', 'modelo fazendo pose', 'cadeira da primeira fila', 'cabo do holofote', 'máquina de costura na calçada'] },
+    // 56: back on the Paulista for the year-end street race: three ways at every fork and the climb up the avenue (stairs).
+    { id: 48, place: 'Paulista', boss: 'corredor-de-fantasia', leve: true, sp: true, name: 'Corrida de Fim de Ano', unlock: 198, thief: 1.13, reward: 48.5, obstacle: 0.28, forks: [110, 230, 340], sides: 3,
+      stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: 'Largada', ate: 'Chegada',
+      obstacles: ['mesa de água', 'corredor fantasiado de banana', 'cone da prova', 'grupo de torcida', 'copinho amassado', 'corredor parado pra selfie', 'faixa de quilômetro', 'banda tocando na calçada'] }
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
@@ -1069,6 +1095,9 @@
     stage43: ['Quatro da manhã no CEASA! A Rosângela compra fruta pra loja, o Caio carrega caixote e o ladrão leva a bolsa!'],
     stage44: ['Concurso do Pastel no Mercadão! A Rosângela frita no ritmo da chapa e o ladrão leva a bolsa do júri!'],
     stage45: ['Domingo de feira na Liberdade! A multidão aperta, o Caio conhece os atalhos e o ladrão leva a bolsa!'],
+    stage46: ['Véspera de Natal na 25 de Março! A Rosângela compra enfeite pra loja e o ladrão leva a bolsa no meio da promoção!'],
+    stage47: ['Desfile de moda na rua do Bom Retiro! A plateia aplaude e o ladrão leva a bolsa da primeira fila!'],
+    stage48: ['Corrida de fim de ano na Paulista! A Rosângela corre com número no peito e o ladrão leva a bolsa na largada!'],
     stage36: ['Domingo no Minhocão! Elevado fechado pros carros e aberto pro ladrão de bolsa!'],
     runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
     runBoss31: ['URGENTE! O Barão da Mortadela escondeu a bolsa dentro de um sanduíche de um quilo!'],
@@ -1085,6 +1114,9 @@
     runBoss43: ['URGENTE! O Rei do Caixote escondeu a bolsa numa pilha de mil caixotes de laranja!'],
     runBoss44: ['URGENTE! O Pasteleiro Fantasma enfiou a bolsa dentro de um pastel gigante!'],
     runBoss45: ['URGENTE! O Colecionador de Leque abriu cem leques e sumiu com a bolsa no meio!'],
+    runBoss46: ['URGENTE! Um Papai Noel Falsificado enfiou a bolsa no saco de presentes!'],
+    runBoss47: ['URGENTE! O Estilista Copião copiou a bolsa dela e fugiu com a original!'],
+    runBoss48: ['URGENTE! Um Corredor de Fantasia de peru de Natal pegou a bolsa no quilômetro cinco!'],
     runBoss36: ['URGENTE! O Patinador Turbo passou de patins e a bolsa foi junto!'],
     runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
     runBossWin31: ['O Barão da Mortadela devolveu a bolsa, um pouco engordurada!'],
@@ -1101,6 +1133,9 @@
     runBossWin43: ['O Rei do Caixote tropeçou na própria pilha! Bolsa de volta e caixote de manga de brinde!'],
     runBossWin44: ['O Pasteleiro Fantasma foi desclassificado! A Rosângela levou a bolsa e o troféu de pastel!'],
     runBossWin45: ['O Colecionador de Leque fechou os leques e devolveu a bolsa! O Caio ganhou um leque de lembrança!'],
+    runBossWin46: ['O Papai Noel Falsificado perdeu a barba! Bolsa de volta e panetone de brinde!'],
+    runBossWin47: ['O Estilista Copião foi vaiado na passarela! A Rosângela recuperou a bolsa original!'],
+    runBossWin48: ['O Corredor de Fantasia tropeçou na própria fantasia! Bolsa de volta e medalha no peito!'],
     runBossWin36: ['O Patinador Turbo freou de cara no canteiro e devolveu a bolsa!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
     stage25: ['Bondinho do Pão de Açúcar! O ladrão subiu o morro com a bolsa e a ventania não ajuda ninguém!'],
@@ -1356,7 +1391,10 @@
     { area: 1, sub: 42, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Ganhar 1.100 voltas do Caio nas 24 Horas de Kart' },
     { area: 1, sub: 43, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no CEASA' },
     { area: 1, sub: 44, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Concurso do Pastel' },
-    { area: 1, sub: 45, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Feira da Liberdade' }
+    { area: 1, sub: 45, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Feira da Liberdade' },
+    { area: 1, sub: 46, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Véspera de Natal' },
+    { area: 1, sub: 47, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Desfile do Bom Retiro' },
+    { area: 1, sub: 48, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Corrida da Paulista' }
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
@@ -1671,6 +1709,9 @@
       ev: { title: 'Chegou a safra da manga!', a: 'Vender no preço de sempre', ah: 1, b: 'Fazer a promoção da caixa fechada', p: 0.55, bh: 2.8, ok: 'Os restaurantes levaram tudo de madrugada!', fail: 'Era manga verde. Ninguém quis.' } },
     { id: 'mochi', sp: true, emoji: '🍡', name: 'Doceria do Mochi da Liberdade', fase: 53, open: 960000000, base: 20000000,
       ev: { title: 'Fila do mochi de morango!', a: 'Fazer no ritmo de sempre', ah: 1, b: 'Lançar o mochi gigante de pote', p: 0.55, bh: 2.8, ok: 'Virou foto obrigatória da feira de domingo!', fail: 'O mochi gigante grudou na mesa e no cliente.' } },
+    // owner, 12 Dec, with phases 54-56 (docs/PLANO_SP_51_100.md)
+    { id: 'atelie', sp: true, emoji: '🧵', name: 'Ateliê de Costura do Bom Retiro', fase: 55, open: 1200000000, base: 25000000,
+      ev: { title: 'Uma noiva quer o vestido pra amanhã!', a: 'Fazer o modelo de sempre', ah: 1, b: 'Virar a noite num vestido de cauda', p: 0.5, bh: 3, ok: 'A noiva chorou de alegria e mandou as madrinhas!', fail: 'A cauda ficou maior que a igreja.' } },
     // owner, 12 Dec: "um omakase pequeno e exclusivo no itaim", then "na fase 60"
     { id: 'omakase', sp: true, emoji: '🍣', name: 'Omakase do Itaim', fase: 60, open: 2250000000, base: 47000000,
       ev: { title: 'Chegou um peixe raro no mercado!', a: 'Servir no menu de sempre', ah: 1, b: 'Fazer um jantar secreto só com reserva', p: 0.5, bh: 3, ok: 'A lista de espera passou de três meses!', fail: 'Ninguém achou o endereço secreto. Balcão vazio.' } }
@@ -1709,6 +1750,7 @@
     brecho: [['Tudo a 20 na arara', 'Peça vintage selecionada'], ['A amiga no provador', 'Consultora de estilo'], ['Arara na calçada', 'Desfile no meio da Augusta']],
     bike: [['Conserto camarada', 'Revisão completa com lavagem'], ['O vizinho com a chave de boca', 'Mecânico de equipe de corrida'], ['Só na loja', 'Oficina volante na ciclovia']],
     galeria: [['Pôster baratinho', 'Tela original assinada'], ['Os amigos do beco', 'Curador de galeria'], ['Parede do beco', 'Vernissage com DJ']],
+    atelie: [['Ajuste de barra', 'Alta costura sob medida'], ['A vizinha na máquina', 'Costureira premiada'], ['Só por encomenda', 'Coleção própria na vitrine']],
     omakase: [['Menu do dia', 'Degustação de 20 tempos'], ['O sous-chef da casa', 'Mestre sushiman de Osaka'], ['Balcão de 8 lugares', 'Endereço secreto só por convite']],
     mochi: [['Mochi tradicional', 'Mochi recheado de sorvete'], ['A tia na massa', 'Doceira de confeitaria'], ['Balcão da feira', 'Caixinha de presente para viagem']],
     frutas: [['Preço de feira', 'Fruta selecionada de exportação'], ['O Caio no caixote', 'Carregadores contratados'], ['Só no CEASA', 'Entrega em restaurante de madrugada']],
@@ -2569,7 +2611,22 @@
       alert: ['"Minha bolsa!" Levaram enquanto ela provava um guioza!', 'O meliante sumiu entre as barracas com a bolsa dela!'],
       escape: ['Os feirantes fecharam a rua com as barracas!', 'Bolsa recuperada! O Caio comprou um leque pra ela!'],
       porteiros: 'A feira inteira aplaudiu!', caught: 'Sumiu no meio da multidão! Ela tenta de novo!', forkLeft: 'Esquerda? Era a fila do tempurá! Perdeu uns metros!',
-      ev: { caio: ['O Caio conhece um atalho pela galeria e fechou o caminho do ladrão!', 'O Caio pediu ajuda à moça do leque: fecharam a passagem!'] } }
+      ev: { caio: ['O Caio conhece um atalho pela galeria e fechou o caminho do ladrão!', 'O Caio pediu ajuda à moça do leque: fecharam a passagem!'] } },
+    46: { de: 'Ladeira Porto Geral', fim: 'Loja de enfeites', volta: 'Voltando pela ladeira com a bolsa e os enfeites!', solto: 'O {c} foi entregue ao fiscal da rua', pegou: 'Agora é voltar sem levar caixa de presente na cabeça...', retry: 'volta pra Ladeira Porto Geral',
+      alert: ['"Minha bolsa!" Levaram enquanto ela escolhia pisca-pisca!', 'O meliante sumiu entre as árvores de Natal com a bolsa dela!'],
+      escape: ['As sacoleiras fizeram um cordão de Natal em volta dele!', 'Bolsa recuperada! E a loja vai ter enfeite até o teto!'],
+      porteiros: 'Os lojistas tocaram sininho pra ela!', caught: 'Sumiu atrás de uma rena inflável! Ela tenta de novo!', forkLeft: 'Esquerda? Era a fila do panetone! Perdeu uns metros!',
+      ev: { granizo: ['PROMOÇÃO DE NATAL! Choveu caixa de presente na ladeira!'], pedradaHer: ['Caixa de presente na Rosângela! Ainda bem que era de pantufa!'], pedradaHim: ['O ladrão levou uma caixa de bola de Natal na cabeça!'], onda: ['Abriu a loja de enfeites! Todo mundo de uma vez!'], balHer: ['Empurraram a Rosângela pra dentro de uma árvore de Natal!'], balHim: ['O ladrão foi levado pela multidão de sacolas!'] } },
+    47: { de: 'Oficina de costura', fim: 'Fim da passarela', volta: 'Voltando pela passarela com a bolsa!', solto: 'O {c} foi entregue ao segurança do desfile', pegou: 'Agora é desfilar de volta com estilo...', retry: 'volta pra oficina de costura',
+      alert: ['"Minha bolsa!" Levaram da primeira fila do desfile!', 'O meliante atravessou a passarela com a bolsa dela!'],
+      escape: ['As costureiras fecharam a rua com as araras!', 'Bolsa recuperada! E a plateia achou que era parte do desfile!'],
+      porteiros: 'A plateia inteira levantou e aplaudiu!', caught: 'Sumiu atrás das araras! Ela tenta de novo!', forkLeft: 'Esquerda? Era o camarim das modelos! Perdeu uns metros!',
+      ev: { topo: ['A PLATEIA FOI À LOUCURA! A Rosângela virou a estrela do desfile: prêmio gordo!'] } },
+    48: { de: 'Largada', fim: 'Chegada', volta: 'Voltando pela Paulista com a bolsa!', solto: 'O {c} foi entregue à organização da prova', pegou: 'Agora é voltar até a largada sem parar...', retry: 'volta pra largada',
+      alert: ['"Minha bolsa!" Levaram no meio da largada!', 'O meliante disparou pela avenida no meio dos corredores!'],
+      escape: ['Os corredores fizeram uma barreira humana!', 'Bolsa recuperada! E ela ainda bateu o recorde pessoal!'],
+      porteiros: 'A torcida da calçada gritou o nome dela!', caught: 'Sumiu no meio do pelotão! Ela tenta de novo!', forkLeft: 'Esquerda? Era a saída pra rua de trás! Perdeu uns metros!',
+      ev: { escada: ['Subida da avenida! Perna forte e respiração no ritmo!'], fork3Ok: ['Pista certa! Lá está ele, fantasiado de peru!'], fork3Bad: ['Pista errada! Era só um corredor de fantasia parecida!'] } }
   };
   function scene(id) { return SCENE[id] || SCENE[0]; }
   Object.keys(SCENE).forEach(function (id) {
