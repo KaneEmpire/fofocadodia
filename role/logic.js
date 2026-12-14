@@ -179,6 +179,16 @@
     luvamarinheiro: { name: 'Luva de Marinheiro', cost: 164000000, stage: 54, tombo: 0.7, txt: 'Segura a corda firme: tropeços atrasam 30% menos' },
     bonecapitao: { name: 'Boné de Capitã', cost: 168000000, stage: 54, premio: 0.2, txt: 'Autoridade de capitã: +20% de grana' },
     veleiroparticular: { name: 'Veleiro Particular da Represa', top: true, sp: true, cost: 900000000, stage: 54, passo: 0.02, ouro: 0.4, txt: 'Vento a favor o dia todo: +40% de grana e +2% de velocidade' },
+    // São Paulo, phases 63-65 (Villa-Lobos picnic, Jaraguá trail, Embu craft fair)
+    chapeulargo: { name: 'Chapéu de Palha Largo', cost: 172000000, stage: 55, her: 0.15, txt: 'Faz sombra e escudo: só 15% das bolas e frisbees acertam ela' },
+    cestapiquenique: { name: 'Cesta de Piquenique', cost: 176000000, stage: 55, premio: 0.2, txt: 'Sanduíche pra todo mundo e gorjeta pra ela: +20% de grana' },
+    toldoparticular: { name: 'Toldo Particular do Parque', top: true, sp: true, cost: 960000000, stage: 55, passo: 0.02, ouro: 0.4, txt: 'Um cantinho de sombra só dela: +40% de grana e +2% de velocidade' },
+    botajaragua: { name: 'Bota de Trilha', cost: 180000000, stage: 56, degrau: 0.15, txt: 'Pisa firme nos degraus de pedra sem perder o fôlego' },
+    garrafatermica: { name: 'Garrafa Térmica', cost: 184000000, stage: 56, premio: 0.2, txt: 'Café quente no topo do pico: +20% de grana' },
+    miranteparticular: { name: 'Mirante Particular do Pico', top: true, sp: true, cost: 1000000000, stage: 56, passo: 0.02, ouro: 0.4, txt: 'Vista só dela e neblina que abre na hora: +40% de grana e +2% de velocidade' },
+    sacolareforcada: { name: 'Sacola Reforçada de Feira', cost: 188000000, stage: 57, borda: 0.95, txt: 'Bibelô caindo ou não, a compra paga quase inteira (95%)' },
+    pochetetroco: { name: 'Pochete de Troco', cost: 192000000, stage: 57, premio: 0.2, txt: 'Sempre com troco miúdo na mão: +20% de grana' },
+    barracaembu: { name: 'Barraca Particular em Embu', top: true, sp: true, cost: 1040000000, stage: 57, passo: 0.02, ouro: 0.4, txt: 'Um ponto fixo na feira só dela: +40% de grana e +2% de velocidade' },
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
     luvaescalada: { name: 'Luva de Escalada', cost: 130000, stage: 25, equilibrio: 0.15, txt: 'Segura firme no corrimão: a ventania balança pouco' },
@@ -537,6 +547,9 @@
     'lanchinha-pirata': { name: 'Lanchinha Pirata', spd: 1.12, xp: 520, grana: 610, boss: true },
     'caio-regata': { name: 'Caio', spd: 1, xp: 140, grana: 200, rival: true }, // 62: no thief, Caio races her under sail
     'caio-capitao': { name: 'Caio Capitão', spd: 1.12, xp: 530, grana: 620, boss: true, rival: true },
+    'formiga-gigante': { name: 'Formiga Gigante', spd: 1.12, xp: 540, grana: 630, boss: true },
+    'guia-perdido': { name: 'Guia Perdido', spd: 1.12, xp: 550, grana: 640, boss: true },
+    'rei-do-bibelo': { name: 'Rei do Bibelô', spd: 1.12, xp: 560, grana: 650, boss: true },
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
@@ -761,7 +774,21 @@
     { id: 54, place: 'Represa de Guarapiranga', foe: 'caio-regata', boss: 'caio-capitao', leve: true, sp: true, name: 'Regata de Veleiro', unlock: 222, thief: 1.13, reward: 10, obstacle: 0.26, forks: [110, 250, 350],
       kart: { night: { cycle: 48, dark: 0, spin: 0, him: 0 }, spin: 4, pit: 0, pitHer: 0.6, pitWin: 7, pitLose: 6, vacuo: { near: 10, boost: 0.12 } }, de: 'Largada no cais', ate: 'Boia de chegada',
       skin: { forkR: 'A FAVOR DO VENTO!', forkL: 'CONTRA O VENTO...' },
-      obstacles: ['boia de balizamento', 'pedalinho de cisne', 'lancha de passeio', 'pescador de caniço', 'rajada de vento', 'banco de areia', 'barco parado', 'pato na raia'] }
+      obstacles: ['boia de balizamento', 'pedalinho de cisne', 'lancha de passeio', 'pescador de caniço', 'rajada de vento', 'banco de areia', 'barco parado', 'pato na raia'] },
+    // 63: Villa-Lobos picnic: frisbees and balls rain on the lawn (granizo reskin).
+    { id: 55, place: 'Parque Villa-Lobos', boss: 'formiga-gigante', leve: true, sp: true, name: 'Piquenique no Parque', unlock: 226, thief: 1.13, reward: 152, obstacle: 0.28, forks: [120, 260],
+      granizo: { cycle: 14, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, de: 'Portão do parque', ate: 'Gramado central',
+      skin: { granizo: 'CHOVEU FRISBEE!', pedHer: 'BOLA NA CABEÇA!', pedHim: 'FRISBEE NA CABEÇA DELE!' },
+      obstacles: ['toalha de piquenique', 'cesta aberta', 'ciclista distraído', 'jogo de frisbee', 'carrinho de pipoca', 'cachorro solto', 'roda de violão', 'balde de gelo'] },
+    // 64: Jaraguá peak trail: stone steps (stairs) and a fog that hides the path (opera reskin).
+    { id: 56, place: 'Pico do Jaraguá', boss: 'guia-perdido', leve: true, sp: true, name: 'Trilha da Neblina', unlock: 230, thief: 1.13, reward: 52, obstacle: 0.28, forks: [130, 270],
+      opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: 'Portaria do parque', ate: 'Mirante do pico',
+      skin: { pausa: 'NEBLINA: NADA SE VÊ!', forte: 'ABRIU O TEMPO!', shhHer: 'ESCORREGOU NA PEDRA!', shhHim: 'ELE ESCORREGOU NA PEDRA!' },
+      obstacles: ['raiz atravessada', 'pedra solta', 'grupo de trilheiros', 'placa torta', 'poça de lama', 'macaco na trilha', 'degrau quebrado', 'mochilão no caminho'] },
+    // 65: Embu craft fair: a pile of purchases (bandeja reskin) and Caio catches the falling ones.
+    { id: 57, place: 'Embu das Artes', boss: 'rei-do-bibelo', leve: true, sp: true, name: 'Feira de Artesanato', unlock: 234, thief: 1.13, reward: 170, obstacle: 0.28, forks: [130, 280],
+      bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: 'Portão da feira', ate: 'Carro estacionado',
+      obstacles: ['banca de cerâmica', 'cavalete de pintura', 'turista de câmera', 'fila do pastel de angu', 'tapete pendurado', 'artesão de madeira', 'caixa de bibelô', 'vendedor de incenso'] }
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
@@ -1163,6 +1190,9 @@
     stage52: ['Corrida de patins no Ibirapuera! Sem ladrão hoje: é a Rosângela contra o Caio, e quem perder paga o açaí!'],
     stage53: ['Aula de stand-up paddle na represa de Guarapiranga! A marola das lanchas balança a prancha e o ladrão foge de pedalinho com a bolsa!'],
     stage54: ['Regata de veleiro na Guarapiranga! Sem ladrão hoje: é a Rosângela contra o Caio, e quem perder paga o pastel de camarão!'],
+    stage55: ['Piquenique no Parque Villa-Lobos! Frisbee e bola voando pelo gramado e o ladrão leva a bolsa da toalha!'],
+    stage56: ['Trilha no Pico do Jaraguá! Neblina na trilha, degrau de pedra e o ladrão leva a bolsa morro acima!'],
+    stage57: ['Feira de artesanato em Embu das Artes! Compras nos braços, o Caio ajudando e o ladrão leva a bolsa entre as bancas!'],
     stage36: ['Domingo no Minhocão! Elevado fechado pros carros e aberto pro ladrão de bolsa!'],
     runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
     runBoss31: ['URGENTE! O Barão da Mortadela escondeu a bolsa dentro de um sanduíche de um quilo!'],
@@ -1188,6 +1218,9 @@
     runBoss52: ['Volta final! O Caio calçou os patins turbo, ajeitou o capacete e virou outro patinador!'],
     runBoss53: ['URGENTE! A Lanchinha Pirata levantou a bandeira preta e levou a bolsa pro meio da represa!'],
     runBoss54: ['Volta final! O Caio vestiu o quepe de capitão, enfunou a vela e virou outro velejador!'],
+    runBoss55: ['URGENTE! Uma Formiga Gigante carregou a bolsa pro formigueiro embaixo da árvore!'],
+    runBoss56: ['URGENTE! O Guia Perdido levou a bolsa e jura que conhece um atalho pelo mato!'],
+    runBoss57: ['URGENTE! O Rei do Bibelô escondeu a bolsa numa pilha de mil bibelôs de cerâmica!'],
     runBoss36: ['URGENTE! O Patinador Turbo passou de patins e a bolsa foi junto!'],
     runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
     runBossWin31: ['O Barão da Mortadela devolveu a bolsa, um pouco engordurada!'],
@@ -1213,6 +1246,9 @@
     runBossWin52: ['A Rosângela passou o Caio de Patins Turbo na última curva da marquise! Ele paga o açaí e o picolé!'],
     runBossWin53: ['A Lanchinha Pirata ficou sem gasolina no meio da represa! Bolsa de volta e aula concluída!'],
     runBossWin54: ['A Rosângela passou o Caio Capitão na boia de chegada! Ele paga o pastel de camarão e a cerveja sem álcool!'],
+    runBossWin55: ['A Formiga Gigante soltou a bolsa e foi pro formigueiro de mãos abanando! Piquenique salvo!'],
+    runBossWin56: ['O Guia Perdido foi achado no mirante, olhando o mapa de cabeça pra baixo! Bolsa de volta!'],
+    runBossWin57: ['O Rei do Bibelô tropeçou na própria pilha! Bolsa de volta e nenhum bibelô quebrou!'],
     runBossWin36: ['O Patinador Turbo freou de cara no canteiro e devolveu a bolsa!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
     stage25: ['Bondinho do Pão de Açúcar! O ladrão subiu o morro com a bolsa e a ventania não ajuda ninguém!'],
@@ -1477,7 +1513,10 @@
     { area: 1, sub: 51, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Trem de Domingo' },
     { area: 1, sub: 52, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Ganhar 1.100 voltas do Caio na Corrida de Patins' },
     { area: 1, sub: 53, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Aula de Stand-up Paddle' },
-    { area: 1, sub: 54, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Ganhar 1.100 bordos do Caio na Regata de Veleiro' }
+    { area: 1, sub: 54, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Ganhar 1.100 bordos do Caio na Regata de Veleiro' },
+    { area: 1, sub: 55, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Piquenique no Parque' },
+    { area: 1, sub: 56, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Trilha da Neblina' },
+    { area: 1, sub: 57, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Feira de Artesanato' }
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
@@ -1803,7 +1842,9 @@
       ev: { title: 'Chegou um peixe raro no mercado!', a: 'Servir no menu de sempre', ah: 1, b: 'Fazer um jantar secreto só com reserva', p: 0.5, bh: 3, ok: 'A lista de espera passou de três meses!', fail: 'Ninguém achou o endereço secreto. Balcão vazio.' } },
     // owner plan 11 Dec, phase 61: Escola de Stand-up Paddle at the Guarapiranga (3,3 bi)
     { id: 'standup', sp: true, emoji: '🏄', name: 'Escola de Stand-up Paddle', fase: 61, open: 3300000000, base: 68000000,
-      ev: { title: 'Uma turma de empresa quer aula de domingo!', a: 'Dar a aula de sempre', ah: 1, b: 'Fechar o lago pra uma regata de equipes', p: 0.5, bh: 3, ok: 'A empresa fechou o ano inteiro de aulas!', fail: 'Choveu e a turma inteira caiu na água de roupa.' } }
+      ev: { title: 'Uma turma de empresa quer aula de domingo!', a: 'Dar a aula de sempre', ah: 1, b: 'Fechar o lago pra uma regata de equipes', p: 0.5, bh: 3, ok: 'A empresa fechou o ano inteiro de aulas!', fail: 'Choveu e a turma inteira caiu na água de roupa.' } },
+    { id: 'artesanato', sp: true, emoji: '🏺', name: 'Banca de Artesanato Embu', fase: 65, open: 5400000000, base: 112000000,
+      ev: { title: 'Uma decoradora quer encomendar cem peças!', a: 'Vender as peças de sempre', ah: 1, b: 'Fazer a encomenda sob medida', p: 0.5, bh: 3, ok: 'A decoradora levou tudo e pediu mais cem!', fail: 'A encomenda chegou rachada e voltou pra oficina.' } }
   ];
   /* Decisões de gestão (owner, 4 Dec): at levels 3, 6 and 9 each business takes a choice with a downside. b.d[slot]
      is 0 (not chosen, behaves as before), 1 or 2. Slots: 0 price, 1 team, 2 style. docs/SPEC.md has the table. */
@@ -1841,6 +1882,7 @@
     galeria: [['Pôster baratinho', 'Tela original assinada'], ['Os amigos do beco', 'Curador de galeria'], ['Parede do beco', 'Vernissage com DJ']],
     atelie: [['Ajuste de barra', 'Alta costura sob medida'], ['A vizinha na máquina', 'Costureira premiada'], ['Só por encomenda', 'Coleção própria na vitrine']],
     livraria: [['Café coado de sempre', 'Café especial com livro de brinde'], ['O sobrinho no balcão', 'Barista que indica livro'], ['Mesinha no canto', 'Clube de leitura toda quinta']],
+    artesanato: [['Peças de sempre na banca', 'Peças assinadas com selo do artesão'], ['O primo no caixa', 'Vendedora que conta a história da peça'], ['Banca de lona', 'Banca fixa com toldo e vitrine']],
     standup: [['Aula de grupo de sempre', 'Aula particular ao pôr do sol'], ['A prima instrutora', 'Instrutor campeão da represa'], ['Prancha emprestada', 'Frota de pranchas novas']],
     omakase: [['Menu do dia', 'Degustação de 20 tempos'], ['O sous-chef da casa', 'Mestre sushiman de Osaka'], ['Balcão de 8 lugares', 'Endereço secreto só por convite']],
     mochi: [['Mochi tradicional', 'Mochi recheado de sorvete'], ['A tia na massa', 'Doceira de confeitaria'], ['Balcão da feira', 'Caixinha de presente para viagem']],
@@ -2747,7 +2789,22 @@
       alert: ['Tiro de largada! A Rosângela e o Caio saem lado a lado com as velas abertas!', 'Mais uma bordo na represa: quem perder paga o pastel de camarão!'],
       escape: ['Boia de chegada! A Rosângela cruzou na frente do Caio!', 'Ganhou o bordo! O Caio pediu revanche na hora!'],
       porteiros: 'A torcida do cais gritou o nome dela!', caught: 'O Caio abriu vantagem e levou o bordo! Ela tenta de novo!', forkLeft: 'Contra o vento? Era a raia errada! Perdeu uns metros!',
-      ev: { vacuo: ['No vento do Caio! Ela cola na popa dele!'], grab: ['ULTRAPASSOU! A Rosângela passou o Caio pela boia!', 'Passou! Agora é segurar até a boia de chegada!'], forkRight: ['A favor do vento! A vela encheu e ela ganhou terreno!'] } }
+      ev: { vacuo: ['No vento do Caio! Ela cola na popa dele!'], grab: ['ULTRAPASSOU! A Rosângela passou o Caio pela boia!', 'Passou! Agora é segurar até a boia de chegada!'], forkRight: ['A favor do vento! A vela encheu e ela ganhou terreno!'] } },
+    55: { de: 'Portão do parque', fim: 'Gramado central', volta: 'Voltando pelo gramado com a bolsa!', solto: 'O {c} foi entregue ao guarda do parque', pegou: 'Agora é voltar sem levar frisbee na cabeça...', retry: 'volta pro portão do parque',
+      alert: ['"Minha bolsa!" Levaram da toalha de piquenique!', 'O meliante correu pelo gramado com a bolsa dela e um sanduíche!'],
+      escape: ['Uma roda de violão fechou o caminho dele!', 'Bolsa recuperada! E sobrou sanduíche pra todo mundo!'],
+      porteiros: 'A turma do piquenique aplaudiu da toalha!', caught: 'Sumiu atrás de uma árvore enorme! Ela tenta de novo!', forkLeft: 'Esquerda? Era a pista de skate! Perdeu uns metros!',
+      ev: { granizo: ['Começou o jogo de frisbee! Chovem discos e bolas no gramado!'], pedradaHer: ['Uma bola de vôlei na cabeça da Rosângela!'], pedradaHim: ['Um frisbee acertou o ladrão em cheio!'] } },
+    56: { de: 'Portaria do parque', fim: 'Mirante do pico', volta: 'Voltando pela trilha com a bolsa!', solto: 'O {c} foi entregue ao guarda-parque', pegou: 'Agora é descer sem escorregar na pedra...', retry: 'volta pra portaria do parque',
+      alert: ['"Minha bolsa!" Levaram na primeira curva da trilha!', 'O meliante subiu o morro com a bolsa dela!'],
+      escape: ['Um grupo de trilheiros fechou a trilha estreita!', 'Bolsa recuperada! E a vista do pico ainda estava de graça!'],
+      porteiros: 'O guarda-parque acenou da guarita!', caught: 'Sumiu na neblina! Ela tenta de novo!', forkLeft: 'Esquerda? Era a trilha das cachoeiras! Perdeu uns metros!',
+      ev: { escada: ['Degraus de pedra! Perna forte e respiração no ritmo!'], shhHer: ['A neblina fechou e ela escorregou na pedra!'], shhHim: ['A neblina fechou e o ladrão escorregou na pedra!'] } },
+    57: { de: 'Portão da feira', fim: 'Carro estacionado', volta: 'Voltando pro carro com a bolsa e as compras!', solto: 'O {c} foi entregue ao fiscal da feira', pegou: 'Agora é voltar sem derrubar bibelô...', retry: 'volta pro portão da feira',
+      alert: ['"Minha bolsa!" Levaram enquanto ela escolhia cerâmica!', 'O meliante correu entre as bancas com a bolsa dela!'],
+      escape: ['Os artesãos fecharam o corredor com um cavalete!', 'Bolsa recuperada! E o artesão ainda deu um brinde!'],
+      porteiros: 'Os artesãos acenaram de cada banca!', caught: 'Sumiu atrás de uma banca de tapete! Ela tenta de novo!', forkLeft: 'Esquerda? Era a praça de alimentação! Perdeu uns metros!',
+      ev: { derruba: ['Caiu um bibelô de cerâmica no chão da feira!'], caioSegura: ['O Caio pegou o bibelô no ar! Nada quebrou!', 'Bibelô salvo! O Caio já está com seis nos braços!'] } }
   };
   function scene(id) { return SCENE[id] || SCENE[0]; }
   Object.keys(SCENE).forEach(function (id) {
