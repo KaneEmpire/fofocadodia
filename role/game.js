@@ -1074,6 +1074,7 @@
     cx.beginPath(); cx.ellipse(x, RUN_GROUND + 6, 105, 14, 0, 0, 6.3); cx.fill(); cx.restore();
   }
   // São Paulo, phases 38-43. Each place: two extras at the sides, one effect of its mechanic and the owned items.
+  var BAG_AT = { 44: [380, 72] }; // 52: her front hand holds the pastel, so the bag goes in the back hand
   var SP_ART = { 30: ['taiko', 'lanterneira'], 31: ['mortadeleiro', 'turistalanche'], 32: ['violinista', 'skatista'], 33: ['patinador', 'yogi'], 34: ['caminhoneiro', 'vendedoragua'], 35: ['porteirobar', 'influencer'], 36: ['pipoqueiro', 'patinador'], 37: ['espetinheiro', 'baladeira'], 38: ['instrutor', 'skatista2'], 39: ['ciclista', 'capivara'], 40: ['grafiteira', 'caio'], 41: ['feirante', 'caiosacolas'], 42: ['bandeirinha', 'mecanico'], 43: ['vendedorafruta', 'caiocaixote'], 44: ['jurado', 'pasteleira'], 45: ['vendedoraleque', 'caio'], 46: ['vendedoraenfeite', 'caiopresentes'], 47: ['modelo', 'costureira'], 48: ['torcedora', 'hidratacao'] };
   function floaters(t, list, n, top, dur) { cx.save(); cx.font = '28px system-ui'; cx.textAlign = 'center'; for (var i = 0; i < n; i++) { var u = (t / dur + i / n) % 1; cx.globalAlpha = 1 - u; cx.fillText(list[i % list.length], (i * 137 + 90) % (W - 80) + 40 + Math.sin(u * 9 + i) * 16, top - u * 150); } cx.restore(); }
   function falling(t, list, n) { cx.save(); cx.font = '30px system-ui'; cx.textAlign = 'center'; for (var i = 0; i < n; i++) { var u = (t / 1000 + i * 0.157) % 1; cx.save(); cx.translate((i * 97 + 70) % (W - 60) + 30, 170 + u * (RUN_GROUND - 160)); cx.rotate(u * 5 + i); cx.fillText(list[i % list.length], 0, 0); cx.restore(); } cx.restore(); }
@@ -1408,7 +1409,7 @@
       else f3Draw(thief.n, thiefX, 222, thief.o);
     }
     if (back && id === 42) { f3Draw(p + 'ta', 150, 222, { rot: Math.sin(t / 400) * 0.03 }); f3Draw(hero.n, 380, 228, hero.o); } // 50: victory lap, Caio right behind
-    else if (back) { hero.o.flip = true; f3Draw(hero.n, 330, 228, hero.o); cx.save(); cx.font = '40px system-ui'; cx.textAlign = 'center'; cx.fillText('👜', 282, RUN_GROUND - 96 - (hero.o.up || 0)); cx.restore(); }
+    else if (back) { hero.o.flip = true; f3Draw(hero.n, 330, 228, hero.o); cx.save(); cx.font = '40px system-ui'; cx.textAlign = 'center'; var bgAt = BAG_AT[id] || [282, 96]; cx.fillText('👜', bgAt[0], RUN_GROUND - bgAt[1] - (hero.o.up || 0)); cx.restore(); }
     else f3Draw(hero.n, heroX, 228, hero.o);
     cx.restore();
   }
