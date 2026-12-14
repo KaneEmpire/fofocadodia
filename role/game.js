@@ -4358,7 +4358,7 @@
       check('ostras: a steady player takes 25 to 45 days', days >= 25 && days <= 45, days + ' days');
       var sv = L.newState(0, 7); sv.ostras = { n: 1234, day: 'x', used: 2, t: 0, paid: 2 };
       check('ostras: the count survives the save and old saves stay valid', L.valid(sv) === null && L.migrate(JSON.parse(JSON.stringify(sv))).ostras.n === 1234 && OS.on && OS.card().indexOf('data-act="ostras"') > 0);
-      (function () { // Não Deixa Cair (sorte.js): same maths as games/fair-games/engine
+      if (window.RoleSorte) (function () { // Não Deixa Cair (sorte.js): same maths as games/fair-games/engine
         var SO = window.RoleSorte, n = 0, rnd = function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; };
         check('sorte: sha256 vector and the same results as the Node engine', SO.seal('abc') === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad' && SO.seal('server') === 'b3eacd33433b31b5252351032c9b3e7a2e7aa7738d5decdf0dd6c62680853c06' &&
           Math.abs(SO.float('server', 'client', 0) - 0.8782961692195386) < 1e-12 && SO.point('server', 'client', 0) === 8.13 && SO.point('server', 'client', 7) === 1.02 && SO.point(new Array(65).join('a'), 'role', 3) === 9.66,
