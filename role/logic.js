@@ -158,6 +158,27 @@
     tenisprova: { name: 'Tênis de Prova', cost: 116000000, stage: 48, degrau: 0.15, txt: 'Sobe a ladeira da corrida sem perder o fôlego' },
     medalhaparticipacao: { name: 'Medalha de Participação', cost: 120000000, stage: 48, premio: 0.2, txt: 'Todo mundo ganha, ela ganha mais: +20% de grana' },
     carroapoio: { name: 'Carro de Apoio Particular', top: true, sp: true, cost: 660000000, stage: 48, passo: 0.02, ouro: 0.4, txt: 'Água, banana e torcida a cada quilômetro: +40% de grana e +2% de velocidade' },
+    // São Paulo, phases 57-59 (owner, 14 Dec: "continue until phase 70")
+    marcapaginas: { name: 'Marcador de Páginas de Veludo', cost: 124000000, stage: 49, silencio: 0.25, txt: 'Abafa o passo entre as estantes: quase nenhum "shhh" pega ela' },
+    oculosleitura: { name: 'Óculos de Leitura', cost: 128000000, stage: 49, premio: 0.2, txt: 'Lê o preço antes de todo mundo: +20% de grana' },
+    estanteparticular: { name: 'Estante Particular Giratória', top: true, sp: true, cost: 700000000, stage: 49, passo: 0.02, ouro: 0.4, txt: 'Os livros se arrumam sozinhos pra ela: +40% de grana e +2% de velocidade' },
+    sapatosilencio: { name: 'Sapato de Solado Mudo', cost: 132000000, stage: 50, silencio: 0.25, txt: 'Nenhum rangido no corredor do museu: quase não leva bronca' },
+    lanternamuseu: { name: 'Lanterna do Vigia Noturno', cost: 136000000, stage: 50, premio: 0.2, txt: 'Acha o caminho no escuro: +20% de grana' },
+    alaparticular: { name: 'Ala Particular do Museu', top: true, sp: true, cost: 740000000, stage: 50, passo: 0.02, ouro: 0.4, txt: 'Uma sala inteira só pra ela: +40% de grana e +2% de velocidade' },
+    bilheteplus: { name: 'Bilhete Único Premium', cost: 140000000, stage: 51, premio: 0.2, txt: 'Catraca abre sozinha: +20% de grana' },
+    botaplataforma: { name: 'Bota de Plataforma', cost: 144000000, stage: 51, silencio: 0.25, txt: 'Firme no vão da plataforma: quase não cai na parada do apito' },
+    vagaoparticular: { name: 'Vagão Particular de Domingo', top: true, sp: true, cost: 780000000, stage: 51, passo: 0.02, ouro: 0.4, txt: 'Vagão vazio só pra ela e pro Caio: +40% de grana e +2% de velocidade' },
+    // São Paulo, phase 60 (Ibirapuera skate race against Caio)
+    rodinhaspremium: { name: 'Rodinhas Premium', cost: 148000000, stage: 52, tombo: 0.7, txt: 'Rolamento novo: tropeços atrasam 30% menos' },
+    faixapatins: { name: 'Faixa de Patrocínio', cost: 152000000, stage: 52, premio: 0.2, txt: 'Padaria patrocina o peito: +20% de grana' },
+    pistaparticularibira: { name: 'Pista Particular do Ibirapuera', top: true, sp: true, cost: 820000000, stage: 52, passo: 0.02, ouro: 0.4, txt: 'Pista liberada só pra eles dois: +40% de grana e +2% de velocidade' },
+    // São Paulo, phases 61-62 (Guarapiranga: stand-up paddle and the sailing regatta)
+    coleterosa: { name: 'Colete Salva-Vidas Rosa', cost: 156000000, stage: 53, equilibrio: 0.2, txt: 'A marola da lancha chega e ela nem balança' },
+    remocarbono: { name: 'Remo de Fibra de Carbono', cost: 160000000, stage: 53, premio: 0.2, txt: 'Remada leve e certeira: +20% de grana' },
+    pranchaparticular: { name: 'Prancha Inflável Particular', top: true, sp: true, cost: 860000000, stage: 53, passo: 0.02, ouro: 0.4, txt: 'Prancha gigante só pra ela: +40% de grana e +2% de velocidade' },
+    luvamarinheiro: { name: 'Luva de Marinheiro', cost: 164000000, stage: 54, tombo: 0.7, txt: 'Segura a corda firme: tropeços atrasam 30% menos' },
+    bonecapitao: { name: 'Boné de Capitã', cost: 168000000, stage: 54, premio: 0.2, txt: 'Autoridade de capitã: +20% de grana' },
+    veleiroparticular: { name: 'Veleiro Particular da Represa', top: true, sp: true, cost: 900000000, stage: 54, passo: 0.02, ouro: 0.4, txt: 'Vento a favor o dia todo: +40% de grana e +2% de velocidade' },
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
     luvaescalada: { name: 'Luva de Escalada', cost: 130000, stage: 25, equilibrio: 0.15, txt: 'Segura firme no corrimão: a ventania balança pouco' },
@@ -508,6 +529,14 @@
     'papai-noel-falsificado': { name: 'Papai Noel Falsificado', spd: 1.12, xp: 450, grana: 540, boss: true },
     'estilista-copiao': { name: 'Estilista Copião', spd: 1.12, xp: 460, grana: 550, boss: true },
     'corredor-de-fantasia': { name: 'Corredor de Fantasia', spd: 1.12, xp: 470, grana: 560, boss: true },
+    'traca-de-oculos': { name: 'Traça de Óculos', spd: 1.12, xp: 480, grana: 570, boss: true },
+    'estatua-que-anda': { name: 'Estátua Que Anda', spd: 1.12, xp: 490, grana: 580, boss: true },
+    'bilheteiro-sumido': { name: 'Bilheteiro Sumido', spd: 1.12, xp: 500, grana: 590, boss: true },
+    'caio-patins': { name: 'Caio', spd: 1, xp: 135, grana: 190, rival: true }, // 60: no thief, Caio races her on skates
+    'caio-patins-turbo': { name: 'Caio de Patins Turbo', spd: 1.12, xp: 510, grana: 600, boss: true, rival: true },
+    'lanchinha-pirata': { name: 'Lanchinha Pirata', spd: 1.12, xp: 520, grana: 610, boss: true },
+    'caio-regata': { name: 'Caio', spd: 1, xp: 140, grana: 200, rival: true }, // 62: no thief, Caio races her under sail
+    'caio-capitao': { name: 'Caio Capitão', spd: 1.12, xp: 530, grana: 620, boss: true, rival: true },
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
@@ -702,7 +731,37 @@
     // 56: back on the Paulista for the year-end street race: three ways at every fork and the climb up the avenue (stairs).
     { id: 48, place: 'Paulista', boss: 'corredor-de-fantasia', leve: true, sp: true, name: 'Corrida de Fim de Ano', unlock: 198, thief: 1.13, reward: 48.5, obstacle: 0.28, forks: [110, 230, 340], sides: 3,
       stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: 'Largada', ate: 'Chegada',
-      obstacles: ['mesa de água', 'corredor fantasiado de banana', 'cone da prova', 'grupo de torcida', 'copinho amassado', 'corredor parado pra selfie', 'faixa de quilômetro', 'banda tocando na calçada'] }
+      obstacles: ['mesa de água', 'corredor fantasiado de banana', 'cone da prova', 'grupo de torcida', 'copinho amassado', 'corredor parado pra selfie', 'faixa de quilômetro', 'banda tocando na calçada'] },
+    // 57: the Livraria do Conjunto at the Conjunto Nacional, an autograph night: hush between the shelves (opera reskin) and books falling (granizo reskin).
+    { id: 49, place: 'Conjunto Nacional', boss: 'traca-de-oculos', leve: true, sp: true, name: 'Noite de Autógrafos', unlock: 202, thief: 1.13, reward: 128, obstacle: 0.28, forks: [130, 270],
+      opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, granizo: { cycle: 16, hail: 4, pelt: 0.3, stone: 3, guarda: 0.3 }, de: 'Porta da livraria', ate: 'Mesa de autógrafos',
+      skin: { pausa: 'SILÊNCIO NA LIVRARIA!', forte: 'LIBEROU A CONVERSA!', shhHer: 'ESBARROU NA PILHA!', shhHim: 'ELE ESBARROU!', granizo: 'CAIU A ESTANTE!', pedHer: 'LIVRO NA CABEÇA!', pedHim: 'LIVRO NA CABEÇA DELE!' },
+      obstacles: ['pilha de best-seller', 'leitor parado no corredor', 'carrinho de reposição', 'fila do autógrafo', 'criança de colo do autor', 'banquinho de escada', 'cesta de marcador', 'caixa de lançamento'] },
+    // 58: night at the museum in the Luz district: the statues watch (opera reskin).
+    { id: 50, place: 'Luz', boss: 'estatua-que-anda', leve: true, sp: true, name: 'Noite no Museu', unlock: 206, thief: 1.13, reward: 137, obstacle: 0.28, forks: [120, 250],
+      opera: { cycle: 20, loud: 13, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, de: 'Entrada do museu', ate: 'Sala das estátuas',
+      skin: { pausa: 'AS ESTÁTUAS ESTÃO OLHANDO!', forte: 'ELAS PISCARAM: CORRE!', shhHer: 'RANGEU O PISO!', shhHim: 'ELE RANGEU O PISO!' },
+      obstacles: ['cordão de veludo', 'placa não toque', 'vitrine de moedas', 'estátua de bronze', 'guarda cochilando', 'banco de sala', 'quadro torto', 'carrinho de limpeza'] },
+    // 59: a Sunday train at the Estação da Luz: the whistle freezes the platform and three platforms to choose from.
+    { id: 51, place: 'Estação da Luz', boss: 'bilheteiro-sumido', leve: true, sp: true, name: 'Trem de Domingo', unlock: 210, thief: 1.13, reward: 200, obstacle: 0.28, forks: [110, 230, 340], sides: 3,
+      opera: { cycle: 20, loud: 13, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, de: 'Hall da estação', ate: 'Plataforma 3',
+      skin: { pausa: 'APITOU: TODO MUNDO PARADO!', forte: 'PODE CORRER!', shhHer: 'TROPEÇOU NO TRILHO!', shhHim: 'ELE TROPEÇOU NO TRILHO!' },
+      obstacles: ['mala com rodinha', 'catraca emperrada', 'vendedor de bala', 'família de excursão', 'banco de espera', 'aviso de plataforma trocada', 'carrinho de pipoca', 'pombo no trilho'] },
+    // 60: special. Ibirapuera skate race, Rosângela x Caio (kart reskin without night or pit stops, no thief).
+    { id: 52, place: 'Ibirapuera', foe: 'caio-patins', boss: 'caio-patins-turbo', leve: true, sp: true, name: 'Corrida de Patins', unlock: 214, thief: 1.13, reward: 9, obstacle: 0.26, forks: [110, 250, 350],
+      kart: { night: { cycle: 48, dark: 0, spin: 0, him: 0 }, spin: 4, pit: 0, pitHer: 0.6, pitWin: 7, pitLose: 6, vacuo: { near: 10, boost: 0.12 } }, de: 'Largada na marquise', ate: 'Linha de chegada',
+      skin: { forkR: 'POR DENTRO!', forkL: 'POR FORA...' },
+      obstacles: ['faixa de pedestre', 'pombo na ciclofaixa', 'cone da marquise', 'poça da grama', 'corredor distraído', 'cachorro de passeio', 'banco de granito', 'rachadura na calçada'] },
+    // 61: Guarapiranga reservoir, a stand-up paddle lesson: waves from motorboats (ondas reskin).
+    { id: 53, place: 'Represa de Guarapiranga', boss: 'lanchinha-pirata', leve: true, sp: true, name: 'Aula de Stand-up Paddle', unlock: 218, thief: 1.13, reward: 125, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, de: 'Doca do clube', ate: 'Boia da represa',
+      skin: { onda: 'MAROLA DE LANCHA!', balHer: 'BALANÇOU NA PRANCHA!', balHim: 'ELE CAIU NA ÁGUA!' },
+      obstacles: ['boia solta', 'pato de passeio', 'pedalinho de cisne', 'pescador de varanda', 'remador distraído', 'alga na prancha', 'jet ski de aluguel', 'banco de areia'] },
+    // 62: special-ish. Sailing regatta Rosângela x Caio at the same reservoir (kart reskin, no thief, no night).
+    { id: 54, place: 'Represa de Guarapiranga', foe: 'caio-regata', boss: 'caio-capitao', leve: true, sp: true, name: 'Regata de Veleiro', unlock: 222, thief: 1.13, reward: 10, obstacle: 0.26, forks: [110, 250, 350],
+      kart: { night: { cycle: 48, dark: 0, spin: 0, him: 0 }, spin: 4, pit: 0, pitHer: 0.6, pitWin: 7, pitLose: 6, vacuo: { near: 10, boost: 0.12 } }, de: 'Largada no cais', ate: 'Boia de chegada',
+      skin: { forkR: 'A FAVOR DO VENTO!', forkL: 'CONTRA O VENTO...' },
+      obstacles: ['boia de balizamento', 'pedalinho de cisne', 'lancha de passeio', 'pescador de caniço', 'rajada de vento', 'banco de areia', 'barco parado', 'pato na raia'] }
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
@@ -1098,6 +1157,12 @@
     stage46: ['Véspera de Natal na 25 de Março! A Rosângela compra enfeite pra loja e o ladrão leva a bolsa no meio da promoção!'],
     stage47: ['Desfile de moda na rua do Bom Retiro! A plateia aplaude e o ladrão leva a bolsa da primeira fila!'],
     stage48: ['Corrida de fim de ano na Paulista! A Rosângela corre com número no peito e o ladrão leva a bolsa na largada!'],
+    stage49: ['Noite de autógrafos na livraria do Conjunto Nacional! Silêncio entre as estantes, livros caindo e o ladrão leva a bolsa da fila!'],
+    stage50: ['Noite no museu da Luz! As estátuas parecem olhar e o ladrão leva a bolsa no meio das salas escuras!'],
+    stage51: ['Domingo de trem na Estação da Luz! O apito congela a plataforma e o ladrão leva a bolsa da bilheteria!'],
+    stage52: ['Corrida de patins no Ibirapuera! Sem ladrão hoje: é a Rosângela contra o Caio, e quem perder paga o açaí!'],
+    stage53: ['Aula de stand-up paddle na represa de Guarapiranga! A marola das lanchas balança a prancha e o ladrão foge de pedalinho com a bolsa!'],
+    stage54: ['Regata de veleiro na Guarapiranga! Sem ladrão hoje: é a Rosângela contra o Caio, e quem perder paga o pastel de camarão!'],
     stage36: ['Domingo no Minhocão! Elevado fechado pros carros e aberto pro ladrão de bolsa!'],
     runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
     runBoss31: ['URGENTE! O Barão da Mortadela escondeu a bolsa dentro de um sanduíche de um quilo!'],
@@ -1117,6 +1182,12 @@
     runBoss46: ['URGENTE! Um Papai Noel Falsificado enfiou a bolsa no saco de presentes!'],
     runBoss47: ['URGENTE! O Estilista Copião copiou a bolsa dela e fugiu com a original!'],
     runBoss48: ['URGENTE! Um Corredor de Fantasia de peru de Natal pegou a bolsa no quilômetro cinco!'],
+    runBoss49: ['URGENTE! Uma Traça de Óculos roeu a alça e levou a bolsa pra trás da estante de raridades!'],
+    runBoss50: ['URGENTE! Uma Estátua Que Anda desceu do pedestal com a bolsa debaixo do braço de bronze!'],
+    runBoss51: ['URGENTE! O Bilheteiro Sumido vendeu a bolsa como passagem de ida e sumiu na plataforma!'],
+    runBoss52: ['Volta final! O Caio calçou os patins turbo, ajeitou o capacete e virou outro patinador!'],
+    runBoss53: ['URGENTE! A Lanchinha Pirata levantou a bandeira preta e levou a bolsa pro meio da represa!'],
+    runBoss54: ['Volta final! O Caio vestiu o quepe de capitão, enfunou a vela e virou outro velejador!'],
     runBoss36: ['URGENTE! O Patinador Turbo passou de patins e a bolsa foi junto!'],
     runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
     runBossWin31: ['O Barão da Mortadela devolveu a bolsa, um pouco engordurada!'],
@@ -1136,6 +1207,12 @@
     runBossWin46: ['O Papai Noel Falsificado perdeu a barba! Bolsa de volta e panetone de brinde!'],
     runBossWin47: ['O Estilista Copião foi vaiado na passarela! A Rosângela recuperou a bolsa original!'],
     runBossWin48: ['O Corredor de Fantasia tropeçou na própria fantasia! Bolsa de volta e medalha no peito!'],
+    runBossWin49: ['A Traça de Óculos foi pega na estante de raridades! Bolsa de volta e autógrafo no livro!'],
+    runBossWin50: ['A Estátua Que Anda voltou pro pedestal! Bolsa devolvida e o vigia aplaudiu!'],
+    runBossWin51: ['O Bilheteiro Sumido foi achado no último vagão! Bolsa de volta antes do apito!'],
+    runBossWin52: ['A Rosângela passou o Caio de Patins Turbo na última curva da marquise! Ele paga o açaí e o picolé!'],
+    runBossWin53: ['A Lanchinha Pirata ficou sem gasolina no meio da represa! Bolsa de volta e aula concluída!'],
+    runBossWin54: ['A Rosângela passou o Caio Capitão na boia de chegada! Ele paga o pastel de camarão e a cerveja sem álcool!'],
     runBossWin36: ['O Patinador Turbo freou de cara no canteiro e devolveu a bolsa!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
     stage25: ['Bondinho do Pão de Açúcar! O ladrão subiu o morro com a bolsa e a ventania não ajuda ninguém!'],
@@ -1394,7 +1471,13 @@
     { area: 1, sub: 45, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Feira da Liberdade' },
     { area: 1, sub: 46, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Véspera de Natal' },
     { area: 1, sub: 47, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Desfile do Bom Retiro' },
-    { area: 1, sub: 48, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Corrida da Paulista' }
+    { area: 1, sub: 48, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Corrida da Paulista' },
+    { area: 1, sub: 49, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Noite de Autógrafos' },
+    { area: 1, sub: 50, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Noite no Museu' },
+    { area: 1, sub: 51, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Trem de Domingo' },
+    { area: 1, sub: 52, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Ganhar 1.100 voltas do Caio na Corrida de Patins' },
+    { area: 1, sub: 53, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Aula de Stand-up Paddle' },
+    { area: 1, sub: 54, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Ganhar 1.100 bordos do Caio na Regata de Veleiro' }
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
@@ -1712,9 +1795,15 @@
     // owner, 12 Dec, with phases 54-56 (docs/PLANO_SP_51_100.md)
     { id: 'atelie', sp: true, emoji: '🧵', name: 'Ateliê de Costura do Bom Retiro', fase: 55, open: 1200000000, base: 25000000,
       ev: { title: 'Uma noiva quer o vestido pra amanhã!', a: 'Fazer o modelo de sempre', ah: 1, b: 'Virar a noite num vestido de cauda', p: 0.5, bh: 3, ok: 'A noiva chorou de alegria e mandou as madrinhas!', fail: 'A cauda ficou maior que a igreja.' } },
+    // owner, 14 Dec: plan docs/PLANO_SP_51_100.md, phase 58 (Café da Livraria, 2 bi)
+    { id: 'livraria', sp: true, emoji: '📚', name: 'Café da Livraria', fase: 58, open: 2000000000, base: 41000000,
+      ev: { title: 'Um autor famoso marcou o lançamento no café!', a: 'Servir o cafezinho de sempre', ah: 1, b: 'Fazer a noite de autógrafos com bolo', p: 0.55, bh: 2.8, ok: 'A fila deu duas voltas no quarteirão!', fail: 'O autor não veio e o bolo ficou pra gente.' } },
     // owner, 12 Dec: "um omakase pequeno e exclusivo no itaim", then "na fase 60"
     { id: 'omakase', sp: true, emoji: '🍣', name: 'Omakase do Itaim', fase: 60, open: 2250000000, base: 47000000,
-      ev: { title: 'Chegou um peixe raro no mercado!', a: 'Servir no menu de sempre', ah: 1, b: 'Fazer um jantar secreto só com reserva', p: 0.5, bh: 3, ok: 'A lista de espera passou de três meses!', fail: 'Ninguém achou o endereço secreto. Balcão vazio.' } }
+      ev: { title: 'Chegou um peixe raro no mercado!', a: 'Servir no menu de sempre', ah: 1, b: 'Fazer um jantar secreto só com reserva', p: 0.5, bh: 3, ok: 'A lista de espera passou de três meses!', fail: 'Ninguém achou o endereço secreto. Balcão vazio.' } },
+    // owner plan 11 Dec, phase 61: Escola de Stand-up Paddle at the Guarapiranga (3,3 bi)
+    { id: 'standup', sp: true, emoji: '🏄', name: 'Escola de Stand-up Paddle', fase: 61, open: 3300000000, base: 68000000,
+      ev: { title: 'Uma turma de empresa quer aula de domingo!', a: 'Dar a aula de sempre', ah: 1, b: 'Fechar o lago pra uma regata de equipes', p: 0.5, bh: 3, ok: 'A empresa fechou o ano inteiro de aulas!', fail: 'Choveu e a turma inteira caiu na água de roupa.' } }
   ];
   /* Decisões de gestão (owner, 4 Dec): at levels 3, 6 and 9 each business takes a choice with a downside. b.d[slot]
      is 0 (not chosen, behaves as before), 1 or 2. Slots: 0 price, 1 team, 2 style. docs/SPEC.md has the table. */
@@ -1751,6 +1840,8 @@
     bike: [['Conserto camarada', 'Revisão completa com lavagem'], ['O vizinho com a chave de boca', 'Mecânico de equipe de corrida'], ['Só na loja', 'Oficina volante na ciclovia']],
     galeria: [['Pôster baratinho', 'Tela original assinada'], ['Os amigos do beco', 'Curador de galeria'], ['Parede do beco', 'Vernissage com DJ']],
     atelie: [['Ajuste de barra', 'Alta costura sob medida'], ['A vizinha na máquina', 'Costureira premiada'], ['Só por encomenda', 'Coleção própria na vitrine']],
+    livraria: [['Café coado de sempre', 'Café especial com livro de brinde'], ['O sobrinho no balcão', 'Barista que indica livro'], ['Mesinha no canto', 'Clube de leitura toda quinta']],
+    standup: [['Aula de grupo de sempre', 'Aula particular ao pôr do sol'], ['A prima instrutora', 'Instrutor campeão da represa'], ['Prancha emprestada', 'Frota de pranchas novas']],
     omakase: [['Menu do dia', 'Degustação de 20 tempos'], ['O sous-chef da casa', 'Mestre sushiman de Osaka'], ['Balcão de 8 lugares', 'Endereço secreto só por convite']],
     mochi: [['Mochi tradicional', 'Mochi recheado de sorvete'], ['A tia na massa', 'Doceira de confeitaria'], ['Balcão da feira', 'Caixinha de presente para viagem']],
     frutas: [['Preço de feira', 'Fruta selecionada de exportação'], ['O Caio no caixote', 'Carregadores contratados'], ['Só no CEASA', 'Entrega em restaurante de madrugada']],
@@ -2626,7 +2717,37 @@
       alert: ['"Minha bolsa!" Levaram no meio da largada!', 'O meliante disparou pela avenida no meio dos corredores!'],
       escape: ['Os corredores fizeram uma barreira humana!', 'Bolsa recuperada! E ela ainda bateu o recorde pessoal!'],
       porteiros: 'A torcida da calçada gritou o nome dela!', caught: 'Sumiu no meio do pelotão! Ela tenta de novo!', forkLeft: 'Esquerda? Era a saída pra rua de trás! Perdeu uns metros!',
-      ev: { escada: ['Subida da avenida! Perna forte e respiração no ritmo!'], fork3Ok: ['Pista certa! Lá está ele, fantasiado de peru!'], fork3Bad: ['Pista errada! Era só um corredor de fantasia parecida!'] } }
+      ev: { escada: ['Subida da avenida! Perna forte e respiração no ritmo!'], fork3Ok: ['Pista certa! Lá está ele, fantasiado de peru!'], fork3Bad: ['Pista errada! Era só um corredor de fantasia parecida!'] } },
+    49: { de: 'Porta da livraria', fim: 'Mesa de autógrafos', volta: 'Voltando pela livraria com a bolsa!', solto: 'O {c} foi entregue ao gerente da livraria', pegou: 'Agora é voltar em silêncio entre as estantes...', retry: 'volta pra porta da livraria',
+      alert: ['"Minha bolsa!" Levaram da fila do autógrafo!', 'O meliante correu entre as estantes com a bolsa dela!'],
+      escape: ['Os leitores fecharam o corredor com as pilhas de livro!', 'Bolsa recuperada! E o autor ainda autografou a sacola!'],
+      porteiros: 'A fila inteira bateu palma sem fazer barulho!', caught: 'Sumiu atrás da estante de raridades! Ela tenta de novo!', forkLeft: 'Esquerda? Era a seção de autoajuda! Perdeu uns metros!',
+      ev: { shhHer: ['Esbarrou numa pilha e levou um shhh da livraria inteira!'], shhHim: ['O ladrão derrubou uma pilha e levou um shhh do gerente!'], granizo: ['Caiu a estante de lançamentos! Choveu livro!'], pedradaHer: ['Um dicionário na cabeça da Rosângela! Ainda bem que era de bolso!'], pedradaHim: ['O ladrão levou uma enciclopédia na cabeça!'] } },
+    50: { de: 'Entrada do museu', fim: 'Sala das estátuas', volta: 'Voltando pelas salas escuras com a bolsa!', solto: 'O {c} foi entregue ao vigia do museu', pegou: 'Agora é voltar sem acordar ninguém...', retry: 'volta pra entrada do museu',
+      alert: ['"Minha bolsa!" Levaram no escuro da sala das moedas!', 'O meliante sumiu entre as estátuas com a bolsa dela!'],
+      escape: ['As estátuas ficaram na frente dele um segundo!', 'Bolsa recuperada! O vigia jura que nenhuma estátua se mexeu!'],
+      porteiros: 'O vigia noturno piscou a lanterna pra ela!', caught: 'Sumiu atrás de uma estátua igualzinha a ele! Ela tenta de novo!', forkLeft: 'Esquerda? Era a sala do dinossauro! Perdeu uns metros!',
+      ev: { shhHer: ['O piso rangeu e as estátuas olharam pra ela!'], shhHim: ['O ladrão fez o piso ranger e a estátua piscou!'] } },
+    51: { de: 'Hall da estação', fim: 'Plataforma 3', volta: 'Voltando pela estação com a bolsa!', solto: 'O {c} foi entregue ao chefe da estação', pegou: 'Agora é voltar antes do trem sair...', retry: 'volta pro hall da estação',
+      alert: ['"Minha bolsa!" Levaram da bilheteria!', 'O meliante pulou a catraca com a bolsa dela!'],
+      escape: ['A excursão fechou a plataforma de mala e de bandeirinha!', 'Bolsa recuperada! E o trem de domingo ainda esperou ela!'],
+      porteiros: 'O maquinista deu duas buzinadas pra ela!', caught: 'Sumiu no meio da excursão! Ela tenta de novo!', forkLeft: 'Esquerda? Era a plataforma de carga! Perdeu uns metros!',
+      ev: { shhHer: ['Tropeçou no trilho quando o apito soou! O Caio segurou o braço!'], shhHim: ['O ladrão não ouviu o apito e tropeçou no trilho!'], fork3Ok: ['Plataforma certa! Lá vai ele, com o bilhete na boca!'], fork3Bad: ['Plataforma errada! Era só um turista de excursão!'] } },
+    52: { de: 'Largada na marquise', fim: 'Linha de chegada', volta: 'Volta de honra! O Caio vem atrás, rindo!', solto: 'O {c} vai pagar o açaí', pegou: 'Agora é segurar a ponta até a linha de chegada...', retry: 'volta pra largada', pop: 'LARGADA!',
+      alert: ['Apito de largada! A Rosângela e o Caio saem lado a lado na marquise!', 'Mais uma volta no Ibirapuera: quem perder paga o açaí!'],
+      escape: ['Linha de chegada! A Rosângela cruzou na frente do Caio!', 'Ganhou a volta! O Caio pediu revanche na hora!'],
+      porteiros: 'A torcida da grama gritou o nome dela!', caught: 'O Caio abriu vantagem e levou a volta! Ela tenta de novo!', forkLeft: 'Por fora? A curva era por dentro! Perdeu uns metros!',
+      ev: { vacuo: ['No vácuo do Caio! Ela cola nas costas dele!'], grab: ['ULTRAPASSOU! A Rosângela passou o Caio por dentro!', 'Passou! Agora é segurar até a linha de chegada!'], forkRight: ['Por dentro! Fechou a curva e ganhou terreno!'] } },
+    53: { de: 'Doca do clube', fim: 'Boia da represa', volta: 'Voltando pra doca com a bolsa!', solto: 'O {c} foi entregue ao guarda-vidas', pegou: 'Agora é voltar sem cair na água...', retry: 'volta pra doca do clube',
+      alert: ['"Minha bolsa!" Levaram da doca enquanto ela ajeitava o colete!', 'O meliante pulou num pedalinho com a bolsa dela!'],
+      escape: ['Uma fila de pedalinhos fechou a raia dele!', 'Bolsa recuperada! E a instrutora aplaudiu a remada!'],
+      porteiros: 'O instrutor gritou: rema, Rosângela, rema!', caught: 'Sumiu atrás de um pedalinho de cisne! Ela tenta de novo!', forkLeft: 'Esquerda? Era o canal dos jet skis! Perdeu uns metros!',
+      ev: { onda: ['Lá vem a marola de uma lancha! Segura o remo!', 'Passou uma lancha gigante! A represa toda balançou!'], balHer: ['A marola balançou a prancha e a Rosângela perdeu terreno!'], balHim: ['A marola derrubou o ladrão do pedalinho!'] } },
+    54: { de: 'Largada no cais', fim: 'Boia de chegada', volta: 'Volta de honra! O Caio vem atrás, rindo!', solto: 'O {c} vai pagar o pastel de camarão', pegou: 'Agora é segurar a ponta até a boia de chegada...', retry: 'volta pro cais', pop: 'LARGADA!',
+      alert: ['Tiro de largada! A Rosângela e o Caio saem lado a lado com as velas abertas!', 'Mais uma bordo na represa: quem perder paga o pastel de camarão!'],
+      escape: ['Boia de chegada! A Rosângela cruzou na frente do Caio!', 'Ganhou o bordo! O Caio pediu revanche na hora!'],
+      porteiros: 'A torcida do cais gritou o nome dela!', caught: 'O Caio abriu vantagem e levou o bordo! Ela tenta de novo!', forkLeft: 'Contra o vento? Era a raia errada! Perdeu uns metros!',
+      ev: { vacuo: ['No vento do Caio! Ela cola na popa dele!'], grab: ['ULTRAPASSOU! A Rosângela passou o Caio pela boia!', 'Passou! Agora é segurar até a boia de chegada!'], forkRight: ['A favor do vento! A vela encheu e ela ganhou terreno!'] } }
   };
   function scene(id) { return SCENE[id] || SCENE[0]; }
   Object.keys(SCENE).forEach(function (id) {
