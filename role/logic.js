@@ -206,6 +206,16 @@
     bandejadourada: { name: 'Bandeja Dourada de Taças', cost: 228000000, stage: 62, borda: 0.9, txt: 'A borda dourada segura as taças: o prejuízo quase some mesmo quando uma cai (90%)' },
     saltoinaugural: { name: 'Salto Firme de Inauguração', cost: 232000000, stage: 62, equilibrio: 0.2, txt: 'Salto largo e firme: a onda de clientes mal mexe com ela' },
     boutiqueparticular: { name: 'Boutique Particular da Rosângela', top: true, sp: true, cost: 1240000000, stage: 62, passo: 0.02, ouro: 0.4, txt: 'A vitrine inteira só dela: +40% de grana e +2% de velocidade' },
+    // São Paulo, phases 71-73 (Augusta street festival, Vila Madalena bloco, Theatro Municipal de SP)
+    baquetadourada: { name: 'Baqueta de Festival', cost: 236000000, stage: 63, batida: 0.12, txt: 'Marca o compasso da rua inteira: erra bem menos a batida' },
+    copofestival: { name: 'Copo Reutilizável de Festival', cost: 240000000, stage: 63, premio: 0.2, txt: 'Todo mundo quer o copo da edição: +20% de grana' },
+    palcoparticular: { name: 'Palquinho Particular na Augusta', top: true, sp: true, cost: 1280000000, stage: 63, passo: 0.02, ouro: 0.4, txt: 'Um palquinho só dela na rua da festa: +40% de grana e +2% de velocidade' },
+    estandartebolso: { name: 'Estandarte de Bolso', cost: 244000000, stage: 64, batida: 0.12, txt: 'O bloco inteiro segue o estandarte: ela quase não perde a batida' },
+    cordaobloco: { name: 'Cordão do Bloco', cost: 248000000, stage: 64, premio: 0.2, txt: 'Quem está no cordão ganha gorjeta de folião: +20% de grana' },
+    trioparticular: { name: 'Trio Elétrico Particular', top: true, sp: true, cost: 1320000000, stage: 64, passo: 0.02, ouro: 0.4, txt: 'Um trio elétrico só dela: +40% de grana e +2% de velocidade' },
+    luvaveludo: { name: 'Luva de Veludo', cost: 252000000, stage: 65, silencio: 0.25, txt: 'Abafa até o rangido do piso: quase nenhum "shhh" pega ela' },
+    binoculoopera: { name: 'Binóculo de Ópera', cost: 256000000, stage: 65, premio: 0.2, txt: 'Quem enxerga o palco todo faz a melhor gorjeta: +20% de grana' },
+    camaroteparticular: { name: 'Camarote Particular no Theatro', top: true, sp: true, cost: 1360000000, stage: 65, passo: 0.02, ouro: 0.4, txt: 'Um camarote só dela com vista pro palco: +40% de grana e +2% de velocidade' },
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
     luvaescalada: { name: 'Luva de Escalada', cost: 130000, stage: 25, equilibrio: 0.15, txt: 'Segura firme no corrimão: a ventania balança pouco' },
@@ -572,6 +582,9 @@
     'influencer-do-provador': { name: 'Influencer do Provador', spd: 1.12, xp: 590, grana: 680, boss: true },
     'seguranca-do-shopping': { name: 'Segurança do Shopping', spd: 1.12, xp: 600, grana: 690, boss: true },
     'concorrente-da-frente': { name: 'Concorrente da Frente', spd: 1.12, xp: 610, grana: 700, boss: true },
+    'dj-do-poste': { name: 'DJ do Poste', spd: 1.12, xp: 620, grana: 710, boss: true },
+    'foliao-de-pernas-de-pau': { name: 'Folião de Pernas de Pau', spd: 1.12, xp: 630, grana: 720, boss: true },
+    'fantasma-do-camarote': { name: 'Fantasma do Camarote', spd: 1.12, xp: 640, grana: 730, boss: true },
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
@@ -833,7 +846,22 @@
     { id: 62, place: 'Shopping Jardim Imperial', boss: 'concorrente-da-frente', leve: true, sp: true, name: 'Inauguração da Boutique', unlock: 254, thief: 1.13, reward: 187, obstacle: 0.28, forks: [120, 260],
       ondas: { cycle: 13, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: 'Porta da boutique', ate: 'Balcão de champanhe',
       skin: { onda: 'ONDA DE CLIENTES!', balHer: 'A MULTIDÃO EMPURROU ELA!', balHim: 'ELE FOI ENGOLIDO PELA FILA!' },
-      obstacles: ['arara de vestidos', 'cliente indeciso', 'garçom com bandeja', 'tapete vermelho', 'balão dourado', 'fila do provador', 'vendedora com fita métrica', 'cavalete de promoção'] }
+      obstacles: ['arara de vestidos', 'cliente indeciso', 'garçom com bandeja', 'tapete vermelho', 'balão dourado', 'fila do provador', 'vendedora com fita métrica', 'cavalete de promoção'] },
+    // 71: Augusta street festival (V): the beat (samba) and three ways at every fork.
+    { id: 63, place: 'Rua Augusta', boss: 'dj-do-poste', leve: true, sp: true, name: 'Festival de Rua', unlock: 258, thief: 1.14, reward: 142, obstacle: 0.28, forks: [110, 230, 340], sides: 3,
+      samba: { base: 0.6, perLevel: 0.003, max: 0.9, combo: 10, speed: 0.008, pay: 0.05 }, de: 'Palco da esquina', ate: 'Palco da praça',
+      skin: { compasso: 'NO GRAVE DO FESTIVAL!', atravessou: 'PERDEU O COMPASSO!' },
+      obstacles: ['caixa de som gigante', 'barraca de espetinho', 'malabarista na faixa', 'roda de dança', 'poste de lambe-lambe', 'grupo de selfie', 'carrinho de pipoca', 'cone de palco'] },
+    // 72: Vila Madalena carnival bloco (V): the beat, three ways and confetti hiding the thief.
+    { id: 64, place: 'Vila Madalena', boss: 'foliao-de-pernas-de-pau', leve: true, sp: true, name: 'Bloco de Carnaval', unlock: 262, thief: 1.14, reward: 172, obstacle: 0.28, forks: [110, 230, 340], sides: 3, confetti: 0.05,
+      samba: { base: 0.6, perLevel: 0.003, max: 0.9, combo: 10, speed: 0.008, pay: 0.05 }, de: 'Largo da concentração', ate: 'Beco do batuque',
+      skin: { compasso: 'NO SURDO DO BLOCO!', atravessou: 'ERROU O SURDO!' },
+      obstacles: ['folião de pirata', 'cordão do bloco', 'bateria passando', 'estandarte do bloco', 'serpentina no pé', 'carrinho de água', 'fantasia de sereia', 'perna de pau passando'] },
+    // 73: Theatro Municipal de São Paulo: opera night (opera reskin), silence on the pauses.
+    { id: 65, place: 'Theatro Municipal de SP', boss: 'fantasma-do-camarote', leve: true, sp: true, name: 'Noite de Ópera', unlock: 266, thief: 1.13, reward: 263, obstacle: 0.28, forks: [140, 290],
+      opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, de: 'Escadaria do Viaduto', ate: 'Camarote central',
+      skin: { pausa: 'SILÊNCIO NA PLATEIA!', forte: 'ÁRIA FORTE!', shhHer: 'ELA FEZ BARULHO!', shhHim: 'ELE FEZ BARULHO!' },
+      obstacles: ['cadeira rangendo', 'senhora de binóculo', 'tenor aquecendo', 'tapete vermelho', 'fila do guarda-volumes', 'harpa no corredor', 'buquê gigante', 'celular tocando'] }
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
@@ -1243,6 +1271,9 @@
     stage60: ['Vitrines de luxo na Oscar Freire! Influencer filmando tudo, a plateia vibrando e o ladrão leva a bolsa da vitrine!'],
     stage61: ['Visita ao Shopping Jardim Imperial! Escada rolante, três caminhos em cada cruzamento e o ladrão levando a bolsa pelo corredor!'],
     stage62: ['Inauguração da Boutique da Rosângela! Ondas de clientes, bandeja de taças e o ladrão levando a bolsa pelo salão!'],
+    stage63: ['Festival de rua na Augusta! O grave manda no passo e o ladrão leva a bolsa pela rua cheia de palco!'],
+    stage64: ['Bloco de Carnaval na Vila Madalena! Surdo no compasso, confete no ar e o ladrão levando a bolsa!'],
+    stage65: ['Noite de Ópera no Theatro Municipal de São Paulo! Silêncio na pausa e o ladrão leva a bolsa pelo saguão!'],
     stage36: ['Domingo no Minhocão! Elevado fechado pros carros e aberto pro ladrão de bolsa!'],
     runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
     runBoss31: ['URGENTE! O Barão da Mortadela escondeu a bolsa dentro de um sanduíche de um quilo!'],
@@ -1276,6 +1307,9 @@
     runBoss60: ['URGENTE! A Influencer do Provador levou a bolsa e está gravando um vídeo de "look do dia"!'],
     runBoss61: ['URGENTE! A Segurança do Shopping achou que a bolsa era achada e perdida e saiu correndo com ela!'],
     runBoss62: ['URGENTE! O Concorrente da Frente fez a fila inteira fugir pra loja dele e levou a bolsa de brinde!'],
+    runBoss63: ['URGENTE! O DJ do Poste plugou a bolsa na caixa de som e saiu tocando pela rua!'],
+    runBoss64: ['URGENTE! O Folião de Pernas de Pau passou por cima do bloco com a bolsa nos braços!'],
+    runBoss65: ['URGENTE! O Fantasma do Camarote saiu das cortinas com a bolsa da soprano!'],
     runBoss36: ['URGENTE! O Patinador Turbo passou de patins e a bolsa foi junto!'],
     runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
     runBossWin31: ['O Barão da Mortadela devolveu a bolsa, um pouco engordurada!'],
@@ -1309,6 +1343,9 @@
     runBossWin60: ['A Influencer do Provador perdeu os seguidores na hora! Bolsa de volta!'],
     runBossWin61: ['A Segurança do Shopping reconheceu a dona e devolveu a bolsa com continência!'],
     runBossWin62: ['O Concorrente da Frente perdeu a freguesia e a bolsa voltou! A boutique abriu lotada!'],
+    runBossWin63: ['O DJ do Poste perdeu o sinal e a bolsa voltou! A rua toda aplaudiu o remix!'],
+    runBossWin64: ['O Folião de Pernas de Pau tropeçou no próprio estandarte! Bolsa de volta!'],
+    runBossWin65: ['O Fantasma do Camarote foi vaiado em silêncio! Bolsa devolvida, aplauso no fim!'],
     runBossWin36: ['O Patinador Turbo freou de cara no canteiro e devolveu a bolsa!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
     stage25: ['Bondinho do Pão de Açúcar! O ladrão subiu o morro com a bolsa e a ventania não ajuda ninguém!'],
@@ -1581,7 +1618,10 @@
     { area: 1, sub: 59, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Rodada de Bancos' },
     { area: 1, sub: 60, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas nas Vitrines de Luxo' },
     { area: 1, sub: 61, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Visita ao Shopping' },
-    { area: 1, sub: 62, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Inauguração da Boutique' }
+    { area: 1, sub: 62, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Inauguração da Boutique' },
+    { area: 1, sub: 63, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Festival de Rua' },
+    { area: 1, sub: 64, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Bloco de Carnaval' },
+    { area: 1, sub: 65, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Noite de Ópera' }
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
@@ -1910,6 +1950,13 @@
       ev: { title: 'Uma turma de empresa quer aula de domingo!', a: 'Dar a aula de sempre', ah: 1, b: 'Fechar o lago pra uma regata de equipes', p: 0.5, bh: 3, ok: 'A empresa fechou o ano inteiro de aulas!', fail: 'Choveu e a turma inteira caiu na água de roupa.' } },
     { id: 'artesanato', sp: true, emoji: '🏺', name: 'Banca de Artesanato Embu', fase: 65, open: 5400000000, base: 112000000,
       ev: { title: 'Uma decoradora quer encomendar cem peças!', a: 'Vender as peças de sempre', ah: 1, b: 'Fazer a encomenda sob medida', p: 0.5, bh: 3, ok: 'A decoradora levou tudo e pediu mais cem!', fail: 'A encomenda chegou rachada e voltou pra oficina.' } },
+    // owner, 14 Dec: more businesses with phases 71-73 (about 48 h to pay back, like the others)
+    { id: 'casashows', sp: true, emoji: '🎤', name: 'Casa de Shows da Augusta', fase: 71, open: 6200000000, base: 128000000,
+      ev: { title: 'Uma banda famosa quer fechar a casa!', a: 'Vender os ingressos de sempre', ah: 1, b: 'Fazer a noite especial com a banda', p: 0.5, bh: 3, ok: 'Esgotou em dez minutos e a fila deu a volta!', fail: 'O amplificador queimou e a banda foi embora.' } },
+    { id: 'fantasias', sp: true, emoji: '🎭', name: 'Ateliê de Fantasias do Bloco', fase: 72, open: 7000000000, base: 145000000,
+      ev: { title: 'O bloco inteiro quer fantasia nova!', a: 'Vender as fantasias de sempre', ah: 1, b: 'Lançar a fantasia exclusiva do ano', p: 0.55, bh: 2.8, ok: 'Todo o bloco saiu com a fantasia da casa!', fail: 'Choveu e a purpurina escorreu pela rua.' } },
+    { id: 'bistro', sp: true, emoji: '🥂', name: 'Bistrô do Theatro', fase: 73, open: 7900000000, base: 163000000,
+      ev: { title: 'A estreia da temporada lotou o saguão!', a: 'Servir o cardápio de sempre', ah: 1, b: 'Fazer o jantar de gala da estreia', p: 0.5, bh: 3, ok: 'Os camarotes pediram jantar e brindaram a casa!', fail: 'A ópera atrasou e o jantar esfriou.' } },
     // owner plan 11 Dec, phase 70: the Loja da Rosângela moves to the shopping (level and manager stay, income x3)
     { id: 'boutique', sp: true, moves: 'lojarosa', emoji: '👗', name: 'Boutique da Rosângela no Shopping', fase: 70, open: 5000000000, base: 28200000,
       ev: { title: 'Uma estilista famosa quer vestir a vitrine!', a: 'Montar a vitrine de sempre', ah: 1, b: 'Fazer o desfile de inauguração no corredor', p: 0.55, bh: 2.8, ok: 'O shopping inteiro parou pra assistir e as araras esvaziaram!', fail: 'A modelo escorregou no piso encerado e o desfile virou piada.' } }
@@ -1944,6 +1991,9 @@
     yaki: [['Porção honesta', 'Yakisoba trufado'], ['O tio na chapa', 'Cozinheiro de restaurante'], ['Receita da casa', 'Molho secreto do dia']],
     truck: [['Sanduíche clássico', 'Mortadela importada'], ['O cunhado dirigindo', 'Chef de televisão'], ['Ponto fixo', 'Rota de festivais']],
     moto: [['Taxa popular', 'Entrega premium'], ['Os primos de moto', 'Pilotos com uniforme'], ['Só entrega perto', 'Entrega em qualquer ponte']],
+    casashows: [['Palco de sempre', 'Palco com luz de show'], ['O primo na portaria', 'Produtor de eventos'], ['Show de sempre', 'Festival toda sexta']],
+    fantasias: [['Fantasia de sempre', 'Fantasia de luxo com pluma'], ['A tia da costura', 'Costureira de ateliê'], ['Arara do bloco', 'Desfile de fantasias toda semana']],
+    bistro: [['Cardápio de sempre', 'Cardápio de gala'], ['O garçom da casa', 'Maître de smoking'], ['Mesinha do saguão', 'Jantar harmonizado toda estreia']],
     boutique: [['Vitrine de sempre', 'Vitrine com manequim de grife'], ['A prima na provadora', 'Consultora de estilo'], ['Araras clássicas', 'Desfile toda sexta']],
     lojarosa: [['Vitrine simples', 'Vitrine com luz de neon'], ['A prima no caixa', 'Vendedora com microfone'], ['Preço de camelô', 'Preço de shopping']],
     brecho: [['Tudo a 20 na arara', 'Peça vintage selecionada'], ['A amiga no provador', 'Consultora de estilo'], ['Arara na calçada', 'Desfile no meio da Augusta']],
@@ -2903,7 +2953,22 @@
       alert: ['"Minha bolsa!" Levaram na hora do corte da fita!', 'O meliante correu entre os convidados com a bolsa dela!'],
       escape: ['Uma onda de clientes fechou a passagem dele!', 'Bolsa recuperada! E o primeiro vestido já foi vendido!'],
       porteiros: 'Os convidados aplaudiram a inauguração!', caught: 'Sumiu atrás de uma arara de vestidos! Ela tenta de novo!', forkLeft: 'Esquerda? Era o estoque dos fundos! Perdeu uns metros!',
-      ev: { onda: ['Lá vem a onda de clientes! Todo mundo quer entrar!', 'A fila dobrou a esquina! É empurra-empurra de gente chique!'], balHer: ['A multidão empurrou a Rosângela e ela perdeu terreno!'], balHim: ['A fila engoliu o ladrão no meio do salão!'], derruba: ['Uma taça escorregou da bandeja e quebrou!'], caioSegura: ['O Caio pegou a taça no ar! Nenhuma gota caiu!', 'Taça salva! O Caio fez a reverência!'] } }
+      ev: { onda: ['Lá vem a onda de clientes! Todo mundo quer entrar!', 'A fila dobrou a esquina! É empurra-empurra de gente chique!'], balHer: ['A multidão empurrou a Rosângela e ela perdeu terreno!'], balHim: ['A fila engoliu o ladrão no meio do salão!'], derruba: ['Uma taça escorregou da bandeja e quebrou!'], caioSegura: ['O Caio pegou a taça no ar! Nenhuma gota caiu!', 'Taça salva! O Caio fez a reverência!'] } },
+    63: { de: 'Palco da esquina', fim: 'Palco da praça', volta: 'Voltando pela Augusta com a bolsa!', solto: 'O {c} foi entregue ao produtor do festival', pegou: 'Agora é voltar no ritmo da caixa...', retry: 'volta pro palco da esquina',
+      alert: ['"Minha bolsa!" Levaram na fila do palco!', 'O meliante desceu a Augusta no meio da multidão com a bolsa dela!'],
+      escape: ['A multidão do festival fechou a rua inteira!', 'Bolsa recuperada! E o grave soltou o bis!'],
+      porteiros: 'Os seguranças do palco aplaudiram!', caught: 'Sumiu atrás da caixa de som! Ela tenta de novo!', forkLeft: 'Esquerda? Era o camarim dos fundos! Perdeu uns metros!',
+      ev: { compasso: ['No grave! A Rosângela corre no ritmo do festival!'], atravessou: ['Perdeu o compasso e tropeçou no próprio passo!'], fork3Ok: ['Lado certo! Lá está ele, atrás do palco!'], fork3Bad: ['Lado errado! Era só um grupo de selfie!'] } },
+    64: { de: 'Largo da concentração', fim: 'Beco do batuque', volta: 'Voltando pelo bloco com a bolsa!', solto: 'O {c} foi entregue ao mestre da bateria', pegou: 'Agora é voltar no compasso do surdo...', retry: 'volta pro largo da concentração',
+      alert: ['"Minha bolsa!" Levaram no meio do bloco!', 'O meliante pulou o cordão e fugiu com a bolsa dela!'],
+      escape: ['O bloco inteiro fechou a ladeira com a bateria!', 'Bolsa recuperada! E o bloco ainda cantou o nome dela!'],
+      porteiros: 'Os foliões bateram palma de fantasia e tudo!', caught: 'Sumiu na nuvem de confete! Ela tenta de novo!', forkLeft: 'Esquerda? Era a fila do banheiro químico! Perdeu uns metros!',
+      ev: { compasso: ['No surdo! A Rosângela samba no compasso do bloco!'], atravessou: ['Errou o surdo e quase caiu na serpentina!'], fork3Ok: ['Lado certo! Lá está ele, escondido na bateria!'], fork3Bad: ['Lado errado! Era só um perna de pau passando!'] } },
+    65: { de: 'Escadaria do Viaduto', fim: 'Camarote central', volta: 'Voltando pelo saguão com a bolsa!', solto: 'O {c} foi entregue à bilheteria', pegou: 'Agora é voltar na ponta do pé...', retry: 'volta pra escadaria do Viaduto',
+      alert: ['"Minha bolsa!" Levaram da poltrona da soprano!', 'O meliante correu pelo saguão com a bolsa dela!'],
+      escape: ['Uma harpa apareceu no corredor e fechou a passagem!', 'Bolsa recuperada! E a plateia pediu bis!'],
+      porteiros: 'Os lanterninhas fizeram positivo em silêncio!', caught: 'Sumiu atrás da cortina vermelha! Ela tenta de novo!', forkLeft: 'Esquerda? Era o depósito dos cenários! Perdeu uns metros!',
+      ev: { shhHer: ['Barulho na plateia! Ela levou um "shhh" de camarote!'], shhHim: ['O ladrão fez barulho e a plateia inteira o mandou calar!'] } }
   };
   function scene(id) { return SCENE[id] || SCENE[0]; }
   Object.keys(SCENE).forEach(function (id) {
