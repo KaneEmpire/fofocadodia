@@ -14,9 +14,17 @@
   var COUNT_URL = 'https://abacus.jasoncameron.dev/hit/';
   var events = [];
   if (isLocal) window.__roleEvents = events;
+  // Our own tests are not players: ?selftest / ?nointro links never count; ?semcontar marks this device for good (=0 undoes).
+  function testVisit(q, store) {
+    var m = /[?&]semcontar(?:=([^&]*))?(?:&|$)/.exec(q);
+    try { if (m) { if (m[1] === '0') store.removeItem('role-nocount'); else store.setItem('role-nocount', '1'); } if (store.getItem('role-nocount')) return true; } catch (e) { if (m && m[1] !== '0') return true; }
+    return /[?&](selftest|nointro)(=|&|$)/.test(q);
+  }
+  var noCount = testVisit(location.search, { getItem: function (k) { return localStorage.getItem(k); }, setItem: function (k, v) { localStorage.setItem(k, v); }, removeItem: function (k) { localStorage.removeItem(k); } });
   function hit(key) {
     var ns = (SITE.counter || {}).abacus;
     if (isLocal) { events.push(key); return; }
+    if (noCount) return;
     if (!ns || !/^[a-z0-9-]+$/.test(ns) || !/^[a-z0-9-]+$/.test(key)) return;
     try { fetch(COUNT_URL + ns + '/' + key, { keepalive: true, cache: 'no-store' }).catch(function () {}); } catch (e) {}
   }
@@ -177,6 +185,8 @@
     L.setPhase(S, jump - 1); S.run.level = Math.max(S.run.level, 150); S.hunting = true; S.pique = L.PIQUE_MAX;
   }
   if (isLocal) window.__roleState = function () { return S; }; // local preview only: lets the art check put any villain on stage
+  if (meta.topPhase == null) meta.topPhase = L.currentPhase(S); // highest phase ever entered (the return popup points to the next one)
+  var openAway = L.openPhases(S), faintsAway = S.faints || 0;
   var summary = L.catchUp(S, Date.now());
   S.events = [];
   save();
@@ -1562,7 +1572,7 @@
       else if (ev.kind === 'bossWin') {
         tv('bossWin'); pop('VITÓRIA!', '#97C459', 60, 360, 200); hit('boss-win');
       }
-      else if (ev.kind === 'faint') { tv('faint'); }
+      else if (ev.kind === 'faint') { tv('faint'); faintRun += 1; }
       else if (ev.kind === 'level') { tv('level'); pop('NÍVEL ' + ev.extra + '!', '#AFA9EC', 48, 190, 160); }
       else if (ev.kind === 'tired') { tv('tired'); }
       else if (ev.kind === 'mate') { pop('GLUB!', '#5DCAA5', 34, 190, 210); }
@@ -1647,11 +1657,12 @@
   var lastSave = 0;
   var mTick = 0;
   function liveTick() {
-    var before = S.enemy ? S.enemy.hp : null, beforeHp = S.hp;
+    var before = S.enemy ? S.enemy.hp : null, beforeHp = S.hp, openWas = L.openPhases(S), faintsWas = S.faints || 0;
     var r = L.catchUp(S, Date.now());
     if (!r) return;
     if (++mTick % 10 === 0) milestones();
-    if (r.secs > 60) showSummary(r, true);
+    meta.topPhase = Math.max(meta.topPhase || 0, L.currentPhase(S));
+    if (r.secs >= 120) { showSummary(r, true, openWas, (S.faints || 0) - faintsWas); lastOpen = L.openPhases(S); } // the popup already tells the new phases
     if (S.hunting && S.lastHit && !S.lastHit.miss && before !== null) {
       anim.kick = 1;
       if (IMG.bola && IMG.altinha) { anim.shot = 1; anim.shotMiss = false; } else anim.hurt = 1;
@@ -1664,7 +1675,9 @@
     }
     S.lastRun = null;
     handleEvents();
+    if (r.secs >= 120) faintRun = 0; // the return popup already offered help
     checkNewPhase();
+    faintCheck();
     dailyTick();
     renderHud();
     if (current === 'quiosque' || current === 'loja' || current === 'mochila') renderPanel();
@@ -3036,6 +3049,7 @@
   // Go to a phase of the Rolê path: TV line, front page of O Bafafá.
   function goPhase(i) {
     var before = L.currentPhase(S), ok = L.setPhase(S, i);
+    if (ok) meta.topPhase = Math.max(meta.topPhase || 0, i);
     if (ok && before !== i) announcePhase(i);
     return ok;
   }
@@ -3114,6 +3128,29 @@
     'Domingo de bloco na Vila Madalena: a Rosângela segue o surdo com o Caio e o ladrão se esconde no confete. ' + STAGE_INFO[64],
     'Noite de gala no Theatro Municipal: a Rosângela de vestido e o ladrão levando a bolsa da soprano. ' + STAGE_INFO[65]
   ];
+  /* Help for newcomers (docs/SPEC.md "Avisos para quem começa"). */
+  var faintRun = 0, faintPhase = -1, faintAskedAt = 0, FAINT = { live: 3, away: 5, gap: 600000, mates: [30, 20] }; // 10 was not enough in the simulation: he ran out again
+  // Text and button for an open phase the player never entered; '' when there is none.
+  function phaseNewsHtml(s, wasOpen, top) {
+    var n = L.openPhases(s), i = n - 1;
+    if (i <= Math.max(top || 0, L.currentPhase(s)) || (L.PHASES[i].goal === 'stageBags' && L.goalHave(s, i) > 0)) return '';
+    var from = Math.max(wasOpen, 1) + 1, txt = n <= wasOpen ? 'A Fase ' + n + ' está aberta e você ainda não foi lá' : from === n ? 'Fase ' + n + ' aberta!' : 'Fases ' + from + (n - from > 1 ? ' a ' : ' e ') + n + ' abertas!';
+    return '<p><b>🗺️ ' + txt + '</b><br><small>' + L.phaseName(i) + '</small></p><p>' + btn('Ir para a Fase ' + n, 'phase-' + i, 'primary') + '</p>';
+  }
+  function faintStuck(s, faints, need) { return s.area === 0 && s.diff > 0 && s.mates <= 0 && faints >= need; }
+  function faintHelpHtml(s) {
+    var qty = FAINT.mates.filter(function (n) { return s.grana >= L.mateCost(s, n); })[0], can = !!qty;
+    return '<p><b>🥤 Seu jogador está desmaiando porque o Mate acabou.</b><br><small>' + (can ? 'Com Mate na mochila ele se recupera sozinho no meio da briga.' : 'Ainda falta grana para o Mate. Na Fase 1 os inimigos são mais fracos: junte grana e nível e volte.') + '</small></p>' +
+      '<p>' + (can ? btn('Comprar ' + qty + ' Mates: ' + fmt(L.mateCost(s, qty)) + ' grana', 'help-mate-' + qty, 'primary') + '</p><p>' : '') + btn('Voltar para a Fase 1', 'phase-0', can ? '' : 'primary') + '</p>';
+  }
+  function overlayOpen() { return [].some.call(document.querySelectorAll('.alt-over,.cl-back,.intro,[role="dialog"]'), function (el) { return el.getClientRects().length > 0; }); }
+  function faintCheck() {
+    var ph = L.currentPhase(S);
+    if (ph !== faintPhase || S.mates > 0) { faintPhase = ph; faintRun = 0; return; }
+    if (!faintStuck(S, faintRun, FAINT.live) || Date.now() - faintAskedAt < FAINT.gap || current !== 'role' || !$('modal').hidden || overlayOpen()) return;
+    faintAskedAt = Date.now(); faintRun = 0;
+    showModal('Ele precisa de ajuda!', faintHelpHtml(S));
+  }
   var lastOpen = null;
   function checkNewPhase() {
     var n = L.openPhases(S);
@@ -3126,8 +3163,10 @@
   $('mBody').addEventListener('click', function (e) {
     var ad = e.target.closest('[data-act="ad-offline"]');
     if (ad) { $('modal').hidden = true; notePlay(); watchAd('offline', awayGrana); return; }
+    var hm = e.target.closest('[data-act^="help-mate-"]');
+    if (hm) { if (L.buyMates(S, +hm.getAttribute('data-act').slice(10))) { pop('OLHA O MATE!', '#EF9F27', 34, 190, 210); hit('help-mate'); } $('modal').hidden = true; notePlay(); save(); renderHud(); renderPanel(); return; }
     var b = e.target.closest('[data-act^="phase-"]'); if (!b) return;
-    goPhase(Number(b.getAttribute('data-act').slice(6))); $('modal').hidden = true;
+    goPhase(Number(b.getAttribute('data-act').slice(6))); $('modal').hidden = true; notePlay();
   });
 
   var awayGrana = 0; // grana of the last 'enquanto você estava fora' summary, doubled once by a video
@@ -3193,8 +3232,9 @@
   function showModal(title, body) { $('mTitle').textContent = title; $('mBody').innerHTML = body; $('modal').hidden = false; }
   $('mOk').onclick = function () { $('modal').hidden = true; notePlay(); };
   function dur(secs) { var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60); return (h ? h + 'h ' : '') + m + 'min'; }
-  function showSummary(r, live) {
+  function showSummary(r, live, wasOpen, faints) {
     if (!r || r.secs < 120) return;
+    var help = faintStuck(S, faints || 0, FAINT.away) ? faintHelpHtml(S) : phaseNewsHtml(S, wasOpen == null ? L.openPhases(S) : wasOpen, meta.topPhase);
     showModal(live ? 'Você voltou!' : 'Enquanto você estava fora (' + dur(r.secs) + ')',
       '<ul>' + (r.kills ? '<li>' + fmt(r.kills) + ' inimigos derrotados</li>' : '') + '<li>+' + fmt(r.grana) + ' grana</li>' +
       (r.levels ? '<li>+' + r.levels + ' nível(is)</li>' : '') +
@@ -3205,7 +3245,8 @@
       (S.kioskMgr ? '<li>Quiosque: ' + L.KIOSK_MGR.name + ' te entregou +' + fmt(r.kioskPaid) + ' grana</li>' : '<li>Quiosque: +' + fmt(r.kiosk) + ' grana no caixa</li>') +
       (r.biz > 0 ? '<li>Outros negócios: +' + fmt(r.biz) + ' grana nos caixas</li>' : '') +
       (r.secs > L.TICK_CAP ? '<li>(o rolê conta até 8h fora)</li>' : '') + '</ul>' +
-      (vidOn() && r.grana > 0 && L.adLeft(S, today()) ? (awayGrana = r.grana, '<p>' + btn('📺 Assistir um vídeo e dobrar: +' + fmt(Math.min(r.grana, L.kioskRate(S) * L.AD.offlineCapH)) + ' grana', 'ad-offline', 'primary') + '</p>') : ''));
+      help +
+      (vidOn() && r.grana > 0 && L.adLeft(S, today()) ? (awayGrana = r.grana, '<p>' + btn('📺 Assistir um vídeo e dobrar: +' + fmt(Math.min(r.grana, L.kioskRate(S) * L.AD.offlineCapH)) + ' grana', 'ad-offline', help ? '' : 'primary') + '</p>') : ''));
   }
 
   document.addEventListener('visibilitychange', function () { if (document.hidden) save(); else liveTick(); });
@@ -3224,7 +3265,7 @@
   if (location.search.indexOf('selftest') >= 0) { runSelftest(); }
   else if (fresh) {
     showModal('Bem-vindo ao Rolê!', '<p>Copacabana está um caos: pombos brigões, baratas voadoras, ladrões de canga, sol de rachar e o arrastão.</p><p>Seu jogador de altinha encara tudo isso <b>sozinho</b>, até com o jogo fechado.</p><p><small>Beta grátis. Seu progresso fica salvo neste aparelho.</small></p>');
-  } else if (summary && summary.secs >= 120) { showSummary(summary, false); }
+  } else if (summary && summary.secs >= 120) { showSummary(summary, false, openAway, (S.faints || 0) - faintsAway); }
   else notePlay();
 
   // owner 4 Dec: the karaoke (and any phase with its own intro lines) does not open with the restaurant-robbery news
@@ -3248,6 +3289,21 @@
     var r = 7;
     while (now < T0 + 3 * 3600 * 1000) { r = (r * 48271) % 2147483647; now = Math.min(T0 + 3 * 3600 * 1000, now + 1000 * (1 + r % 400)); L.catchUp(b, now); }
     check('offline == live (3h)', strip(a) === strip(b), 'lvl ' + a.level + ' kills ' + a.kills);
+
+    // Avisos para quem começa (15 Dec): return popup names the new phases, faint help, our tests stay out of the counter.
+    (function () {
+      var v = L.newState(T0, 91); L.catchUp(v, T0 + 2 * 3600 * 1000);
+      var two = phaseNewsHtml(v, 1, 0), one = phaseNewsHtml(v, 2, 0), wait = phaseNewsHtml(v, 3, 0), been = phaseNewsHtml(v, 1, 2), start = phaseNewsHtml(L.newState(T0, 92), 1, 0);
+      check('volta: o aviso diz as fases abertas e leva para a mais nova', /Fases 2 e 3 abertas!/.test(two) && /data-act="phase-2"/.test(two) && /Fase 3 aberta!/.test(one) && /ainda não foi lá/.test(wait), two);
+      check('volta: sem aviso para quem já foi à fase mais nova ou só tem a fase 1', been === '' && start === '');
+      L.setPhase(v, 1); v.mates = 0; v.grana = 5000; var rich = faintHelpHtml(v); v.grana = L.mateCost(v, 20); var mid = faintHelpHtml(v); v.grana = 0; var poor = faintHelpHtml(v);
+      check('desmaio: oferece Mate só com grana, e sempre a volta à Fase 1', /help-mate-30/.test(rich) && /help-mate-20/.test(mid) && /phase-0/.test(rich) && !/help-mate/.test(poor) && /phase-0/.test(poor));
+      var stuck = faintStuck(v, 3, 3), few = faintStuck(v, 2, 3); v.mates = 1; var hasMate = faintStuck(v, 9, 3); v.mates = 0; L.setPhase(v, 0); var f1 = faintStuck(v, 9, 3); L.setPhase(v, 2); var centro = faintStuck(v, 9, 3);
+      check('desmaio: ajuda só sem Mate, na praia depois da fase 1, com desmaios bastantes', stuck && !few && !hasMate && !f1 && !centro);
+      var box = {}, st = { getItem: function (k) { return box[k] || null; }, setItem: function (k, x) { box[k] = x; }, removeItem: function (k) { delete box[k]; } };
+      var c = [testVisit('', st), testVisit('?amigo=ana', st), testVisit('?selftest&nointro', st), testVisit('?nointro&cb=1', st), testVisit('', st), testVisit('?semcontar', st), testVisit('', st), testVisit('?semcontar=0', st), testVisit('', st)].map(Number).join('');
+      check('contador: links de teste e aparelho marcado não contam, jogador conta', c === '001101100', c);
+    })();
 
     // 2. Pace: level 2 within 2 minutes, boss within 15 minutes.
     var p = L.newState(T0, 7), lvl2 = null, boss = null;
