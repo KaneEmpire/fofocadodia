@@ -1873,6 +1873,9 @@
     if (g.pechincha != null) return '🏷️ +' + pct(g.pechincha) + ' de chance de fechar negócio';
     return '';
   }
+  function shareLink() { return SITE.shareUrl || (location.origin + location.pathname); }
+  function shareText(s) { return 'Tô jogando Rolê, um jogo de humor num Rio em quadrinhos. Meu jogador de altinha já está no nível ' + s.level + ' e briga sozinho, até com o jogo fechado. Joga aí:'; }
+  function zapLink(s) { return 'https://wa.me/?text=' + encodeURIComponent(shareText(s) + ' ' + shareLink()); }
   function item(title, sub, button, icon, fx) {
     var outfit = icon && icon.indexOf('item-') === 0 && L.GEAR[icon.slice(5)];
     if (outfit && outfit.roupa) icon = 'bancaria-fit-' + icon.slice(5); // gym clothes: her wearing them, in every list
@@ -2609,7 +2612,8 @@
       h += '<h3>Fantasias de Carnaval (em breve)</h3><p>Ainda não estão à venda no beta. Toque em "Quero" nas que você compraria: isso ajuda a decidir o que fazer primeiro.</p>';
       L.COSTUMES.forEach(function (c) { h += item(c.name, 'Só visual, sem vantagem na briga', btn(wanted[c.id] ? 'Anotado!' : 'Quero', 'want-' + c.id, wanted[c.id] ? 'on' : ''), '', '✨ só visual'); });
     } else if (current === 'turma') {
-      h += item('Chame a turma pro Rolê', 'Mande o jogo pelo WhatsApp ou copie o link. É grátis.', btn('Convidar', 'share'));
+      h += '<a class="btn zap" data-act="share-zap" href="' + zapLink(S) + '" target="_blank" rel="noopener">Mandar o jogo pelo WhatsApp</a>';
+      h += item('Chame a turma pro Rolê', 'Prefere outro app ou copiar o link? É grátis.', btn('Outro jeito', 'share'));
       h += friendsSection();
       h += '<h3>Sua ficha</h3>';
       h += item('Inimigos derrotados: ' + fmt(S.kills), 'Arrastões desmontados: ' + S.bossWins + ' · Grana total: ' + fmt(S.totalGrana));
@@ -2703,11 +2707,11 @@
     else if (a.indexOf('want-') === 0) {
       var id = a.slice(5);
       if (!wanted[id]) { wanted[id] = true; hit('want-' + id); try { localStorage.setItem('role-wanted', JSON.stringify(wanted)); } catch (er) {} }
+    } else if (a === 'share-zap') { hit('share-zap'); return; // the link itself opens WhatsApp
     } else if (a === 'share') {
       hit('share');
-      var shareUrl = SITE.shareUrl || (location.origin + location.pathname);
-      var shareTxt = 'Tô jogando Rolê, um jogo de humor num Rio em quadrinhos. Meu jogador de altinha já está no nível ' + S.level + ' e briga sozinho, até com o jogo fechado. Joga aí:';
-      var shareBox = function () { showModal('Chame a turma', '<p><a class="btn primary" href="https://wa.me/?text=' + encodeURIComponent(shareTxt + ' ' + shareUrl) + '" target="_blank" rel="noopener">Mandar pelo WhatsApp</a></p><p>Ou copie o link:</p><p><input id="shareLink" readonly value="' + shareUrl + '" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #2C2C2A;border-radius:8px" onfocus="this.select()"></p>'); };
+      var shareUrl = shareLink(), shareTxt = shareText(S);
+      var shareBox = function () { showModal('Chame a turma', '<p><a class="btn primary" href="' + zapLink(S) + '" target="_blank" rel="noopener">Mandar pelo WhatsApp</a></p><p>Ou copie o link:</p><p><input id="shareLink" readonly value="' + shareUrl + '" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #2C2C2A;border-radius:8px" onfocus="this.select()"></p>'); };
       if (navigator.share) { navigator.share({ title: 'Rolê', text: shareTxt, url: shareUrl }).catch(function (e) { if (!e || e.name !== 'AbortError') shareBox(); }); }
       else shareBox();
     } else if (a === 'sugestao') { if (window.RoleSugestoes) window.RoleSugestoes.open(); ok = !!window.RoleSugestoes;
@@ -3303,6 +3307,13 @@
       var box = {}, st = { getItem: function (k) { return box[k] || null; }, setItem: function (k, x) { box[k] = x; }, removeItem: function (k) { delete box[k]; } };
       var c = [testVisit('', st), testVisit('?amigo=ana', st), testVisit('?selftest&nointro', st), testVisit('?nointro&cb=1', st), testVisit('', st), testVisit('?semcontar', st), testVisit('', st), testVisit('?semcontar=0', st), testVisit('', st)].map(Number).join('');
       check('contador: links de teste e aparelho marcado não contam, jogador conta', c === '001101100', c);
+    })();
+
+    (function () {
+      var keepS = S, keepC = current, z = L.newState(T0, 93); z.level = 7; S = z; current = 'turma'; renderPanel();
+      var el = $('panel').querySelector('[data-act="share-zap"]'), href = el ? el.getAttribute('href') : ''; S = keepS; current = keepC; renderHud(); renderPanel();
+      var txt = decodeURIComponent(href.split('?text=')[1] || '');
+      check('turma: o botão do WhatsApp leva o convite com o nível e o link do jogo', /^https:\/\/wa\.me\/\?text=/.test(href) && /nível 7 /.test(txt) && txt.slice(-shareLink().length) === shareLink(), txt);
     })();
 
     // 2. Pace: level 2 within 2 minutes, boss within 15 minutes.
