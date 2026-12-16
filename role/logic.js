@@ -216,6 +216,16 @@
     luvaveludo: { name: 'Luva de Veludo', cost: 252000000, stage: 65, silencio: 0.25, txt: 'Abafa até o rangido do piso: quase nenhum "shhh" pega ela' },
     binoculoopera: { name: 'Binóculo de Ópera', cost: 256000000, stage: 65, premio: 0.2, txt: 'Quem enxerga o palco todo faz a melhor gorjeta: +20% de grana' },
     camaroteparticular: { name: 'Camarote Particular no Theatro', top: true, sp: true, cost: 1360000000, stage: 65, passo: 0.02, ouro: 0.4, txt: 'Um camarote só dela com vista pro palco: +40% de grana e +2% de velocidade' },
+    // São Paulo, phases 74-76 (Bixiga Italian feast, Paulista New Year's Eve, downtown rooftop viewpoint)
+    luvaforno: { name: 'Luva de Forno', cost: 260000000, stage: 66, tombo: 0.65, txt: 'Mão firme e passo seguro entre as mesas: tropeços atrasam 35% menos' },
+    tabuleiromassa: { name: 'Tabuleiro da Nonna', cost: 264000000, stage: 66, premio: 0.2, txt: 'Receita de família vende sozinha: +20% de grana' },
+    cantinaparticular: { name: 'Cantina Particular no Bixiga', top: true, sp: true, cost: 1400000000, stage: 66, passo: 0.02, ouro: 0.4, txt: 'Uma barraca de cantina só dela na festa: +40% de grana e +2% de velocidade' },
+    chapeuvirada: { name: 'Chapéu de Virada', cost: 268000000, stage: 67, her: 0.15, txt: 'Aba larga e confete escorrega: só 15% do papel picado acerta ela' },
+    tacadourada: { name: 'Taça Dourada da Meia-Noite', cost: 272000000, stage: 67, premio: 0.2, txt: 'Brinde de ano novo rende gorjeta dobrada: +20% de grana' },
+    varandavirada: { name: 'Varanda Particular na Paulista', top: true, sp: true, cost: 1440000000, stage: 67, passo: 0.02, ouro: 0.4, txt: 'Uma varanda só dela com vista pros fogos: +40% de grana e +2% de velocidade' },
+    tenisgrudado: { name: 'Tênis de Sola Grudenta', cost: 276000000, stage: 68, degrau: 0.1, txt: 'Gruda no degrau e sobe a escada do prédio bem mais depressa' },
+    lunetamirante: { name: 'Luneta do Mirante', cost: 280000000, stage: 68, premio: 0.2, txt: 'Quem olha a cidade toda dá gorjeta de turista: +20% de grana' },
+    terracoparticular: { name: 'Terraço Particular no Centro', top: true, sp: true, cost: 1480000000, stage: 68, passo: 0.02, ouro: 0.4, txt: 'Um terraço só dela com telescópio: +40% de grana e +2% de velocidade' },
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
     luvaescalada: { name: 'Luva de Escalada', cost: 130000, stage: 25, equilibrio: 0.15, txt: 'Segura firme no corrimão: a ventania balança pouco' },
@@ -585,6 +595,9 @@
     'dj-do-poste': { name: 'DJ do Poste', spd: 1.12, xp: 620, grana: 710, boss: true },
     'foliao-de-pernas-de-pau': { name: 'Folião de Pernas de Pau', spd: 1.12, xp: 630, grana: 720, boss: true },
     'fantasma-do-camarote': { name: 'Fantasma do Camarote', spd: 1.12, xp: 640, grana: 730, boss: true },
+    'nonno-das-massas': { name: 'Nonno das Massas', spd: 1.12, xp: 650, grana: 740, boss: true },
+    'estourador-de-champanhe': { name: 'Estourador de Champanhe', spd: 1.12, xp: 660, grana: 750, boss: true },
+    'ascensorista-sumido': { name: 'Ascensorista Sumido', spd: 1.12, xp: 670, grana: 760, boss: true },
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
   var OBSTACLES = ['camelô', 'bueiro aberto', 'pombo', 'turista tirando foto', 'poça suspeita', 'fila do banco', 'carrinho de mate', 'fila do 13º', 'camelô de pisca-pisca', 'multidão do amigo secreto', 'promoção relâmpago'];
@@ -861,7 +874,21 @@
     { id: 65, place: 'Theatro Municipal de SP', boss: 'fantasma-do-camarote', leve: true, sp: true, name: 'Noite de Ópera', unlock: 266, thief: 1.13, reward: 263, obstacle: 0.28, forks: [140, 290],
       opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, de: 'Escadaria do Viaduto', ate: 'Camarote central',
       skin: { pausa: 'SILÊNCIO NA PLATEIA!', forte: 'ÁRIA FORTE!', shhHer: 'ELA FEZ BARULHO!', shhHim: 'ELE FEZ BARULHO!' },
-      obstacles: ['cadeira rangendo', 'senhora de binóculo', 'tenor aquecendo', 'tapete vermelho', 'fila do guarda-volumes', 'harpa no corredor', 'buquê gigante', 'celular tocando'] }
+      obstacles: ['cadeira rangendo', 'senhora de binóculo', 'tenor aquecendo', 'tapete vermelho', 'fila do guarda-volumes', 'harpa no corredor', 'buquê gigante', 'celular tocando'] },
+    // 74: Bixiga Italian feast: a tall stack of pizzas (bandeja reskin) and Caio catches the falling ones.
+    { id: 66, place: 'Bixiga', boss: 'nonno-das-massas', leve: true, sp: true, name: 'Festa Italiana', unlock: 270, thief: 1.13, reward: 285, obstacle: 0.28, forks: [130, 280],
+      bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: 'Início da festa', ate: 'Forno da cantina',
+      obstacles: ['mesa de toalha xadrez', 'garçom de avental', 'fila da pizza', 'carrinho de massa', 'violonista italiano', 'varal de bandeirinhas', 'barril de vinho', 'cadeira dobrável'] },
+    // 75: Paulista New Year's Eve: confetti hail (granizo reskin).
+    { id: 67, place: 'Paulista', boss: 'estourador-de-champanhe', leve: true, sp: true, name: 'Virada de Ano', unlock: 274, thief: 1.13, reward: 290, obstacle: 0.28, forks: [120, 260],
+      granizo: { cycle: 14, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, de: 'Esquina da Consolação', ate: 'Palco da contagem',
+      skin: { granizo: 'CHOVEU PAPEL PICADO!', pedHer: 'PAPEL PICADO NO OLHO!', pedHim: 'PAPEL PICADO NA CARA DELE!' },
+      obstacles: ['vendedor de fogos', 'grupo de roupa branca', 'carrinho de champanhe', 'barraca de chapéu de ano novo', 'galera de selfie', 'trio de samba', 'poste enfeitado', 'ambulante de pipoca'] },
+    // 76: downtown rooftop viewpoint: stairs and a crowded elevator that shoves everyone (ondas reskin).
+    { id: 68, place: 'Terraço do Centro', boss: 'ascensorista-sumido', leve: true, sp: true, name: 'Mirante', unlock: 278, thief: 1.13, reward: 70, obstacle: 0.28, forks: [130, 270],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: 'Térreo do prédio', ate: 'Terraço do mirante',
+      skin: { onda: 'ELEVADOR LOTADO!', balHer: 'APERTOU NO ELEVADOR!', balHim: 'ELE FICOU PRENSADO!' },
+      obstacles: ['porta de elevador', 'turista de câmera', 'caixa d\'água', 'cadeira de bar', 'fila do elevador', 'vaso de planta', 'vendedor de picolé', 'placa do mirante'] }
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
   function geralItem(s) { var g = stage(s).geral; return !g ? '' : CHASERS[s.run.chaser].boss ? 'a bandeira' : g.item; }
@@ -1274,6 +1301,9 @@
     stage63: ['Festival de rua na Augusta! O grave manda no passo e o ladrão leva a bolsa pela rua cheia de palco!'],
     stage64: ['Bloco de Carnaval na Vila Madalena! Surdo no compasso, confete no ar e o ladrão levando a bolsa!'],
     stage65: ['Noite de Ópera no Theatro Municipal de São Paulo! Silêncio na pausa e o ladrão leva a bolsa pelo saguão!'],
+    stage66: ['Festa Italiana no Bixiga! Pizzas empilhadas nos braços, o Caio ajudando e o ladrão levando a bolsa entre as mesas!'],
+    stage67: ['Virada de Ano na Paulista! Chove papel picado e o ladrão leva a bolsa no meio da multidão de branco!'],
+    stage68: ['Mirante no terraço do Centro! Escada, elevador lotado e o ladrão levando a bolsa pela vista!'],
     stage36: ['Domingo no Minhocão! Elevado fechado pros carros e aberto pro ladrão de bolsa!'],
     runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
     runBoss31: ['URGENTE! O Barão da Mortadela escondeu a bolsa dentro de um sanduíche de um quilo!'],
@@ -1310,6 +1340,9 @@
     runBoss63: ['URGENTE! O DJ do Poste plugou a bolsa na caixa de som e saiu tocando pela rua!'],
     runBoss64: ['URGENTE! O Folião de Pernas de Pau passou por cima do bloco com a bolsa nos braços!'],
     runBoss65: ['URGENTE! O Fantasma do Camarote saiu das cortinas com a bolsa da soprano!'],
+    runBoss66: ['URGENTE! O Nonno das Massas enrolou a bolsa na massa e saiu correndo com o rolo na mão!'],
+    runBoss67: ['URGENTE! O Estourador de Champanhe estourou a rolha e a bolsa voou junto!'],
+    runBoss68: ['URGENTE! O Ascensorista Sumido apertou todos os botões e levou a bolsa pro último andar!'],
     runBoss36: ['URGENTE! O Patinador Turbo passou de patins e a bolsa foi junto!'],
     runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
     runBossWin31: ['O Barão da Mortadela devolveu a bolsa, um pouco engordurada!'],
@@ -1346,6 +1379,9 @@
     runBossWin63: ['O DJ do Poste perdeu o sinal e a bolsa voltou! A rua toda aplaudiu o remix!'],
     runBossWin64: ['O Folião de Pernas de Pau tropeçou no próprio estandarte! Bolsa de volta!'],
     runBossWin65: ['O Fantasma do Camarote foi vaiado em silêncio! Bolsa devolvida, aplauso no fim!'],
+    runBossWin66: ['O Nonno das Massas escorregou na própria farinha! Bolsa de volta e pizza pra todo mundo!'],
+    runBossWin67: ['O Estourador de Champanhe ficou sem espuma! Bolsa devolvida na contagem regressiva!'],
+    runBossWin68: ['O Ascensorista Sumido foi achado no andar errado! Bolsa de volta com vista pro Centro!'],
     runBossWin36: ['O Patinador Turbo freou de cara no canteiro e devolveu a bolsa!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
     stage25: ['Bondinho do Pão de Açúcar! O ladrão subiu o morro com a bolsa e a ventania não ajuda ninguém!'],
@@ -1621,7 +1657,10 @@
     { area: 1, sub: 62, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Inauguração da Boutique' },
     { area: 1, sub: 63, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Festival de Rua' },
     { area: 1, sub: 64, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Bloco de Carnaval' },
-    { area: 1, sub: 65, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Noite de Ópera' }
+    { area: 1, sub: 65, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Noite de Ópera' },
+    { area: 1, sub: 66, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Festa Italiana' },
+    { area: 1, sub: 67, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Virada de Ano' },
+    { area: 1, sub: 68, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Mirante' }
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
@@ -1957,6 +1996,13 @@
       ev: { title: 'O bloco inteiro quer fantasia nova!', a: 'Vender as fantasias de sempre', ah: 1, b: 'Lançar a fantasia exclusiva do ano', p: 0.55, bh: 2.8, ok: 'Todo o bloco saiu com a fantasia da casa!', fail: 'Choveu e a purpurina escorreu pela rua.' } },
     { id: 'bistro', sp: true, emoji: '🥂', name: 'Bistrô do Theatro', fase: 73, open: 7900000000, base: 163000000,
       ev: { title: 'A estreia da temporada lotou o saguão!', a: 'Servir o cardápio de sempre', ah: 1, b: 'Fazer o jantar de gala da estreia', p: 0.5, bh: 3, ok: 'Os camarotes pediram jantar e brindaram a casa!', fail: 'A ópera atrasou e o jantar esfriou.' } },
+    // owner, 15 Dec: more businesses with phases 74-76 (about 48 h to pay back)
+    { id: 'cantina', sp: true, emoji: '🍕', name: 'Cantina Italiana do Bixiga', fase: 74, open: 9000000000, base: 185000000,
+      ev: { title: 'Uma turma grande quer a mesa dos fundos!', a: 'Servir o cardápio de sempre', ah: 1, b: 'Fazer o rodízio de massas da nonna', p: 0.5, bh: 3, ok: 'A turma pediu bis e a cantina fechou lotada!', fail: 'O molho queimou e a turma foi pra pizzaria da frente.' } },
+    { id: 'emporio', sp: true, emoji: '🎊', name: 'Empório da Virada', fase: 75, open: 10200000000, base: 210000000,
+      ev: { title: 'Chegou a semana do réveillon!', a: 'Vender os kits de sempre', ah: 1, b: 'Lançar o kit completo de virada', p: 0.55, bh: 2.8, ok: 'Acabou o estoque de chapéu e confete em dois dias!', fail: 'Choveu no dia 31 e os kits ficaram na prateleira.' } },
+    { id: 'cafemirante', sp: true, emoji: '☕', name: 'Café do Mirante', fase: 76, open: 11600000000, base: 239000000,
+      ev: { title: 'Um casal quer pedir a mão no terraço!', a: 'Servir o café de sempre', ah: 1, b: 'Montar o jantar ao pôr do sol', p: 0.5, bh: 3, ok: 'Ela disse sim e a casa inteira aplaudiu!', fail: 'Nublou e a vista sumiu junto com a reserva.' } },
     // owner plan 11 Dec, phase 70: the Loja da Rosângela moves to the shopping (level and manager stay, income x3)
     { id: 'boutique', sp: true, moves: 'lojarosa', emoji: '👗', name: 'Boutique da Rosângela no Shopping', fase: 70, open: 5000000000, base: 28200000,
       ev: { title: 'Uma estilista famosa quer vestir a vitrine!', a: 'Montar a vitrine de sempre', ah: 1, b: 'Fazer o desfile de inauguração no corredor', p: 0.55, bh: 2.8, ok: 'O shopping inteiro parou pra assistir e as araras esvaziaram!', fail: 'A modelo escorregou no piso encerado e o desfile virou piada.' } }
@@ -1994,6 +2040,9 @@
     casashows: [['Palco de sempre', 'Palco com luz de show'], ['O primo na portaria', 'Produtor de eventos'], ['Show de sempre', 'Festival toda sexta']],
     fantasias: [['Fantasia de sempre', 'Fantasia de luxo com pluma'], ['A tia da costura', 'Costureira de ateliê'], ['Arara do bloco', 'Desfile de fantasias toda semana']],
     bistro: [['Cardápio de sempre', 'Cardápio de gala'], ['O garçom da casa', 'Maître de smoking'], ['Mesinha do saguão', 'Jantar harmonizado toda estreia']],
+    cantina: [['Massa de sempre', 'Massa fresca da nonna'], ['O primo no salão', 'Garçom de avental'], ['Mesa de toalha xadrez', 'Rodízio toda sexta']],
+    emporio: [['Chapéu de sempre', 'Kit completo de virada'], ['A tia no caixa', 'Vendedora de gorro'], ['Banca na calçada', 'Loja na Paulista']],
+    cafemirante: [['Café de sempre', 'Café com vista'], ['O sobrinho no balcão', 'Barista de avental'], ['Mesinha no terraço', 'Jantar ao pôr do sol']],
     boutique: [['Vitrine de sempre', 'Vitrine com manequim de grife'], ['A prima na provadora', 'Consultora de estilo'], ['Araras clássicas', 'Desfile toda sexta']],
     lojarosa: [['Vitrine simples', 'Vitrine com luz de neon'], ['A prima no caixa', 'Vendedora com microfone'], ['Preço de camelô', 'Preço de shopping']],
     brecho: [['Tudo a 20 na arara', 'Peça vintage selecionada'], ['A amiga no provador', 'Consultora de estilo'], ['Arara na calçada', 'Desfile no meio da Augusta']],
