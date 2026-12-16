@@ -1092,11 +1092,11 @@
       skin: { onda: 'A MULTIDÃO EMPURROU!', balHer: 'ELA BALANÇOU NA FILA!', balHim: 'ELE TOMBOU COM OS PRESENTES!' },
       obstacles: ['pilha de presentes', 'carrinho de compras', 'fila do Papai Noel', 'árvore de enfeite', 'sacola caída', 'caixa de embrulho', 'cliente apressado', 'degrau da escada rolante'] },
     // 99: Jaragua summit sunrise climb (stairs reskin)
-    { id: 91, place: 'Pico do Jaraguá', boss: 'nevoeiro-teimoso', leve: true, sp: true, name: 'Nascer do Sol', unlock: 370, thief: 1.13, reward: 319, obstacle: 0.28, forks: [110, 230, 340], sides: 3,
+    { id: 91, place: 'Pico do Jaraguá', boss: 'nevoeiro-teimoso', leve: true, sp: true, name: 'Nascer do Sol', unlock: 370, thief: 1.2, reward: 1085, obstacle: 0.33, forks: [110, 230, 340], sides: 3,
       stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: 'Portaria do parque', ate: 'Mirante do nascer do sol',
       obstacles: ['degrau de pedra solta', 'raiz no caminho', 'poça de orvalho', 'trilheiro com mochila', 'placa torta', 'tronco caído', 'nuvem baixa', 'macaco-prego curioso'] },
     // 100: GRAND FINALE: Rosangela and Caio race all of Sao Paulo against the Rei de Sao Paulo (ondas + stairs + bandeja + Caio)
-    { id: 92, place: 'São Paulo', boss: 'rei-de-sao-paulo', leve: true, sp: true, name: 'Corrida por SP Inteira', unlock: 374, thief: 1.13, reward: 400, obstacle: 0.28, forks: [110, 230, 340],
+    { id: 92, place: 'São Paulo', boss: 'rei-de-sao-paulo', leve: true, sp: true, name: 'Corrida por SP Inteira', unlock: 374, thief: 1.2, reward: 1060, obstacle: 0.33, forks: [110, 230, 340],
       ondas: { cycle: 13, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, stairs: { from: 160, len: 110, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: 'Largada na Paulista', ate: 'Linha de chegada',
       skin: { onda: 'ONDA DE TORCEDORES!', balHer: 'A MULTIDÃO EMPURROU ELA!', balHim: 'ELE FOI ENGOLIDO PELA MULTIDÃO!' },
       obstacles: ['bandeirinha caída', 'cone de largada', 'fita da arquibancada', 'carrinho de pipoca', 'degrau do viaduto', 'poça da garoa', 'balão de festa', 'cavalete de patrocínio'] },
@@ -2316,16 +2316,20 @@
     { id: 'cafemirante', sp: true, emoji: '☕', name: 'Café do Mirante', fase: 76, open: 11600000000, base: 239000000,
       ev: { title: 'Um casal quer pedir a mão no terraço!', a: 'Servir o café de sempre', ah: 1, b: 'Montar o jantar ao pôr do sol', p: 0.5, bh: 3, ok: 'Ela disse sim e a casa inteira aplaudiu!', fail: 'Nublou e a vista sumiu junto com a reserva.' } },
     // owner plan 11 Dec, phase 77: Bar de Terraço no Centro
-    { id: 'barterraco', sp: true, emoji: '🍸', name: 'Bar de Terraço no Centro', fase: 77, open: 15000000000, base: 310000000,
+    { id: 'barterraco', sp: true, emoji: '🍸', name: 'Bar de Terraço no Centro', fase: 77, open: 12100000000, base: 252000000,
       ev: { title: 'Uma festa de empresa quer o terraço inteiro!', a: 'Servir o cardápio de sempre', ah: 1, b: 'Montar o open bar com DJ', p: 0.5, bh: 3, ok: 'A festa lotou e o bar vendeu o estoque da semana!', fail: 'O som estourou e a vizinhança chamou a polícia.' } },
-    { id: 'podcastfofoca', sp: true, emoji: '🎙️', name: 'Estúdio de Podcast de Fofoca', fase: 82, open: 24000000000, base: 500000000,
+    { id: 'podcastfofoca', sp: true, emoji: '🎙️', name: 'Estúdio de Podcast de Fofoca', fase: 82, open: 17800000000, base: 371000000,
       ev: { title: 'Um famoso quer dar entrevista exclusiva!', a: 'Gravar o episódio de sempre', ah: 1, b: 'Montar o episódio ao vivo com plateia', p: 0.5, bh: 3, ok: 'O episódio bombou e todo mundo compartilhou o corte!', fail: 'O convidado desistiu na hora e o estúdio ficou no silêncio.' } },
-    { id: 'editorarosangela', sp: true, emoji: '📚', name: 'Editora da Rosângela', fase: 86, open: 40000000000, base: 820000000,
+    { id: 'editorarosangela', sp: true, emoji: '📚', name: 'Editora da Rosângela', fase: 86, open: 24200000000, base: 504000000,
       ev: { title: 'Uma autora famosa quer lançar o livro com a editora!', a: 'Lançar do jeito de sempre', ah: 1, b: 'Fazer noite de autógrafos com fila na porta', p: 0.5, bh: 3, ok: 'A fila deu a volta no quarteirão e esgotou a tiragem!', fail: 'A autora atrasou e a fila foi embora.' } },
-    { id: 'marcamoda', sp: true, emoji: '👗', name: 'Marca Própria de Moda', fase: 91, open: 65000000000, base: 1350000000,
+    { id: 'marcamoda', sp: true, emoji: '👗', name: 'Marca Própria de Moda', fase: 91, open: 35800000000, base: 746000000,
       ev: { title: 'Uma influenciadora quer vestir a coleção no desfile!', a: 'Entregar a coleção de sempre', ah: 1, b: 'Montar um desfile só da marca', p: 0.5, bh: 3, ok: 'O desfile viralizou e esgotou a coleção em uma hora!', fail: 'A passarela alagou e o desfile foi cancelado.' } },
-    { id: 'franquiaboutique', sp: true, emoji: '🏬', name: 'Rede de Franquias da Boutique', fase: 95, open: 110000000000, base: 2250000000,
+    { id: 'franquiaboutique', sp: true, emoji: '🏬', name: 'Rede de Franquias da Boutique', fase: 95, open: 49800000000, base: 1040000000,
       ev: { title: 'Um investidor quer abrir cinco lojas da boutique de uma vez!', a: 'Abrir uma loja por vez', ah: 1, b: 'Abrir as cinco lojas juntas', p: 0.5, bh: 3, ok: 'As cinco inaugurações lotaram e bateram o recorde da rede!', fail: 'O fornecedor atrasou e as lojas abriram com prateleira vazia.' } },
+    { id: 'spadayuse', sp: true, emoji: '🧖‍♀️', name: 'Spa e Day Use da Rosângela', fase: 98, open: 63000000000, base: 1310000000,
+      ev: { title: 'Um grupo de empresárias quer fechar o spa para o fim de semana!', a: 'Atender com o pacote de sempre', ah: 1, b: 'Montar o fim de semana de luxo com chef e massagem', p: 0.5, bh: 3, ok: 'O fim de semana de luxo lotou e todo mundo voltou renovado!', fail: 'A sauna quebrou no sábado e o grupo pediu reembolso.' } },
+    { id: 'camarotefinal', sp: true, emoji: '🏆', name: 'Camarote da Grande Final', fase: 100, open: 85000000000, base: 1770000000,
+      ev: { title: 'A cidade inteira quer ver a Grande Final do seu camarote!', a: 'Abrir as portas do jeito de sempre', ah: 1, b: 'Fazer a festa de gala com transmissão ao vivo', p: 0.5, bh: 3, ok: 'A festa de gala bombou e o camarote bateu todos os recordes!', fail: 'A transmissão caiu na hora do gol e a festa esfriou.' } },
     // @@BIZ
     // owner plan 11 Dec, phase 70: the Loja da Rosângela moves to the shopping (level and manager stay, income x3)
     { id: 'boutique', sp: true, moves: 'lojarosa', emoji: '👗', name: 'Boutique da Rosângela no Shopping', fase: 70, open: 5000000000, base: 28200000,
@@ -2372,6 +2376,8 @@
     editorarosangela: [['Capa de sempre', 'Capa ilustrada'], ['Gráfica parceira', 'Gráfica própria'], ['Lançamento na livraria', 'Lançamento com noite de autógrafos']],
     marcamoda: [['Coleção de sempre', 'Coleção cápsula'], ['Costureira da casa', 'Ateliê com equipe'], ['Venda na loja', 'Desfile e loja online']],
     franquiaboutique: [['Uma loja por vez', 'Franquia em rede'], ['Estoque da casa', 'Centro de distribuição'], ['Vitrine simples', 'Vitrine padronizada']],
+    spadayuse: [['Pacote de sempre', 'Day use premium'], ['Toalhas da casa', 'Enxoval de hotel'], ['Sala simples', 'Sala de massagem']],
+    camarotefinal: [['Portas abertas', 'Lista VIP'], ['Buffet da casa', 'Chef convidado'], ['Telão simples', 'Transmissão ao vivo']],
     // @@BIZDEC
     boutique: [['Vitrine de sempre', 'Vitrine com manequim de grife'], ['A prima na provadora', 'Consultora de estilo'], ['Araras clássicas', 'Desfile toda sexta']],
     lojarosa: [['Vitrine simples', 'Vitrine com luz de neon'], ['A prima no caixa', 'Vendedora com microfone'], ['Preço de camelô', 'Preço de shopping']],

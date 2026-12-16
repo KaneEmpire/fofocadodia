@@ -1197,7 +1197,7 @@
       })();
       ['venda', 'holding'].forEach(function (route) {
         var c = done(); c.bossWins = 2; L.spChoose(c, route); L.setPhase(c, 35); c.grana = 1e9;
-        var rio = L.spWallet(c, 'rio'), only = L.bizHere(c).every(function (d) { return d.sp; }) && L.bizHere(c).length === 29;
+        var rio = L.spWallet(c, 'rio'), only = L.bizHere(c).every(function (d) { return d.sp; }) && L.bizHere(c).length === 31;
         if (route === 'venda') { // the Loja da Rosângela (dono, 11 dez): only with all 20 Camelô upgrades
           var lj = JSON.parse(JSON.stringify(c)), ljd = L.BIZ.filter(function (x) { return x.id === 'lojarosa'; })[0], ljShut = L.bizLocked(lj, ljd) && !L.bizOpen(lj, 'lojarosa');
           lj.grana = 5e9; var early = !L.buyCamelo(lj, 'loja'); L.CAMELO_UP.slice(0, 19).forEach(function (x) { L.buyCamelo(lj, x.id); }); var lj19 = early && !L.bizOpen(lj, 'lojarosa') && !L.bizGet(lj, 'lojarosa');
