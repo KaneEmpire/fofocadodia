@@ -278,6 +278,27 @@
     redeacouro: { name: 'Rédea de Couro', cost: 412000000, stage: 85, tombo: 0.7, txt: 'Rédea firme na curva: tropeços atrasam 30% menos' },
     bonejoquei: { name: 'Boné de Jóquei', cost: 416000000, stage: 85, premio: 0.2, txt: 'Boné de campeã chama o apostador de torcida: +20% de grana' },
     camarotejockey: { name: 'Camarote do Hipódromo', top: true, sp: true, cost: 2160000000, stage: 85, passo: 0.02, ouro: 0.4, txt: 'Um camarote só dela no Grande Prêmio: +40% de grana e +2% de velocidade' },
+    luvasjardim: { name: 'Luvas de Jardinagem', cost: 420000000, stage: 86, silencio: 0.25, txt: 'Mãos leves entre os vasos: quase nenhum "shhh" pega ela' },
+    regadorfino: { name: 'Regador Fino', cost: 424000000, stage: 86, premio: 0.2, txt: 'Todo botânico elogia o cuidado dela: +20% de grana' },
+    estufaparticular: { name: 'Estufa Particular', top: true, sp: true, cost: 2200000000, stage: 86, passo: 0.02, ouro: 0.4, txt: 'Uma estufa só dela no Jardim Botânico: +40% de grana e +2% de velocidade' },
+    passagemexecutiva: { name: 'Passagem Executiva', cost: 440000000, stage: 87, equilibrio: 0.2, txt: 'Poltrona larga: o ônibus freia e ela quase não balança' },
+    travesseiropescoco: { name: 'Travesseiro de Pescoço', cost: 445000000, stage: 87, premio: 0.2, txt: 'Viagem tranquila rende gorjeta: +20% de grana' },
+    onibusparticular: { name: 'Ônibus Particular', top: true, sp: true, cost: 2300000000, stage: 87, passo: 0.02, ouro: 0.4, txt: 'Um ônibus só dela rumo à praia: +40% de grana e +2% de velocidade' },
+    aventalestrelado: { name: 'Avental Estrelado', cost: 460000000, stage: 88, tombo: 0.65, txt: 'Mão firme com a bandeja de pratos: tropeços atrasam 35% menos' },
+    toucaalta: { name: 'Touca Alta de Chef', cost: 464000000, stage: 88, premio: 0.2, txt: 'Touca alta chama a atenção dos jurados: +20% de grana' },
+    cozinhaparticular: { name: 'Cozinha Particular', top: true, sp: true, cost: 2400000000, stage: 88, passo: 0.02, ouro: 0.4, txt: 'Uma cozinha profissional só dela: +40% de grana e +2% de velocidade' },
+    lanternavermelha: { name: 'Lanterna Vermelha', cost: 480000000, stage: 89, batida: 0.12, txt: 'A lanterna marca o tambor do dragão: erra bem menos a batida' },
+    envelopevermelho: { name: 'Envelope Vermelho', cost: 484000000, stage: 89, premio: 0.2, txt: 'Envelope da sorte chama aplauso da rua inteira: +20% de grana' },
+    arcoparticular: { name: 'Arco Particular', top: true, sp: true, cost: 2500000000, stage: 89, passo: 0.02, ouro: 0.4, txt: 'Um arco da Liberdade só dela: +40% de grana e +2% de velocidade' },
+    gorronatal: { name: 'Gorro de Natal', cost: 500000000, stage: 90, equilibrio: 0.2, txt: 'Gorro firme na cabeça: a multidão empurra e ela quase não balança' },
+    sacoembrulho: { name: 'Sacola de Presentes', cost: 505000000, stage: 90, premio: 0.2, txt: 'Sacola cheia chama a fila inteira: +20% de grana' },
+    arvoreparticular: { name: 'Árvore Particular', top: true, sp: true, cost: 2600000000, stage: 90, passo: 0.02, ouro: 0.4, txt: 'Uma árvore de Natal só dela no shopping: +40% de grana e +2% de velocidade' },
+    botatrilhafirme: { name: 'Bota de Trilha Firme', cost: 520000000, stage: 91, degrau: 0.12, txt: 'Pisa firme em qualquer degrau molhado sem perder o fôlego' },
+    garrafacafe: { name: 'Garrafa Térmica de Café', cost: 525000000, stage: 91, premio: 0.2, txt: 'Café quente anima a trilha inteira: +20% de grana' },
+    mirantenascer: { name: 'Mirante do Nascer do Sol', top: true, sp: true, cost: 2700000000, stage: 91, passo: 0.02, ouro: 0.4, txt: 'Um mirante só dela para ver o sol nascer: +40% de grana e +2% de velocidade' },
+    medalhasp: { name: 'Medalha da Cidade', cost: 540000000, stage: 92, premio: 0.2, txt: 'Medalha da cidade inteira: +20% de grana' },
+    tenisdourados: { name: 'Tênis Dourados', cost: 545000000, stage: 92, equilibrio: 0.2, txt: 'Tênis de campeã: a multidão empurra e ela quase não balança' },
+    skylineparticular: { name: 'Skyline Particular', top: true, sp: true, cost: 3000000000, stage: 92, passo: 0.02, ouro: 0.4, txt: 'Uma maquete da cidade inteira só dela: +40% de grana e +2% de velocidade' },
     // @@GEAR
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
@@ -670,6 +691,13 @@
     'investidor-abutre': { name: 'Investidor Abutre', spd: 1.12, xp: 830, grana: 920, boss: true },
     'joquei-de-bigode': { name: 'Jóquei de Bigode', spd: 1.12, xp: 840, grana: 930, boss: true, rival: true },
     'caio-hipodromo': { name: 'Caio', spd: 1, xp: 150, grana: 210, rival: true },
+    'colecionador-de-mudas': { name: 'Colecionador de Mudas', spd: 1.12, xp: 850, grana: 940, boss: true },
+    'mala-fujona': { name: 'Mala Fujona', spd: 1.12, xp: 870, grana: 960, boss: true },
+    'chef-estrelado-falso': { name: 'Chef Estrelado Falso', spd: 1.12, xp: 890, grana: 980, boss: true },
+    'dragao-de-papel': { name: 'Dragão de Papel', spd: 1.12, xp: 910, grana: 1000, boss: true },
+    'papai-noel-do-shopping': { name: 'Papai Noel do Shopping', spd: 1.12, xp: 930, grana: 1020, boss: true },
+    'nevoeiro-teimoso': { name: 'Nevoeiro Teimoso', spd: 1.12, xp: 950, grana: 1040, boss: true },
+    'rei-de-sao-paulo': { name: 'Rei de São Paulo', spd: 1.12, xp: 1000, grana: 1100, boss: true },
     // @@CHASERS
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
@@ -1039,6 +1067,39 @@
       kart: { night: { cycle: 48, dark: 0, spin: 0, him: 0 }, spin: 4, pit: 0, pitHer: 0.6, pitWin: 7, pitLose: 6, vacuo: { near: 10, boost: 0.12 } }, de: 'Portão de largada', ate: 'Linha de chegada',
       skin: { forkR: 'POR DENTRO!', forkL: 'POR FORA...' },
       obstacles: ['obstáculo da pista', 'poça de lama', 'cavalo atrasado', 'cerca baixa', 'fiscal de pista', 'bandeira no chão', 'barreira de feno', 'poeira na curva'] },
+    // 94: Jardim Botanico orchid greenhouse (opera reskin: shhh among the orchids)
+    { id: 86, place: 'Jardim Botânico', boss: 'colecionador-de-mudas', leve: true, sp: true, name: 'Estufa de Orquídeas', unlock: 350, thief: 1.13, reward: 1045, obstacle: 0.28, forks: [140, 290],
+      opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, de: 'Portão da estufa', ate: 'Bancada das raras',
+      skin: { pausa: 'SILÊNCIO NA ESTUFA!', forte: 'PODE ANDAR!', shhHer: 'ELA ESBARROU NO VASO!', shhHim: 'ELE ESBARROU NO VASO!' },
+      obstacles: ['vaso de orquídea', 'mangueira no chão', 'carrinho de adubo', 'bancada baixa', 'samambaia pendurada', 'regador esquecido', 'degrau de pedra', 'visitante fotografando'] },
+    // 95: Bus station beach trip (ondas reskin: the bus sways)
+    { id: 87, place: 'Rodoviária', boss: 'mala-fujona', leve: true, sp: true, name: 'Ônibus para a Praia', unlock: 354, thief: 1.13, reward: 823, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, de: 'Plataforma 12', ate: 'Porta do ônibus',
+      skin: { onda: 'O ÔNIBUS FREOU!', balHer: 'ELA BALANÇOU NO CORREDOR!', balHim: 'ELE TOMBOU COM AS MALAS!' },
+      obstacles: ['mala de rodinhas', 'carrinho de bagagem', 'fila do guichê', 'banco de espera', 'degrau do ônibus', 'sacola de lanche', 'vendedor de água', 'cone de plataforma'] },
+    // 96: Pinheiros chef duel (bandeja + Caio reskin: plates fall, Caio catches)
+    { id: 88, place: 'Pinheiros', boss: 'chef-estrelado-falso', leve: true, sp: true, name: 'Duelo de Chefs', unlock: 358, thief: 1.13, reward: 1045, obstacle: 0.28, forks: [130, 280],
+      bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: 'Portão da cozinha', ate: 'Bancada dos jurados',
+      obstacles: ['carrinho de pratos', 'fogão ligado', 'caixa de legumes', 'garçom apressado', 'tapete de cozinha', 'panela no chão', 'balde de gelo', 'fila do pass'] },
+    // 97: Liberdade lunar new year (samba/rhythm reskin: follow the dragon drums)
+    { id: 89, place: 'Liberdade', boss: 'dragao-de-papel', leve: true, sp: true, name: 'Ano Novo Lunar', unlock: 362, thief: 1.13, reward: 642, obstacle: 0.28, forks: [110, 230, 340], sides: 3,
+      samba: { base: 0.6, perLevel: 0.003, max: 0.9, combo: 10, speed: 0.008, pay: 0.05 }, de: 'Arco da Liberdade', ate: 'Praça das lanternas',
+      skin: { compasso: 'NO RITMO DO TAMBOR!', atravessou: 'PERDEU O COMPASSO!' },
+      obstacles: ['banca de lanternas', 'dançarino de leão', 'carrinho de pastel', 'poste de lanterna', 'fila do bolinho', 'turista fotografando', 'caixa de fogos', 'tapete vermelho'] },
+    // 98: Shopping Christmas rush (ondas reskin: the crowd pushes)
+    { id: 90, place: 'Shopping', boss: 'papai-noel-do-shopping', leve: true, sp: true, name: 'Natal da Boutique', unlock: 366, thief: 1.13, reward: 1000, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, de: 'Entrada do shopping', ate: 'Árvore gigante',
+      skin: { onda: 'A MULTIDÃO EMPURROU!', balHer: 'ELA BALANÇOU NA FILA!', balHim: 'ELE TOMBOU COM OS PRESENTES!' },
+      obstacles: ['pilha de presentes', 'carrinho de compras', 'fila do Papai Noel', 'árvore de enfeite', 'sacola caída', 'caixa de embrulho', 'cliente apressado', 'degrau da escada rolante'] },
+    // 99: Jaragua summit sunrise climb (stairs reskin)
+    { id: 91, place: 'Pico do Jaraguá', boss: 'nevoeiro-teimoso', leve: true, sp: true, name: 'Nascer do Sol', unlock: 370, thief: 1.13, reward: 319, obstacle: 0.28, forks: [110, 230, 340], sides: 3,
+      stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: 'Portaria do parque', ate: 'Mirante do nascer do sol',
+      obstacles: ['degrau de pedra solta', 'raiz no caminho', 'poça de orvalho', 'trilheiro com mochila', 'placa torta', 'tronco caído', 'nuvem baixa', 'macaco-prego curioso'] },
+    // 100: GRAND FINALE: Rosangela and Caio race all of Sao Paulo against the Rei de Sao Paulo (ondas + stairs + bandeja + Caio)
+    { id: 92, place: 'São Paulo', boss: 'rei-de-sao-paulo', leve: true, sp: true, name: 'Corrida por SP Inteira', unlock: 374, thief: 1.13, reward: 400, obstacle: 0.28, forks: [110, 230, 340],
+      ondas: { cycle: 13, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, stairs: { from: 160, len: 110, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: 'Largada na Paulista', ate: 'Linha de chegada',
+      skin: { onda: 'ONDA DE TORCEDORES!', balHer: 'A MULTIDÃO EMPURROU ELA!', balHim: 'ELE FOI ENGOLIDO PELA MULTIDÃO!' },
+      obstacles: ['bandeirinha caída', 'cone de largada', 'fita da arquibancada', 'carrinho de pipoca', 'degrau do viaduto', 'poça da garoa', 'balão de festa', 'cavalete de patrocínio'] },
     // @@STAGES
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
@@ -1472,6 +1533,13 @@
     stage83: ['Pitch para investidores na Faria Lima! A plateia só aplaude se a audiência da sala não cair!'],
     stage84: ['Patinete entre reuniões na Faria Lima! Degrau no caminho é só mais um obstáculo!'],
     stage85: ['Grande Prêmio no hipódromo! A Rosângela e o Caio largam lado a lado e quem perder paga o almoço do camarote!'],
+    stage86: ['Estufa de orquídeas no Jardim Botânico! Cada passo em falso derruba um vaso e o guarda pede silêncio!'],
+    stage87: ['Rodoviária lotada rumo à praia! O ônibus freia e todo mundo balança, menos o ladrão de malas!'],
+    stage88: ['Duelo de chefs em Pinheiros! Bandeja de pratos gourmet nos braços, o Caio ajudando e o ladrão levando a bolsa entre os fogões!'],
+    stage89: ['Ano Novo Lunar na Liberdade! Siga o tambor do dragão e não perca o compasso entre as lanternas!'],
+    stage90: ['Natal na boutique do shopping! A multidão empurra de todo lado e o ladrão leva a bolsa no meio da fila!'],
+    stage91: ['Nascer do sol no Pico do Jaraguá! Degraus de pedra no escuro e uma subida que não acaba!'],
+    stage92: ['A GRANDE FINAL! Rosângela e Caio atravessam São Paulo inteira contra o Rei de São Paulo, com multidão, escadarias e bandejas pelo caminho!'],
     // @@LSTAGE
     stage36: ['Domingo no Minhocão! Elevado fechado pros carros e aberto pro ladrão de bolsa!'],
     runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
@@ -1529,6 +1597,13 @@
     runBoss83: ['URGENTE! O Investidor Anjo Caído saiu da sala de reunião com a bolsa e o halo torto!'],
     runBoss84: ['URGENTE! O Investidor Abutre pegou a bolsa e fugiu de patinete rumo à próxima reunião!'],
     runBoss85: ['URGENTE! O Jóquei de Bigode disparou com a bolsa pendurada na sela e a torcida inteira de pé!'],
+    runBoss86: ['URGENTE! O Colecionador de Mudas enfiou a bolsa na mochila de plantas e está na ponta dos pés rumo à saída!'],
+    runBoss87: ['URGENTE! A Mala Fujona enfiou a bolsa no malotão e saiu rolando pela plataforma 12!'],
+    runBoss88: ['URGENTE! O Chef Estrelado Falso serviu a bolsa dela como se fosse prato do dia e saiu pela porta dos fundos!'],
+    runBoss89: ['URGENTE! O Dragão de Papel enrolou a bolsa na cauda e saiu dançando pela rua das lanternas!'],
+    runBoss90: ['URGENTE! O Papai Noel do Shopping enfiou a bolsa no saco de presentes e saiu correndo pela escada rolante!'],
+    runBoss91: ['URGENTE! O Nevoeiro Teimoso encobriu a trilha e sumiu no topo com a bolsa dela!'],
+    runBoss92: ['URGENTE! O Rei de São Paulo apareceu de coroa de arranha-céus e saiu correndo com a bolsa pela Paulista!'],
     // @@LBOSS
     runBoss36: ['URGENTE! O Patinador Turbo passou de patins e a bolsa foi junto!'],
     runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
@@ -1586,6 +1661,13 @@
     runBossWin83: ['O Investidor Anjo Caído escorregou no carpete! Bolsa de volta e investimento fechado!'],
     runBossWin84: ['O Investidor Abutre caiu do patinete no degrau! Bolsa de volta e reunião remarcada!'],
     runBossWin85: ['O Jóquei de Bigode escorregou na curva da lama! Bolsa de volta e a torcida cantou o hino!'],
+    runBossWin86: ['O Colecionador de Mudas derrubou o vaso! Bolsa de volta e as orquídeas todas de pé!'],
+    runBossWin87: ['A Mala Fujona tropeçou nas próprias rodinhas! Bolsa de volta e viagem salva!'],
+    runBossWin88: ['O Chef Estrelado Falso queimou o molho e perdeu as estrelas! Bolsa de volta e jurados aplaudindo!'],
+    runBossWin89: ['O Dragão de Papel se embolou no próprio corpo comprido! Bolsa de volta e festa liberada!'],
+    runBossWin90: ['O Papai Noel do Shopping tropeçou no próprio saco! Bolsa de volta e Natal salvo!'],
+    runBossWin91: ['O Nevoeiro Teimoso se dissipou com o primeiro raio de sol! Bolsa de volta e vista de tirar o fôlego!'],
+    runBossWin92: ['O Rei de São Paulo perdeu a coroa na linha de chegada! Bolsa de volta e a cidade inteira em festa!'],
     // @@LWIN
     runBossWin36: ['O Patinador Turbo freou de cara no canteiro e devolveu a bolsa!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
@@ -1883,6 +1965,13 @@
     { area: 1, sub: 83, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Apresentação para Investidores' },
     { area: 1, sub: 84, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Patinete entre Reuniões' },
     { area: 1, sub: 85, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Grande Prêmio' },
+    { area: 1, sub: 86, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Estufa de Orquídeas' },
+    { area: 1, sub: 87, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Ônibus para a Praia' },
+    { area: 1, sub: 88, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Duelo de Chefs' },
+    { area: 1, sub: 89, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Ano Novo Lunar' },
+    { area: 1, sub: 90, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Natal da Boutique' },
+    { area: 1, sub: 91, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas no Nascer do Sol' },
+    { area: 1, sub: 92, sp: true, goal: 'stageBags', need: 1100, goalTxt: 'Recuperar 1.100 bolsas na Corrida por SP Inteira' },
     // @@PHASES
   ];
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
@@ -2235,6 +2324,8 @@
       ev: { title: 'Uma autora famosa quer lançar o livro com a editora!', a: 'Lançar do jeito de sempre', ah: 1, b: 'Fazer noite de autógrafos com fila na porta', p: 0.5, bh: 3, ok: 'A fila deu a volta no quarteirão e esgotou a tiragem!', fail: 'A autora atrasou e a fila foi embora.' } },
     { id: 'marcamoda', sp: true, emoji: '👗', name: 'Marca Própria de Moda', fase: 91, open: 65000000000, base: 1350000000,
       ev: { title: 'Uma influenciadora quer vestir a coleção no desfile!', a: 'Entregar a coleção de sempre', ah: 1, b: 'Montar um desfile só da marca', p: 0.5, bh: 3, ok: 'O desfile viralizou e esgotou a coleção em uma hora!', fail: 'A passarela alagou e o desfile foi cancelado.' } },
+    { id: 'franquiaboutique', sp: true, emoji: '🏬', name: 'Rede de Franquias da Boutique', fase: 95, open: 110000000000, base: 2250000000,
+      ev: { title: 'Um investidor quer abrir cinco lojas da boutique de uma vez!', a: 'Abrir uma loja por vez', ah: 1, b: 'Abrir as cinco lojas juntas', p: 0.5, bh: 3, ok: 'As cinco inaugurações lotaram e bateram o recorde da rede!', fail: 'O fornecedor atrasou e as lojas abriram com prateleira vazia.' } },
     // @@BIZ
     // owner plan 11 Dec, phase 70: the Loja da Rosângela moves to the shopping (level and manager stay, income x3)
     { id: 'boutique', sp: true, moves: 'lojarosa', emoji: '👗', name: 'Boutique da Rosângela no Shopping', fase: 70, open: 5000000000, base: 28200000,
@@ -2280,6 +2371,7 @@
     podcastfofoca: [['Episódio de sempre', 'Episódio com convidado famoso'], ['O primo na edição', 'Editor profissional'], ['Microfone emprestado', 'Estúdio com isolamento acústico']],
     editorarosangela: [['Capa de sempre', 'Capa ilustrada'], ['Gráfica parceira', 'Gráfica própria'], ['Lançamento na livraria', 'Lançamento com noite de autógrafos']],
     marcamoda: [['Coleção de sempre', 'Coleção cápsula'], ['Costureira da casa', 'Ateliê com equipe'], ['Venda na loja', 'Desfile e loja online']],
+    franquiaboutique: [['Uma loja por vez', 'Franquia em rede'], ['Estoque da casa', 'Centro de distribuição'], ['Vitrine simples', 'Vitrine padronizada']],
     // @@BIZDEC
     boutique: [['Vitrine de sempre', 'Vitrine com manequim de grife'], ['A prima na provadora', 'Consultora de estilo'], ['Araras clássicas', 'Desfile toda sexta']],
     lojarosa: [['Vitrine simples', 'Vitrine com luz de neon'], ['A prima no caixa', 'Vendedora com microfone'], ['Preço de camelô', 'Preço de shopping']],
@@ -3257,7 +3349,14 @@
       porteiros: 'Os lanterninhas fizeram positivo em silêncio!', caught: 'Sumiu atrás da cortina vermelha! Ela tenta de novo!', forkLeft: 'Esquerda? Era o depósito dos cenários! Perdeu uns metros!',
       ev: { shhHer: ['Barulho na plateia! Ela levou um "shhh" de camarote!'], shhHim: ['O ladrão fez barulho e a plateia inteira o mandou calar!'] } }
   };
-  function scene(id) { return SCENE[id] || SCENE[0]; }
+  var SCENE_AUTO = {};
+  function scene(id) {
+    if (SCENE[id]) return SCENE[id];
+    var st = STAGES[id];
+    if (!st || !st.de) return SCENE[0];
+    if (!SCENE_AUTO[id]) SCENE_AUTO[id] = { de: st.de, fim: st.ate || SCENE[0].fim, volta: 'Voltando a ' + st.de + ' com a bolsa!', solto: 'O {c} foi entregue à segurança do lugar', pegou: 'Agora é voltar com a bolsa...', retry: 'volta pro começo (' + st.de + ')' };
+    return SCENE_AUTO[id];
+  }
   Object.keys(SCENE).forEach(function (id) {
     var sc = SCENE[id], k = '_s' + id;
     if (sc.alert) LINES['alert' + k] = sc.alert;
