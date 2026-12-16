@@ -24,6 +24,8 @@ window.ROLE_SITE = {
   // Login and cloud save (Supabase free plan, see docs/LOGIN_SETUP.md). Both empty = no login button.
   // url = the Project URL, anonKey = the public anon key (never the service_role key).
   cloud: { url: 'https://iknnsyimjallpprecxss.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlrbm5zeWltamFsbHBwcmVjeHNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTM1NzIsImV4cCI6MjExMTgyOTU3Mn0.ENEa8PLk9qA5OVZWe5KItXqnbZIQRvGA0FbfzFEimKs' }, // anon key is public by design (RLS protects data)
+  // Keep the game stored on the phone (sw.js). false = every phone drops the stored copy on its next open.
+  cache: true,
   // Final art goes in art/game/<id>.png; missing files fall back to drawn placeholders.
   artDir: 'art/game/'
 };
