@@ -3280,8 +3280,19 @@
   window.__roleJornal = isLocal ? showJornal : undefined;
 
   // Go to a phase of the Rolê path: TV line, front page of O Bafafá.
+  // First open of a phase: ask for its art right away (background, 6 poses, boss) and, a little later, the art of the next two
+  // stages, so by the time the player advances the files are already stored on the phone.
+  function warmStage(id) {
+    var p = F3_SET[id]; if (!p) return;
+    ['fundo-' + p + '-loop', 'f3-' + p + '-r1'].forEach(askArt); // r1 brings the rest of the family (r2, a, b, tr, ta)
+    var st = L.STAGES[id]; if (st && st.boss) askArt(st.boss + '-bolsa');
+  }
+  function warmAhead(id) {
+    [id + 1, id + 2].forEach(function (n, k) { if (n < L.STAGES.length) setTimeout(function () { warmStage(n); }, 3000 + k * 2500); });
+  }
   function goPhase(i) {
     var before = L.currentPhase(S), ok = L.setPhase(S, i);
+    if (ok) { warmStage(S.run.stage); warmAhead(S.run.stage); }
     if (ok) meta.topPhase = Math.max(meta.topPhase || 0, i);
     if (ok && before !== i) announcePhase(i);
     return ok;
@@ -3515,6 +3526,7 @@
 
   /* ---------- start ---------- */
   // São Paulo is open to all (L.SP.on, 9 Dec); ?sp on this PC is kept for the test links.
+  warmStage(S.run.stage || 0); warmAhead(S.run.stage || 0);
   if (isLocal && /[?&]sp(&|=|$)/.test(location.search)) L.SP.on = true;
   // ?sp=demo plays the scene on a made-up empire, to look at it: nothing is saved.
   if (window.RoleCenaSP && L.SP.on) {
