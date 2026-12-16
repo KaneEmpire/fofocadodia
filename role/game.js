@@ -319,14 +319,14 @@
     'Duelo de karaokê na Liberdade: sem ladrão, sem corrida. A Rosângela canta, o Caio Falsete canta e a plateia decide quem leva o cachê.',
     'Ensaio da escola de samba no Anhembi: o compasso da bateria manda, três caminhos a cada bifurcação. Chefe: o Mestre-Sala Trapaceiro.',
     'Final de várzea no Pacaembu: a torcida empurra no meio da corrida. Chefe: o Gandula Ladrão.',
-    'Feira de games no Pavilhão de Feiras: plateia e flashes — quanto mais audiência, melhor. Chefe: o Cosplayer de Armadura.',
-    'Desfile no Parque do Ipiranga: três pistas na avenida e a subida do monumento. Chefe: o Cavaleiro de Fantasia.',
+    'Feira de games no Pavilhão de Feiras: plateia e flashes, e quanto mais audiência, melhor. Chefe: o Cosplayer de Armadura.',
+    'Desfile no Parque da Independência: três pistas na avenida e a subida do monumento. Chefe: o Cavaleiro de Fantasia.',
     'Mercado de flores do CEASA: vasos e pétalas caem do alto de tempos em tempos. Chefe: o Rei das Orquídeas.',
-    'Feira do livro no Conjunto Nacional: de tempos em tempos a livraria pede silêncio e quem fizer barulho perde a bolsa. Chefe: o Sebista Sorrateiro.',
+    'Feira do livro no Conjunto Nacional: de tempos em tempos a livraria pede silêncio e quem fizer barulho perde terreno. Chefe: o Sebista Sorrateiro.',
     'Festival de caiaque na Guarapiranga: a marola balança tudo de tempos em tempos. Chefe: o Remador Mascarado.',
-    'Bienal de arte no Ibirapuera: de tempos em tempos o pavilhão pede silêncio e quem fizer barulho perde a bolsa. Chefe: o Artista Invisível.',
+    'Bienal de arte no Ibirapuera: de tempos em tempos o pavilhão pede silêncio e quem fizer barulho perde terreno. Chefe: o Artista Invisível.',
     'Kart em dupla na Granja Viana: sem ladrão, só a Rosângela e o Caio lado a lado. Por dentro ganha terreno, por fora perde; no vácuo dele ela ganha embalo. Chefe: o Bigode Campeão.',
-    'Especial: o Caio vai fazer o pedido no mirante ao pôr do sol. Siga a batida do coração e chegue antes do sol se pôr. Chefe: o Sol Poente.',
+    'Especial: o Caio vai fazer o pedido no mirante ao pôr do sol. Siga a batida do coração e chegue antes de o sol se pôr. Chefe: o Sol Poente.',
     'Apresentação para investidores na Faria Lima: a audiência da sala sobe com o pitch e cai se ela tropeçar. Chefe: o Investidor Anjo Caído.',
     'Patinete entre reuniões na Faria Lima: nas escadas ela precisa dar o ritmo; o ladrão escorrega mais. Chefe: o Investidor Abutre.',
     'Grande Prêmio no hipódromo: sem ladrão, só a Rosângela e o Caio a galope. Por dentro ganha terreno, por fora perde; no vácuo dele ela ganha embalo. Chefe: o Jóquei de Bigode.',
@@ -1622,7 +1622,7 @@
     cx.fillText(gz ? 'Boteco' : L.scene(r.stage).de, bx, by + 52); cx.textAlign = 'right'; cx.fillText(r.phase === 'return' ? (gz ? '← voltando com a conta paga' : kt ? 'volta de honra 🏁' : '← voltando com a bolsa') : (gz ? 'Fim da calçada' : L.scene(r.stage).fim) + ' · ' + Math.max(0, Math.round(L.RUN.length - r.dist)) + ' m', bx + bw, by + 52);
     cx.textAlign = 'center'; cx.font = 'bold 30px system-ui';
     var msg;
-    if (r.stun > 0) msg = kt ? 'O Caio levou a volta... nova largada em ' + r.stun + 's' : 'Sumiu na multidão... nova tentativa em ' + r.stun + 's';
+    if (r.stun > 0) msg = kt ? 'Levaram a volta... nova largada em ' + r.stun + 's' : 'Sumiu na multidão... nova tentativa em ' + r.stun + 's';
     else if (kt && r.phase !== 'return') msg = (c.boss ? 'CHEFE · ' : '') + c.name + (r.gap >= 0.5 ? ' ' + Math.round(r.gap) + ' m à frente!' : ' lado a lado!');
     else if (r.phase === 'return') msg = gz ? 'Voltando ao boteco com a conta paga!' : L.scene(r.stage).volta;
     else msg = (c.boss ? 'CHEFE · ' : '') + c.name + ' a ' + Math.round(r.gap) + (gz ? ' m sem pagar a conta!' : ' m com a bolsa!') + (S.sun > 0 ? ' ☀' : '');
@@ -1699,7 +1699,7 @@
       else if (ev.kind === 'aperto') { if (Math.random() < 0.5) pop(['LICENÇA!', 'APERTA AÍ!', 'ENCOLHE!', 'AI, MEU PÉ!'][Math.floor(Math.random() * 4)], '#F4C0D1', 30, 300 + Math.random() * 160, 240); }
       else if (ev.kind === 'entrou') { pop('ENTROU!', '#97C459', 52, 360, 200); }
       else if (ev.kind === 'partiu') { tv('partiu'); pop('O TREM PARTIU!', '#E24B4A', 40, 360, 200); }
-      else if (ev.kind === 'caught') { tv(L.stage(S).karaoke ? 'kGaleraFail' : 'caught'); pop(L.stage(S).karaoke ? 'VAIADA!' : L.stage(S).kart ? 'O CAIO LEVOU A VOLTA!' : 'SUMIU!', '#E24B4A', L.stage(S).kart ? 34 : 46, 400, 190); }
+      else if (ev.kind === 'caught') { tv(L.stage(S).karaoke ? 'kGaleraFail' : 'caught'); pop(L.stage(S).karaoke ? 'VAIADA!' : L.stage(S).kart ? 'LEVARAM A VOLTA!' : 'SUMIU!', '#E24B4A', L.stage(S).kart ? 34 : 46, 400, 190); }
       else if (ev.kind === 'alert' && isGym()) { pop('BORA TREINAR!', '#85B7EB', 30, 300, 200); $('tvLine').textContent = '"' + pick(['Direto do Leme: a Rosângela chegou nos aparelhos antes do sol!', 'Plantão da orla: marombeiro empresta a barra, mas conta a série em voz alta.', 'No Leme, quem falta o treino de perna é reconhecido na rua!']) + '"'; }
       else if (ev.kind === 'alert' && L.stage(S).shop) { pop(L.stage(S).shop.hunt ? 'BORA GARIMPAR!' : 'BORA ÀS COMPRAS!', '#85B7EB', 30, 300, 200); $('tvLine').textContent = '"' + pick(L.stage(S).shop.hunt ? ['Exclusivo: a Deca entrou nos antiquários atrás da coleção A Madame e o Malandro!', 'Colecionadores em alerta: a Deca está no Saara com a caixa rosa vazia!', 'Plantão do garimpo: antiquário jura que a peça é de época. De qual, ninguém sabe.'] : ['Direto do Saara: a Deca saiu com a lista na mão e a calculadora no bolso!', 'Locutor do Saara avisa: é leve três, pague três!', 'Plantão do Saara: vendedor jura que esse é o último preço. De novo.', 'No Saara, quem não pechincha paga o dobro!']) + '"'; }
       else if (ev.kind === 'alert') { var trz = !!L.stage(S).train; if (Math.random() < 0.5) tv(trz ? 'trainGo' : 'alert'); pop(trz ? 'LÁ VEM O TREM!' : L.stage(S).geral ? L.stage(S).geral.roubo : L.stage(S).garcom ? 'CALOTE!' : L.scene(S.run.stage || 0).pop || 'ROUBARAM MINHA BOLSA!', trz ? '#85B7EB' : '#E24B4A', 30, 300, 200); }
@@ -1711,7 +1711,7 @@
         var kk = ev.extra, KT = { pedido: [['PEDIDO ATENDIDO!', 'NÃO SEI A LETRA...'], ['kPedidoOk', 'kPedidoFail']], vez: [['DUETO!', 'PERDEU A VEZ'], ['kVezOk', 'kVezFail']], drink: [['SUCO GRÁTIS!', 'FILA DO DRINK +3s'], ['kDrinkOk', 'kDrink']], chopp: [['SALVOU O CHOPP!', 'DERRUBOU O CHOPP! -' + fmt(kk.lost || 0)], ['kChoppOk', 'kChopp']], galera: [['APLAUSOS!', 'VAIA!'], ['kGaleraOk', 'kGaleraFail']] }[kk.k], ix = kk.ok ? 0 : 1;
         pop(KT[0][ix], kk.ok ? '#97C459' : '#F09595', 38, 360, 200); tv(KT[1][ix]);
       }
-      else if (ev.kind === 'derruba') { var fat = S.run.stage === 31, sac = S.run.stage === 41, cxt = S.run.stage === 43, bib = S.run.stage === 57; f3Mark('miss'); pop('OPS! ' + ev.extra + (bib ? ' bibelô' : cxt ? ' caixote' : sac ? ' sacola' : fat ? ' fatia' : ' chopp') + (ev.extra === 1 ? '' : 's'), '#F09595', 34, 330, 200); if (!fat && Math.random() < 0.3) tv('derruba'); }
+      else if (ev.kind === 'derruba') { var fat = S.run.stage === 31; f3Mark('miss'); pop('OPS! ' + ev.extra + ' ' + (TRAY[S.run.stage] || 'chopp') + (ev.extra === 1 ? '' : 's'), '#F09595', 34, 330, 200); if (!fat && Math.random() < 0.3) tv('derruba'); }
       else if (ev.kind === 'caio') { f3Mark('caio'); pop('O CAIO FECHOU O BECO!', '#97C459', 30, 520, 200); if (Math.random() < 0.5) tv('caio'); }
       else if (ev.kind === 'caioSegura') { f3Mark('catch'); pop('O CAIO SEGUROU!', '#97C459', 32, 400, 210); if (Math.random() < 0.3) tv('caioSegura'); }
       else if (ev.kind === 'noite') { pop('ANOITECEU!', '#85B7EB', 44, 360, 200); tv('noite'); }
@@ -1765,6 +1765,8 @@
       else if (ev.kind === 'biscoito') { tv('biscoito'); pop('BISCOITO BOBO!', '#EF9F27', 36, 470, 150); }
     });
   }
+  // What falls from the tray in each stage (the Leblon waiter carries chopp).
+  var TRAY = { 31: 'fatia', 41: 'sacola', 43: 'caixote', 57: 'bibelô', 62: 'taça', 66: 'pizza', 71: 'enfeite', 88: 'prato', 92: 'copo' };
   // In the Geral only Seu Geraldo's own lines (kind + 'M') and the stage lines are shown: the others are about Rosângela.
   function tv(kind) { if (S.area === 1 && L.stage(S).geral) { if (L.hasLine(kind + 'M')) kind += 'M'; else if (!/^(stage|runBoss|runBossWin)1[789]$|^(gentil|copos)$/.test(kind)) return; } if (S.area === 1 && L.stage(S).garcom && L.hasLine(kind + 'G')) kind += 'G'; if (S.area === 1) kind = L.lineKey(kind, S.run.stage || 0); var s = L.line(kind, Math.random()); $('tvLine').textContent = s.charAt(0) === '"' ? s : '"' + s + '"'; }
 
@@ -1868,14 +1870,15 @@
       $('btnRole').textContent = S.hunting ? 'Pausar a corrida' : (S.pique > 0 ? 'Voltar a correr' : 'Sem pique');
       return;
     }
-    $('hpLbl').textContent = r.phase === 'return' ? 'Bolsa' : 'Ladrão a';
-    $('hpTxt').textContent = r.phase === 'return' ? 'recuperada!' : Math.round(r.gap) + ' m';
+    var kh = !!L.stage(S).kart; // races with Caio: no thief, no bag
+    $('hpLbl').textContent = r.phase === 'return' ? (kh ? 'Na frente' : 'Bolsa') : (kh ? 'Rival a' : 'Ladrão a');
+    $('hpTxt').textContent = r.phase === 'return' ? (kh ? 'segura!' : 'recuperada!') : Math.round(r.gap) + ' m';
     $('hpBar').style.width = (r.phase === 'return' ? 100 : Math.max(0, 100 - 100 * r.gap / L.loseAt(S))) + '%';
     $('piqueTxt').textContent = hm(S.pique);
     $('piqueBar').style.width = (100 * S.pique / L.PIQUE_MAX) + '%';
-    var bn = L.CHASERS[L.stage(S).boss || 'rei-ouvidor'].name; $('bossTxt').textContent = c.boss ? bn.toUpperCase() + ' LEVOU A BOLSA!' : bn + ' chegando: ' + Math.round(100 * r.meter / L.RUN.bossEvery) + '%';
+    var bn = L.CHASERS[L.stage(S).boss || 'rei-ouvidor'].name; $('bossTxt').textContent = c.boss ? bn.toUpperCase() + (kh ? ' NA PISTA!' : ' LEVOU A BOLSA!') : bn + ' chegando: ' + Math.round(100 * r.meter / L.RUN.bossEvery) + '%';
     $('bossBar').style.width = (100 * r.meter / L.RUN.bossEvery) + '%';
-    $('mateTxt').textContent = 'Bolsas recuperadas: ' + fmt(r.escapes);
+    $('mateTxt').textContent = kh ? 'Corridas ganhas aqui: ' + fmt(r.byStage[r.stage] || 0) : 'Bolsas recuperadas: ' + fmt(r.escapes);
     $('loot').textContent = 'Loot: ' + (S.lastLoot || 'nada ainda.');
     $('btnRole').textContent = S.hunting ? 'Pausar a corrida' : (S.pique > 0 ? 'Voltar a correr' : 'Sem pique');
   }
@@ -2190,7 +2193,7 @@
     L.BIZ.forEach(function (x) { if (x.id === id) d = x; });
     if (k === 'all') { var t = L.bizCollectAll(S); if (t) pop('+' + fmt(t), '#97C459', 44, 360, 200); return t > 0; }
     if (!d) return false;
-    if (k === 'open') { var ok = L.bizOpen(S, id); if (ok) { bizMsg = '🎉 Inaugurou: ' + d.name + '!'; hit('biz-open-' + id); pop('NOVO NEGÓCIO!', '#FAC775', 36, 360, 200); $('tvLine').textContent = '"Inaugurou: ' + d.name + '! O empreendedorismo carioca não para!"'; } return ok; }
+    if (k === 'open') { var ok = L.bizOpen(S, id); if (ok) { bizMsg = '🎉 Inaugurou: ' + d.name + '!'; hit('biz-open-' + id); pop('NOVO NEGÓCIO!', '#FAC775', 36, 360, 200); $('tvLine').textContent = '"Inaugurou: ' + d.name + '! O empreendedorismo ' + (d.sp ? 'paulistano' : 'carioca') + ' não para!"'; } return ok; }
     if (k === 'up') return L.bizUpgrade(S, id);
     if (k === 'dec') {
       var slot = +m[3][0], pick = +m[3][1], done = L.bizDecide(S, id, slot, pick);
@@ -2583,7 +2586,7 @@
   }
   function goalCard(cur, nOpen) {
     var g = L.PHASES[cur], met = L.goalMet(S, cur), have = Math.min(L.goalHave(S, cur), g.need), fim = cur === L.pathLen(S) - 1;
-    if (fim && met) return '<div class="goal"><b>Você zerou o Rolê! 🎉</b><small>Rio e São Paulo completos: da Lapa à Corrida por SP Inteira. Em breve: mais áreas e eventos.</small></div>';
+    if (fim && met) return '<div class="goal"><b>Você zerou o Rolê! 🏆</b><small>' + (cur === L.PHASES.length - 1 ? L.PHASES.length + ' fases, do calçadão de Copacabana à Paulista. Rosângela e Caio são os reis de São Paulo!' : 'Rio completo: do calçadão de Copacabana ao Corcovado!') + '</small></div>';
     var h = '<div class="goal"><b>' + (met ? '✅ Meta desta fase cumprida: ' : fim ? 'Meta final: ' : 'Meta desta fase: ') + g.goalTxt + '</b>' +
       '<div class="bar"><i class="xp" style="width:' + (met ? 100 : Math.round(100 * have / g.need)) + '%"></i></div>';
     if (met) h += '<small>A Fase ' + (cur + 2) + ' já está aberta: ' + L.phaseName(cur + 1) + '</small>' +
@@ -3014,7 +3017,7 @@
       side: [['NEGÓCIOS', 'Banca de frutas da Rosângela abre às quatro da manhã'], ['CORAÇÃO', 'Café com pão de queijo no meio dos caminhões']] },
     ouv44: { bg: 'fundo-mercadao-loop', hero: 'f3-pastel-a', foe: 'f3-pastel-ta', filter: '',
       head: ['BANCÁRIA VENCE CONCURSO DO PASTEL E PEGA O LADRÃO!', 'PASTELEIRO FANTASMA É DESCLASSIFICADO'],
-      sub: ['Júri dá nota dez para o pastel de queijo', 'Caio inscreveu a namorada sem avisar'],
+      sub: ['Júri dá nota dez para o pastel de queijo', 'Caio inscreveu a Rosângela sem avisar'],
       side: [['GASTRONOMIA', 'Mercadão bate recorde de pastel vendido'], ['CORAÇÃO', 'Caio come doze pastéis para ajudar no teste']] },
     ouv45: { bg: 'fundo-liberdade-loop', hero: 'f3-feiradom-a', foe: 'f3-feiradom-ta', filter: '',
       head: ['BANCÁRIA ATRAVESSA A FEIRA LOTADA E RECUPERA A BOLSA!', 'COLECIONADOR DE LEQUE SE ABANA E SE ENTREGA'],
@@ -3073,7 +3076,7 @@
       sub: ['Barqueiro jura que nunca viu capivara de coroa', 'Capitão do barco toca a buzina em homenagem'],
       side: [['MEIO AMBIENTE', 'Rio Pinheiros ganha passeio de barco e plateia nas margens'], ['CORAÇÃO', 'Caio levou o cooler e distribuiu gelada no convés']] },
     ouv59: { bg: 'fundo-farialima-loop', hero: 'f3-farialima-a', foe: 'f3-farialima-ta', filter: '',
-      head: ['BANCÁRIA CRUZA A FARIA LIMA EM SILÊNCIO E RECUPERA A BOLSA!', 'GERENTE DO JURO ALTO PERDE A REUNIÃO PRA PRÓPRIA PASTA'],
+      head: ['BANCÁRIA CRUZA A FARIA LIMA EM SILÊNCIO E RECUPERA A BOLSA!', 'GERENTE DO JURO ALTO TROPEÇA NA PRÓPRIA PASTA E PERDE A REUNIÃO'],
       sub: ['Segurança do banco elogia o passo de ninja nos corredores', 'Estagiário aprova o empréstimo da boutique'],
       side: [['ECONOMIA', 'Faria Lima tem semana de reuniões de crédito lotadas'], ['CORAÇÃO', 'Caio esperou na porta giratória com o café quente']] },
     ouv60: { bg: 'fundo-oscar-loop', hero: 'f3-oscar-a', foe: 'f3-oscar-ta', filter: '',
@@ -3367,16 +3370,16 @@
     'Ensaio no Sambódromo do Anhembi: a Rosângela sobe a avenida de pandeiro na mão e o ladrão tenta se esconder atrás da bateria. ' + STAGE_INFO[73],
     'Final de campeonato de várzea no Pacaembu: a torcida lota as arquibancadas e o ladrão se esconde no meio da multidão. ' + STAGE_INFO[74],
     'Feira de games no Pavilhão de Feiras: a Rosângela atravessa os estandes cheios de neon e o ladrão se esconde numa armadura de papelão. ' + STAGE_INFO[75],
-    'Desfile no Parque do Ipiranga: bandas, bandeiras e uma subida de escadaria até o monumento, com o ladrão fantasiado de cavaleiro na frente. ' + STAGE_INFO[76],
+    'Desfile no Parque da Independência: bandas, bandeiras e uma subida de escadaria até o monumento, com o ladrão fantasiado de cavaleiro na frente. ' + STAGE_INFO[76],
     'Madrugada no mercado de flores do CEASA: bancas cheias, vasos pendurados e um ladrão de capa de pétalas roxas na frente. ' + STAGE_INFO[77],
     'Feira do livro na Paulista: estantes até o teto, silêncio de biblioteca e um sebista de casacão cheio de livros com a bolsa dela. ' + STAGE_INFO[78],
     'Festival de caiaque na represa de Guarapiranga: píeres cheios, bandeirolas na água e um remador mascarado de colete preto com a bolsa dela. ' + STAGE_INFO[79],
     'Bienal de arte no Pavilhão do Ibirapuera: paredes brancas, esculturas curvas e um ladrão invisível sob um lençol. ' + STAGE_INFO[80],
     'O Caio chamou a Rosângela pra uma corrida de kart em dupla na Granja Viana, com direito a Bigode Campeão e bolsa de prêmio. ' + STAGE_INFO[81],
     'O Caio marcou um pedido de namoro no mirante ao pôr do sol e a Rosângela só ficou sabendo na última hora. ' + STAGE_INFO[82],
-    'Rosângela tem vinte minutos para convencer investidores na Faria Lima, e um anjo caído de terno quer a bolsa dela. ' + STAGE_INFO[83],
-    'Entre duas reuniões na Faria Lima, Rosângela troca o carro por um patinete, e um abutre de terno aproveita para levar a bolsa. ' + STAGE_INFO[84],
-    'O Caio chamou a Rosângela pra correr o Grande Prêmio no hipódromo, e o Jóquei de Bigode apareceu de surpresa com uma bolsa rosa na sela. ' + STAGE_INFO[85],
+    'A Rosângela tem vinte minutos para convencer investidores na Faria Lima, e um anjo caído de terno quer a bolsa dela. ' + STAGE_INFO[83],
+    'Entre duas reuniões na Faria Lima, a Rosângela troca o carro por um patinete, e um abutre de terno aproveita para levar a bolsa. ' + STAGE_INFO[84],
+    'O Caio chamou a Rosângela pra correr o Grande Prêmio no hipódromo, e o Jóquei de Bigode apareceu de surpresa com a bolsa do prêmio na sela. ' + STAGE_INFO[85],
     'Estufa de orquídeas do Jardim Botânico: bancadas de vidro, vasos por todo lado e um colecionador de mudas com a bolsa dela na mochila. ' + STAGE_INFO[86],
     'Rodoviária no feriadão: filas de ônibus coloridos, malas por todo lado e um homem de camisa havaiana arrastando malotões com a bolsa dela. ' + STAGE_INFO[87],
     'Cozinha de competição em Pinheiros: bancadas de inox, fogões acesos e um chef de três estrelas de papel com a bolsa dela na travessa. ' + STAGE_INFO[88],

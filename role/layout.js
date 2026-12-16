@@ -89,6 +89,7 @@
   var SHORT = [
     [/^Mate Tigrão:\s*(.+)$/, function (m) { return '<img src="art/game/item-mate.png" alt="Mate Tigrão"><b>' + esc(m[1]) + '</b>'; }],
     [/^Bolsas recuperadas:\s*(.+)$/, function (m) { return '<span class="ic">👜</span><b>' + esc(m[1]) + '</b>'; }],
+    [/^Corridas ganhas aqui:\s*(.+)$/, function (m) { return '<span class="ic">🏁</span><b>' + esc(m[1]) + '</b>'; }],
     [/^Músicas cantadas:\s*(.+)$/, function (m) { return '<span class="ic">🎵</span><b>' + esc(m[1]) + '</b>'; }],
     [/^Arrastão chegando:\s*(.+)$/, function (m) { return '<span class="ic">🌊</span><span>Arrastão ' + esc(m[1]) + '</span>'; }],
     [/^O CHEFE DO ARRASTÃO ESTÁ AQUI!$/, function () { return '<span class="ic">🌊</span><span>CHEFE AQUI!</span>'; }],
@@ -99,7 +100,7 @@
     for (var i = 0; i < SHORT.length; i++) { var m = s.match(SHORT[i][0]); if (m) return SHORT[i][1](m); }
     return '<span>' + esc(s) + '</span>';
   }
-  var HP_ICON = { 'Vida': '❤️', 'Ladrão a': '🏃', 'Bolsa': '👜', 'Plateia': '🎤' };
+  var HP_ICON = { 'Vida': '❤️', 'Ladrão a': '🏃', 'Bolsa': '👜', 'Rival a': '🏎️', 'Na frente': '🏁', 'Plateia': '🎤' };
   function sync() {
     put('lvl', esc((txt('lvlTxt').match(/\d+/) || [''])[0]));
     var lbl = txt('hpLbl');
