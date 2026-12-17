@@ -2582,7 +2582,7 @@
   }
   function vagaoCard() {
     var left = L.actLeft(S, 'vagao', today());
-    return '<div class="daily"><div class="daily-top"><b>🚉 Jogos do trem</b></div><div class="daily-row"><div><span><b>Encaixe a galera no vagão</b></span><small>Meta agora: ' + L.vagaoGoal(S) + ' fileiras · cada vitória pede mais uma · vencer dá grana e +' + L.ACT.vagao.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.vagao.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-vagao">Jogar</button></div>' + cameloRow() + '</div>';
+    return '<div class="daily"><div class="daily-top"><b>🚉 Jogos do trem</b></div><div class="daily-row"><div><span><b>Encaixe a galera no vagão</b></span><small>Nível ' + L.vagaoLevel(S) + ' · meta agora: ' + L.vagaoGoal(S) + ' fileiras · vitória paga ~' + fmt(L.vagaoPrize(S)) + ' · cada vitória sobe de nível · vencer dá grana e +' + L.ACT.vagao.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.vagao.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-vagao">Jogar</button></div>' + cameloRow() + '</div>';
   }
   function goalCard(cur, nOpen) {
     var g = L.PHASES[cur], met = L.goalMet(S, cur), have = Math.min(L.goalHave(S, cur), g.need), fim = cur === L.pathLen(S) - 1;

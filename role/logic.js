@@ -2632,7 +2632,7 @@
   /* Atividades enquanto espera (docs/SPEC.md, owner 2026-12-02): Quiz da Fofoca, Caça na areia, Futevôlei, Dominó.
      The page plays them (atividades.js) and reports the result; prizes and daily limits live here, in s.act. */
   var ACT = { quiz: { daily: 3, share: 0.4 }, areia: { daily: 3, lives: 2, share: [0.3, 0.5, 0.7, 0.9, 1.1], phases: [{ n: 'Posto 2', w: 7, h: 8, m: 7 }, { n: 'Posto 6', w: 8, h: 9, m: 12 }, { n: 'Arpoador', w: 8, h: 11, m: 17 }, { n: 'Leme', w: 9, h: 11, m: 21 }, { n: 'Réveillon', w: 9, h: 13, m: 27 }] }, volei: { daily: 3, per: 0.03, cap: 30 }, domino: { daily: 3, win: 0.6, lose: 0.1 }, vagao: { daily: 3, win: 0.8, perRow: 0.1, trains: 5 }, camelo: { daily: 3, win: 0.8, per: 0.05, trains: 5 }, gringo: { daily: 3, per: 0.15 } };
-  function actFresh() { return { day: '', n: { quiz: 0, areia: 0, volei: 0, domino: 0, vagao: 0, camelo: 0, gringo: 0 }, dug: [], quiz: [], voleiBest: 0, dominoWins: 0, vgWins: 0, cmWins: 0, grWins: 0, sandBest: 0 }; }
+  function actFresh() { return { vgBy: {}, day: '', n: { quiz: 0, areia: 0, volei: 0, domino: 0, vagao: 0, camelo: 0, gringo: 0 }, dug: [], quiz: [], voleiBest: 0, dominoWins: 0, vgWins: 0, cmWins: 0, grWins: 0, sandBest: 0 }; }
   function actDay(s, day) { // rolls the counters over to a new day; false if the day is not valid or the clock went back
     if (!s.act) s.act = actFresh();
     var dn = dayNum(day); if (!isFinite(dn)) return false;
@@ -2688,7 +2688,7 @@
      with more time and a bigger prize. Pure state here, the page only draws it. y = 0 is the top. */
   // Owner, 11 Dec: a bigger car (8x14, was 6x10) with more time per row, two new groups (the line of 4, the zig-zag)
   // and a peek at the next group (g.next).
-  var VAGAO = { w: 8, h: 14, secs: 90, secsPerRow: 18, goal: 4, max: 12, fall: 650,
+  var VAGAO = { w: 8, h: 14, secs: 90, secsPerRow: 18, goal: 4, max: 12, fall: 650, minFall: 340, speedStep: 35, tierBonus: 0.12, catches: 12,
     shapes: [[[0, 0], [0, 1]], [[0, 0], [1, 0], [2, 0]], [[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[0, 0], [0, 1], [0, 2], [1, 2]],
       [[0, 0], [1, 0], [2, 0], [3, 0]], [[1, 0], [2, 0], [0, 1], [1, 1]]] };
   function vagaoRand(g) { g.rng = (Math.imul(g.rng, 1664525) + 1013904223) >>> 0; return g.rng / 4294967296; }
@@ -2711,7 +2711,21 @@
     var y = g.piece.y; while (vagaoFits(g, g.piece.cells, g.piece.x, y + 1)) y += 1;
     return y;
   }
-  function vagaoGoal(s) { return Math.min(VAGAO.max, VAGAO.goal + (s.act && s.act.vgWins || 0)); }
+  // Owner, 17 Dec: the prize follows the income of the phase she is in (a win is worth `catches` ordinary catches of that
+  // phase, never less than the old kiosk-based reward), and each phase has its own ladder of levels: level n asks for
+  // goal + n - 1 rows, makes the group fall faster and pays 12% more per level on top of the longer goal.
+  function vagaoCatch(s) { var st = stage(s), c = CHASERS[st.foe || 'trombadao'] || CHASERS.trombadao; return Math.round(c.grana * st.reward * (1 + ((s.run.level || 1) - 1) * 0.06) * (1 + fase(s, 'premio', 0))); }
+  function vagaoBase(s) { return Math.max(missionReward(s), Math.round(vagaoCatch(s) * VAGAO.catches)); }
+  function vagaoWins(s) {
+    var a = s.act, k = s.run.stage;
+    if (!a) return 0;
+    if (!a.vgBy) a.vgBy = (a.vgWins ? (function (o) { o[k] = a.vgWins; return o; })({}) : {}); // old saves: the wins so far count for the phase she is in
+    return a.vgBy[k] || 0;
+  }
+  function vagaoLevel(s) { return Math.min(VAGAO.max - VAGAO.goal, vagaoWins(s)) + 1; }
+  function vagaoGoal(s) { return VAGAO.goal + vagaoLevel(s) - 1; }
+  function vagaoPrize(s) { var lvl = vagaoLevel(s); return Math.round(vagaoBase(s) * ACT.vagao.win * vagaoGoal(s) / VAGAO.goal * (1 + VAGAO.tierBonus * (lvl - 1))); }
+  function vagaoFall(s) { return Math.max(VAGAO.minFall, VAGAO.fall - VAGAO.speedStep * (vagaoLevel(s) - 1)); }
   function vagaoSecs(goal) { return VAGAO.secs + VAGAO.secsPerRow * Math.max(0, goal - VAGAO.goal); }
   function vagaoNew(seed, goal) {
     var g = { w: VAGAO.w, h: VAGAO.h, goal: goal || VAGAO.goal, cells: [], rows: 0, over: false, won: false, piece: null, rng: (seed >>> 0) || 1 };
@@ -2753,14 +2767,15 @@
   }
   function vagaoClaim(s, day, rows) {
     rows = Math.floor(rows); if (!isFinite(rows) || rows < 0) rows = 0;
-    var goal = vagaoGoal(s), won = rows >= goal, none = { grana: 0, trains: 0, won: won, goal: goal };
+    var goal = vagaoGoal(s), lvl = vagaoLevel(s), won = rows >= goal, none = { grana: 0, trains: 0, won: won, goal: goal, level: lvl };
     if (!rows || !actDay(s, day)) return none;
-    if (won) s.act.vgWins = (s.act.vgWins || 0) + 1; // the next game asks for one more row, prize or not
+    var base = vagaoBase(s);
+    if (won) { s.act.vgWins = (s.act.vgWins || 0) + 1; s.act.vgBy[s.run.stage] = vagaoWins(s) + 1; } // the next game of this phase asks for one more row, prize or not
     if (!actLeft(s, 'vagao', day)) return none;
     s.act.n.vagao += 1;
     var trains = won && phaseUnlocked(s, phaseOf(1, 8)) ? ACT.vagao.trains : 0;
     s.run.onTime = (s.run.onTime || 0) + trains;
-    return { grana: actGive(s, missionReward(s) * (won ? ACT.vagao.win * goal / VAGAO.goal : ACT.vagao.perRow * rows)), trains: trains, won: won, goal: goal };
+    return { grana: actGive(s, base * (won ? ACT.vagao.win * goal / VAGAO.goal * (1 + VAGAO.tierBonus * (lvl - 1)) : ACT.vagao.perRow * rows)), trains: trains, won: won, goal: goal, level: lvl };
   }
 
   /* Camelô do Vagão (owner, 3 Dec): up to three passengers wait with an order; tap the product to serve the most
@@ -3542,7 +3557,7 @@
     KIOSK_MGR: KIOSK_MGR, hireKioskMgr: hireKioskMgr,
     TICK_CAP: TICK_CAP, PIQUE_MAX: PIQUE_MAX, BOSS_KILLS: BOSS_KILLS, KIOSK_CAP_H: KIOSK_CAP_H,
     DIFFS: DIFFS, ENEMIES: ENEMIES, CORDS: CORDS, ABADAS: ABADAS, COSTUMES: COSTUMES, MATE_COST: MATE_COST, BISCOITO: BISCOITO, TIPS: TIPS, tip: tip, DEZ: DEZ, buyPanetone: buyPanetone, buyProtetor: buyProtetor, PROTETOR: PROTETOR, TOALHAS: TOALHAS, OCULOS: OCULOS, buyToalha: buyToalha, buyOculos: buyOculos, buyLeque: buyLeque, buyMedalha: buyMedalha, buySpray: buySpray, CENTRO: CENTRO,
-    RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, geralItem: geralItem, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, haggleChance: haggleChance, shopLimit: shopLimit, shopDoor: shopDoor, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoLand: vagaoLand, vagaoClaim: vagaoClaim, CAMELO: CAMELO, camelNew: camelNew, camelStep: camelStep, camelSell: camelSell, camelClaim: camelClaim, GRINGO: GRINGO, gringoNew: gringoNew, gringoStep: gringoStep, gringoServe: gringoServe, gringoClaim: gringoClaim, gringoGoal: gringoGoal, gringoLevel: gringoLevel, camelGoal: camelGoal, camelLevel: camelLevel, camelSecs: camelSecs, camelPatience: camelPatience, vagaoGoal: vagaoGoal, vagaoSecs: vagaoSecs, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
+    RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, geralItem: geralItem, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, haggleChance: haggleChance, shopLimit: shopLimit, shopDoor: shopDoor, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoLand: vagaoLand, vagaoClaim: vagaoClaim, CAMELO: CAMELO, camelNew: camelNew, camelStep: camelStep, camelSell: camelSell, camelClaim: camelClaim, GRINGO: GRINGO, gringoNew: gringoNew, gringoStep: gringoStep, gringoServe: gringoServe, gringoClaim: gringoClaim, gringoGoal: gringoGoal, gringoLevel: gringoLevel, camelGoal: camelGoal, camelLevel: camelLevel, camelSecs: camelSecs, camelPatience: camelPatience, vagaoGoal: vagaoGoal, vagaoLevel: vagaoLevel, vagaoFall: vagaoFall, vagaoBase: vagaoBase, vagaoPrize: vagaoPrize, vagaoSecs: vagaoSecs, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
     runXpToNext: runXpToNext, runSpeed: runSpeed, thiefSpeed: thiefSpeed, dodgeChance: dodgeChance, ouvidorOpen: ouvidorOpen, scene: scene, lineKey: lineKey,
     setArea: setArea, buyShoes: buyShoes, MODELOS: MODELOS, hasModelo: hasModelo, lookOf: lookOf, lookFx: lookFx, buyModelo: buyModelo, useModelo: useModelo,
     ACT: ACT, actLeft: actLeft, areiaPhase: areiaPhase, areiaClaim: areiaClaim, quizClaim: quizClaim, voleiPer: voleiPer, voleiClaim: voleiClaim, dominoClaim: dominoClaim,

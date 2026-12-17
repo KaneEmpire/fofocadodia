@@ -562,14 +562,14 @@
     body.parentNode.style.maxWidth = '520px'; // owner, 11 Dec: a bigger game on screen
     // cell size: fill the screen (room for the "next" panel on the side and the buttons below), 24 to 44 px
     var size = Math.max(24, Math.min(44, Math.floor(Math.min((Math.min(innerWidth, 520) - 160) / V.w, (innerHeight - 310) / V.h))));
-    var goal = L.vagaoGoal(g.state()), gm = L.vagaoNew(Math.floor(Math.random() * 4294967295), goal), left = L.vagaoSecs(goal) * 1000, fallIn = V.fall, last = Date.now(), timer = null, done = false;
-    body.innerHTML = '<div class="vg-top" style="display:flex;justify-content:space-between;font:800 15px system-ui;margin-bottom:6px"><span data-time></span><span data-rows></span></div>' +
+    var goal = L.vagaoGoal(g.state()), gm = L.vagaoNew(Math.floor(Math.random() * 4294967295), goal), left = L.vagaoSecs(goal) * 1000, fall = L.vagaoFall(g.state()), fallIn = fall, last = Date.now(), timer = null, done = false;
+    body.innerHTML = '<div class="vg-top" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;font:800 15px system-ui;margin-bottom:6px"><span data-time></span><span>Nível ' + L.vagaoLevel(g.state()) + '</span><span data-rows></span></div>' +
       '<div style="display:flex;gap:8px;justify-content:center;align-items:flex-start;min-width:0">' +
       '<div style="position:relative;width:max-content"><canvas width="' + V.w * size + '" height="' + V.h * size + '" aria-label="Vagão do trem" style="display:block;border:6px solid #5F5E5A;border-radius:14px;background:#D3D1C7;max-width:100%"></canvas></div>' +
       '<div style="flex:none;width:74px;text-align:center;font:800 11px system-ui"><div style="margin-bottom:4px">Próximo na plataforma</div>' +
       '<canvas data-next width="' + 4 * 16 + '" height="' + 3 * 16 + '" aria-label="Próximo grupo a entrar" style="display:block;margin:0 auto;border:3px solid #5F5E5A;border-radius:10px;background:#EDEBE3"></canvas></div></div>' +
       '<div class="act-row" style="margin-top:8px"><button class="btn" type="button" data-v="l" aria-label="Esquerda" style="min-width:64px;font-size:20px">◀</button><button class="btn" type="button" data-v="r" aria-label="Girar" style="min-width:64px;font-size:20px">⟳</button><button class="btn" type="button" data-v="d" aria-label="Direita" style="min-width:64px;font-size:20px">▶</button><button class="btn primary" type="button" data-v="b" aria-label="Empurrar para baixo" style="min-width:64px;font-size:20px">⬇</button></div>' +
-      '<p class="dm-help">Gire e encaixe a galera. Fileira cheia = todo mundo acomodado. Complete ' + goal + ' fileiras antes das portas fecharem. Cada vitória pede mais uma.</p>';
+      '<p class="dm-help">Gire e encaixe a galera. Fileira cheia = todo mundo acomodado. Complete ' + goal + ' fileiras antes das portas fecharem. Vitória paga cerca de <b>' + g.fmt(L.vagaoPrize(g.state())) + '</b> (o prêmio acompanha a fase). Cada vitória sobe de nível: mais uma fileira, o grupo cai mais rápido e o prêmio cresce.</p>';
     var cv = body.querySelector('canvas'), c0 = cv.getContext('2d'), c = c0, nx = body.querySelector('[data-next]'), cn = nx.getContext('2d'), size0 = size;
     function pessoa(x, y, color, ox, oy) {
       var px = x * size + (ox || 0), py = y * size + (oy || 0), face = VG_ARTE[(x * 3 + color) % 8];
@@ -612,7 +612,7 @@
       end.className = 'dm-end';
       end.innerHTML = '<h4>' + (won ? '🎉 Coube!' : 'Não coube...') + '</h4><p>' + (won ? 'A Rosângela entrou e as portas fecharam.' : left <= 0 ? 'As portas fecharam antes.' : 'O vagão entupiu até o teto.') + '</p>' +
         (r.grana ? '<p><b>' + prizeTxt(r.grana) + (r.trains ? ' · +' + r.trains + ' trens na meta' : '') + '</b></p>' : '<p>' + (gm.rows ? 'Prêmios de hoje já saíram; essa foi pela honra.' : 'Complete pelo menos 1 fileira para ganhar algo.') + '</p>') +
-        (won ? '<p>' + (goal < V.max ? 'Próximo vagão: <b>' + L.vagaoGoal(g.state()) + ' fileiras</b>.' : 'Você chegou ao vagão mais lotado!') + '</p>' : '') +
+        (won ? '<p>' + (goal < V.max ? 'Nível ' + L.vagaoLevel(g.state()) + ' no próximo vagão: <b>' + L.vagaoGoal(g.state()) + ' fileiras</b>, grupo mais rápido e prêmio maior.' : 'Você chegou ao vagão mais lotado!') + '</p>' : '') +
         '<div class="act-row"><button class="btn primary" type="button" data-new>' + (won ? 'Próximo vagão' : 'De novo') + '</button><button class="btn" type="button" data-out>Sair</button></div>';
       cv.parentNode.appendChild(end);
       end.querySelector('[data-new]').onclick = vagao;
@@ -621,7 +621,7 @@
     }
     function act(a) {
       if (done) return;
-      if (a === 'l') L.vagaoMove(gm, -1); else if (a === 'd') L.vagaoMove(gm, 1); else if (a === 'r') L.vagaoRotate(gm); else { L.vagaoDrop(gm); fallIn = V.fall; if (navigator.vibrate) navigator.vibrate(15); }
+      if (a === 'l') L.vagaoMove(gm, -1); else if (a === 'd') L.vagaoMove(gm, 1); else if (a === 'r') L.vagaoRotate(gm); else { L.vagaoDrop(gm); fallIn = fall; if (navigator.vibrate) navigator.vibrate(15); }
       draw(); if (gm.over) finish();
     }
     body.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { act(b.getAttribute('data-v')); }; });
@@ -630,7 +630,7 @@
     timer = setInterval(function () {
       var now = Date.now(), dt = Math.min(500, now - last); last = now; // a hidden tab does not eat the clock
       left -= dt; fallIn -= dt;
-      if (fallIn <= 0) { L.vagaoStep(gm); fallIn = V.fall; }
+      if (fallIn <= 0) { L.vagaoStep(gm); fallIn = fall; }
       draw(); if (gm.over || left <= 0) finish();
     }, 100);
     stopFx = function () { done = true; clearInterval(timer); document.removeEventListener('keydown', key); };

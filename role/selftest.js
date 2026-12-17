@@ -175,6 +175,7 @@
       return { maxFork: mx, rate: c.run.escapes / Math.max(1, c.run.escapes + c.run.caught), gph: (c.grana - g0) / 3, ev: ev, ok: L.valid(c) };
     }
     var sr = L.STAGES.map(function (g) { return stageRun(g.id, g.unlock + 10); });
+    out.push('INFO Vagão prize vs hunt gph (level 1 / level 9): ' + L.STAGES.filter(function (g, i) { return i % 8 === 0 || i === L.STAGES.length - 1; }).map(function (g) { var c = L.newState(0, 900 + g.id); c.run.stage = g.id; c.run.level = g.unlock + 10; c.level = g.unlock + 10; var p1 = L.vagaoPrize(c); c.act = c.act || {}; c.act.vgBy = {}; c.act.vgBy[g.id] = 99; var p9 = L.vagaoPrize(c); return g.id + ': ' + p1 + ' / ' + p9 + ' = ' + Math.round(100 * p1 / Math.max(1, sr[g.id].gph)) + '% / ' + Math.round(100 * p9 / Math.max(1, sr[g.id].gph)) + '% of an hour'; }).join(' · '));
     out.push('INFO Ouvidor stages (Tênis Foguete, unlock+10, 3h): ' + sr.map(function (x, i) { return L.STAGES[i].name + ' ' + Math.round(100 * x.rate) + '% ' + Math.round(x.gph) + '/h'; }).join(' · '));
     check('every Ouvidor stage playable with gear (>= 45% bags)', sr.every(function (x) { return x.rate >= 0.45 && x.ok === null; }), sr.map(function (x) { return Math.round(100 * x.rate) + '%'; }).join('/'));
     var pathOrder = L.PHASES.filter(function (p) { return p.area === 1; }).map(function (p) { return p.sub; });
@@ -343,6 +344,14 @@
       var p = L.newState(0, 99); p.feitas = 35; p.level = 60; p.bossWins = 2; var D = '2026-12-03', on0 = p.run.onTime || 0;
       var c1 = L.vagaoClaim(p, D, 4), c2 = L.vagaoClaim(p, D, 2), c0 = L.vagaoClaim(p, D, 0), g2 = L.vagaoGoal(p), c3 = L.vagaoClaim(p, D, 5), c4 = L.vagaoClaim(p, D, 6);
       check('Vagão: 3 prêmios por dia, vitória vale mais e soma trens na meta', c1.grana > c2.grana && c2.grana > 0 && c0.grana === 0 && c3.grana > 0 && c4.grana === 0 && p.run.onTime === on0 + 2 * L.ACT.vagao.trains && L.valid(p) === null, c1.grana + ' / ' + c2.grana);
+      // Owner, 17 Dec: the prize follows the phase, and each phase has its own ladder of levels (faster group, more rows, bigger prize)
+      var vl = L.newState(0, 98); vl.run.stage = 12; vl.run.level = 40; vl.level = 40; var vD = '2026-12-04', vlv = [], vfl = [], vpz = [];
+      for (var vi = 0; vi < 9; vi++) { vlv.push(L.vagaoLevel(vl)); vfl.push(L.vagaoFall(vl)); vpz.push(L.vagaoPrize(vl)); vl.act = vl.act || {}; vl.act.n = vl.act.n || {}; vl.act.day = ''; L.vagaoClaim(vl, vD, L.vagaoGoal(vl)); vl.act.day = ''; }
+      var vo = L.newState(0, 97); vo.run.stage = 3; vo.run.level = 40; vo.level = 40; var vn = L.newState(0, 96); vn.run.stage = 80; vn.run.level = 40; vn.level = 40;
+      var vtop = L.vagaoLevel(vl), vworst = true;
+      L.STAGES.forEach(function (g) { var q = L.newState(0, 500 + g.id); q.run.stage = g.id; q.run.level = g.unlock + 10; q.level = g.unlock + 10; var a1 = L.vagaoPrize(q); q.act = q.act || {}; q.act.vgBy = {}; q.act.vgBy[g.id] = 99; if (!(a1 > 0 && L.vagaoPrize(q) > 4 * a1 && L.vagaoFall(q) < L.VAGAO.fall)) vworst = false; });
+      check('Vagão: níveis sobem na própria fase (mais fileiras, queda mais rápida, prêmio maior)', vlv.join() === '1,2,3,4,5,6,7,8,9' && vfl[8] < vfl[0] && vfl[8] >= L.VAGAO.minFall && vpz.every(function (x, i) { return i === 0 || x > vpz[i - 1]; }) && vtop === 9, vlv.join() + ' · ' + vfl.join() + ' · ' + vpz.join());
+      check('Vagão: o prêmio acompanha a fase e cada fase tem a própria escada', L.vagaoPrize(vn) > L.vagaoPrize(vo) * 20 && L.vagaoLevel(vo) === 1 && L.vagaoLevel(vn) === 1 && vworst, L.vagaoPrize(vo) + ' / ' + L.vagaoPrize(vn));
       var n = L.newState(0, 101); n.level = 10; var seq = [];
       for (var d = 1; d <= 10; d++) { var goal = L.vagaoGoal(n); seq.push(goal); L.vagaoClaim(n, '2026-12-' + (d < 10 ? '0' + d : d), goal); }
       var miss = L.vagaoClaim(n, '2026-12-11', 11), big = L.vagaoNew(9, 6); big.rows = 4; for (var q3 = 2; q3 < big.w; q3++) big.cells[(big.h - 1) * big.w + q3] = 1; big.piece = { cells: [[0, 0], [1, 0]], x: 0, y: 0, color: 3 }; L.vagaoDrop(big);
