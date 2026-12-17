@@ -2302,6 +2302,8 @@
     { id: 'artesanato', sp: true, emoji: '🏺', name: 'Banca de Artesanato de Embu', fase: 65, open: 5400000000, base: 112000000,
       ev: { title: 'Uma decoradora quer encomendar cem peças!', a: 'Vender as peças de sempre', ah: 1, b: 'Fazer a encomenda sob medida', p: 0.5, bh: 3, ok: 'A decoradora levou tudo e pediu mais cem!', fail: 'A encomenda chegou rachada e voltou pra oficina.' } },
     // owner, 14 Dec: more businesses with phases 71-73 (about 48 h to pay back, like the others)
+    { id: 'boutique', sp: true, moves: 'lojarosa', emoji: '👗', name: 'Boutique da Rosângela no Shopping', fase: 70, open: 5000000000, base: 28200000,
+      ev: { title: 'Uma estilista famosa quer vestir a vitrine!', a: 'Montar a vitrine de sempre', ah: 1, b: 'Fazer o desfile de inauguração no corredor', p: 0.55, bh: 2.8, ok: 'O shopping inteiro parou pra assistir e as araras esvaziaram!', fail: 'A modelo escorregou no piso encerado e o desfile virou piada.' } },
     { id: 'casashows', sp: true, emoji: '🎤', name: 'Casa de Shows da Augusta', fase: 71, open: 6200000000, base: 128000000,
       ev: { title: 'Uma banda famosa quer fechar a casa!', a: 'Vender os ingressos de sempre', ah: 1, b: 'Fazer a noite especial com a banda', p: 0.5, bh: 3, ok: 'Esgotou em dez minutos e a fila deu a volta!', fail: 'O amplificador queimou e a banda foi embora.' } },
     { id: 'fantasias', sp: true, emoji: '🎭', name: 'Ateliê de Fantasias do Bloco', fase: 72, open: 7000000000, base: 145000000,
@@ -2332,8 +2334,6 @@
       ev: { title: 'A cidade inteira quer ver a Grande Final do seu camarote!', a: 'Abrir as portas do jeito de sempre', ah: 1, b: 'Fazer a festa de gala com transmissão ao vivo', p: 0.5, bh: 3, ok: 'A festa de gala bombou e o camarote bateu todos os recordes!', fail: 'A transmissão caiu na hora do gol e a festa esfriou.' } },
     // @@BIZ
     // owner plan 11 Dec, phase 70: the Loja da Rosângela moves to the shopping (level and manager stay, income x3)
-    { id: 'boutique', sp: true, moves: 'lojarosa', emoji: '👗', name: 'Boutique da Rosângela no Shopping', fase: 70, open: 5000000000, base: 28200000,
-      ev: { title: 'Uma estilista famosa quer vestir a vitrine!', a: 'Montar a vitrine de sempre', ah: 1, b: 'Fazer o desfile de inauguração no corredor', p: 0.55, bh: 2.8, ok: 'O shopping inteiro parou pra assistir e as araras esvaziaram!', fail: 'A modelo escorregou no piso encerado e o desfile virou piada.' } }
   ];
   /* Decisões de gestão (owner, 4 Dec): at levels 3, 6 and 9 each business takes a choice with a downside. b.d[slot]
      is 0 (not chosen, behaves as before), 1 or 2. Slots: 0 price, 1 team, 2 style. docs/SPEC.md has the table. */
