@@ -66,10 +66,29 @@
   function dmCan(g, who) { return g[who].some(function (t) { return dmSides(g, t).length > 0; }); }
   function dmPips(h) { return h.reduce(function (n, t) { return n + t[0] + t[1]; }, 0); }
   function dmPass(g) { g.passes += 1; if (g.passes >= 2) g.over = dmPips(g.me) < dmPips(g.ai) ? 'me' : 'ai'; } // blocked: lower count wins, a tie goes to the house
-  function dmAi(g, who) { // plays the heaviest tile that fits; buys while stuck; passes when the pile is empty
+  function dmNewEnd(g, t, side) { // the number left open on that side after the tile is played
+    var e = dmEnds(g); if (!e) return t[1];
+    return side === 'L' ? (t[1] === e[0] ? t[0] : t[1]) : (t[0] === e[1] ? t[1] : t[0]);
+  }
+  function dmThink(g, who) { // level 2+ Cidinha: keeps ends she holds many tiles of, and numbers that are nearly used up on the table
+    var hand = g[who], best = null;
+    hand.forEach(function (t, i) {
+      dmSides(g, t).forEach(function (side) {
+        var n = dmNewEnd(g, t, side), mine = 0, used = 0;
+        hand.forEach(function (o, j) { if (j !== i && (o[0] === n || o[1] === n)) mine++; });
+        g.chain.forEach(function (c) { if (c[0] === n) used++; if (c[1] === n) used++; });
+        var score = (t[0] + t[1]) + 4 * mine + 1.5 * used + (t[0] === t[1] ? 1 : 0);
+        if (!best || score > best.score) best = { i: i, side: side, score: score };
+      });
+    });
+    return best;
+  }
+  function dmAi(g, who, smart) { // plays the heaviest tile that fits (or thinks, with chance `smart`); buys while stuck; passes when the pile is empty
     var bought = 0;
     while (!dmCan(g, who) && g.pile.length) { g[who].push(g.pile.pop()); bought++; }
     if (!dmCan(g, who)) { dmPass(g); return { pass: true, bought: bought }; }
+    var pick2 = smart && (smart >= 1 || Math.random() < smart) ? dmThink(g, who) : null;
+    if (pick2) { var tt = g[who][pick2.i]; dmPlace(g, who, pick2.i, pick2.side); return { tile: tt, bought: bought }; }
     var best = -1, bi = 0;
     g[who].forEach(function (t, i) { if (dmSides(g, t).length && t[0] + t[1] > best) { best = t[0] + t[1]; bi = i; } });
     var sides = dmSides(g, g[who][bi]), tile = g[who][bi];
@@ -86,11 +105,11 @@
     });
     return best;
   }
-  function dmSim(seed) { // both sides played by the bot: used by the self-test
+  function dmSim(seed, smartAi) { // both sides played by the bot (the 'ai' side thinks when smartAi): used by the self-test
     var g = dmDeal(rng(seed)), st = dmStart(g), n = 0;
     dmPlace(g, st.who, st.idx, 'R');
     var turn = st.who === 'me' ? 'ai' : 'me';
-    while (!g.over && n++ < 200) { dmAi(g, turn); turn = turn === 'me' ? 'ai' : 'me'; }
+    while (!g.over && n++ < 200) { dmAi(g, turn, turn === 'ai' ? smartAi : 0); turn = turn === 'me' ? 'ai' : 'me'; }
     var ok = !!g.over && g.me.length + g.ai.length + g.pile.length + g.chain.length === 28;
     for (var i = 1; i < g.chain.length; i++) if (g.chain[i - 1][1] !== g.chain[i][0]) ok = false;
     return { over: g.over, ok: ok, turns: n };
@@ -458,7 +477,7 @@
       if (gm.over) return finish();
       busy = true; status = 'Cidinha pensando…'; draw();
       later(function () {
-        var r = dmAi(gm, 'ai');
+        var r = dmAi(gm, 'ai', g.L.dominoSmart(g.state()));
         if (r.pass) say = pick(CIDINHA.pass);
         else { flash = (gm.chain[0] === undefined) ? -1 : (gm.chain[0][0] === r.tile[0] && gm.chain[0][1] === r.tile[1]) || (gm.chain[0][0] === r.tile[1] && gm.chain[0][1] === r.tile[0]) ? 0 : gm.chain.length - 1; say = (r.bought ? '+' + r.bought + ' do monte. ' + pick(CIDINHA.buy) + ' ' : '') + pick(CIDINHA.play); }
         afterAi();
@@ -476,6 +495,7 @@
       end.innerHTML = '<h4>' + (win ? '🎉 Você bateu!' : 'A Cidinha ganhou') + '</h4>' +
         '<p>' + (blocked ? 'Jogo trancado: você ficou com ' + dmPips(gm.me) + ' pontos na mão, a Cidinha com ' + dmPips(gm.ai) + '. ' + (win ? 'Menos pontos, vitória sua.' : 'Ganha quem tem menos (empate é da casa).') : (win ? 'Você jogou a última pedra.' : 'Ela jogou a última pedra antes de você.')) + '</p>' +
         (r.grana ? '<p><b>' + prizeTxt(r.grana) + '</b></p>' : '<p>Prêmios de hoje já saíram; essa foi pela honra.</p>') +
+        (win ? '<p>Nível ' + g.L.dominoLevel(g.state()) + ' na próxima: a Cidinha joga mais esperta e o prêmio sobe.</p>' : '') +
         '<div class="dm-score">Você ' + SCORE.me + ' × ' + SCORE.ai + ' Cidinha</div>' +
         '<div class="act-row"><button class="btn primary" type="button" data-new>Revanche</button><button class="btn" type="button" data-out>Sair</button></div>';
       body.querySelector('.dm-table').appendChild(end);
@@ -515,7 +535,7 @@
       var h = '<div class="dm-cid"><img src="art/game/cidinha.png" alt="Cidinha com o Tonny no colo"><div>' +
         '<div class="dm-who">Cidinha e o Tonny <span class="dm-backs" aria-label="' + gm.ai.length + ' pedras">' + backs + '</span></div>' +
         '<p class="dm-say">“' + esc(say) + '”</p></div></div>' +
-        '<div class="dm-help">' + (left ? 'Partidas com prêmio hoje: ' + left + ' de ' + g.L.ACT.domino.daily : 'Prêmios de hoje já saíram; agora é pela honra') + ' · Placar: você ' + SCORE.me + ' × ' + SCORE.ai + ' Cidinha</div>' +
+        '<div class="dm-help">Nível ' + g.L.dominoLevel(g.state()) + ' · vitória paga ~' + g.fmt(g.L.dominoPrize(g.state())) + ' · ' + (left ? 'Partidas com prêmio hoje: ' + left + ' de ' + g.L.ACT.domino.daily : 'Prêmios de hoje já saíram; agora é pela honra') + ' · Placar: você ' + SCORE.me + ' × ' + SCORE.ai + ' Cidinha</div>' +
         '<div class="dm-table"></div>' +
         '<div class="dm-status ' + (busy ? 'ai' : 'me') + '">' + esc(status) + '</div>' +
         '<div class="dm-bar"><button type="button" class="dm-pile' + (stuck ? ' go' : '') + '"' + (stuck ? '' : ' disabled') + '>' + (stuck && !gm.pile.length ? '<b>⏭</b>Passar' : '<b>' + gm.pile.length + '</b>' + (stuck ? 'Comprar' : 'monte')) + '</button>' +
@@ -648,7 +668,7 @@
       '<div style="position:relative"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' + seats + '</div>' +
       '<div data-say style="text-align:center;font:800 13px system-ui;min-height:20px;margin:6px 0">Olha o camelô! Atenda quem está com pressa.</div>' +
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' + C.items.map(function (it, n) { return '<button class="btn" type="button" data-item="' + n + '" style="font-size:28px;line-height:1.1;padding:8px 2px;min-height:66px">' + it.e + '<small style="display:block;font-size:11px">' + it.name + '</small></button>'; }).join('') + '</div></div>' +
-      '<p class="dm-help">Meta: ' + gm.goal + ' vendas antes da próxima estação. 3 clientes desistindo e acabou. Cada vitória pede mais vendas.</p>';
+      '<p class="dm-help">Nível ' + (level + 1) + ' · meta: ' + gm.goal + ' vendas antes da próxima estação · vitória paga ~' + g.fmt(L.camelPrize(g.state())) + '. 3 clientes desistindo e acabou. Cada vitória sobe de nível: mais vendas, freguesia mais apressada e prêmio maior.</p>';
     var say = body.querySelector('[data-say]');
     function draw() {
       body.querySelector('[data-time]').textContent = '🚉 ' + Math.ceil(gm.time / 1000) + 's';
@@ -673,7 +693,7 @@
       end.className = 'dm-end';
       end.innerHTML = '<h4>' + (won ? '🎉 Vendeu tudo!' : 'Chegou a estação...') + '</h4><p>' + (won ? 'Meta batida: ' + gm.sales + ' vendas.' : (gm.lost >= C.lives ? 'A freguesia desistiu.' : 'O tempo acabou.') + ' Você vendeu ' + gm.sales + ' de ' + gm.goal + '.') + '</p>' +
         (r.grana ? '<p><b>' + prizeTxt(r.grana) + (r.trains ? ' · +' + r.trains + ' trens na meta' : '') + '</b></p>' : '<p>' + (gm.sales ? 'Prêmios de hoje já saíram; essa foi pela honra.' : 'Venda pelo menos 1 para ganhar algo.') + '</p>') +
-        (won ? '<p>Próxima viagem: <b>' + L.camelGoal(g.state()) + ' vendas</b>.</p>' : '') +
+        (won ? '<p>Nível ' + (L.camelLevel(g.state()) + 1) + ' na próxima viagem: <b>' + L.camelGoal(g.state()) + ' vendas</b>, freguesia mais apressada e prêmio maior.</p>' : '') +
         '<div class="act-row"><button class="btn primary" type="button" data-new>' + (won ? 'Próxima viagem' : 'De novo') + '</button><button class="btn" type="button" data-out>Sair</button></div>';
       say.parentNode.appendChild(end);
       end.querySelector('[data-new]').onclick = camelo;
@@ -768,7 +788,7 @@
     { k: 'quiz', t: '📰 Quiz da Fofoca', d: 'Complete as manchetes da Novela da Fofoca' },
     { k: 'areia', t: '🔍 Caça na areia', d: 'Campo minado na praia: limpe a areia sem pisar nos caranguejos' },
     { k: 'volei', t: '🏐 Futevôlei de toque', d: 'Toque na hora certa e não deixe a bola cair' },
-    { k: 'domino', t: '🎲 Jogue dominó no almoço com a Cidinha', d: 'A rainha da mesa da praça (e o Tonny) te esperam' },
+    { k: 'domino', t: '🎲 Jogue dominó no almoço com a Cidinha', d: 'A rainha da mesa da praça (e o Tonny) te esperam · cada vitória sobe de nível' },
     { k: 'vagao', t: '🚃 Vagão Lotado', d: 'Encaixe a galera no trem antes das portas fecharem' },
     { k: 'camelo', t: '🛍️ Camelô do Vagão', d: 'Venda pra galera antes da próxima estação' },
     { k: 'gringo', t: '📸 Preço de Gringo', d: 'Venda pros turistas e o quiosque do Tião rende 3x por 1 hora' }];

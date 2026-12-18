@@ -2578,7 +2578,7 @@
   }
   function cameloRow() {
     var left = L.actLeft(S, 'camelo', today());
-    return '<div class="daily-row"><div><span><b>🛍️ Camelô do Vagão</b></span><small>Meta agora: ' + L.camelGoal(S) + ' vendas · cada vitória pede mais · vencer dá grana e +' + L.ACT.camelo.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.camelo.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-camelo">Jogar</button></div>';
+    return '<div class="daily-row"><div><span><b>🛍️ Camelô do Vagão</b></span><small>Nível ' + (L.camelLevel(S) + 1) + ' · meta agora: ' + L.camelGoal(S) + ' vendas · vitória paga ~' + fmt(L.camelPrize(S)) + ' · cada vitória sobe de nível · vencer dá grana e +' + L.ACT.camelo.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.camelo.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-camelo">Jogar</button></div>';
   }
   function vagaoCard() {
     var left = L.actLeft(S, 'vagao', today());

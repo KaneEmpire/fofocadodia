@@ -2632,7 +2632,7 @@
   /* Atividades enquanto espera (docs/SPEC.md, owner 2026-12-02): Quiz da Fofoca, Caça na areia, Futevôlei, Dominó.
      The page plays them (atividades.js) and reports the result; prizes and daily limits live here, in s.act. */
   var ACT = { quiz: { daily: 3, share: 0.4 }, areia: { daily: 3, lives: 2, share: [0.3, 0.5, 0.7, 0.9, 1.1], phases: [{ n: 'Posto 2', w: 7, h: 8, m: 7 }, { n: 'Posto 6', w: 8, h: 9, m: 12 }, { n: 'Arpoador', w: 8, h: 11, m: 17 }, { n: 'Leme', w: 9, h: 11, m: 21 }, { n: 'Réveillon', w: 9, h: 13, m: 27 }] }, volei: { daily: 3, per: 0.03, cap: 30 }, domino: { daily: 3, win: 0.6, lose: 0.1 }, vagao: { daily: 3, win: 0.8, perRow: 0.1, trains: 5 }, camelo: { daily: 3, win: 0.8, per: 0.05, trains: 5 }, gringo: { daily: 3, per: 0.15 } };
-  function actFresh() { return { vgBy: {}, day: '', n: { quiz: 0, areia: 0, volei: 0, domino: 0, vagao: 0, camelo: 0, gringo: 0 }, dug: [], quiz: [], voleiBest: 0, dominoWins: 0, vgWins: 0, cmWins: 0, grWins: 0, sandBest: 0 }; }
+  function actFresh() { return { vgBy: {}, cmBy: {}, dmBy: {}, day: '', n: { quiz: 0, areia: 0, volei: 0, domino: 0, vagao: 0, camelo: 0, gringo: 0 }, dug: [], quiz: [], voleiBest: 0, dominoWins: 0, vgWins: 0, cmWins: 0, grWins: 0, sandBest: 0 }; }
   function actDay(s, day) { // rolls the counters over to a new day; false if the day is not valid or the clock went back
     if (!s.act) s.act = actFresh();
     var dn = dayNum(day); if (!isFinite(dn)) return false;
@@ -2675,12 +2675,24 @@
     if (actLeft(s, 'volei', day) && t > 0) { g = actGive(s, voleiPer(s) * Math.min(t, ACT.volei.cap)); s.act.n.volei += 1; }
     return { grana: g, record: record, hits: t };
   }
+  // Dominó (owner, 18 Dec): the prize follows the phase (same base as the Vagão) and each phase has its own ladder of
+  // levels 1..9: every win in the phase raises the level (smarter Cidinha, bigger prize). Old saves: wins so far count for the phase she is in.
+  function dominoWins(s) {
+    var a = s.act, k = s.run.stage;
+    if (!a) return 0;
+    if (!a.dmBy) a.dmBy = (a.dominoWins ? (function (o) { o[k] = a.dominoWins; return o; })({}) : {});
+    return a.dmBy[k] || 0;
+  }
+  function dominoLevel(s) { return Math.min(8, dominoWins(s)) + 1; }
+  function dominoSmart(s) { return Math.min(0.9, (dominoLevel(s) - 1) * 0.11); } // chance per turn that the Cidinha thinks before she plays
+  function dominoPrize(s) { return Math.round(vagaoBase(s) * ACT.domino.win * (1 + VAGAO.tierBonus * (dominoLevel(s) - 1))); }
   function dominoClaim(s, day, win) {
-    if (!actDay(s, day)) return { grana: 0 };
-    if (win) s.act.dominoWins += 1;
-    if (!actLeft(s, 'domino', day)) return { grana: 0 };
+    if (!actDay(s, day)) return { grana: 0, level: 1 };
+    var lvl = dominoLevel(s), mult = 1 + VAGAO.tierBonus * (lvl - 1);
+    if (win) { s.act.dominoWins += 1; s.act.dmBy[s.run.stage] = dominoWins(s) + 1; }
+    if (!actLeft(s, 'domino', day)) return { grana: 0, level: lvl };
     s.act.n.domino += 1;
-    return { grana: actGive(s, missionReward(s) * (win ? ACT.domino.win : ACT.domino.lose)) };
+    return { grana: actGive(s, vagaoBase(s) * (win ? ACT.domino.win * mult : ACT.domino.lose)), level: lvl };
   }
 
   /* Vagão Lotado (owner, 3 Dec): falling groups of passengers in a packed car. A full row is a row that fits;
@@ -2782,7 +2794,15 @@
      impatient one who wants it. Reach the sales goal before the next station. Each win raises the goal. Times in ms. */
   var CAMELO = { seats: 3, lives: 3, goal: 8, step: 2, max: 24, patience: 8000, faster: 400, minPatience: 4200, gap: 600, wrong: 2000, doubleFrom: 3, double: 0.35,
     items: [{ e: '🍬', name: 'Bala' }, { e: '🎧', name: 'Fone' }, { e: '📱', name: 'Capinha' }, { e: '☂️', name: 'Guarda-chuva' }, { e: '🔌', name: 'Carregador' }, { e: '🥜', name: 'Amendoim' }] };
-  function camelLevel(s) { return Math.min((CAMELO.max - CAMELO.goal) / CAMELO.step, s.act && s.act.cmWins || 0); }
+  // owner, 18 Dec: like the Vagão, the prize follows the phase and every phase has its own ladder (wins in cmBy[stage]); old saves seed the phase she is in
+  function camelWins(s) {
+    var a = s.act, k = s.run.stage;
+    if (!a) return 0;
+    if (!a.cmBy) a.cmBy = (a.cmWins ? (function (o) { o[k] = a.cmWins; return o; })({}) : {});
+    return a.cmBy[k] || 0;
+  }
+  function camelLevel(s) { return Math.min((CAMELO.max - CAMELO.goal) / CAMELO.step, camelWins(s)); }
+  function camelPrize(s) { return Math.round(vagaoBase(s) * ACT.camelo.win * camelGoal(s) / CAMELO.goal * (1 + VAGAO.tierBonus * camelLevel(s))); }
   function camelGoalAt(level) { return Math.min(CAMELO.max, CAMELO.goal + CAMELO.step * level); }
   function camelGoal(s) { return camelGoalAt(camelLevel(s)); }
   function camelSecs(goal) { return 20 + Math.round(goal * 3.5); }
@@ -2826,12 +2846,13 @@
     sales = Math.floor(sales); if (!isFinite(sales) || sales < 0) sales = 0;
     var goal = camelGoal(s), won = sales >= goal, none = { grana: 0, trains: 0, won: won, goal: goal };
     if (!sales || !actDay(s, day)) return none;
-    if (won) s.act.cmWins = (s.act.cmWins || 0) + 1;
+    var lvl = camelLevel(s);
+    if (won) { s.act.cmWins = (s.act.cmWins || 0) + 1; s.act.cmBy[s.run.stage] = camelWins(s) + 1; }
     if (!actLeft(s, 'camelo', day)) return none;
     s.act.n.camelo += 1;
     var trains = won && phaseUnlocked(s, phaseOf(1, 8)) ? ACT.camelo.trains : 0;
     s.run.onTime = (s.run.onTime || 0) + trains;
-    return { grana: actGive(s, missionReward(s) * (won ? ACT.camelo.win * goal / CAMELO.goal : ACT.camelo.per * sales)), trains: trains, won: won, goal: goal };
+    return { grana: actGive(s, vagaoBase(s) * (won ? ACT.camelo.win * goal / CAMELO.goal * (1 + VAGAO.tierBonus * lvl) : ACT.camelo.per * sales)), trains: trains, won: won, goal: goal };
   }
 
   /* Preço de Gringo (owner, 3 Dec): a tourist asks in their own language, serve the right dish; Seu Tião charges
@@ -3560,7 +3581,7 @@
     RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, geralItem: geralItem, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, haggleChance: haggleChance, shopLimit: shopLimit, shopDoor: shopDoor, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoLand: vagaoLand, vagaoClaim: vagaoClaim, CAMELO: CAMELO, camelNew: camelNew, camelStep: camelStep, camelSell: camelSell, camelClaim: camelClaim, GRINGO: GRINGO, gringoNew: gringoNew, gringoStep: gringoStep, gringoServe: gringoServe, gringoClaim: gringoClaim, gringoGoal: gringoGoal, gringoLevel: gringoLevel, camelGoal: camelGoal, camelLevel: camelLevel, camelSecs: camelSecs, camelPatience: camelPatience, vagaoGoal: vagaoGoal, vagaoLevel: vagaoLevel, vagaoFall: vagaoFall, vagaoBase: vagaoBase, vagaoPrize: vagaoPrize, vagaoSecs: vagaoSecs, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
     runXpToNext: runXpToNext, runSpeed: runSpeed, thiefSpeed: thiefSpeed, dodgeChance: dodgeChance, ouvidorOpen: ouvidorOpen, scene: scene, lineKey: lineKey,
     setArea: setArea, buyShoes: buyShoes, MODELOS: MODELOS, hasModelo: hasModelo, lookOf: lookOf, lookFx: lookFx, buyModelo: buyModelo, useModelo: useModelo,
-    ACT: ACT, actLeft: actLeft, areiaPhase: areiaPhase, areiaClaim: areiaClaim, quizClaim: quizClaim, voleiPer: voleiPer, voleiClaim: voleiClaim, dominoClaim: dominoClaim,
+    ACT: ACT, actLeft: actLeft, areiaPhase: areiaPhase, areiaClaim: areiaClaim, quizClaim: quizClaim, voleiPer: voleiPer, voleiClaim: voleiClaim, dominoClaim: dominoClaim, dominoLevel: dominoLevel, dominoSmart: dominoSmart, dominoPrize: dominoPrize, dominoWins: dominoWins, camelWins: camelWins, camelPrize: camelPrize,
     newState: newState, tick: tick, catchUp: catchUp,
     xpToNext: xpToNext, maxHp: maxHp, heroAtk: heroAtk, heroDef: heroDef,
     kioskRate: kioskRate, kioskNow: kioskNow, KIOSK_BOOST: KIOSK_BOOST, kioskUpgradeCost: kioskUpgradeCost, unlockedDiffs: unlockedDiffs, PHASES: PHASES, phaseName: phaseName, goalHave: goalHave, goalMet: goalMet, phaseUnlocked: phaseUnlocked, openPhases: openPhases, currentPhase: currentPhase, setPhase: setPhase,

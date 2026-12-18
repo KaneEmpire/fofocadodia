@@ -372,8 +372,17 @@
       var k1 = L.camelClaim(cs, D, 8), k2 = L.camelClaim(cs, D, 3), k3 = L.camelClaim(cs, D, 10), k4 = L.camelClaim(cs, D, 12);
       for (var d2 = 10; d2 < 18; d2++) { seq2.push(L.camelGoal(cs)); L.camelClaim(cs, '2026-12-' + d2, L.camelGoal(cs)); }
       check('Camelô: 3 prêmios por dia, meta sobe 2 a cada vitória até 24', k1.grana > k2.grana && k2.grana > 0 && k3.grana > 0 && k4.grana === 0 && cs.run.onTime >= on1 + 2 * L.ACT.camelo.trains && seq2.join() === '14,16,18,20,22,24,24,24' && L.valid(cs) === null, seq2.join(' '));
-      var oc = L.newState(0, 103); L.camelClaim(oc, D, 8); delete oc.act.n.camelo; delete oc.act.cmWins; L.migrate(oc);
+      var oc = L.newState(0, 103); L.camelClaim(oc, D, 8); delete oc.act.n.camelo; delete oc.act.cmWins; delete oc.act.cmBy; L.migrate(oc);
       check('Camelô: save antigo ganha os contadores e continua válido', L.valid(oc) === null && L.actLeft(oc, 'camelo', D) === 3 && L.camelGoal(oc) === L.CAMELO.goal);
+      // Owner, 18 Dec: Camelô and Dominó follow the phase prize and keep one ladder of levels per phase (like the Vagão)
+      var lv = L.newState(0, 110); lv.feitas = 35; lv.level = 60; lv.bossWins = 2; lv.run.stage = 3;
+      var cp1 = L.camelPrize(lv), dp1 = L.dominoPrize(lv), cl = [], dl = [];
+      for (var d3 = 20; d3 < 30; d3++) { cl.push(L.camelLevel(lv) + 1); dl.push(L.dominoLevel(lv)); L.camelClaim(lv, '2026-12-' + d3, L.camelGoal(lv)); L.dominoClaim(lv, '2026-12-' + d3, true); }
+      var cpN = L.camelPrize(lv), dpN = L.dominoPrize(lv), sm = 0, sims2 = 0; for (var s5 = 1; s5 <= 100; s5++) { var q1 = window.RoleAct.dmSim(s5, 1); if (q1.ok) sims2++; if (q1.over === 'ai') sm++; }
+      var hi = L.newState(0, 111); hi.feitas = 70; hi.level = 150; hi.bossWins = 4; hi.run.stage = 40; var cpH = L.camelPrize(hi), dpH = L.dominoPrize(hi);
+      var po = L.newState(0, 112); po.run.stage = 3; po.act.dominoWins = 4; po.act.cmWins = 3; delete po.act.dmBy; delete po.act.cmBy; L.migrate(po);
+      var wk = L.newState(0, 113); wk.act.dominoWins = 2; L.dominoClaim(wk, '2026-12-20', true); wk.run.stage = 4;
+      check('Camelô e Dominó: nível sobe por fase (1..9), prêmio acompanha a fase e o Dominó fica mais esperto', cl.join() === '1,2,3,4,5,6,7,8,9,9' && dl.join() === '1,2,3,4,5,6,7,8,9,9' && cpN > cp1 && dpN > dp1 && cpH > cp1 * 2 && dpH > dp1 * 2 && L.dominoSmart(lv) > L.dominoSmart(L.newState(0, 114)) && sims2 === 100 && L.valid(lv) === null && L.dominoLevel(po) === 5 && L.camelLevel(po) === 3 && L.dominoLevel(wk) === 1, cl.join('') + ' | prêmios ' + cp1 + '→' + cpN + ' / ' + dp1 + '→' + dpN + ' | fase 40: ' + cpH + ' / ' + dpH + ' | Cidinha esperta venceu ' + sm + ' de 100');
       // Preço de Gringo: right dish sells, wrong dish or a long wait costs a heart; pays 3x.
       var gr = L.gringoNew(21, 0), want = gr.who.wants[0], r1 = L.gringoServe(gr, want); L.gringoStep(gr, 600); var wrongD = (gr.who.wants[0] + 1) % 6, r2 = L.gringoServe(gr, wrongD);
       var idleG = L.gringoNew(22, 0); for (var i2 = 0; i2 < 900 && !idleG.over; i2++) L.gringoStep(idleG, 100);
