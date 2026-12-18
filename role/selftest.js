@@ -653,7 +653,7 @@
     })();
     // ritmo: a player on the frontier phase, buying what he can, walks the whole path; no phase is instant or endless
     (function () {
-      var T = [10, 20, 45, 60, 90, 45, 120, 150, 180, 210, 225, 240, 245, 285, 285, 270, 300, 330, 315, 360, 300, 375, 300, 390, 300, 420, 400, 450, 480, 510, 540, 270, 330, 380, 540], c = L.newState(0, 44), mins = [], bad = [];
+      var T = [10, 20, 10, 60, 90, 45, 120, 150, 180, 210, 225, 240, 245, 285, 285, 270, 300, 330, 315, 360, 300, 375, 300, 390, 300, 420, 400, 450, 480, 510, 540, 270, 330, 380, 540], c = L.newState(0, 44), mins = [], bad = []; // phase 3 target 45 -> 10 min: Bancária nível 3 (owner, 18 Dec)
       var buys = ['buyCord', 'buyAbada', 'buyToalha', 'buyOculos', 'buyShoes', 'buyMedalha', 'buySpray', 'buyLeque', 'buyBoia'];
       for (var i = 0; i < L.SP.rioPhases; i++) {
         if (!L.setPhase(c, i)) { bad.push('fase ' + (i + 1) + ' fechada'); break; }
@@ -1324,6 +1324,14 @@
       check('textos: obstáculos sem criança', !kid.length, kid.join(' | '));
       check('textos: chefes no feminino com "A"', !fem.length, fem.join(' | '));
       check('textos: a bandeja diz o que cai em cada fase', L.STAGES.every(function (st, id) { return !st.bandeja || id === 11 || TRAY[id]; }));
+    })();
+
+    (function () { // phase 3 -> 5 passage (owner, 18 Dec)
+      var p3 = L.PHASES[2], f = L.newState(T0, 7), t = 0;
+      while (L.openPhases(f) < 3 && t < 7200) { L.tick(f); t++; }
+      L.setPhase(f, 2); var t0 = t;
+      while (!L.goalMet(f, 2) && t - t0 < 3600) { L.tick(f); t++; }
+      check('fase 3: meta é Bancária no nível 3 e um jogo novo cumpre em menos de 10 min no Centro', p3.goal === 'runLevel' && p3.need === 3 && L.goalMet(f, 2) && t - t0 < 600, Math.round((t - t0) / 60) + ' min');
     })();
 
     window.__roleSelftest = { pass: pass, lines: out };

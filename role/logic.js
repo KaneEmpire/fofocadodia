@@ -1867,7 +1867,7 @@
   var PHASES = [
     { area: 0, sub: 0, goal: 'level', need: 4, goalTxt: 'Jogador de altinha no nível 4' },
     { area: 0, sub: 1, goal: 'bossWins', need: 2, goalTxt: 'Desmontar 2 Arrastões' },
-    { area: 1, sub: 0, goal: 'runLevel', need: 5, goalTxt: 'Bancária no nível 5' },
+    { area: 1, sub: 0, goal: 'runLevel', need: 3, goalTxt: 'Bancária no nível 3' }, // was 5 (~40 min idle); 14 opened phase 3, only 5 passed it (owner, 18 Dec)
     { area: 0, sub: 2, goal: 'level', need: 9, goalTxt: 'Jogador de altinha no nível 9' },
     // After phase 4 the path leaves Copacabana and the Centro more often (owner, 2 Dec: "as primeiras fases ainda estao
     // muito focadas no centro e copacabana, reorganize depois da 4 fase"): the Lapa is phase 5, the Central do Brasil

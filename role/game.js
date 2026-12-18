@@ -2584,14 +2584,17 @@
     var left = L.actLeft(S, 'vagao', today());
     return '<div class="daily"><div class="daily-top"><b>🚉 Jogos do trem</b></div><div class="daily-row"><div><span><b>Encaixe a galera no vagão</b></span><small>Nível ' + L.vagaoLevel(S) + ' · meta agora: ' + L.vagaoGoal(S) + ' fileiras · vitória paga ~' + fmt(L.vagaoPrize(S)) + ' · cada vitória sobe de nível · vencer dá grana e +' + L.ACT.vagao.trains + ' trens na meta · ' + (left ? 'hoje: ' + left + ' de ' + L.ACT.vagao.daily + ' com prêmio' : 'prêmios de hoje já saíram') + '</small></div><button class="btn' + (left ? ' on' : '') + '" data-act="act-vagao">Jogar</button></div>' + cameloRow() + '</div>';
   }
+  // level goals move with the XP inside the level, so the bar never sits still (owner, 18 Dec: phase 3 -> 5)
+  function lvlFrac(goal) { return goal === 'runLevel' ? Math.min(1, S.run.xp / L.runXpToNext(S.run.level)) : goal === 'level' ? Math.min(1, S.xp / L.xpToNext(S.level)) : null; }
+  function goalFrac(cur, have) { var g = L.PHASES[cur], f = lvlFrac(g.goal); return f === null ? have / g.need : Math.min(1, Math.max(0, (have - 1 + f) / (g.need - 1))); }
   function goalCard(cur, nOpen) {
     var g = L.PHASES[cur], met = L.goalMet(S, cur), have = Math.min(L.goalHave(S, cur), g.need), fim = cur === L.pathLen(S) - 1;
     if (fim && met) return '<div class="goal"><b>Você zerou o Rolê! 🏆</b><small>' + (cur === L.PHASES.length - 1 ? L.PHASES.length + ' fases, do calçadão de Copacabana à Paulista. Rosângela e Caio são os reis de São Paulo!' : 'Rio completo: do calçadão de Copacabana ao Corcovado!') + '</small></div>';
     var h = '<div class="goal"><b>' + (met ? '✅ Meta desta fase cumprida: ' : fim ? 'Meta final: ' : 'Meta desta fase: ') + g.goalTxt + '</b>' +
-      '<div class="bar"><i class="xp" style="width:' + (met ? 100 : Math.round(100 * have / g.need)) + '%"></i></div>';
+      '<div class="bar"><i class="xp" style="width:' + (met ? 100 : Math.round(100 * goalFrac(cur, have))) + '%"></i></div>';
     if (met) h += '<small>A Fase ' + (cur + 2) + ' já está aberta: ' + L.phaseName(cur + 1) + '</small>' +
       (cur !== nOpen - 1 ? btn('Ir para a Fase ' + nOpen, 'phase-' + (nOpen - 1)) : '');
-    else h += '<small>' + fmt(have) + ' de ' + fmt(g.need) + ' · faltam ' + fmt(g.need - have) + (fim ? '' : ' · abre a Fase ' + (cur + 2) + ': ' + L.phaseName(cur + 1)) + '</small>';
+    else h += '<small>' + fmt(have) + ' de ' + fmt(g.need) + (lvlFrac(g.goal) !== null ? ' · próximo nível: ' + Math.floor(100 * lvlFrac(g.goal)) + '%' : ' · faltam ' + fmt(g.need - have)) + (fim ? '' : ' · abre a Fase ' + (cur + 2) + ': ' + L.phaseName(cur + 1)) + '</small>';
     return h + '</div>';
   }
   function renderPanel() {
