@@ -230,7 +230,8 @@ a.btn{display:inline-block;text-decoration:none;text-align:center;box-sizing:bor
 .lote.fechado img,.lote.fechado .lote-emoji{filter:grayscale(1) opacity(.35)}
 .lote-coin{position:absolute;top:0;left:50%;transform:translateX(-50%);font:800 11px/1 system-ui,sans-serif;white-space:nowrap;background:var(--sun);color:var(--ink,#2C2C2A);border:2px solid var(--line);border-radius:12px;padding:5px 8px;box-shadow:2px 2px 0 var(--line);cursor:pointer}
 .lote.central .lote-coin{left:auto;right:6px;transform:none}
-.lote-ev{position:absolute;top:24px;right:4px;font-size:20px;pointer-events:none}
+.lote-ev{position:absolute;bottom:40px;right:0;z-index:2;font:800 10px/1 system-ui,sans-serif;white-space:nowrap;background:#E24B4A;color:#fff;border:2px solid var(--line);border-radius:10px;padding:3px 6px;box-shadow:2px 2px 0 var(--line);pointer-events:none}
+.lote.central .lote-ev{bottom:auto;top:6px;right:6px}
 .praca>.hint{margin:0;padding:6px 10px 8px;background:#fff;border-top:3px solid var(--line)}
 .praca-volta{display:flex}
 
