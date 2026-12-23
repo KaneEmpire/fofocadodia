@@ -166,7 +166,7 @@
     check('Rolê path: going to a phase sets the area and difficulty or stage; old phases can be replayed', pgOk);
     check('Rolê path: last goal is the Rei do Ouvidor', !L.goalMet(pg, 16) && (pg.run.bossWins = 100, L.goalMet(pg, 16)));
     // São Paulo stages only open after the choice: make it for the test state.
-    function toSP(c, id) { if (!L.STAGES[id].sp) return; for (var q = 28; q < L.STAGES.length; q++) c.run.byStage[q] = Math.max(c.run.byStage[q] || 0, 5000); var on = L.SP.on; L.SP.on = true; L.spChoose(c, 'venda'); L.setPhase(c, L.phaseOf(1, id) ); L.SP.on = on; }
+    function toSP(c, id) { if (!L.STAGES[id].sp) return; if (L.STAGES[id].mundo) c.mundo = { onde: 1, quem: 1, erros: 0 }; for (var q = 28; q < L.STAGES.length; q++) c.run.byStage[q] = Math.max(c.run.byStage[q] || 0, 5000); var on = L.SP.on; L.SP.on = true; L.spChoose(c, 'venda'); L.setPhase(c, L.phaseOf(1, id) ); L.SP.on = on; }
     function stageRun(id, lvl) {
       var c = L.newState(0, 61 + id); c.feitas = 35; c.bossWins = 2; c.level = 60; c.run.bossWins = 10; c.run.level = lvl; c.run.shoes = 4; c.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000, 20: 5000 }; c.run.onTime = 25; L.setArea(c, 1); L.setStage(c, id); c.pique = 1e9; if (L.STAGES[id].sp) { c.run.byStage[28] = 5000; toSP(c, id); }
       var g0 = c.grana, ev = { slip: 0, fork: 0, alert: 0 }, mx = 0;
@@ -527,7 +527,7 @@
       var v = faseRun(g.stage, id), pc = Math.round(100 * (v / faseBase[g.stage] - 1));
       faseOut.push(id + ' ' + (pc >= 0 ? '+' : '') + pc + '%'); if (!(v > faseBase[g.stage] * 1.01)) faseBad.push(id);
     });
-    check('itens de fase: cada um rende mais na própria fase', faseN === 192 && !faseBad.length, faseOut.join(', ') + (faseBad.length ? ' | fracos: ' + faseBad.join(' ') : ''));
+    check('itens de fase: cada um rende mais na própria fase', faseN === 212 && !faseBad.length, faseOut.join(', ') + (faseBad.length ? ' | fracos: ' + faseBad.join(' ') : ''));
     var topBad = [], topPct = [], topN = 0, tops = Object.keys(L.GEAR).filter(function (id) { return L.GEAR[id].top; });
     tops.forEach(function (id) {
       var g = L.GEAR[id]; if (g.stage == null) return; topN++;
@@ -535,7 +535,7 @@
       var v = faseRun(g.stage, id), pc = Math.round(100 * (v / faseBase[g.stage] - 1));
       topPct.push(id + ' +' + pc + '%'); if (!(v > faseBase[g.stage] * 1.15)) topBad.push(id + ' ' + pc + '%');
     });
-    check('itens top: 55 de fase, cada um rende bem mais na própria fase', topN === 93 && !topBad.length, topPct.join(', ') + (topBad.length ? ' | fracos: ' + topBad.join(' ') : ''));
+    check('itens top: 65 de fase, cada um rende bem mais na própria fase', topN === 103 && !topBad.length, topPct.join(', ') + (topBad.length ? ' | fracos: ' + topBad.join(' ') : ''));
     var rioTops = tops.filter(function (id) { return !L.GEAR[id].sp; });
     var paths = {}, costs = rioTops.map(function (id) { var g = L.GEAR[id], area = g.praia != null ? 0 : 1, i = L.phaseOf(area, area ? g.stage : g.praia); paths[i] = 1; return [i, g.cost]; }).sort(function (a, b) { return a[0] - b[0]; });
     var tp = L.newState(0, 120); tp.gear.camarim = 1; tp.area = 1; tp.run.stage = 9; var tpIn = L.topFx(tp, 'ouro', 0); tp.run.stage = 0; var tpOut = L.topFx(tp, 'ouro', 0);
@@ -882,7 +882,7 @@
       check('Barca: as ondas derrubam os dois', ba.ev.onda > 500 && ba.ev['balanco:her'] > 20 && ba.ev['balanco:him'] > 100 && ba.wins > 50 && ba.ok === null, 'ondas ' + ba.ev.onda);
       var thM = tres(21, 'meiafeltro'), sbT = tres(22, 'tamborim'), baA = tres(23, 'antienjoo');
       check('fases novas: os itens ajudam na própria fase', thM.wins > th.wins && sbT.grana > sb.grana && baA.wins > ba.wins, th.wins + '->' + thM.wins + ' · ' + sb.grana + '->' + sbT.grana + ' · ' + ba.wins + '->' + baA.wins);
-      check('fases novas: ordem do caminho, textos, jornal e chefes próprios', L.phaseName(20) === 'Cinelândia · Noite de Ópera' && L.phaseName(22) === 'Sambódromo · Dia de Desfile' && L.phaseName(24) === 'Praça XV · Barca para Niterói' && L.phaseName(31) === 'Biblioteca Nacional · Chuva de Livros' && L.phaseName(34) === 'Corcovado · O Último Rolê' && L.PHASES.length === 100 && [21, 22, 23, 24, 25, 26, 27].every(function (id) { return !!STAGE_INFO[id] && !!JORNAL['ouv' + id] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[L.STAGES[id].boss]; }), L.phaseName(20));
+      check('fases novas: ordem do caminho, textos, jornal e chefes próprios', L.phaseName(20) === 'Cinelândia · Noite de Ópera' && L.phaseName(22) === 'Sambódromo · Dia de Desfile' && L.phaseName(24) === 'Praça XV · Barca para Niterói' && L.phaseName(31) === 'Biblioteca Nacional · Chuva de Livros' && L.phaseName(34) === 'Corcovado · O Último Rolê' && L.PHASES.length === 110 && [21, 22, 23, 24, 25, 26, 27].every(function (id) { return !!STAGE_INFO[id] && !!JORNAL['ouv' + id] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[L.STAGES[id].boss]; }), L.phaseName(20));
       var velho = L.newState(0, 640); velho.bossWins = 3; velho.level = 60; velho.run.level = 130; velho.feitas = 27; velho.ritmo = 2; delete velho.run.th1; delete velho.run.sb1; delete velho.run.ba1; L.migrate(velho);
       var novo = L.newState(0, 641); delete novo.run.th1; delete novo.run.sb1; delete novo.run.ba1; novo.ritmo = 2; L.migrate(novo);
       check('fases novas: save antigo no fim do caminho não volta atrás; o novo precisa jogar', velho.run.th1 === 1 && velho.run.sb1 === 1 && velho.run.ba1 === 1 && velho.feitas === 30 && L.openPhases(velho) === 31 && novo.run.th1 === 0 && L.valid(velho) === null, 'feitas ' + velho.feitas + ' abertas ' + L.openPhases(velho));
@@ -1173,14 +1173,14 @@
       check('SP: an old save migrates with nothing lost', old.sp === null && old.grana === 1000 && old.biz.mate.stock === 300);
       var p1 = done(); p1.bossWins = 2; var shut = !L.setPhase(p1, 35) && !L.setStage(p1, 28) && L.pathLen(p1) === 35;
       L.spChoose(p1, 'holding'); p1.grana = 5e8;
-      var in1 = L.setPhase(p1, 35), wal = p1.sp.city === 'sp' && p1.run.stage === 28 && L.pathLen(p1) === L.PHASES.length, next = !L.setPhase(p1, 36);
+      var in1 = L.setPhase(p1, 35), wal = p1.sp.city === 'sp' && p1.run.stage === 28 && L.pathLen(p1) === L.MUNDO.first, next = !L.setPhase(p1, 36);
       var buy = L.buyGear(p1, 'megafonepromo') && L.buyGear(p1, 'sacoleiro') && !L.buyGear(p1, 'vagaovip');
       p1.run.byStage[28] = L.PHASES[35].need; var in2 = L.setPhase(p1, 36) && p1.run.stage === 29;
       check('SP: 25 de Março and Sé open only after the choice, in order, with the SP wallet', shut && in1 && wal && next && buy && in2 && L.valid(p1) === null, [shut, in1, wal, next, buy, in2].join(' '));
       var jn = ['ouv28', 'ouv29'].every(function (k) { return !!JORNAL[k]; }) && [28, 29].every(function (id) { return !!STAGE_INFO[id] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[L.STAGES[id].boss]; });
       check('SP: both phases have story, front page, TV lines and their own boss', jn && !!PHASE_STORY[35] && !!PHASE_STORY[36]);
       var sp6 = [30, 31, 32, 33, 34, 35];
-      check('SP 38-43: texts, newspaper, boss and six poses names for each', sp6.every(function (id) { return !!STAGE_INFO[id] && !!JORNAL['ouv' + id] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[L.STAGES[id].boss] && !!F3_SET[id] && !!SP_ART[id] && L.STAGES[id].sp; }) && L.phaseName(37) === 'Liberdade · Festival das Lanternas' && L.phaseName(42) === 'Vila Madalena · A Fila do Bar da Moda' && L.PHASES.length === 100, L.phaseName(42));
+      check('SP 38-43: texts, newspaper, boss and six poses names for each', sp6.every(function (id) { return !!STAGE_INFO[id] && !!JORNAL['ouv' + id] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[L.STAGES[id].boss] && !!F3_SET[id] && !!SP_ART[id] && L.STAGES[id].sp; }) && L.phaseName(37) === 'Liberdade · Festival das Lanternas' && L.phaseName(42) === 'Vila Madalena · A Fila do Bar da Moda' && L.PHASES.length === 110, L.phaseName(42));
       var seen = sp6.map(function (id) {
         var c = done(); c.hunting = true; c.bossWins = 2; c.level = 60; c.run.level = 150; c.run.shoes = 4; L.spChoose(c, 'venda'); for (var q = 28; q < 36; q++) c.run.byStage[q] = 5000; L.setPhase(c, L.phaseOf(1, id)); var ev = {};
         for (var k = 0; k < 3600; k++) { c.pique = L.PIQUE_MAX; L.tick(c); c.events.forEach(function (e) { ev[e.kind] = 1; }); c.events = []; }
@@ -1312,7 +1312,7 @@
         });
         var sc = L.scene(id);
         if (own) { txt.push(sc.de, sc.fim, sc.volta, sc.solto, sc.pegou, sc.retry); if (id && sc === L.scene(0)) none.push(n + 'cena'); }
-        if (p.sp) txt.forEach(function (x) { if (RIO.test(x)) rio.push(n + x); });
+        if (p.sp) txt.forEach(function (x) { if (RIO.test(p.mundo ? String(x).replace(/ba\u00eda/gi, '') : x)) rio.push(n + x); });
         if (st.kart) txt.forEach(function (x) { if (RACE.test(String(x).replace(/sem ladrão/gi, ''))) race.push(n + x); });
         (st.obstacles || []).forEach(function (o) { if (KID.test(o)) kid.push(n + o); });
         var c = L.CHASERS[st.boss], b = p.sp && c ? L.line('runBoss' + id, 0) + L.line('runBossWin' + id, 0) : '';
@@ -1358,6 +1358,36 @@
       check('caso: prêmio também vale em São Paulo', isFinite(pz) && pz >= 300, String(pz));
       check('caso: toda escolha errada tem dica, e toda opção tem nome', !!R && C.quem.every(function (k) { return R.QUEM[k].fala && R.QUEM[k].nota; }) && C.onde.every(function (k) { return R.ONDE[k].nome && (k === C.ondeOk || R.ONDE[k].nao); }) && Object.keys(C.suspeitas).every(function (k) { return R.SUSP[k].nome && R.ORDEM.indexOf(k) >= 0 && (k === 'traca' || R.SUSP[k].nao); }));
       L.CASO.on = was;
+    })();
+
+    /* Rolê pelo Mundo, phases 101-110 (docs/PLANO_LISBOA.md) */
+    (function () {
+      var was = L.MUNDO.on; L.MUNDO.on = true;
+      function at(n, world) { // a save with every phase before n done
+        var c = L.newState(0, 700 + n); c.feitas = 35; c.bossWins = 2; c.level = 60; c.run.bossWins = 10; c.run.level = 200; c.run.shoes = 4; c.hunting = true; L.spChoose(c, 'holding');
+        for (var q = 28; q < n - 8; q++) c.run.byStage[q] = 5000; if (world) c.mundo = world; return c;
+      }
+      var old = at(101); old.grana = 777; delete old.mundo; L.migrate(old);
+      check('Lisboa: an old save at the end of phase 100 waits for the bag, then lands in 101 with everything kept', old.mundo === null && L.mundoReady(old) && L.openPhases(old) === 100 && L.pathLen(old) === 100 && L.mundoStart(old) && !L.mundoStart(old) && L.openPhases(old) === 101 && L.pathLen(old) === 110 && L.setPhase(old, 100) && old.grana === 777 && old.sp.city === 'sp' && L.valid(old) === null);
+      var no = at(100); check('Lisboa: closed before phase 100 is done, and hidden while the switch is off', !L.mundoReady(no) && !L.mundoStart(no) && (L.MUNDO.on = false, !L.mundoReady(at(101)) && L.openPhases(at(111, { onde: 1, quem: 1, erros: 0 })) === 100) && (L.MUNDO.on = true));
+      var d = at(105, { onde: 0, quem: 0, erros: 0 }), g0 = d.grana;
+      check('Lisboa: phase 105 waits for the right train; a wrong one costs nothing', L.openPhases(d) === 104 && L.mundoPorta(d) === 'onde' && L.mundoGuess(d, 'cascais') === false && L.mundoGuess(d, 'barao') === null && L.openPhases(d) === 104 && d.grana === g0 && d.mundo.erros === 1 && L.mundoGuess(d, 'sintra') === true && L.openPhases(d) === 105 && L.mundoPorta(d) === '' && L.mundoPistas(d).length === 4);
+      var e = at(110, { onde: 1, quem: 0, erros: 0 });
+      check('Lisboa: phase 110 waits for the accusation; only the Barão has the three marks', L.openPhases(e) === 109 && L.mundoPorta(e) === 'quem' && ['maestro', 'conde', 'colecionador'].every(function (k) { return L.mundoGuess(e, k) === false; }) && L.mundoGuess(e, 'barao') === true && L.openPhases(e) === 110 && L.mundoGuess(e, 'barao') === null && L.valid(e) === null &&
+        Object.keys(L.MUNDO.suspeitos).filter(function (k) { return Object.keys(L.MUNDO.marcas).every(function (m) { return L.MUNDO.suspeitos[k][m] === 1; }); }).join() === 'barao');
+      var off = at(105, { onde: 0, quem: 0, erros: 0 }); L.setPhase(off, 103); L.catchUp(off, 8 * 3600 * 1000);
+      check('Lisboa: with the game closed she earns, but never decides alone', off.totalGrana > 0 && off.mundo.onde === 0 && L.openPhases(off) === 104 && L.valid(off) === null);
+      check('Lisboa: every option of both decisions has a picture, and every wrong one has an answer', window.RoleMundo && ['onde', 'quem'].every(function (p) { var o = RoleMundo[p.toUpperCase()]; return L.MUNDO.opcoes[p].every(function (k) { return o[k] && o[k].img && (k === L.MUNDO.certo[p] || o[k].nao); }); }));
+      var want = [['escada', 'fork3'], ['onda', 'derruba', 'caioSegura'], ['pausa'], ['granizo'], ['pausa', 'escada'], ['onda'], ['bike', 'fork3'], ['compasso', 'fork3'], ['granizo', 'derruba', 'caioSegura'], ['onda', 'escada', 'derruba', 'caioSegura']], time = [];
+      want.forEach(function (w, n) {
+        var id = 93 + n, st = L.STAGES[id], c = at(101 + n, { onde: 1, quem: 1, erros: 0 }), ev = {}; L.setPhase(c, 100 + n); var b0 = c.run.byStage[id] || 0;
+        for (var k = 0; k < 3 * 3600; k++) { c.pique = L.PIQUE_MAX; L.tick(c); c.events.forEach(function (x) { ev[x.kind] = 1; }); c.events = []; }
+        var h = L.PHASES[100 + n].need / ((c.run.byStage[id] - b0) / 3); time.push((101 + n) + ': ' + h.toFixed(1) + 'h');
+        var its = Object.keys(L.GEAR).filter(function (g) { return L.GEAR[g].stage === id; });
+        check('Lisboa ' + (101 + n) + ' ' + st.name + ': texts, newspaper, boss, art, three items; its mechanic fires', st.mundo && c.run.stage === id && !!STAGE_INFO[id] && !!JORNAL['ouv' + id] && !!PHASE_STORY[100 + n] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[st.boss] && !!F3_SET[id] && SP_ART[id].length === 2 && !!MUNDO_FX[id] && its.length === 3 && !!L.PHASES[100 + n].pista && w.every(function (k) { return ev[k]; }) && L.valid(c) === null, Object.keys(ev).join('+'));
+      });
+      out.push('INFO Lisboa, time to the goal without stopping: ' + time.join(' · '));
+      L.MUNDO.on = was;
     })();
 
     window.__roleSelftest = { pass: pass, lines: out };
