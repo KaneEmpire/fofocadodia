@@ -2612,6 +2612,7 @@
       h += '</div><div class="track-legend"><span><i class="sw"></i>praia</span><span><i class="sw centro"></i>Centro</span><span><i class="sw done"></i>meta cumprida</span><span>' + nOpen + ' de ' + L.pathLen(S) + ' abertas</span></div>';
       h += '<div class="now"><small>Você está na</small><b>Fase ' + (cur + 1) + ' · ' + L.phaseName(cur) + '</b></div>';
       h += goalCard(cur, nOpen);
+      if (window.RoleCaso) h += window.RoleCaso.card(); // A Bolsa Trocada (minicaso.js), from phase 6 on
       if (window.RoleAct && S.area === 1 && L.stage(S).train) h += vagaoCard(); // mini game of the Central, up front
       h += dailyCard();
       h += altinhaCard();
@@ -2656,6 +2657,7 @@
       if (S.sun > 0) h += item('Protetor Solar Fator Mil', 'Ativo por mais ' + hm(S.sun / 60) + ' de rolê. ' + protetorTxt(), '', 'item-protetor', '☀️ Sol não queima');
       Object.keys(L.GEAR).forEach(function (id) { if (L.has(S, id)) h += item(L.GEAR[id].name, L.GEAR[id].txt, '', 'item-' + id, fxGear(id)); });
       h += item('Mate Tigrão × ' + S.mates, 'Recupera ' + (L.has(S, 'pochete') ? 75 : 60) + '% da vida', '', 'item-mate', '❤️ cura ' + (L.has(S, 'pochete') ? 75 : 60) + '%');
+      if (S.caso && S.caso.done && window.RoleCaso) h += item('Cartão da Mão', 'Figurinha do caso A Bolsa Trocada. De quem será essa mão?', btn('Rever', 'caso'), 'caso-cartao', '🕵️ caso resolvido');
       h += item('Havaiamos surradas', 'Chinelo inicial. Só estilo.', '', '', '✨ só estilo');
       if (S.boia) h += item('Boia do Salva-vidas', 'Vala e Ressaca batem pela metade. Nade perto do salva-vidas!', '', 'item-boia', '🛡️ mar -' + pct(1 - L.BOIA.cut) + ' dano');
       if (L.ouvidorOpen(S)) h += '<h3>Bolsa da Rosângela</h3>' + item(L.SHOES[S.run.shoes].name, 'Velocidade +' + Math.round(100 * L.SHOES[S.run.shoes].spd) + '% · desvio ' + Math.round(100 * L.dodgeChance(S)) + '%', '', icTenis(S.run.shoes), '🏃 desvio ' + Math.round(100 * L.dodgeChance(S)) + '%')
@@ -2803,6 +2805,7 @@
     else if (a === 'chest') { var ch = L.claimChest(S); ok = !!ch; if (ok) { hit('chest'); pop('BAÚ! +' + fmt(ch.grana), '#FAC775', 40, 360, 200); $('tvLine').textContent = '"Abriu o Baú do dia: ' + fmt(ch.grana) + ' de grana, ' + ch.mates + ' Mate Tigrão e mais pique! Amanhã tem outro!"'; } }
     else if (a.indexOf('lot-') === 0) { bizSel = a.slice(4); bizMsg = ''; var sc = $('panel').closest('.scroll'); if (sc) sc.scrollTop = 0; }
     else if (a === 'pr-all') ok = pracaAll();
+    else if (a === 'caso') { if (window.RoleCaso) window.RoleCaso.open(); return; }
     else if (a === 'sp-rever') ok = !!window.RoleCenaSP && window.RoleCenaSP.open();
     else if (a.indexOf('bz-') === 0) ok = bizAct(a);
     else if (a === 'collect') { var g = L.collectKiosk(S); if (g) pop('+' + fmt(g), '#97C459', 44, 360, 200); ok = g > 0; }
@@ -3537,6 +3540,13 @@
     if (demo) { demo.feitas = L.SP.rioPhases; demo.kioskLevel = 8; demo.biz = { mate: { lvl: 10, stock: 0 }, barca: { lvl: 4, stock: 0 }, estudio: { lvl: 3, stock: 0 } }; }
     window.RoleCenaSP.start({ L: L, state: function () { return demo || S; }, save: demo ? function () {} : save, arrived: demo ? null : function () { announcePhase(L.SP.rioPhases); } });
     if (demo || (TESTE && !S.sp)) window.RoleCenaSP.open();
+  }
+  // A Bolsa Trocada (minicaso.js). ?caso=demo (this PC only) plays it on a made-up game: nothing is saved.
+  if (window.RoleCaso) {
+    var casoDemo = isLocal && /[?&]caso=demo(&|$)/.test(location.search) ? L.newState(Date.now(), 7) : null;
+    if (casoDemo) casoDemo.feitas = L.CASO.after;
+    window.RoleCaso.start({ L: L, state: function () { return casoDemo || S; }, save: casoDemo ? function () {} : save, hit: casoDemo ? function () {} : milestone, fmt: fmt, closed: function () { renderHud(); renderPanel(); } });
+    if (casoDemo) window.RoleCaso.open();
   }
   if (location.search.indexOf('selftest') >= 0) { loadSelftest(); }
   else if (fresh) {

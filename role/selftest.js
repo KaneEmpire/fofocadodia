@@ -1334,6 +1334,32 @@
       check('fase 3: meta é Bancária no nível 3 e um jogo novo cumpre em menos de 10 min no Centro', p3.goal === 'runLevel' && p3.need === 3 && L.goalMet(f, 2) && t - t0 < 600, Math.round((t - t0) / 60) + ' min');
     })();
 
+    (function () { // minicase A Bolsa Trocada (owner, 23 Dec)
+      var was = L.CASO.on, C = L.CASO, R = window.RoleCaso; L.CASO.on = true;
+      function at(n) { var s = L.newState(T0, 12); s.feitas = n; s.grana = 1000; return s; }
+      var early = at(4), s = at(5);
+      check('caso: só abre com a fase 5 cumprida', !L.casoReady(early) && !L.casoStart(early) && L.casoReady(s) && L.casoStep(s) === 'intro');
+      L.CASO.on = false; var off = L.casoReady(s); L.CASO.on = true;
+      check('caso: desligado, não aparece', !off);
+      check('caso: não dá para adivinhar sem as pistas', L.casoGuess(s, 'central') === null && L.casoStart(s) && L.casoGuess(s, 'central') === null && L.casoGuess(s, 'traca') === null);
+      C.quem.forEach(function (k) { L.casoAsk(s, k); L.casoAsk(s, k); });
+      check('caso: três testemunhas, cada pista uma vez só', s.caso.p.length === 3 && L.casoStep(s) === 'onde' && !L.casoAsk(s, 'ninguem'));
+      var g0 = s.grana, bad = L.casoGuess(s, 'leme');
+      check('caso: errar não tira nada e deixa tentar de novo', bad && !bad.ok && s.grana === g0 && s.caso.erros === 1 && L.casoStep(s) === 'onde');
+      check('caso: Central certa leva às suspeitas', L.casoGuess(s, 'central').ok && L.casoStep(s) === 'quem' && s.grana === g0);
+      L.casoGuess(s, 'roxa'); L.casoGuess(s, 'perfume');
+      var back = L.migrate(JSON.parse(JSON.stringify(s))), prize = L.casoPrize(s), end = L.casoGuess(s, 'traca');
+      check('caso: fechar o jogo no meio guarda as pistas', L.casoStep(back) === 'quem' && back.caso.erros === 3 && L.valid(back) === null, String(L.valid(back)));
+      check('caso: prêmio de 1 hora de renda, pago uma vez', end.ok && end.grana === prize && prize === Math.round(L.kioskRate(s) + L.bizTotalRate(s)) && s.grana === g0 + prize && L.casoGuess(s, 'traca') === null && !L.casoReady(s) && L.casoStep(s) === 'fim', '+' + prize);
+      var fit = Object.keys(C.suspeitas).filter(L.casoMatch), old = at(5); delete old.caso; L.migrate(old);
+      check('caso: as pistas apontam para uma suspeita só', fit.length === 1 && fit[0] === 'traca');
+      check('caso: save antigo entra sem perder nada', old.caso === null && old.grana === 1000 && L.casoReady(old));
+      var sp = L.newState(T0, 5); sp.feitas = 35; L.spChoose(sp, 'holding'); var pz = L.casoPrize(sp);
+      check('caso: prêmio também vale em São Paulo', isFinite(pz) && pz >= 300, String(pz));
+      check('caso: toda escolha errada tem dica, e toda opção tem nome', !!R && C.quem.every(function (k) { return R.QUEM[k].fala && R.QUEM[k].nota; }) && C.onde.every(function (k) { return R.ONDE[k].nome && (k === C.ondeOk || R.ONDE[k].nao); }) && Object.keys(C.suspeitas).every(function (k) { return R.SUSP[k].nome && R.ORDEM.indexOf(k) >= 0 && (k === 'traca' || R.SUSP[k].nao); }));
+      L.CASO.on = was;
+    })();
+
     window.__roleSelftest = { pass: pass, lines: out };
     showModal(pass ? 'Self-test: PASS' : 'Self-test: FAIL', '<pre style="white-space:pre-wrap;font-size:12px">' + out.join('\n') + '</pre>');
   }
