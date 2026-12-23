@@ -166,7 +166,8 @@
     check('Rolê path: going to a phase sets the area and difficulty or stage; old phases can be replayed', pgOk);
     check('Rolê path: last goal is the Rei do Ouvidor', !L.goalMet(pg, 16) && (pg.run.bossWins = 100, L.goalMet(pg, 16)));
     // São Paulo stages only open after the choice: make it for the test state.
-    function toSP(c, id) { if (!L.STAGES[id].sp) return; if (L.STAGES[id].mundo) c.mundo = { onde: 1, quem: 1, erros: 0 }; for (var q = 28; q < L.STAGES.length; q++) c.run.byStage[q] = Math.max(c.run.byStage[q] || 0, 5000); var on = L.SP.on; L.SP.on = true; L.spChoose(c, 'venda'); L.setPhase(c, L.phaseOf(1, id) ); L.SP.on = on; }
+    var ateSite = L.MUNDO.ate; L.MUNDO.ate = L.PHASES.length; // the pay ladder checks every stage, also the ones the site does not show yet
+    function toSP(c, id) { if (!L.STAGES[id].sp) return; if (L.STAGES[id].mundo) c.mundo = { onde: 1, quem: 1, onde2: 1, quem2: 1, onde3: 1, quem3: 1, erros: 0 }; for (var q = 28; q < L.STAGES.length; q++) c.run.byStage[q] = Math.max(c.run.byStage[q] || 0, 5000); var on = L.SP.on; L.SP.on = true; L.spChoose(c, 'venda'); L.setPhase(c, L.phaseOf(1, id) ); L.SP.on = on; }
     function stageRun(id, lvl) {
       var c = L.newState(0, 61 + id); c.feitas = 35; c.bossWins = 2; c.level = 60; c.run.bossWins = 10; c.run.level = lvl; c.run.shoes = 4; c.run.byStage = { 7: 100, 10: 600, 11: 2000, 12: 300, 13: 200, 14: 500, 15: 1500, 16: 400, 17: 5000, 18: 5000, 19: 5000, 20: 5000 }; c.run.onTime = 25; L.setArea(c, 1); L.setStage(c, id); c.pique = 1e9; if (L.STAGES[id].sp) { c.run.byStage[28] = 5000; toSP(c, id); }
       var g0 = c.grana, ev = { slip: 0, fork: 0, alert: 0 }, mx = 0;
@@ -181,6 +182,7 @@
     var pathOrder = L.PHASES.filter(function (p) { return p.area === 1; }).map(function (p) { return p.sub; });
     check('harder Ouvidor stage pays more per hour (in the order of the path)', pathOrder.every(function (id, i) { return i === 0 || sr[id].gph > sr[pathOrder[i - 1]].gph; }), pathOrder.map(function (id) { return Math.round(sr[id].gph); }).join(' < '));
     check('each stage has its own number of crowd forks', sr.every(function (x, i) { return x.maxFork === L.STAGES[i].forks.length; }), sr.map(function (x) { return x.maxFork; }).join('/'));
+    L.MUNDO.ate = ateSite;
     check('the thief slips only in the Toró', sr[2].ev.slip > 0 && sr[0].ev.slip + sr[1].ev.slip + sr[3].ev.slip === 0, 'slips ' + sr.map(function (x) { return x.ev.slip; }).join('/'));
     var os = L.newState(0, 66); delete os.run.stage; delete os.run.forkN; os.run.fork = 1; L.migrate(os);
     check('old save gets the Ouvidor stage', os.run.stage === 0 && os.run.forkN === 1 && L.valid(os) === null);
@@ -527,7 +529,7 @@
       var v = faseRun(g.stage, id), pc = Math.round(100 * (v / faseBase[g.stage] - 1));
       faseOut.push(id + ' ' + (pc >= 0 ? '+' : '') + pc + '%'); if (!(v > faseBase[g.stage] * 1.01)) faseBad.push(id);
     });
-    check('itens de fase: cada um rende mais na própria fase', faseN === 212 && !faseBad.length, faseOut.join(', ') + (faseBad.length ? ' | fracos: ' + faseBad.join(' ') : ''));
+    check('itens de fase: cada um rende mais na própria fase', faseN === 252 && !faseBad.length, faseOut.join(', ') + (faseBad.length ? ' | fracos: ' + faseBad.join(' ') : ''));
     var topBad = [], topPct = [], topN = 0, tops = Object.keys(L.GEAR).filter(function (id) { return L.GEAR[id].top; });
     tops.forEach(function (id) {
       var g = L.GEAR[id]; if (g.stage == null) return; topN++;
@@ -535,7 +537,7 @@
       var v = faseRun(g.stage, id), pc = Math.round(100 * (v / faseBase[g.stage] - 1));
       topPct.push(id + ' +' + pc + '%'); if (!(v > faseBase[g.stage] * 1.15)) topBad.push(id + ' ' + pc + '%');
     });
-    check('itens top: 65 de fase, cada um rende bem mais na própria fase', topN === 103 && !topBad.length, topPct.join(', ') + (topBad.length ? ' | fracos: ' + topBad.join(' ') : ''));
+    check('itens top: 85 de fase, cada um rende bem mais na própria fase', topN === 123 && !topBad.length, topPct.join(', ') + (topBad.length ? ' | fracos: ' + topBad.join(' ') : ''));
     var rioTops = tops.filter(function (id) { return !L.GEAR[id].sp; });
     var paths = {}, costs = rioTops.map(function (id) { var g = L.GEAR[id], area = g.praia != null ? 0 : 1, i = L.phaseOf(area, area ? g.stage : g.praia); paths[i] = 1; return [i, g.cost]; }).sort(function (a, b) { return a[0] - b[0]; });
     var tp = L.newState(0, 120); tp.gear.camarim = 1; tp.area = 1; tp.run.stage = 9; var tpIn = L.topFx(tp, 'ouro', 0); tp.run.stage = 0; var tpOut = L.topFx(tp, 'ouro', 0);
@@ -882,7 +884,7 @@
       check('Barca: as ondas derrubam os dois', ba.ev.onda > 500 && ba.ev['balanco:her'] > 20 && ba.ev['balanco:him'] > 100 && ba.wins > 50 && ba.ok === null, 'ondas ' + ba.ev.onda);
       var thM = tres(21, 'meiafeltro'), sbT = tres(22, 'tamborim'), baA = tres(23, 'antienjoo');
       check('fases novas: os itens ajudam na própria fase', thM.wins > th.wins && sbT.grana > sb.grana && baA.wins > ba.wins, th.wins + '->' + thM.wins + ' · ' + sb.grana + '->' + sbT.grana + ' · ' + ba.wins + '->' + baA.wins);
-      check('fases novas: ordem do caminho, textos, jornal e chefes próprios', L.phaseName(20) === 'Cinelândia · Noite de Ópera' && L.phaseName(22) === 'Sambódromo · Dia de Desfile' && L.phaseName(24) === 'Praça XV · Barca para Niterói' && L.phaseName(31) === 'Biblioteca Nacional · Chuva de Livros' && L.phaseName(34) === 'Corcovado · O Último Rolê' && L.PHASES.length === 110 && [21, 22, 23, 24, 25, 26, 27].every(function (id) { return !!STAGE_INFO[id] && !!JORNAL['ouv' + id] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[L.STAGES[id].boss]; }), L.phaseName(20));
+      check('fases novas: ordem do caminho, textos, jornal e chefes próprios', L.phaseName(20) === 'Cinelândia · Noite de Ópera' && L.phaseName(22) === 'Sambódromo · Dia de Desfile' && L.phaseName(24) === 'Praça XV · Barca para Niterói' && L.phaseName(31) === 'Biblioteca Nacional · Chuva de Livros' && L.phaseName(34) === 'Corcovado · O Último Rolê' && L.PHASES.length === 130 && [21, 22, 23, 24, 25, 26, 27].every(function (id) { return !!STAGE_INFO[id] && !!JORNAL['ouv' + id] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[L.STAGES[id].boss]; }), L.phaseName(20));
       var velho = L.newState(0, 640); velho.bossWins = 3; velho.level = 60; velho.run.level = 130; velho.feitas = 27; velho.ritmo = 2; delete velho.run.th1; delete velho.run.sb1; delete velho.run.ba1; L.migrate(velho);
       var novo = L.newState(0, 641); delete novo.run.th1; delete novo.run.sb1; delete novo.run.ba1; novo.ritmo = 2; L.migrate(novo);
       check('fases novas: save antigo no fim do caminho não volta atrás; o novo precisa jogar', velho.run.th1 === 1 && velho.run.sb1 === 1 && velho.run.ba1 === 1 && velho.feitas === 30 && L.openPhases(velho) === 31 && novo.run.th1 === 0 && L.valid(velho) === null, 'feitas ' + velho.feitas + ' abertas ' + L.openPhases(velho));
@@ -1180,7 +1182,7 @@
       var jn = ['ouv28', 'ouv29'].every(function (k) { return !!JORNAL[k]; }) && [28, 29].every(function (id) { return !!STAGE_INFO[id] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[L.STAGES[id].boss]; });
       check('SP: both phases have story, front page, TV lines and their own boss', jn && !!PHASE_STORY[35] && !!PHASE_STORY[36]);
       var sp6 = [30, 31, 32, 33, 34, 35];
-      check('SP 38-43: texts, newspaper, boss and six poses names for each', sp6.every(function (id) { return !!STAGE_INFO[id] && !!JORNAL['ouv' + id] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[L.STAGES[id].boss] && !!F3_SET[id] && !!SP_ART[id] && L.STAGES[id].sp; }) && L.phaseName(37) === 'Liberdade · Festival das Lanternas' && L.phaseName(42) === 'Vila Madalena · A Fila do Bar da Moda' && L.PHASES.length === 110, L.phaseName(42));
+      check('SP 38-43: texts, newspaper, boss and six poses names for each', sp6.every(function (id) { return !!STAGE_INFO[id] && !!JORNAL['ouv' + id] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[L.STAGES[id].boss] && !!F3_SET[id] && !!SP_ART[id] && L.STAGES[id].sp; }) && L.phaseName(37) === 'Liberdade · Festival das Lanternas' && L.phaseName(42) === 'Vila Madalena · A Fila do Bar da Moda' && L.PHASES.length === 130, L.phaseName(42));
       var seen = sp6.map(function (id) {
         var c = done(); c.hunting = true; c.bossWins = 2; c.level = 60; c.run.level = 150; c.run.shoes = 4; L.spChoose(c, 'venda'); for (var q = 28; q < 36; q++) c.run.byStage[q] = 5000; L.setPhase(c, L.phaseOf(1, id)); var ev = {};
         for (var k = 0; k < 3600; k++) { c.pique = L.PIQUE_MAX; L.tick(c); c.events.forEach(function (e) { ev[e.kind] = 1; }); c.events = []; }
@@ -1237,7 +1239,7 @@
         var rioRule = route === 'venda' ? L.bizHere(c).length === 0 && !L.bizUpgrade(c, 'mate') : (c.grana = 1e9, L.bizUpgrade(c, 'mate'));
         check('SP negócios (' + route + '): SP wallet only, phase gate, manager pays while away', only && gate && paid && hired && back && blocked && mgr && rioRule && L.rioHourly(c) < 1e7 && L.valid(c) === null, [only, gate, paid, hired, back, blocked, mgr, rioRule, rio, rw].join(' '));
       });
-      check('SP negócios: about 48 h to pay back, in phase order, own choices', L.BIZ.filter(function (d) { return d.sp && !d.camelo && !d.moves; }).every(function (d, i, a) { var h = d.open / d.base; return h > 46 && h < 50 && d.fase >= 36 && d.fase <= 100 && (i === 0 || (d.fase > a[i - 1].fase && d.open > a[i - 1].open)) && !!L.BIZ_DEC_NAMES[d.id]; }));
+      check('SP negócios: about 48 h to pay back, in phase order, own choices', L.BIZ.filter(function (d) { return d.sp && !d.camelo && !d.moves; }).every(function (d, i, a) { if (d.lx) return d.open / d.base > 44 && d.open / d.base < 50 && !!L.BIZ_DEC_NAMES[d.id]; var h = d.open / d.base; return h > 46 && h < 50 && d.fase >= 36 && d.fase <= 100 && (i === 0 || (d.fase > a[i - 1].fase && d.open > a[i - 1].open)) && !!L.BIZ_DEC_NAMES[d.id]; }));
       var OS = window.RoleOstras, o = OS.fresh(), H = 3600000;
       var k0 = OS.knife(o).per, g1 = OS.open1(o, 0, 0), g2 = OS.open1(o, 20, 0); o.n = 150; var k1 = OS.knife(o).per; o.n = 15000; var k2 = OS.knife(o).per;
       check('ostras: three knives by count, combo up to 2x', k0 === 1 && g1 === 1 && g2 === 2 && k1 === 15 && k2 === 90 && OS.mult(999) === 2 && OS.zone(999) >= 0.13, [k0, g1, g2, k1, k2].join(' '));
@@ -1282,7 +1284,7 @@
       check('SP: the new megaphone did not replace the Camelô one from the Centro run', L.GEAR.megafone.corrida === true && L.GEAR.megafonepromo.stage === 28);
       L.SP.on = was;
       var cn = window.RoleCenaSP, ids = cn ? cn.OPENING.concat(cn.ENDING.holding, cn.ENDING.venda) : [];
-      check('SP: every panel of the scene has its text', ids.length === 9 && ids.every(function (id) { return cn.PANELS[id] && cn.PANELS[id].text.length; }), ids.join(','));
+      check('SP: every panel of the scene has its text', ids.length === 10 && ids.concat(cn.ENDING.lxholding, cn.ENDING.lxvenda).every(function (id) { return cn.PANELS[id] && cn.PANELS[id].text.length; }), ids.join(','));
     })();
 
     // battery + cache (2026-12-16)
@@ -1362,7 +1364,7 @@
 
     /* Rolê pelo Mundo, phases 101-110 (docs/PLANO_LISBOA.md) */
     (function () {
-      var was = L.MUNDO.on; L.MUNDO.on = true;
+      var was = L.MUNDO.on, wasAte = L.MUNDO.ate, wasLx = L.LX.on; L.MUNDO.on = true; L.MUNDO.ate = 110; L.LX.on = false; // as on the site
       function at(n, world) { // a save with every phase before n done
         var c = L.newState(0, 700 + n); c.feitas = 35; c.bossWins = 2; c.level = 60; c.run.bossWins = 10; c.run.level = 200; c.run.shoes = 4; c.hunting = true; L.spChoose(c, 'holding');
         for (var q = 28; q < n - 8; q++) c.run.byStage[q] = 5000; if (world) c.mundo = world; return c;
@@ -1374,20 +1376,61 @@
       check('Lisboa: phase 105 waits for the right train; a wrong one costs nothing', L.openPhases(d) === 104 && L.mundoPorta(d) === 'onde' && L.mundoGuess(d, 'cascais') === false && L.mundoGuess(d, 'barao') === null && L.openPhases(d) === 104 && d.grana === g0 && d.mundo.erros === 1 && L.mundoGuess(d, 'sintra') === true && L.openPhases(d) === 105 && L.mundoPorta(d) === '' && L.mundoPistas(d).length === 4);
       var e = at(110, { onde: 1, quem: 0, erros: 0 });
       check('Lisboa: phase 110 waits for the accusation; only the Barão has the three marks', L.openPhases(e) === 109 && L.mundoPorta(e) === 'quem' && ['maestro', 'conde', 'colecionador'].every(function (k) { return L.mundoGuess(e, k) === false; }) && L.mundoGuess(e, 'barao') === true && L.openPhases(e) === 110 && L.mundoGuess(e, 'barao') === null && L.valid(e) === null &&
-        Object.keys(L.MUNDO.suspeitos).filter(function (k) { return Object.keys(L.MUNDO.marcas).every(function (m) { return L.MUNDO.suspeitos[k][m] === 1; }); }).join() === 'barao');
+        ['quem', 'quem2', 'quem3'].every(function (q) { var x = L.MUNDO.suspeitos[q]; return L.MUNDO.marcas[q].length === 3 && Object.keys(x).length === 4 && Object.keys(x).filter(function (k) { return x[k].join() === '1,1,1'; }).join() === L.MUNDO.certo[q] && Object.keys(x).every(function (k) { return x[k].reduce(function (a, b) { return a + b; }, 0) >= 2; }); }));
       var off = at(105, { onde: 0, quem: 0, erros: 0 }); L.setPhase(off, 103); L.catchUp(off, 8 * 3600 * 1000);
       check('Lisboa: with the game closed she earns, but never decides alone', off.totalGrana > 0 && off.mundo.onde === 0 && L.openPhases(off) === 104 && L.valid(off) === null);
-      check('Lisboa: every option of both decisions has a picture, and every wrong one has an answer', window.RoleMundo && ['onde', 'quem'].every(function (p) { var o = RoleMundo[p.toUpperCase()]; return L.MUNDO.opcoes[p].every(function (k) { return o[k] && o[k].img && (k === L.MUNDO.certo[p] || o[k].nao); }); }));
-      var want = [['escada', 'fork3'], ['onda', 'derruba', 'caioSegura'], ['pausa'], ['granizo'], ['pausa', 'escada'], ['onda'], ['bike', 'fork3'], ['compasso', 'fork3'], ['granizo', 'derruba', 'caioSegura'], ['onda', 'escada', 'derruba', 'caioSegura']], time = [];
+      check('Lisboa: every option of both decisions has a picture, and every wrong one has an answer', window.RoleMundo && Object.keys(L.MUNDO.certo).every(function (p) { var o = RoleMundo.TELAS[p]; return L.MUNDO.opcoes[p].every(function (k) { return o[k] && o[k].img && (k === L.MUNDO.certo[p] || o[k].nao); }); }));
+      var want = [['escada', 'fork3'], ['onda', 'derruba', 'caioSegura'], ['pausa'], ['granizo'], ['pausa', 'escada'], ['onda'], ['bike', 'fork3'], ['compasso', 'fork3'], ['granizo', 'derruba', 'caioSegura'], ['onda', 'escada', 'derruba', 'caioSegura'],
+        ['onda', 'derruba', 'caioSegura'], ['granizo', 'escada'], ['compasso'], ['onda', 'bike'], ['onda'], ['granizo'], ['pausa', 'escada'], ['compasso', 'bike'], ['granizo', 'derruba', 'caioSegura'], ['onda', 'escada', 'derruba', 'caioSegura'],
+        ['escada', 'fork3'], ['pausa'], ['compasso'], ['pausa', 'escada'], ['granizo'], ['onda'], ['onda', 'escada'], ['granizo', 'escada'], ['onda', 'derruba', 'caioSegura'], ['pausa', 'bike']], time = [], all = { onde: 1, quem: 1, onde2: 1, quem2: 1, onde3: 1, quem3: 1, erros: 0 };
+      var fim = at(111, { onde: 1, quem: 1, erros: 0 });
+      check('Lisboa: on the site the path stops at 110; the next case only opens when MUNDO.ate goes up', L.openPhases(fim) === 110 && L.pathLen(fim) === 110 && !L.phaseUnlocked(fim, 110) && (L.MUNDO.ate = 130, L.openPhases(fim) === 111 && L.pathLen(fim) === 130) && L.valid(fim) === null);
+      [[116, 'onde2', 'sesimbra', 'setubal', 5], [120, 'quem2', 'almirante', 'sereio', 9], [126, 'onde3', 'peniche', 'tomar', 5], [130, 'quem3', 'errata', 'poeta', 9]].forEach(function (x) {
+        var w = { onde: 1, quem: 1, erros: 0 }; if (x[0] > 116) w.onde2 = 1; if (x[0] > 120) w.quem2 = 1; if (x[0] > 126) w.onde3 = 1;
+        var c = at(x[0], w), g = c.grana, shut = L.openPhases(c) === x[0] - 1 && L.mundoPorta(c) === x[1], clues = L.mundoPistas(c, L.mundoCaso(x[0] - 1)).length;
+        check('Lisboa: phase ' + x[0] + ' waits for its decision (' + x[1] + '); a wrong one costs nothing; the notebook has only this case', shut && clues === x[4] && L.mundoGuess(c, x[3]) === false && L.mundoGuess(c, 'sintra') === null && c.grana === g && L.openPhases(c) === x[0] - 1 && L.mundoGuess(c, x[2]) === true && L.openPhases(c) === x[0] && L.valid(c) === null, clues + ' clues');
+      });
+      // Lisbon businesses (owner, 23 Dec): the holding or the sale, then a square of her own
+      (function () {
+        function rich() { var c = at(101, { onde: 0, quem: 0, erros: 0 }); c.biz = { box25: { lvl: 5, stock: 1000, acc: 0, mgr: 0, t: 0, ev: 0 }, padoca: { lvl: 2, stock: 0, acc: 0, mgr: 1, t: 0, ev: 0 }, mate: { lvl: 3, stock: 0, acc: 0, mgr: 0, t: 0, ev: 0 } }; L.setPhase(c, 100); return c; }
+        var a = rich(), off = !L.lxReady(a) && !L.lxChoose(a, 'holding'); L.LX.on = true;
+        var undec = L.bizCity(a) === 'sp' && L.bizHere(a).some(function (d) { return d.id === 'box25'; }) && !L.bizOpen(a, 'pastelaria');
+        var hr = (L.bizRate(a, 'box25') + L.bizRate(a, 'padoca')) * 0.4, g0 = a.grana, sale = L.lxSale(a), v = JSON.parse(JSON.stringify(a)), dead = JSON.parse(JSON.stringify(a));
+        check('negócios de Lisboa: hidden while the switch is off; before the choice nothing changes and the new ones stay shut', off && undec && L.lxReady(a) && !L.lxChoose(a, 'x'));
+        var ok = L.lxChoose(a, 'holding') && !L.lxChoose(a, 'venda') && a.grana === g0 + 1000 && a.biz.box25.stock === 0;
+        a.hunting = false; var g1 = a.grana, rio = L.holdingHourly(a); for (var k = 0; k < 3600; k++) L.tick(a);
+        check('negócios de Lisboa: the holding empties the tills once and pays 40% of São Paulo, on top of Rio', ok && Math.abs(a.grana - g1 - hr - rio) <= 2 && a.biz.box25.stock === 0 && L.valid(a) === null, (a.grana - g1) + ' / ' + (hr + rio) + ' ' + ok + ' ' + g0 + ' ' + a.biz.box25.stock + ' ' + L.valid(a));
+        var on = JSON.parse(JSON.stringify(a)), of2 = JSON.parse(JSON.stringify(a)); on.lastTick = of2.lastTick = 0; for (k = 0; k < 7200; k++) L.tick(on); L.catchUp(of2, 7200 * 1000);
+        check('negócios de Lisboa: offline equals live', on.grana === of2.grana && JSON.stringify(on.lx) === JSON.stringify(of2.lx));
+        var gv = v.grana, sold = L.lxChoose(v, 'venda') && v.grana === gv + 1000 + sale && sale === Math.round(hr * 168); v.hunting = false; gv = v.grana; rio = L.holdingHourly(v); for (k = 0; k < 3600; k++) L.tick(v);
+        L.setPhase(v, 99); var none = L.bizCity(v) === 'sp' && L.bizHere(v).length === 0 && !L.bizUpgrade(v, 'box25'); L.setPhase(v, 100);
+        check('negócios de Lisboa: the sale pays 7 days at once and São Paulo stops', sold && Math.abs(v.grana - gv - rio) <= 2 && none && L.valid(v) === null, sale);
+        a.grana = 1e13; var sq = L.bizHere(a), open = L.bizCity(a) === 'lx' && sq.length === 10 && sq.every(function (d) { return d.lx; }) && L.bizOpen(a, 'pastelaria') && !L.bizOpen(a, 'tuktuk') && !L.bizUpgrade(a, 'box25');
+        var ga = a.grana; for (k = 0; k < 3600; k++) L.tick(a); var st = a.biz.pastelaria.stock, got = L.bizCollect(a, 'pastelaria'); a.biz.pastelaria.lvl = 5; var hire = L.bizHire(a, 'pastelaria');
+        L.setPhase(a, 99); var back = L.bizCity(a) === 'sp' && !L.bizHere(a).some(function (d) { return d.lx; }) && L.bizUpgrade(a, 'box25') && !L.bizHire(a, 'box25'); L.setPhase(a, 100);
+        check('negócios de Lisboa: ten of them, opened by phase, with till and manager; São Paulo is still managed from there', open && st === 1300000000 && got === st && hire && back && L.valid(a) === null, [sq.length, st, open, got, hire, back, L.valid(a)].join(' '));
+        var lb = L.BIZ.filter(function (d) { return d.lx; });
+        check('negócios de Lisboa: each one opens later, costs more and pays more than the one before; names, decisions and square label', lb.length === 10 && lb.every(function (d, i) { return !!BIZ_SHORT[d.id] && L.BIZ_DEC_NAMES[d.id].length === 3 && (!i || (d.fase > lb[i - 1].fase && d.open > lb[i - 1].open && d.base > lb[i - 1].base)); }));
+        delete dead.lx; L.migrate(dead); dead.lx = { route: 'x', sale: 0, acc: 0, paid: 0 }; var bad = L.valid(dead); dead.lx = null; check('negócios de Lisboa: old saves get none; a bad value is refused', bad === 'lx' && L.valid(dead) === null);
+        // one screen for every open perrengue
+        L.BIZ.forEach(function (d) { if (a.biz[d.id]) a.biz[d.id].ev = 1; }); a.grana = 5e9;
+        var ids = L.bizOpenEvs(a).map(function (d) { return d.id; }), keepS = S, keepT = current, keepSel = bizSel, keepMsg = bizMsg;
+        S = a; current = 'quiosque'; bizSel = ''; bizMsg = ''; renderPanel(); var ban = !!$('panel').querySelector('[data-act="lot-perrengues"]'); bizSel = 'perrengues'; renderPanel();
+        var boxes = $('panel').querySelectorAll('.biz-ev').length; bizAct('bz-eva-mate'); renderPanel(); var after = $('panel').querySelectorAll('.biz-ev').length, txt = bizMsg;
+        var sum = 0; L.bizOpenEvs(a).forEach(function (d) { sum += Math.round(L.bizRate(a, d.id) * (L.bizHeld(a, d) ? 0.4 : 1) * d.ev.ah); }); var gb = a.grana, all2 = bizAct('bz-safe'); renderPanel();
+        check('perrengues: one screen lists all of them (Rio, São Paulo and Lisbon), solves one by one or all safely, and pays the same', ids.length === 4 && ban && boxes === 4 && after === 3 && /Mate/.test(txt) && all2 && a.grana === gb + sum && !L.bizOpenEvs(a).length && /Tudo resolvido/.test($('panel').textContent) && L.valid(a) === null, [ids.join(), sum, ban, boxes, after, txt, all2, a.grana - gb, L.valid(a)].join(' / '));
+        L.lxChoose(dead, 'venda'); dead.biz.box25.ev = 1; check('perrengues: a sold business never shows up', !L.bizOpenEvs(dead).some(function (d) { return d.id === 'box25'; }) && L.bizChoose(dead, 'box25', 'a') === null);
+        S = keepS; current = keepT; bizSel = keepSel; bizMsg = keepMsg; fx.length = 0; renderPanel();
+      })();
       want.forEach(function (w, n) {
-        var id = 93 + n, st = L.STAGES[id], c = at(101 + n, { onde: 1, quem: 1, erros: 0 }), ev = {}; L.setPhase(c, 100 + n); var b0 = c.run.byStage[id] || 0;
+        var id = 93 + n, st = L.STAGES[id], c = at(101 + n, JSON.parse(JSON.stringify(all))), ev = {}; L.setPhase(c, 100 + n); var b0 = c.run.byStage[id] || 0;
         for (var k = 0; k < 3 * 3600; k++) { c.pique = L.PIQUE_MAX; L.tick(c); c.events.forEach(function (x) { ev[x.kind] = 1; }); c.events = []; }
         var h = L.PHASES[100 + n].need / ((c.run.byStage[id] - b0) / 3); time.push((101 + n) + ': ' + h.toFixed(1) + 'h');
         var its = Object.keys(L.GEAR).filter(function (g) { return L.GEAR[g].stage === id; });
         check('Lisboa ' + (101 + n) + ' ' + st.name + ': texts, newspaper, boss, art, three items; its mechanic fires', st.mundo && c.run.stage === id && !!STAGE_INFO[id] && !!JORNAL['ouv' + id] && !!PHASE_STORY[100 + n] && L.hasLine('stage' + id) && L.hasLine('runBoss' + id) && L.hasLine('runBossWin' + id) && !!L.CHASERS[st.boss] && !!F3_SET[id] && SP_ART[id].length === 2 && !!MUNDO_FX[id] && its.length === 3 && !!L.PHASES[100 + n].pista && w.every(function (k) { return ev[k]; }) && L.valid(c) === null, Object.keys(ev).join('+'));
       });
       out.push('INFO Lisboa, time to the goal without stopping: ' + time.join(' · '));
-      L.MUNDO.on = was;
+      L.MUNDO.on = was; L.MUNDO.ate = wasAte; L.LX.on = wasLx;
     })();
 
     window.__roleSelftest = { pass: pass, lines: out };

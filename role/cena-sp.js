@@ -11,10 +11,14 @@
     conta: { fx: 'tremer', rain: '💵', text: ['O Sargento Peixoto conta o pagamento: um… dois… três…', '…"Perdi a conta. Vou começar de novo."'] },
     mala: { fx: 'pular', rain: '💵', text: ['Cinco recontagens depois, a mala é sua!'] },
     rede: { fx: 'balancar', rain: '💤', text: ['Peixoto assume o quiosque. Primeira medida da nova gestão: instalar uma rede.'] },
-    chegada: { fx: 'chegar', garoa: true, text: ['São Paulo. 11 graus e garoa.', 'Ninguém avisou.'] }
+    chegada: { fx: 'chegar', garoa: true, text: ['São Paulo. 11 graus e garoa.', 'Ninguém avisou.'] },
+    lxmala: { fx: 'passar', text: ['Lisboa. A mala chegou. Os negócios ficaram.', 'E quem vai cuidar de São Paulo daqui?'] },
+    lxassina: { fx: 'chegar', rain: '✨', text: ['Rosângela Participações Internacional! Mesmo carimbo, mais selos.', 'São Paulo manda a parte dele todo dia, com recibo.'] },
+    lxvende: { fx: 'pular', rain: '🪙', text: ['O Camelô do Terminal compra tudo à vista. Em moedas.', '"É frete, freguesa!"'] },
+    lxpraca: { fx: 'chegar', rain: '🥧', text: ['Uma praça inteira em Lisboa, esperando a primeira barraca.', 'Alguém falou em pastel?'] }
   };
-  var OPENING = ['carta', 'onibus'];
-  var ENDING = { holding: ['assina', 'cofre', 'chegada'], venda: ['conta', 'mala', 'rede', 'chegada'] };
+  var OPENING = ['carta', 'onibus'], OPENING_LX = ['lxmala'];
+  var ENDING = { holding: ['assina', 'cofre', 'chegada'], venda: ['conta', 'mala', 'rede', 'chegada'] }, ENDING_LX = { holding: ['lxassina', 'lxpraca'], venda: ['lxvende', 'lxpraca'] };
   var SECS = 5.5;
 
   var css = '.csp{position:fixed;inset:0;z-index:9600;background:#14102a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(48px + env(safe-area-inset-top)) 12px 16px;box-sizing:border-box;overflow:auto;font:600 15px/1.35 system-ui,sans-serif}' +
@@ -41,7 +45,7 @@
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function fmt(n) { return 'R$ ' + Math.floor(n).toLocaleString('pt-BR'); }
-  function close() { clearTimeout(timer); if (box) box.remove(); box = null; button(); }
+  function close() { clearTimeout(timer); if (box) box.remove(); box = null; button(); if (host.closed) host.closed(); }
 
   // Show a list of panels, then call `then`. Tapping the picture moves on; "Pular" jumps to `then`.
   function roll(ids, then) {
@@ -69,24 +73,28 @@
     show();
   }
 
-  function choose() {
+  function big(v) { return v >= 1e12 ? (v / 1e12).toFixed(1).replace('.', ',') + ' trilhões' : v >= 1e9 ? (v / 1e9).toFixed(1).replace('.', ',') + ' bilhões' : v >= 1e6 ? (v / 1e6).toFixed(1).replace('.', ',') + ' milhões' : fmt(v); } // fits two cards side by side on a phone
+  function choose(lx) { // lx: the same choice, now about São Paulo, on arrival in Lisbon (docs/SPEC.md, "Negócios de Lisboa")
     var L = host.L, S = host.state(), picked = '';
     box.textContent = '';
-    box.appendChild(el('h2', '', 'E o seu império no Rio?'));
+    box.appendChild(el('h2', '', lx ? 'E os negócios de São Paulo?' : 'E o seu império no Rio?'));
     var grid = el('div', 'csp-opcoes'), ok = el('button', 'csp-b', 'Escolha um caminho'); ok.type = 'button'; ok.disabled = true;
+    (lx ? [{ id: 'holding', img: 'lxassina', title: 'Pôr na holding', value: big(L.lxHourly(S)) + ' por hora', note: '40% do que São Paulo rende, sem parar, e a grana cai aqui em Lisboa. Passa a venda depois de 7 dias.' },
+     { id: 'venda', img: 'lxvende', title: 'Vender ao Camelô', value: big(L.lxSale(S)) + ' na hora', note: 'Dinheiro na mão para abrir Lisboa. Os negócios de São Paulo passam a ser dele.' }] :
     [{ id: 'holding', img: 'assina', title: 'Abrir a holding', value: fmt(L.holdingHourly(S)) + ' por hora', note: '40% do que o Rio rende, sem parar. O resto fica na gestão. Passa a venda depois de 7 dias.' },
-     { id: 'venda', img: 'mala', title: 'Vender ao Sargento', value: fmt(L.saleValue(S)) + ' na hora', note: 'Dinheiro vivo em São Paulo. Quiosque e negócios do Rio passam a ser dele.' }].forEach(function (o) {
+     { id: 'venda', img: 'mala', title: 'Vender ao Sargento', value: fmt(L.saleValue(S)) + ' na hora', note: 'Dinheiro vivo em São Paulo. Quiosque e negócios do Rio passam a ser dele.' }]).forEach(function (o) {
       var b = el('button', 'csp-op'); b.type = 'button'; b.dataset.route = o.id;
       var img = el('img'); img.src = ART + o.img + '.jpg'; img.alt = '';
       b.appendChild(img); b.appendChild(el('b', '', o.title)); b.appendChild(el('span', 'v', o.value)); b.appendChild(el('span', '', o.note));
       b.onclick = function () {
         picked = o.id;
         Array.prototype.forEach.call(grid.children, function (c) { c.classList.toggle('sel', c === b); });
-        ok.disabled = false; ok.textContent = o.id === 'holding' ? 'Confirmar: abrir a holding' : 'Confirmar: vender o Rio';
+        ok.disabled = false; ok.textContent = o.id === 'holding' ? (lx ? 'Confirmar: pôr na holding' : 'Confirmar: abrir a holding') : (lx ? 'Confirmar: vender São Paulo' : 'Confirmar: vender o Rio');
       };
       grid.appendChild(b);
     });
     ok.onclick = function () {
+      if (lx) { if (!picked || !L.lxChoose(host.state(), picked)) return; host.save(); if (host.hit) host.hit('lx-' + picked); roll(ENDING_LX[picked], close); return; }
       if (!picked || !L.spChoose(host.state(), picked)) return;
       var route = picked, L2 = host.L;
       // The hero arrives at the first São Paulo phase right away, so the wallet on screen matches the city
@@ -95,19 +103,21 @@
       host.save();
       roll(ENDING[route], function () { close(); if (host.arrived) host.arrived(); });
     };
-    var later = el('button', 'csp-link', 'Decidir depois'); later.type = 'button'; later.onclick = close;
+    var later = el('button', 'csp-link', 'Decidir depois'); later.type = 'button'; later.onclick = close; if (lx) box.appendChild(el('p', '', 'Sua carteira veio com você. Os negócios novos de Lisboa abrem depois desta escolha.'));
     box.appendChild(grid); box.appendChild(ok); box.appendChild(el('small', '', 'Não dá para desfazer.')); box.appendChild(later);
   }
 
-  function open() {
+  function open(which) {
     if (box || !host) return false;
-    var S = host.state();
+    var S = host.state(), lx = which === 'lx';
+    if (lx) { if (!S.lx && !host.L.lxReady(S)) return false; } else
     if (!S.sp && !host.L.spReady(S)) return false;
-    box = el('div', 'csp'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Mudança para São Paulo');
+    box = el('div', 'csp'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', lx ? 'Negócios em Lisboa' : 'Mudança para São Paulo');
     document.body.appendChild(box);
     button();
-    if (S.sp) roll(OPENING.concat(ENDING[S.sp.route]), close); // watch it again
-    else roll(OPENING, choose);
+    if (lx) { if (S.lx) roll(OPENING_LX.concat(ENDING_LX[S.lx.route]), close); else roll(OPENING_LX, function () { choose(true); }); }
+    else if (S.sp) roll(OPENING.concat(ENDING[S.sp.route]), close); // watch it again
+    else roll(OPENING, function () { choose(); });
     return true;
   }
 
@@ -115,9 +125,10 @@
   var pill = null;
   function button() {
     if (!host) return;
-    var S = host.state(), label = box || S.sp ? '' : host.L.spReady(S) ? '🚌 São Paulo chamando!' : '';
+    var S = host.state(), label = box ? '' : host.L.lxReady(S) && S.area === 1 && host.L.stage(S).mundo ? '🧳 Negócios em Lisboa' : S.sp ? '' : host.L.spReady(S) ? '🚌 São Paulo chamando!' : '';
+    if (label && document.querySelector('[data-act="lx-rever"], .biz-ev')) label = ''; // the square already has the same button
     if (!label) { if (pill) pill.hidden = true; return; }
-    if (!pill) { pill = el('button', 'csp-abre'); pill.type = 'button'; pill.onclick = open; document.body.appendChild(pill); }
+    if (!pill) { pill = el('button', 'csp-abre'); pill.type = 'button'; pill.onclick = function () { open(host.L.lxReady(host.state()) ? 'lx' : ''); }; document.body.appendChild(pill); }
     pill.hidden = false; if (pill.textContent !== label) pill.textContent = label;
   }
 
@@ -127,5 +138,5 @@
     button(); setInterval(button, 2000);
   }
 
-  window.RoleCenaSP = { start: start, open: open, close: close, PANELS: PANELS, OPENING: OPENING, ENDING: ENDING };
+  window.RoleCenaSP = { start: start, open: open, close: close, PANELS: PANELS, OPENING: OPENING.concat(OPENING_LX), ENDING: { holding: ENDING.holding, venda: ENDING.venda, lxholding: ENDING_LX.holding, lxvenda: ENDING_LX.venda } };
 })();

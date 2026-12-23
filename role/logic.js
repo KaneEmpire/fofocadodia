@@ -329,6 +329,86 @@
     botasagente: { name: "Botas de Agente", cost: 740000000, stage: 102, equilibrio: 0.2, txt: "Sola magnética: o bonde passa raspando e ela quase não balança" },
     relogioagente: { name: "Relógio de Agente", cost: 745000000, stage: 102, premio: 0.2, txt: "Marca a hora e a recompensa: +20% de grana" },
     trofeubonde: { name: "Bonde de Ouro", top: true, sp: true, cost: 4180000000, stage: 102, passo: 0.02, ouro: 0.4, txt: "Lisboa agradece: +40% de grana e +2% de velocidade" },
+    // fase 111
+    bandejatermica: { name: "Bandeja Térmica", cost: 610000000, stage: 103, tombo: 0.65, txt: "O sorvete não derrete e ela não tropeça à toa: tropeços atrasam 35% menos" },
+    conchadourada: { name: "Concha Dourada", cost: 790000000, stage: 103, premio: 0.2, txt: "Encostou no ouvido, tocou \"caixa registradora\": +20% de grana" },
+    cabineparticular: { name: "Cabine de Praia Particular", top: true, sp: true, cost: 6400000000, stage: 103, passo: 0.02, ouro: 0.4, txt: "Listrada, com gancho para a bolsa: +40% de grana e +2% de velocidade" },
+    // fase 112
+    capacetepluma: { name: "Capacete de Pluma", cost: 656000000, stage: 104, her: 0.15, txt: "Amassado, mas honesto: só 15% dos baldes acertam a Rosângela" },
+    sandaliatrilha: { name: "Sandália de Trilha", cost: 849000000, stage: 104, degrau: 0.12, txt: "Sobe a escadaria do forte sem perder o fôlego" },
+    forteparticular: { name: "Forte Particular", top: true, sp: true, cost: 6880000000, stage: 104, passo: 0.02, ouro: 0.4, txt: "Pequeno, redondo e com bandeirinha: +40% de grana e +2% de velocidade" },
+    // fase 113
+    sapatilhasurfe: { name: "Sapatilha de Surfe", cost: 705000000, stage: 105, tombo: 0.65, txt: "Gruda até em prancha encerada: tropeços atrasam 35% menos" },
+    parafinadourada: { name: "Parafina Dourada", cost: 913000000, stage: 105, premio: 0.2, txt: "Os juízes dão nota alta só pelo brilho: +20% de grana" },
+    pranchapedestal: { name: "Prancha de Pedestal", top: true, sp: true, cost: 7400000000, stage: 105, passo: 0.02, ouro: 0.4, txt: "Dourada, no pedestal, à espera de uma onda: +40% de grana e +2% de velocidade" },
+    // fase 114
+    oculosareia: { name: "Óculos de Areia", cost: 758000000, stage: 106, equilibrio: 0.2, txt: "A rajada vem e ela enxerga: quase não balança" },
+    saquinhovento: { name: "Saquinho de Vento", cost: 981000000, stage: 106, premio: 0.2, txt: "Vento engarrafado na origem vende bem: +20% de grana" },
+    cataventoparticular: { name: "Cata-vento Particular", top: true, sp: true, cost: 7950000000, stage: 106, passo: 0.02, ouro: 0.4, txt: "Gira até com fofoca: +40% de grana e +2% de velocidade" },
+    // fase 115
+    galochavermelha: { name: "Galocha Vermelha", cost: 815000000, stage: 107, equilibrio: 0.2, txt: "Firme no trilho: o trenzinho passa e ela quase não balança" },
+    sinodetrem: { name: "Sino de Trem", cost: 1055000000, stage: 107, premio: 0.2, txt: "Tocou, todo mundo acha que é promoção: +20% de grana" },
+    trenzinhoparticular: { name: "Trenzinho Particular", top: true, sp: true, cost: 8550000000, stage: 107, passo: 0.02, ouro: 0.4, txt: "Para onde ela quiser, inclusive na porta de casa: +40% de grana e +2% de velocidade" },
+    // fase 116
+    chapeupescador: { name: "Chapéu de Pescador", cost: 876000000, stage: 108, her: 0.15, txt: "Aba larga: só 15% das sardinhas acertam a Rosângela" },
+    balancadourada: { name: "Balança Dourada", cost: 1134000000, stage: 108, premio: 0.2, txt: "Pesa sempre a favor dela: +20% de grana" },
+    traineiraparticular: { name: "Traineira Particular", top: true, sp: true, cost: 9190000000, stage: 108, passo: 0.02, ouro: 0.4, txt: "Pintada de azul, vermelho e exagero: +40% de grana e +2% de velocidade" },
+    // fase 117
+    meiadela: { name: "Meia de Lã", cost: 941000000, stage: 109, silencio: 0.25, txt: "Pisa em folha seca e ninguém escuta: quase nenhum barulho entrega ela" },
+    cajadotrilha: { name: "Cajado de Trilha", cost: 1219000000, stage: 109, degrau: 0.12, txt: "A serra sobe, o fôlego fica" },
+    cabanaparticular: { name: "Cabana Particular", top: true, sp: true, cost: 9880000000, stage: 109, passo: 0.02, ouro: 0.4, txt: "Vista para a enseada e nenhum vizinho: +40% de grana e +2% de velocidade" },
+    // fase 118
+    sapatilhaprata: { name: "Sapatilha Prateada", cost: 1012000000, stage: 110, tombo: 0.65, txt: "Brilha e não escorrega: tropeços atrasam 35% menos" },
+    apitodourado: { name: "Apito Dourado", cost: 1311000000, stage: 110, premio: 0.2, txt: "Um apito e a plateia paga de novo: +20% de grana" },
+    golfinhoparticular: { name: "Golfinho de Ouro Particular", top: true, sp: true, cost: 10620000000, stage: 110, passo: 0.02, ouro: 0.4, txt: "Estátua, sorridente e sem conta de peixe: +40% de grana e +2% de velocidade" },
+    // fase 119
+    capaceteobra: { name: "Capacete de Engenheira", cost: 1088000000, stage: 111, her: 0.15, txt: "Castelo cai, capacete segura: só 15% da areia acerta a Rosângela" },
+    pazinhadourada: { name: "Pazinha Dourada", cost: 1409000000, stage: 111, premio: 0.2, txt: "Achou moeda romana na primeira cavada: +20% de grana" },
+    casteloareiaparticular: { name: "Castelo de Areia Particular", top: true, sp: true, cost: 11410000000, stage: 111, passo: 0.02, ouro: 0.4, txt: "Com torre, ponte e fiscal contra maré: +40% de grana e +2% de velocidade" },
+    // fase 120
+    botamagnetica: { name: "Bota Magnética", cost: 1170000000, stage: 112, equilibrio: 0.2, txt: "Gruda no cais: onda solta passa e ela quase não balança" },
+    ondaengarrafada: { name: "Onda Engarrafada", cost: 1515000000, stage: 112, premio: 0.2, txt: "Faz \"chuá\" quando abre: +20% de grana" },
+    trofeuonda: { name: "Troféu da Onda", top: true, sp: true, cost: 12270000000, stage: 112, passo: 0.02, ouro: 0.4, txt: "De ouro, e não molha o tapete: +40% de grana e +2% de velocidade" },
+    // fase 121
+    sapatoborracha: { name: "Sapato de Borracha", cost: 1257000000, stage: 113, degrau: 0.12, txt: "Sobe a rua do Chiado sem perder o fôlego nem a pose" },
+    marcadordourado: { name: "Marcador Dourado", cost: 1628000000, stage: 113, premio: 0.2, txt: "Sabe sempre onde parou o dinheiro: +20% de grana" },
+    livrariaesquina: { name: "Livraria de Esquina Particular", top: true, sp: true, cost: 13190000000, stage: 113, passo: 0.02, ouro: 0.4, txt: "Com vitrine, poltrona e cheiro de papel: +40% de grana e +2% de velocidade" },
+    // fase 122
+    pantufaazul: { name: "Pantufa Azul", cost: 1352000000, stage: 114, silencio: 0.25, txt: "Passo de nuvem: quase nenhum barulho entrega ela" },
+    carimbodourado: { name: "Carimbo Dourado", cost: 1750000000, stage: 114, premio: 0.2, txt: "Carimbou, valorizou: +20% de grana" },
+    estanteinfinita: { name: "Estante Infinita Particular", top: true, sp: true, cost: 14180000000, stage: 114, passo: 0.02, ouro: 0.4, txt: "Vai até o teto e tem escadinha de rodas: +40% de grana e +2% de velocidade" },
+    // fase 123
+    sapatobaile: { name: "Sapato de Baile", cost: 1453000000, stage: 115, tombo: 0.65, txt: "Fivela firme, passo certo: tropeços atrasam 35% menos" },
+    lequedourado: { name: "Leque Dourado", cost: 1882000000, stage: 115, premio: 0.2, txt: "Abana e as gorjetas voam até ela: +20% de grana" },
+    carruagemparticular: { name: "Carruagem Particular", top: true, sp: true, cost: 15240000000, stage: 115, passo: 0.02, ouro: 0.4, txt: "Dourada, com porta-copo de época: +40% de grana e +2% de velocidade" },
+    // fase 124
+    meiaveludo: { name: "Meia de Veludo", cost: 1562000000, stage: 116, silencio: 0.25, txt: "Desliza no mármore: quase nenhum barulho entrega ela" },
+    escadinhadobravel: { name: "Escadinha Dobrável", cost: 2023000000, stage: 116, degrau: 0.12, txt: "Sobe dois andares de estante sem perder o fôlego" },
+    bibliotecaparticular: { name: "Biblioteca Particular", top: true, sp: true, cost: 16390000000, stage: 116, passo: 0.02, ouro: 0.4, txt: "Em miniatura, com globo e tudo: +40% de grana e +2% de velocidade" },
+    // fase 125
+    escudolivro: { name: "Escudo de Capa Dura", cost: 1679000000, stage: 117, her: 0.15, txt: "Capa dura de verdade: só 15% dos livros acertam a Rosângela" },
+    penadourada: { name: "Pena Dourada", cost: 2174000000, stage: 117, premio: 0.2, txt: "Assina, e o autógrafo vale mais que o livro: +20% de grana" },
+    torreparticular: { name: "Torre de Livros Particular", top: true, sp: true, cost: 17620000000, stage: 117, passo: 0.02, ouro: 0.4, txt: "Sete andares de leitura atrasada: +40% de grana e +2% de velocidade" },
+    // fase 126
+    galochaancora: { name: "Galocha com Âncora", cost: 1805000000, stage: 118, equilibrio: 0.2, txt: "A ventania passa, ela fica: quase não balança" },
+    caixacorreio: { name: "Caixa de Correio Dourada", cost: 2338000000, stage: 118, premio: 0.2, txt: "Chegou carta, e tinha dinheiro: +20% de grana" },
+    veleiropapel: { name: "Veleiro de Papel Particular", top: true, sp: true, cost: 18940000000, stage: 118, passo: 0.02, ouro: 0.4, txt: "Navega e ainda dá para ler a vela: +40% de grana e +2% de velocidade" },
+    // fase 127
+    tamancopintado: { name: "Tamanco Pintado", cost: 1940000000, stage: 119, equilibrio: 0.2, txt: "Toc, toc, toc: firme na onda de papel, quase não balança" },
+    medalhapapel: { name: "Medalha de Papel Dourado", cost: 2513000000, stage: 119, premio: 0.2, txt: "Ninguém conferiu e todo mundo respeitou: +20% de grana" },
+    farolondaparticular: { name: "Farol da Onda Particular", top: true, sp: true, cost: 20360000000, stage: 119, passo: 0.02, ouro: 0.4, txt: "Ilumina, avisa e se exibe: +40% de grana e +2% de velocidade" },
+    // fase 128
+    elmopluma: { name: "Elmo de Pluma", cost: 2086000000, stage: 120, her: 0.15, txt: "Faz \"tóin\" e protege: só 15% das laranjas acertam a Rosângela" },
+    chaveantiga: { name: "Chave Antiga", cost: 2701000000, stage: 120, premio: 0.2, txt: "Abre a porta do cofre certo: +20% de grana" },
+    casteloparticular: { name: "Castelo Particular", top: true, sp: true, cost: 21880000000, stage: 120, passo: 0.02, ouro: 0.4, txt: "Com ponte levadiça e campainha: +40% de grana e +2% de velocidade" },
+    // fase 129
+    bandejamadeira: { name: "Bandeja de Madeira", cost: 2242000000, stage: 121, tombo: 0.65, txt: "Cabe um livro aberto e dois bolos: tropeços atrasam 35% menos" },
+    oculosleitor: { name: "Óculos de Leitor", cost: 2904000000, stage: 121, premio: 0.2, txt: "Lê o preço miudinho antes dos outros: +20% de grana" },
+    barracaparticular: { name: "Barraca de Livros Particular", top: true, sp: true, cost: 23530000000, stage: 121, passo: 0.02, ouro: 0.4, txt: "Toldo vermelho e cadeira para a freguesia: +40% de grana e +2% de velocidade" },
+    // fase 130
+    botasilenciosa: { name: "Bota Silenciosa", cost: 2410000000, stage: 122, silencio: 0.25, txt: "Sola de agente: quase nenhum barulho entrega ela" },
+    canetaagente: { name: "Caneta de Agente", cost: 3122000000, stage: 122, premio: 0.2, txt: "Escreve, grava e assina recibo: +20% de grana" },
+    trofeulivro: { name: "Troféu do Livro", top: true, sp: true, cost: 25290000000, stage: 122, passo: 0.02, ouro: 0.4, txt: "De ouro, e sem erro de digitação: +40% de grana e +2% de velocidade" },
     // @@GEAR
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
@@ -606,11 +686,11 @@
   }
   function cameloAll(s) { return CAMELO_UP.every(function (c) { return hasCamelo(s, c.id); }); }
   // a business still closed: phase not reached; the Rosângela shop never opens here, only through Camelô item 20 (buyCamelo)
-  function bizLocked(s, d) { return openPhases(s) < d.fase || !!d.camelo || !!(d.moves && !bizGet(s, d.moves)); }
+  function bizLocked(s, d) { return !!(d.lx && !s.lx) || openPhases(s) < d.fase || !!d.camelo || !!(d.moves && !bizGet(s, d.moves)); }
   function buyCamelo(s, id) {
     var c = CAMELO_UP.filter(function (x) { return x.id === id; })[0];
     if (!c || spCity(s) !== 'sp' || hasCamelo(s, id) || !(s.grana >= c.cost)) return false;
-    if (c.opens && (!CAMELO_UP.every(function (x) { return x === c || hasCamelo(s, x.id); }) || bizGet(s, c.opens))) return false; // the shop comes last
+    if (c.opens && (!CAMELO_UP.every(function (x) { return x === c || hasCamelo(s, x.id); }) || bizGet(s, c.opens) || lxSold(s))) return false; // the shop comes last (and not after São Paulo was sold)
     s.grana -= c.cost; s.camelo = s.camelo || {}; s.camelo[id] = 1;
     if (c.opens) { if (!s.biz) s.biz = {}; s.biz[c.opens] = { lvl: 1, stock: 0, acc: 0, mgr: 0, t: 0, ev: 0 }; }
     return true;
@@ -738,6 +818,26 @@
     'capitao-de-agua-doce': { name: "Capitão de Água Doce", spd: 1.12, xp: 1320, grana: 1420, boss: true },
     'colecionador-de-azulejo': { name: "Colecionador de Azulejo", spd: 1.12, xp: 1360, grana: 1460, boss: true },
     'barao-do-trilho': { name: "Barão do Trilho", spd: 1.12, xp: 1400, grana: 1500, boss: true },
+    'banhista-de-escritorio': { name: "Banhista de Escritório", spd: 1.12, xp: 1440, grana: 1540, boss: true },
+    'guardiao-da-sombra': { name: "Guardião da Sombra", spd: 1.12, xp: 1480, grana: 1580, boss: true },
+    'surfista-de-secador': { name: "Surfista de Secador", spd: 1.12, xp: 1520, grana: 1620, boss: true },
+    'vendedor-de-vento': { name: "Vendedor de Vento", spd: 1.12, xp: 1560, grana: 1660, boss: true },
+    'mergulhador-de-aquario': { name: "Mergulhador de Aquário", spd: 1.12, xp: 1600, grana: 1700, boss: true },
+    'pescador-de-conversa': { name: "Pescador de Conversa", spd: 1.12, xp: 1640, grana: 1740, boss: true },
+    'guia-sem-bussola': { name: "Guia Sem Bússola", spd: 1.12, xp: 1680, grana: 1780, boss: true },
+    'treinador-de-sardinha': { name: "Treinador de Sardinha", spd: 1.12, xp: 1720, grana: 1820, boss: true },
+    'sereio-de-aluguel': { name: "Sereio de Aluguel", spd: 1.12, xp: 1760, grana: 1860, boss: true },
+    'almirante-banheira': { name: "Almirante Banheira", spd: 1.12, xp: 1800, grana: 1900, boss: true },
+    'leitor-de-orelha': { name: "Leitor de Orelha", spd: 1.12, xp: 1840, grana: 1940, boss: true },
+    'bibliotecario-barulhento': { name: "Bibliotecário Barulhento", spd: 1.12, xp: 1880, grana: 1980, boss: true },
+    'marques-do-rodape': { name: "Marquês do Rodapé", spd: 1.12, xp: 1920, grana: 2020, boss: true },
+    'cacador-de-traca': { name: "Caçador de Traça", spd: 1.12, xp: 1960, grana: 2060, boss: true },
+    'poeta-de-rima-pobre': { name: "Poeta de Rima Pobre", spd: 1.12, xp: 2000, grana: 2100, boss: true },
+    'carteiro-atrasado': { name: "Carteiro Atrasado", spd: 1.12, xp: 2040, grana: 2140, boss: true },
+    'contador-de-vantagem': { name: "Contador de Vantagem", spd: 1.12, xp: 2080, grana: 2180, boss: true },
+    'cavaleiro-de-papelao': { name: "Cavaleiro de Papelão", spd: 1.12, xp: 2120, grana: 2220, boss: true },
+    'tradutora-de-mimica': { name: "Tradutora de Mímica", fem: true, spd: 1.12, xp: 2160, grana: 2260, boss: true },
+    'dona-errata': { name: "Dona Errata", fem: true, spd: 1.12, xp: 2200, grana: 2300, boss: true },
     // @@CHASERS
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
@@ -1188,6 +1288,105 @@
       stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: "Jardim da torre", ate: "O último bonde",
       skin: {"onda": "BONDE DESGOVERNADO!", "balHer": "O BONDE PASSOU RASPANDO!", "balHim": "O BONDE PASSOU RASPANDO NELE!"},
       obstacles: ["trilho solto", "bonde parado", "catraca do parque", "degrau do monumento", "turista na frente", "pilha de sal grosso", "sino no chão", "fila do pastel"] },
+    // 111: Estoril
+    { id: 103, place: "Estoril", boss: 'banhista-de-escritorio', leve: true, sp: true, mundo: true, name: "A Praia Sem Mar", unlock: 418, thief: 1.13, reward: 2380, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: "Primeira cadeira", ate: "Passeio da praia",
+      skin: {"onda": "ACHARAM O MAR! CORRE!", "balHer": "LEVARAM ELA JUNTO!", "balHim": "LEVARAM ELE JUNTO!"},
+      obstacles: ["balde de praia", "cadeira de lona", "guarda-sol fechado", "barquinho tombado", "toalha esticada", "castelinho de areia", "fila do sorvete", "boia vazia"] },
+    // 112: Oeiras
+    { id: 104, place: "Oeiras", boss: 'guardiao-da-sombra', leve: true, sp: true, mundo: true, name: "O Forte Desconfiado", unlock: 422, thief: 1.2, reward: 2212, obstacle: 0.28, forks: [120, 260],
+      granizo: { cycle: 14, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: "Portão do forte", ate: "Alto da muralha",
+      skin: {"granizo": "CHUVA DE BALDES!", "pedHer": "BALDE NELA!", "pedHim": "BALDE NELE!"},
+      obstacles: ["canhão antigo", "balde rolando", "degrau gasto", "corda no chão", "poça salgada", "turma do passeio", "espreguiçadeira", "barril de sal"] },
+    // 113: Ericeira
+    { id: 105, place: "Ericeira", boss: 'surfista-de-secador', leve: true, sp: true, mundo: true, name: "Campeonato Sem Onda", unlock: 426, thief: 1.13, reward: 1712, obstacle: 0.28, forks: [120, 260],
+      samba: { base: 0.6, perLevel: 0.003, max: 0.9, combo: 10, speed: 0.008, pay: 0.05 }, de: "Palanque", ate: "Fim da praia",
+      skin: {"compasso": "PEGOU A ONDA!", "atravessou": "CAIU DA ONDA!"},
+      obstacles: ["prancha fincada", "roupa de borracha", "caixa de som", "mesa dos juízes", "bandeirola solta", "secador ligado", "toalha no varal", "surfista sentado"] },
+    // 114: Guincho
+    { id: 106, place: "Guincho", boss: 'vendedor-de-vento', leve: true, sp: true, mundo: true, name: "Vento de Sobra", unlock: 430, thief: 1.13, reward: 3867, obstacle: 0.28, forks: [120, 260], sides: 3,
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, bikes: 0.05, de: "Passarela", ate: "Última duna",
+      skin: {"onda": "RAJADA DO GUINCHO!", "balHer": "O VENTO LEVOU ELA!", "balHim": "O VENTO LEVOU ELE!"},
+      obstacles: ["montinho de areia", "capim deitado", "pipa enroscada", "passarela solta", "canga voando", "chapéu sem dono", "bicicleta virada", "placa torta"] },
+    // 115: Costa da Caparica
+    { id: 107, place: "Costa da Caparica", boss: 'mergulhador-de-aquario', leve: true, sp: true, mundo: true, name: "O Trenzinho Apressado", unlock: 434, thief: 1.13, reward: 2844, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, de: "Primeira parada", ate: "Falésia",
+      skin: {"onda": "LÁ VEM O TRENZINHO!", "balHer": "O TRENZINHO LEVOU ELA!", "balHim": "O TRENZINHO LEVOU ELE!"},
+      obstacles: ["trilho com areia", "caixa de bolinho", "cadeira de praia", "bagagem de verão", "cabana aberta", "rede de vôlei", "guarda-sol voador", "fila do trenzinho"] },
+    // 116: Sesimbra
+    { id: 108, place: "Sesimbra", boss: 'pescador-de-conversa', leve: true, sp: true, mundo: true, name: "Chuva de Sardinha", unlock: 438, thief: 1.13, reward: 3364, obstacle: 0.28, forks: [120, 260],
+      granizo: { cycle: 14, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, de: "Entrada do porto", ate: "Fim do cais",
+      skin: {"granizo": "CHUVA DE SARDINHA!", "pedHer": "SARDINHA NELA!", "pedHim": "SARDINHA NELE!"},
+      obstacles: ["caixa de peixe", "rede esticada", "barco no seco", "gelo no chão", "gato de tocaia", "boia de rede", "balde de sardinha", "corda enrolada"] },
+    // 117: Arrábida
+    { id: 109, place: "Arrábida", boss: 'guia-sem-bussola', leve: true, sp: true, mundo: true, name: "Silêncio na Serra", unlock: 442, thief: 1.13, reward: 597, obstacle: 0.28, forks: [140, 290],
+      opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: "Começo da trilha", ate: "Mirante da serra",
+      skin: {"pausa": "PÁSSARO RARO! SHHH!", "forte": "O PÁSSARO VOOU!", "shhHer": "ELA PISOU NUMA PINHA!", "shhHim": "ELE PISOU NUM GALHO!"},
+      obstacles: ["pinha no chão", "raiz atravessada", "pedra solta", "galho seco", "caiaque no seco", "mochila largada", "placa apagada", "cabra curiosa"] },
+    // 118: Setúbal
+    { id: 110, place: "Setúbal", boss: 'treinador-de-sardinha', leve: true, sp: true, mundo: true, name: "O Show dos Golfinhos", unlock: 446, thief: 1.13, reward: 2319, obstacle: 0.28, forks: [120, 260], sides: 3,
+      samba: { base: 0.6, perLevel: 0.003, max: 0.9, combo: 10, speed: 0.008, pay: 0.05 }, bikes: 0.05, de: "Cais dos barcos", ate: "Palco do show",
+      skin: {"compasso": "NO RITMO DA MARIMBA!", "atravessou": "PERDEU O COMPASSO!"},
+      obstacles: ["bola colorida", "arco de show", "barco pintado", "balde de peixe", "corda do cais", "marimba no caminho", "plateia de pé", "poça d’água"] },
+    // 119: Tróia
+    { id: 111, place: "Tróia", boss: 'sereio-de-aluguel', leve: true, sp: true, mundo: true, name: "Castelos de Areia", unlock: 450, thief: 1.13, reward: 4149, obstacle: 0.28, forks: [120, 260],
+      granizo: { cycle: 14, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: "Primeira torre", ate: "Ruínas na areia",
+      skin: {"granizo": "DESABOU O CASTELO!", "pedHer": "AREIA NELA!", "pedHim": "AREIA NELE!"},
+      obstacles: ["torre de areia", "fosso fundo", "pincel de escavação", "ruína baixinha", "pazinha esquecida", "moeda antiga", "passadiço quebrado", "concha pontuda"] },
+    // 120: Parque das Nações
+    { id: 112, place: "Parque das Nações", boss: 'almirante-banheira', leve: true, sp: true, mundo: true, name: "As Ondas Engarrafadas", unlock: 454, thief: 1.13, reward: 511, obstacle: 0.28, forks: [120, 260],
+      stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: "Estação do teleférico", ate: "A última garrafa",
+      skin: {"onda": "ONDA SOLTA!", "balHer": "A ONDA PEGOU ELA!", "balHim": "A ONDA PEGOU ELE!"},
+      obstacles: ["garrafa gigante", "rolha rolando", "mangueira solta", "cabine do teleférico", "esfregão", "poça salgada", "tapete molhado", "patinho de borracha"] },
+    // 121: Chiado
+    { id: 113, place: "Chiado", boss: 'leitor-de-orelha', leve: true, sp: true, mundo: true, name: "Pegadas de Tinta", unlock: 458, thief: 1.2, reward: 3540, obstacle: 0.33, forks: [110, 230, 340], sides: 3,
+      stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: "Porta da livraria", ate: "Alto do largo",
+      obstacles: ["pilha de livros", "mesinha de café", "cesto de flores", "caixa de engraxate", "poça de tinta", "vitrine aberta", "guarda-chuva molhado", "leitor distraído"] },
+    // 122: Biblioteca
+    { id: 114, place: "Biblioteca", boss: 'bibliotecario-barulhento', leve: true, sp: true, mundo: true, name: "Shhh!", unlock: 462, thief: 1.13, reward: 5711, obstacle: 0.28, forks: [140, 290],
+      opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, de: "Balcão de empréstimo", ate: "Última estante",
+      skin: {"pausa": "SHHHHH!", "forte": "SAIU TODO MUNDO PRO CAFÉ!", "shhHer": "A CADEIRA RANGEU!", "shhHim": "CAIU O DICIONÁRIO!"},
+      obstacles: ["escada de rodinha", "livro no chão", "luminária baixa", "cadeira que range", "carrinho de livros", "leitor dormindo", "tapete enrolado", "globo terrestre"] },
+    // 123: Queluz
+    { id: 115, place: "Queluz", boss: 'marques-do-rodape', leve: true, sp: true, mundo: true, name: "Baile do Palácio", unlock: 466, thief: 1.13, reward: 3089, obstacle: 0.28, forks: [120, 260],
+      samba: { base: 0.6, perLevel: 0.003, max: 0.9, combo: 10, speed: 0.008, pay: 0.05 }, de: "Escadaria do jardim", ate: "Salão do baile",
+      skin: {"compasso": "NO PASSO DO MINUETO!", "atravessou": "PISOU NA CAUDA!"},
+      obstacles: ["cauda de vestido", "peruca caída", "castiçal baixo", "estátua empoada", "fonte ligada", "bandeja de doces", "cadeira de veludo", "convidado desmaiado"] },
+    // 124: Mafra
+    { id: 116, place: "Mafra", boss: 'cacador-de-traca', leve: true, sp: true, mundo: true, name: "A Biblioteca do Palácio", unlock: 470, thief: 1.13, reward: 834, obstacle: 0.28, forks: [140, 290],
+      opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: "Porta do palácio", ate: "Estante de cima",
+      skin: {"pausa": "OS MORCEGOS DORMIRAM!", "forte": "ELES SAÍRAM PRA JANTAR!", "shhHer": "ELA ESCORREGOU!", "shhHim": "CAÍRAM AS CHAVES!"},
+      obstacles: ["molho de chaves", "piso encerado", "escada de estante", "castiçal aceso", "livro acorrentado", "busto de mármore", "morcego dorminhoco", "corda de veludo"] },
+    // 125: Óbidos
+    { id: 117, place: "Óbidos", boss: 'poeta-de-rima-pobre', leve: true, sp: true, mundo: true, name: "Toró de Livros", unlock: 474, thief: 1.13, reward: 5535, obstacle: 0.28, forks: [120, 260],
+      granizo: { cycle: 14, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, de: "Porta da vila", ate: "Torre do castelo",
+      skin: {"granizo": "CHUVA DE LIVROS!", "pedHer": "LIVRO NELA!", "pedHim": "LIVRO NELE!"},
+      obstacles: ["pilha na porta", "carrinho de livros", "degrau da muralha", "vaso de flor", "arauto distraído", "caixote de poesia", "banco de pedra", "capa solta"] },
+    // 126: Peniche
+    { id: 118, place: "Peniche", boss: 'carteiro-atrasado', leve: true, sp: true, mundo: true, name: "Páginas ao Vento", unlock: 478, thief: 1.13, reward: 5469, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, de: "Cais de Peniche", ate: "Pedras empilhadas",
+      skin: {"onda": "VENDAVAL DE PÁGINAS!", "balHer": "A PÁGINA LEVOU ELA!", "balHim": "A PÁGINA LEVOU ELE!"},
+      obstacles: ["folha molhada", "pedra em camadas", "rede de pesca", "carta perdida", "almofada de renda", "caixa de selos", "corda do barco", "poça de maré"] },
+    // 127: Nazaré
+    { id: 119, place: "Nazaré", boss: 'contador-de-vantagem', leve: true, sp: true, mundo: true, name: "A Onda de Papel", unlock: 482, thief: 1.13, reward: 726, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: "Areia dos barcos", ate: "Farol da falésia",
+      skin: {"onda": "ONDA DE PAPEL!", "balHer": "A ONDA DOBROU ELA!", "balHim": "A ONDA DOBROU ELE!"},
+      obstacles: ["secador de peixe", "barco colorido", "papel amassado", "cesta de tremoço", "sete saias no varal", "tripé de fotógrafo", "degrau da falésia", "rede dobrada"] },
+    // 128: Tomar
+    { id: 120, place: "Tomar", boss: 'cavaleiro-de-papelao', leve: true, sp: true, mundo: true, name: "O Castelo Enigmático", unlock: 486, thief: 1.2, reward: 4554, obstacle: 0.28, forks: [120, 260],
+      granizo: { cycle: 14, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: "Ponte levadiça", ate: "Torre redonda",
+      skin: {"granizo": "CHUVA DE LARANJA!", "pedHer": "LARANJA NELA!", "pedHim": "LARANJA NELE!"},
+      obstacles: ["laranja rolando", "ponte levadiça", "cerca viva", "armadura vazia", "degrau redondo", "estandarte caído", "bobo da corte", "escudo de papelão"] },
+    // 129: Santarém
+    { id: 121, place: "Santarém", boss: 'tradutora-de-mimica', leve: true, sp: true, mundo: true, name: "A Feira do Livro Perdido", unlock: 490, thief: 1.13, reward: 6860, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: "Primeira barraca", ate: "Mirante do jardim",
+      skin: {"onda": "TUDO PELA METADE!", "balHer": "A MULTIDÃO LEVOU ELA!", "balHim": "A MULTIDÃO LEVOU ELE!"},
+      obstacles: ["barraca de livros", "torre de romances", "lupa esquecida", "fila do autógrafo", "banco do jardim", "caixote de gibi", "poste com luzinha", "tapete de leitura"] },
+    // 130: Cais do Sodré
+    { id: 122, place: "Cais do Sodré", boss: 'dona-errata', leve: true, sp: true, mundo: true, name: "O Último Capítulo", unlock: 494, thief: 1.13, reward: 10843, obstacle: 0.28, forks: [140, 290], sides: 3,
+      opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, bikes: 0.05, de: "Beira do rio", ate: "O último trem",
+      skin: {"pausa": "ELA ESTÁ CORRIGINDO!", "forte": "VIROU A PÁGINA!", "shhHer": "ERROU A CONCORDÂNCIA!", "shhHim": "ELE FALOU ERRADO!"},
+      obstacles: ["mala de livros", "página no trilho", "banco da estação", "carrinho de correções", "tinteiro aberto", "degrau do vagão", "borracha gigante", "fila do último trem"] },
     // @@STAGES
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
@@ -1638,6 +1837,26 @@
     stage100: ["Baile no cais de Almada! Aqui se persegue ladrão no passo da concertina, e sem pisar no pé de ninguém!"],
     stage101: ["Feira da Ladra! Com esse nome, a Rosângela veio preparada: hoje quem garimpa é a agente!"],
     stage102: ["OS BONDES ESTÃO EM BELÉM! A agente Rosângela contra o Barão do Trilho, em cima do último bonde!"],
+    stage103: ["SUMIRAM AS ONDAS DO ESTORIL! A Rosângela atravessa a praia seca com uma bandeja de sorvete na mão!"],
+    stage104: ["O forte de Oeiras está jogando balde em todo mundo! A Rosângela sobe a escadaria de capacete!"],
+    stage105: ["Campeonato sem onda na Ericeira! A Rosângela entra na bateria e surfa no seco!"],
+    stage106: ["O vento do Guincho está desempregado e furioso! A Rosângela segura o cabelo e corre!"],
+    stage107: ["O trenzinho da Caparica passa apitando! A Rosângela corre ao lado do trilho atrás da bolsa!"],
+    stage108: ["Chove sardinha no porto de Sesimbra! A Rosângela entra de avental e sai com a prova!"],
+    stage109: ["Pssst! Pássaro raro na Arrábida! A Rosângela persegue o ladrão na ponta da bota!"],
+    stage110: ["Show dos golfinhos sem golfinhos! A Rosângela assume o palco do cais de Setúbal!"],
+    stage111: ["Desabam castelos em Tróia! A Rosângela passa de capacete com uma maquete na bandeja!"],
+    stage112: ["FINAL! As ondas roubadas estão no Parque das Nações! A Rosângela vai abrir uma por uma!"],
+    stage113: ["UM LIVRO FUGIU DA LIVRARIA! A Rosângela segue as pegadas de tinta verde pelo Chiado!"],
+    stage114: ["Perseguição na biblioteca! Correr pode, respirar alto não! A Rosângela vai de pantufa!"],
+    stage115: ["Baile em Queluz! A Rosângela dança o minueto e persegue ao mesmo tempo, com muita classe!"],
+    stage116: ["Biblioteca do palácio de Mafra! Os morcegos estão dormindo e a Rosângela corre de meia!"],
+    stage117: ["Chove livro nas muralhas de Óbidos! A Rosângela levanta o escudo e corre!"],
+    stage118: ["Voam páginas em Peniche! A Rosângela corre contra o vento para juntar o capítulo do meio!"],
+    stage119: ["ONDA GIGANTE DE PAPEL NA NAZARÉ! A Rosângela sobe a falésia de tamanco!"],
+    stage120: ["Chove laranja no castelo de Tomar! A Rosângela põe o elmo e sobe a escadaria!"],
+    stage121: ["Feira do livro em Santarém! A Rosângela atravessa a multidão do desconto com bolo na bandeja!"],
+    stage122: ["FINAL! O livro fugitivo está no último trem do Cais do Sodré, e a Dona Errata vem com a borracha!"],
     // @@LSTAGE
     stage36: ['Domingo no Minhocão! Elevado fechado pros carros e aberto pro ladrão de bolsa!'],
     runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
@@ -1712,6 +1931,26 @@
     runBoss100: ["URGENTE! O Capitão de Água Doce roubou a bolsa e zarpou... no carrossel do baile!"],
     runBoss101: ["URGENTE! O Colecionador de Azulejo juntou a bolsa à coleção e saiu correndo sem dar um pio!"],
     runBoss102: ["URGENTE! O Barão do Trilho pulou no último bonde com a bolsa e está assobiando de trás pra frente!"],
+    runBoss103: ["URGENTE! O Banhista de Escritório fechou a planilha e fugiu com a bolsa, de gravata e boia!"],
+    runBoss104: ["URGENTE! O Guardião da Sombra fechou o guarda-sol e saiu correndo com a bolsa pela muralha!"],
+    runBoss105: ["URGENTE! O Surfista de Secador ajeitou o topete e escapou com a bolsa debaixo da prancha!"],
+    runBoss106: ["URGENTE! O Vendedor de Vento abriu dois sacos de uma vez e voou com a bolsa!"],
+    runBoss107: ["URGENTE! O Mergulhador de Aquário encheu o capacete e fugiu com a bolsa, soluçando bolha!"],
+    runBoss108: ["URGENTE! O Pescador de Conversa disse que a bolsa era DESTE tamanho e fugiu com ela!"],
+    runBoss109: ["URGENTE! O Guia Sem Bússola pegou a trilha errada com a bolsa certa!"],
+    runBoss110: ["URGENTE! O Treinador de Sardinha apitou duas vezes e a bolsa sumiu do palco!"],
+    runBoss111: ["URGENTE! O Sereio de Aluguel arrastou a cauda e a bolsa para trás das dunas!"],
+    runBoss112: ["URGENTE! O Almirante Banheira declarou guerra ao oceano e zarpou com a bolsa, soluçando!"],
+    runBoss113: ["URGENTE! O Leitor de Orelha julgou a bolsa pela capa e saiu correndo com ela!"],
+    runBoss114: ["URGENTE! O Bibliotecário Barulhento bateu os pratos e fugiu com a bolsa no susto!"],
+    runBoss115: ["URGENTE! O Marquês do Rodapé leu as letrinhas miúdas e disse que a bolsa era dele!"],
+    runBoss116: ["URGENTE! O Caçador de Traça armou a rede e levou a bolsa achando que era mariposa!"],
+    runBoss117: ["URGENTE! O Poeta de Rima Pobre rimou \"bolsa\" com \"bolsa\" e fugiu com ela!"],
+    runBoss118: ["URGENTE! O Carteiro Atrasado entregou a bolsa no endereço errado: o dele!"],
+    runBoss119: ["URGENTE! O Contador de Vantagem disse que já roubou mil bolsas e fugiu com esta!"],
+    runBoss120: ["URGENTE! O Cavaleiro de Papelão levantou a ponte com a bolsa do lado de dentro!"],
+    runBoss121: ["URGENTE! A Tradutora de Mímica fez o gesto de \"tchau\" e levou a bolsa!"],
+    runBoss122: ["URGENTE! A Dona Errata riscou o nome da Rosângela e levou a bolsa, espirrando vírgula!"],
     // @@LBOSS
     runBoss36: ['URGENTE! O Patinador Turbo passou de patins e a bolsa foi junto!'],
     runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
@@ -1786,6 +2025,26 @@
     runBossWin100: ["O Capitão de Água Doce enjoou em terra firme! Bolsa de volta e o remo também!"],
     runBossWin101: ["O Colecionador de Azulejo quebrou o próprio recorde e dois pratos! Bolsa de volta!"],
     runBossWin102: ["O Barão do Trilho perdeu o bonde e a bolsa! \"Eu sou só o gerente... a diretoria fica em Paris!\""],
+    runBossWin103: ["O Banhista de Escritório pediu reembolso das férias! Bolsa de volta, com areia na planilha!"],
+    runBossWin104: ["O Guardião da Sombra pegou sol e desistiu! Bolsa de volta, fresquinha!"],
+    runBossWin105: ["O Surfista de Secador perdeu o topete e a bateria! Bolsa de volta, escovada!"],
+    runBossWin106: ["O Vendedor de Vento ficou sem estoque! Bolsa de volta, bem arejada!"],
+    runBossWin107: ["O Mergulhador de Aquário ficou sem água e sem fôlego! Bolsa de volta, com um peixinho emprestado!"],
+    runBossWin108: ["O Pescador de Conversa foi medido com régua! Bolsa de volta, do tamanho certo!"],
+    runBossWin109: ["O Guia Sem Bússola deu a volta e caiu no colo dela! Bolsa de volta, com um mapa de outro país!"],
+    runBossWin110: ["O Treinador de Sardinha foi vaiado pela própria sardinha! Bolsa de volta, sob aplausos!"],
+    runBossWin111: ["O Sereio de Aluguel tropeçou na própria cauda! Bolsa de volta, com cheiro de sardinha!"],
+    runBossWin112: ["O Almirante Banheira ficou sem tampa! Bolsa de volta, e as ondas também!"],
+    runBossWin113: ["O Leitor de Orelha não chegou ao fim da fuga! Bolsa de volta, sem spoiler!"],
+    runBossWin114: ["O Bibliotecário Barulhento levou \"shhh\" de quatrocentas pessoas! Bolsa de volta, em silêncio!"],
+    runBossWin115: ["O Marquês do Rodapé caiu na própria nota! Bolsa de volta, ver página 2!"],
+    runBossWin116: ["O Caçador de Traça caiu na própria rede! Bolsa de volta, sem um furinho!"],
+    runBossWin117: ["O Poeta de Rima Pobre ficou sem palavras! Bolsa de volta, em prosa!"],
+    runBossWin118: ["O Carteiro Atrasado chegou atrasado na própria fuga! Bolsa de volta, com selo de 1962!"],
+    runBossWin119: ["O Contador de Vantagem contou errado! Bolsa de volta, com a verdade junto!"],
+    runBossWin120: ["O Cavaleiro de Papelão pegou chuva e amoleceu! Bolsa de volta, sem fita adesiva!"],
+    runBossWin121: ["A Tradutora de Mímica ficou presa na caixa invisível! Bolsa de volta, sem uma palavra!"],
+    runBossWin122: ["A Dona Errata encontrou um ponto final! Bolsa de volta, e o livro também!"],
     // @@LWIN
     runBossWin36: ['O Patinador Turbo freou de cara no canteiro e devolveu a bolsa!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
@@ -1886,12 +2145,12 @@
       kioskLevel: 1, kioskStock: 0, kioskAcc: 0, kioskBoost: 0, kioskMgr: 0, kioskPaid: 0, biz: {}, ritmo: 2, feitas: 0,
       enemy: null, bossMeter: 0, bossWins: 0, faintLeft: 0,
       kills: 0, bestiary: {}, totalGrana: 0, lastLoot: '', modelos: {}, look: { oculos: '', tenis: '' },
-      area: 0, run: newRun(), sp: null, caso: null, mundo: null,
+      area: 0, run: newRun(), sp: null, caso: null, mundo: null, lx: null,
       log: [], events: []
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { cameloFix(s); if (s.sp === undefined) s.sp = null; if (s.caso === undefined) s.caso = null; if (s.mundo === undefined) s.mundo = null; if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (s.act && s.act.sandBest == null) s.act.sandBest = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return s; }
+  function migrate(s) { cameloFix(s); if (s.sp === undefined) s.sp = null; if (s.caso === undefined) s.caso = null; if (s.mundo === undefined) s.mundo = null; if (s.lx === undefined) s.lx = null; if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (s.act && s.act.sandBest == null) s.act.sandBest = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return s; }
   // Phases added to the middle of the path later: a save already past that spot gets them as done. `feitas` counts
   // phases by position, so it moves up by one for each new phase inside it.
   function addPhases(s, paced) {
@@ -2100,18 +2359,45 @@
     { area: 1, sub: 100, sp: true, mundo: true, goal: 'stageBags', need: 250, goalTxt: "Ganhar 250 perseguições em Almada", pista: "O marinheiro viu luz amarela perto da TORRE, em Belém" },
     { area: 1, sub: 101, sp: true, mundo: true, goal: 'stageBags', need: 190, goalTxt: "Ganhar 190 perseguições no Campo de Santa Clara", pista: "O sino do bonde estava à venda: quem vendeu tinha as TRÊS marcas juntas" },
     { area: 1, sub: 102, sp: true, mundo: true, porta: 'quem', goal: 'stageBags', need: 300, goalTxt: "Ganhar 300 perseguições em Belém", pista: "Os bondes voltaram. \"A diretoria fica em Paris\"" },
+    { area: 1, sub: 103, sp: true, mundo: true, goal: 'stageBags', need: 255, goalTxt: "Ganhar 255 perseguições no Estoril", pista: "Na areia seca há pegadas de dois chinelos... os dois do pé esquerdo" },
+    { area: 1, sub: 104, sp: true, mundo: true, goal: 'stageBags', need: 280, goalTxt: "Ganhar 280 perseguições em Oeiras", pista: "A guia ouviu passar um caminhão que soluçava: \"hic... hic...\"" },
+    { area: 1, sub: 105, sp: true, mundo: true, goal: 'stageBags', need: 320, goalTxt: "Ganhar 320 perseguições na Ericeira", pista: "A juíza achou um coco com canudo no caminhão das ondas" },
+    { area: 1, sub: 106, sp: true, mundo: true, goal: 'stageBags', need: 215, goalTxt: "Ganhar 215 perseguições no Guincho", pista: "Venderam quarenta sacos de vento para levar as ondas a um porto com castelo no alto" },
+    { area: 1, sub: 107, sp: true, mundo: true, goal: 'stageBags', need: 285, goalTxt: "Ganhar 285 perseguições na Caparica", pista: "O carregamento cheirava a peixe fresco: as ondas viajaram em caixas de peixe" },
+    { area: 1, sub: 108, sp: true, mundo: true, porta: 'onde2', goal: 'stageBags', need: 210, goalTxt: "Ganhar 210 perseguições em Sesimbra", pista: "No cais ficou outra pegada: chinelo esquerdo, chinelo esquerdo" },
+    { area: 1, sub: 109, sp: true, mundo: true, goal: 'stageBags', need: 355, goalTxt: "Ganhar 355 perseguições na Arrábida", pista: "Alguém deixou outro coco com canudo no mirante, ainda gelado" },
+    { area: 1, sub: 110, sp: true, mundo: true, goal: 'stageBags', need: 340, goalTxt: "Ganhar 340 perseguições em Setúbal", pista: "A sardinha treinada imita o chefe das ondas: ela faz \"hic\"" },
+    { area: 1, sub: 111, sp: true, mundo: true, goal: 'stageBags', need: 225, goalTxt: "Ganhar 225 perseguições em Tróia", pista: "Atrás da duna: duas marcas de chinelo esquerdo e um \"hic\" gravado no gravador do arqueólogo" },
+    { area: 1, sub: 112, sp: true, mundo: true, porta: 'quem2', goal: 'stageBags', need: 555, goalTxt: "Ganhar 555 perseguições no Parque das Nações", pista: "As ondas voltaram! No fundo da banheira havia uma página molhada, com pegadas de tinta verde" },
+    { area: 1, sub: 113, sp: true, mundo: true, goal: 'stageBags', need: 270, goalTxt: "Ganhar 270 perseguições no Chiado", pista: "A florista viu uma lente só, brilhando atrás de um jornal" },
+    { area: 1, sub: 114, sp: true, mundo: true, goal: 'stageBags', need: 215, goalTxt: "Ganhar 215 perseguições na Biblioteca", pista: "O dicionário mais velho tem marcas de dedo em tinta verde" },
+    { area: 1, sub: 115, sp: true, mundo: true, goal: 'stageBags', need: 350, goalTxt: "Ganhar 350 perseguições em Queluz", pista: "Um convidado espirrou e saiu voando uma vírgula" },
+    { area: 1, sub: 116, sp: true, mundo: true, goal: 'stageBags', need: 400, goalTxt: "Ganhar 400 perseguições em Mafra", pista: "A restauradora achou mais dedos de tinta verde, desta vez numa carta de amor" },
+    { area: 1, sub: 117, sp: true, mundo: true, goal: 'stageBags', need: 245, goalTxt: "Ganhar 245 perseguições em Óbidos", pista: "A livreira viu: as pegadas cheiravam a sal e iam para onde as pedras parecem páginas empilhadas" },
+    { area: 1, sub: 118, sp: true, mundo: true, porta: 'onde3', goal: 'stageBags', need: 315, goalTxt: "Ganhar 315 perseguições em Peniche", pista: "Na página 48, no lugar do ponto final, tinha uma vírgula espirrada" },
+    { area: 1, sub: 119, sp: true, mundo: true, goal: 'stageBags', need: 585, goalTxt: "Ganhar 585 perseguições na Nazaré", pista: "O fotógrafo revelou a foto: um reflexo de óculos com uma lente só" },
+    { area: 1, sub: 120, sp: true, mundo: true, goal: 'stageBags', need: 355, goalTxt: "Ganhar 355 perseguições em Tomar", pista: "O enigma dizia: \"quem corrige o mundo suja os dedos e perde uma lente\"" },
+    { area: 1, sub: 121, sp: true, mundo: true, goal: 'stageBags', need: 315, goalTxt: "Ganhar 315 perseguições em Santarém", pista: "Atrás da barraca alguém espirrou: atchim, vírgula, atchim, vírgula" },
+    { area: 1, sub: 122, sp: true, mundo: true, porta: 'quem3', goal: 'stageBags', need: 235, goalTxt: "Ganhar 235 perseguições no Cais do Sodré", pista: "O livro voltou! Na última página, um azulejo desenhado... e apagado pela metade" },
     // @@PHASES
   ];
   /* Rolê pelo Mundo (docs/PLANO_LISBOA.md): phases 101+ open when phase 100 is done AND the player opened the lining of the bag
      (s.mundo). Two phases have a door: the player must decide where to go (onde) and who did it (quem). A wrong answer costs
      nothing. s.mundo = null or { onde, quem, erros }. on: true for everyone since 2026-12-23 (owner: "pode publicar"). */
-  var MUNDO = { on: true, first: 100, certo: { onde: 'sintra', quem: 'barao' }, opcoes: { onde: ['cascais', 'sintra', 'almada'], quem: ['maestro', 'conde', 'barao', 'colecionador'] },
-    marcas: { luvas: 1, bigode: 1, assobio: 1 }, suspeitos: { maestro: { luvas: 1, bigode: 0, assobio: 1 }, conde: { luvas: 0, bigode: 1, assobio: 1 }, colecionador: { luvas: 1, bigode: 1, assobio: 0 }, barao: { luvas: 1, bigode: 1, assobio: 1 } } };
+  // ate: the last phase a player can see (game.js raises it on this PC while new cases are being built).
+  // casos: de = index of the first phase, ate = number of the last one; its doors are the keys used in PHASES[].porta and s.mundo.
+  var MUNDO = { on: true, first: 100, ate: 110, casos: [{ n: 1, nome: 'O Roubo dos Bondes', de: 100, ate: 110, onde: 'onde', quem: 'quem' }, { n: 2, nome: 'A Onda Sumida', de: 110, ate: 120, onde: 'onde2', quem: 'quem2' }, { n: 3, nome: 'O Livro que Fugiu', de: 120, ate: 130, onde: 'onde3', quem: 'quem3' }],
+    certo: { onde: 'sintra', quem: 'barao', onde2: 'sesimbra', quem2: 'almirante', onde3: 'peniche', quem3: 'errata' },
+    opcoes: { onde: ['cascais', 'sintra', 'almada'], quem: ['maestro', 'conde', 'barao', 'colecionador'], onde2: ['arrabida', 'setubal', 'sesimbra'], quem2: ['surfista', 'almirante', 'mergulhador', 'sereio'], onde3: ['peniche', 'nazare', 'tomar'], quem3: ['bibliotecario', 'poeta', 'tradutora', 'errata'] },
+    // three marks per case, in the order of `marcas`; only the culprit has all of them
+    marcas: { quem: ['luvas roxas', 'bigode torto', 'assobio'], quem2: ['dois chinelos do pé esquerdo', 'coco com canudo', 'soluço'], quem3: ['óculos de uma lente', 'dedos de tinta', 'espirro de vírgula'] },
+    suspeitos: { quem: { maestro: [1, 0, 1], conde: [0, 1, 1], colecionador: [1, 1, 0], barao: [1, 1, 1] }, quem2: { surfista: [1, 1, 0], mergulhador: [0, 1, 1], sereio: [1, 0, 1], almirante: [1, 1, 1] }, quem3: { bibliotecario: [1, 1, 0], poeta: [0, 1, 1], tradutora: [1, 0, 1], errata: [1, 1, 1] } } };
+  function mundoCaso(i) { return MUNDO.casos.filter(function (c) { return i >= c.de && i < c.ate; })[0] || null; } // the case of phase index i
   function mundoReady(s) { return MUNDO.on && !!s.sp && !s.mundo && phaseUnlocked(s, MUNDO.first - 1) && goalMet(s, MUNDO.first - 1); }
   function mundoStart(s) { if (!mundoReady(s)) return false; s.mundo = { onde: 0, quem: 0, erros: 0 }; return true; }
   function mundoPorta(s) { // the decision waiting now: 'onde', 'quem' or ''
     if (!MUNDO.on || !s.mundo) return '';
-    for (var i = MUNDO.first; i < PHASES.length; i++) { var p = PHASES[i].porta; if (p && !s.mundo[p]) return i > MUNDO.first && phaseUnlocked(s, i - 1) && goalMet(s, i - 1) ? p : ''; }
+    for (var i = MUNDO.first; i < Math.min(MUNDO.ate, PHASES.length); i++) { var p = PHASES[i].porta; if (p && !s.mundo[p]) return i > MUNDO.first && phaseUnlocked(s, i - 1) && goalMet(s, i - 1) ? p : ''; }
     return '';
   }
   function mundoGuess(s, id) { // null = nothing to decide; true/false = right or wrong
@@ -2119,7 +2405,10 @@
     if (id !== MUNDO.certo[p]) { s.mundo.erros += 1; return false; }
     s.mundo[p] = 1; return true;
   }
-  function mundoPistas(s) { return !s.mundo ? [] : PHASES.filter(function (p, i) { return p.mundo && phaseUnlocked(s, i) && goalMet(s, i); }).map(function (p) { return p.pista; }); }
+  function mundoPistas(s, caso) { // the clues of one case (default: the case of the last open phase)
+    caso = caso || mundoCaso(openPhases(s) - 1); if (!s.mundo || !caso) return [];
+    return PHASES.filter(function (p, i) { return i >= caso.de && i < caso.ate && p.mundo && phaseUnlocked(s, i) && goalMet(s, i); }).map(function (p) { return p.pista; });
+  }
 
   function phaseOf(area, sub) { for (var i = 0; i < PHASES.length; i++) if (PHASES[i].area === area && PHASES[i].sub === sub) return i; return -1; }
   function phaseName(i) { var p = PHASES[i]; return p.area === 0 ? 'Copacabana · ' + DIFFS[p.sub].name : (STAGES[p.sub].place || 'Centro') + ' · ' + STAGES[p.sub].name; }
@@ -2129,13 +2418,13 @@
   function phaseUnlocked(s, i) {
     if (i < 0 || i >= PHASES.length) return false;
     if (PHASES[i].sp && !(SP.on && s.sp)) return false;
-    if (PHASES[i].mundo && !(MUNDO.on && s.mundo)) return false;
+    if (PHASES[i].mundo && (!(MUNDO.on && s.mundo) || i >= MUNDO.ate)) return false;
     for (var k = 0; k < i; k++) if (!goalMet(s, k)) return false;
     if (PHASES[i].mundo) for (k = MUNDO.first; k <= i; k++) if (PHASES[k].porta && !s.mundo[PHASES[k].porta]) return false; // a decision the player has not made yet
     return true;
   }
   function openPhases(s) { var n = 0; while (n < PHASES.length && phaseUnlocked(s, n)) n++; return n; }
-  function pathLen(s) { return MUNDO.on && s.mundo ? PHASES.length : SP.on && s.sp ? MUNDO.first : SP.rioPhases; } // phases the player can see
+  function pathLen(s) { return MUNDO.on && s.mundo ? Math.min(MUNDO.ate, PHASES.length) : SP.on && s.sp ? MUNDO.first : SP.rioPhases; } // phases the player can see
   function currentPhase(s) { return phaseOf(s.area, s.area === 0 ? s.diff : s.run.stage); }
   function setPhase(s, i) {
     if (!phaseUnlocked(s, i)) return false;
@@ -2211,7 +2500,7 @@
   /* Advance one second of game time. */
   function tick(s) {
     if (s.biz) bizTick(s);
-    spPay(s, 1);
+    spPay(s, 1); lxPay(s, 1);
     // Kiosk sells all the time, up to its cap.
     var rate = kioskNow(s), cap = kioskRate(s) * KIOSK_CAP_H + (rate - kioskRate(s)) * KIOSK_BOOST.secs / 3600; // the boost's extra fits on top of a full till
     if (s.kioskBoost > 0) s.kioskBoost -= 1;
@@ -2309,7 +2598,7 @@
     migrate(s);
     var before = { level: s.level, grana: s.grana, kills: s.kills, kiosk: s.kioskStock, kioskPaid: s.kioskPaid || 0, biz: bizStockTotal(s), bossWins: s.bossWins, escapes: s.run.escapes, caught: s.run.caught, runLevel: s.run.level, runBoss: s.run.bossWins };
     for (var i = 0; i < capped; i++) tick(s);
-    spPay(s, Math.min(secs, SP.saleHours * 3600) - capped);
+    spPay(s, Math.min(secs, SP.saleHours * 3600) - capped); lxPay(s, Math.min(secs, LX.saleHours * 3600) - capped);
     s.lastTick += secs * 1000;
     return {
       secs: secs, capped: capped,
@@ -2481,6 +2770,27 @@
       ev: { title: 'Um grupo de empresárias quer fechar o spa para o fim de semana!', a: 'Atender com o pacote de sempre', ah: 1, b: 'Montar o fim de semana de luxo com chef e massagem', p: 0.5, bh: 3, ok: 'O fim de semana de luxo lotou e todo mundo voltou renovado!', fail: 'A sauna quebrou no sábado e o grupo pediu reembolso.' } },
     { id: 'camarotefinal', sp: true, emoji: '🏆', name: 'Camarote da Grande Final', fase: 100, open: 85000000000, base: 1770000000,
       ev: { title: 'A cidade inteira quer ver a Grande Final do seu camarote!', a: 'Abrir as portas do jeito de sempre', ah: 1, b: 'Fazer a festa de gala com transmissão ao vivo', p: 0.5, bh: 3, ok: 'A festa de gala bombou e o camarote bateu todos os recordes!', fail: 'A transmissão caiu na hora do gol e a festa esfriou.' } },
+    // Lisbon (owner, 23 Dec: "criar novos negocios pra lisboa"): lx = only in the phases from 101 on, after the choice about São Paulo
+    { id: 'pastelaria', sp: true, lx: true, emoji: '🥧', name: 'Fábrica de Pastel de Nata', fase: 101, open: 60000000000, base: 1300000000,
+      ev: { title: 'Chegou uma excursão inteira pedindo pastel!', a: 'Servir na ordem da fila', ah: 1, b: 'Assar mil pastéis de uma vez', p: 0.55, bh: 2.8, ok: 'Os mil pastéis sumiram antes de esfriar!', fail: 'Queimou a fornada. O bairro inteiro sentiu.' } },
+    { id: 'tuktuk', sp: true, lx: true, emoji: '🛺', name: 'Tuk-Tuk da Rosângela', fase: 103, open: 78000000000, base: 1700000000,
+      ev: { title: 'Um casal quer ver Lisboa inteira em uma hora!', a: 'Fazer o passeio de sempre', ah: 1, b: 'Subir todas as ladeiras de uma vez', p: 0.55, bh: 2.8, ok: 'Viram tudo e deixaram gorjeta em cada miradouro!', fail: 'O tuk-tuk desceu de ré até o rio.' } },
+    { id: 'casafado', sp: true, lx: true, emoji: '🎶', name: 'Casa de Fados da Rosa', fase: 105, open: 100000000000, base: 2200000000,
+      ev: { title: 'A plateia pede uma música triste de verdade!', a: 'Cantar a de sempre', ah: 1, b: 'Deixar o Caio contar a vida dele', p: 0.5, bh: 3, ok: 'Choraram tanto que pediram bis e sobremesa!', fail: 'O Caio esqueceu o fim da história.' } },
+    { id: 'azulejaria', sp: true, lx: true, emoji: '🟦', name: 'Ateliê de Azulejos', fase: 107, open: 130000000000, base: 2850000000,
+      ev: { title: 'Um palácio encomendou uma parede inteira!', a: 'Pintar no ritmo da casa', ah: 1, b: 'Prometer a parede para amanhã', p: 0.5, bh: 3, ok: 'A parede ficou linda e virou cartão-postal!', fail: 'Montaram a parede de cabeça para baixo.' } },
+    { id: 'hotel', sp: true, lx: true, emoji: '🛎️', name: 'Hotel Boa Rosa', fase: 110, open: 170000000000, base: 3700000000,
+      ev: { title: 'Um hóspede jura que o quarto tem fantasma!', a: 'Trocar o hóspede de quarto', ah: 1, b: 'Vender noite com fantasma', p: 0.55, bh: 2.8, ok: 'Esgotou o ano inteiro com fila de assustados!', fail: 'O fantasma era o encanador. Pediu hora extra.' } },
+    { id: 'surfe', sp: true, lx: true, emoji: '🏄', name: 'Escola de Surfe Sem Onda', fase: 113, open: 220000000000, base: 4800000000,
+      ev: { title: 'O mar sumiu bem no dia do campeonato!', a: 'Dar aula na areia', ah: 1, b: 'Inventar o surfe na ladeira', p: 0.5, bh: 3, ok: 'O surfe de ladeira virou febre!', fail: 'A turma inteira foi parar numa peixaria.' } },
+    { id: 'conservas', sp: true, lx: true, emoji: '🐟', name: 'Conservas Dona Sardinha', fase: 116, open: 285000000000, base: 6200000000,
+      ev: { title: 'A gata da vizinha provou e aprovou a sardinha!', a: 'Vender a lata de sempre', ah: 1, b: 'Fazer da gata a garota-propaganda', p: 0.55, bh: 2.8, ok: 'A gata ficou famosa e a lata esgotou!', fail: 'A gata cobrou cachê em sardinha.' } },
+    { id: 'barcotejo2', sp: true, lx: true, emoji: '⛴️', name: 'Barcos do Tejo', fase: 120, open: 370000000000, base: 8000000000,
+      ev: { title: 'Querem um casamento no meio do rio!', a: 'Alugar o barco pequeno', ah: 1, b: 'Juntar três barcos com um tapete', p: 0.5, bh: 3, ok: 'O casamento foi lindo e ninguém caiu na água!', fail: 'O bolo foi parar em Almada.' } },
+    { id: 'livrariatejo', sp: true, lx: true, emoji: '📚', name: 'Livraria Página Virada', fase: 124, open: 480000000000, base: 10400000000,
+      ev: { title: 'Um livro voltou sozinho para a estante!', a: 'Vender como usado', ah: 1, b: 'Anunciar o livro que anda', p: 0.5, bh: 3, ok: 'Fila na porta para ver o livro passear!', fail: 'O livro saiu para almoçar e não voltou.' } },
+    { id: 'trembolo', sp: true, lx: true, emoji: '🚋', name: 'Bonde-Café Particular', fase: 129, open: 620000000000, base: 13500000000,
+      ev: { title: 'O bonde ficou sem freio e cheio de clientes!', a: 'Parar e servir o café', ah: 1, b: 'Transformar a descida em passeio', p: 0.5, bh: 3, ok: 'Ninguém derramou uma gota e todos querem repetir!', fail: 'O café foi todo parar no teto.' } },
     // @@BIZ
     // owner plan 11 Dec, phase 70: the Loja da Rosângela moves to the shopping (level and manager stay, income x3)
   ];
@@ -2527,6 +2837,16 @@
     franquiaboutique: [['Uma loja por vez', 'Franquia em rede'], ['Estoque da casa', 'Centro de distribuição'], ['Vitrine simples', 'Vitrine padronizada']],
     spadayuse: [['Pacote de sempre', 'Day use premium'], ['Toalhas da casa', 'Enxoval de hotel'], ['Sala simples', 'Sala de massagem']],
     camarotefinal: [['Portas abertas', 'Lista VIP'], ['Buffet da casa', 'Chef convidado'], ['Telão simples', 'Transmissão ao vivo']],
+    pastelaria: [['Pastel com canela', 'Pastel recheado do dia'], ['A vizinha no forno', 'Mestre pasteleiro'], ['Vitrine na rua', 'Pastelaria sobre rodas']],
+    tuktuk: [['Passeio curtinho', 'Passeio com champanhe sem álcool'], ['O primo no guidão', 'Guia que fala sete línguas'], ['Roteiro de sempre', 'Ladeira secreta']],
+    casafado: [['Couvert de lencinho', 'Jantar com fadista'], ['O tio na guitarra', 'Trio de concurso'], ['Fado das nove', 'Fado surpresa na calçada']],
+    azulejaria: [['Azulejo avulso', 'Painel pintado à mão'], ['A sobrinha no pincel', 'Mestre azulejista'], ['Azul e branco', 'Coleção com a cara do cliente']],
+    hotel: [['Diária com café', 'Suíte com vista para o rio'], ['A tia na recepção', 'Concierge de luvas'], ['Lençol cheiroso', 'Quarto temático']],
+    surfe: [['Prancha emprestada', 'Prancha sob medida'], ['O primo parafinado', 'Campeã aposentada'], ['Aula na areia', 'Aula ao nascer do sol']],
+    conservas: [['Lata clássica', 'Lata de colecionador'], ['A peixeira no balcão', 'Chef das latinhas'], ['Prateleira colorida', 'Lata surpresa']],
+    barcotejo2: [['Travessia simples', 'Passeio com pôr do sol'], ['O marinheiro da casa', 'Capitã de verdade'], ['Rota de sempre', 'Rota dos golfinhos']],
+    livrariatejo: [['Usado baratinho', 'Edição rara'], ['A avó no balcão', 'Livreiro de óculos'], ['Cantinho quieto', 'Lançamento com pijama']],
+    trembolo: [['Café no assento', 'Brunch sobre trilhos'], ['O condutor sem bonde', 'Maître de vagão'], ['Volta no bairro', 'Destino secreto']],
     // @@BIZDEC
     boutique: [['Vitrine de sempre', 'Vitrine com manequim de grife'], ['A prima na provadora', 'Consultora de estilo'], ['Araras clássicas', 'Desfile toda sexta']],
     lojarosa: [['Vitrine simples', 'Vitrine com luz de neon'], ['A prima no caixa', 'Vendedora com microfone'], ['Preço de camelô', 'Preço de shopping']],
@@ -2568,11 +2888,18 @@
   function bizTotalRate(s) { var t = 0; bizHere(s).forEach(function (d) { var b = bizGet(s, d.id); if (b) t += bizNow(s, d.id) * (b.mgr ? 1 - bizCut(s, d.id) : 1); }); return t; }
   function bizStockTotal(s) { var t = 0; bizHere(s).forEach(function (d) { var b = bizGet(s, d.id); if (b) t += b.stock; }); return t; }
   function bizEvents(s) { return bizHere(s).filter(function (d) { var b = bizGet(s, d.id); return b && b.ev; }).length; }
+  // every perrengue she can solve from where she is: the city's own and the holding's, from any city (owner, 23 Dec: one screen for all)
+  function bizOpenEvs(s) { return BIZ.filter(function (d) { var b = bizGet(s, d.id); return b && b.ev && !b.moved && !bizSold(s, d) && (bizHeld(s, d) || bizCityOf(d) === bizCity(s)); }); }
+  function bizSafeAll(s) { var n = 0, g = 0; bizOpenEvs(s).forEach(function (d) { var r = bizChoose(s, d.id, 'a'); if (r) { n += 1; g += r.grana; } }); return { n: n, grana: g }; }
   function spCity(s) { return s.sp && s.sp.city === 'sp' ? 'sp' : 'rio'; }
   // the businesses of the city she is in; the ones sold to the Sargento are not hers any more
-  function bizHere(s) { var sp = spCity(s) === 'sp'; return BIZ.filter(function (d) { return !!d.sp === sp && (sp || !spSold(s)) && !(s.biz && s.biz[d.id] && s.biz[d.id].moved); }); }
+  function bizHere(s) { var c = bizCity(s); return BIZ.filter(function (d) { return bizCityOf(d) === c && !bizSold(s, d) && !(d.lx && d.fase > MUNDO.ate) && !(s.biz && s.biz[d.id] && s.biz[d.id].moved); }); }
   // money can only move in the city she is in, so s.grana is always the right wallet
-  function bizMine(s, d) { return d.sp ? spCity(s) === 'sp' : !spSold(s) && spCity(s) === 'rio'; }
+  function bizMine(s, d) { return bizCityOf(d) === bizCity(s) && !bizSold(s, d); }
+  function bizCityOf(d) { return d.lx ? 'lx' : d.sp ? 'sp' : 'rio'; }
+  function bizCity(s) { return spCity(s) === 'rio' ? 'rio' : s.lx && s.area === 1 && stage(s).mundo ? 'lx' : 'sp'; } // before the choice, the São Paulo square goes with her to Lisbon
+  function bizSold(s, d) { return d.lx ? false : d.sp ? lxSold(s) : spSold(s); }
+  function bizHeld(s, d) { return d.lx ? false : d.sp ? !!s.lx : !!s.sp; } // run by the holding (or sold): no till and no manager of its own
   function bizOpen(s, id) {
     var d = bizDef(id); if (!d || !bizMine(s, d) || bizGet(s, id) || bizLocked(s, d) || s.grana < d.open) return false;
     s.grana -= d.open; if (!s.biz) s.biz = {}; s.biz[id] = { lvl: 1, stock: 0, acc: 0, mgr: 0, t: 0, ev: 0 }; if (d.moves) bizMoveShop(s, id, d.moves); return true;
@@ -2586,7 +2913,7 @@
   function bizCollect(s, id) { var b = bizGet(s, id); if (!b || b.stock <= 0) return 0; var g = b.stock; if (bizDef(id).sp && s.sp) spGive(s, g); else s.grana += g; s.totalGrana += g; b.stock = 0; return g; }
   function bizCollectAll(s) { var t = 0; bizHere(s).forEach(function (d) { t += bizCollect(s, d.id); }); return t; }
   function bizHire(s, id) {
-    var b = bizGet(s, id), c = bizMgrCost(id, s); if (!b || (s.sp && !bizDef(id).sp) || !bizMine(s, bizDef(id)) || b.mgr || b.lvl < BIZ_MGR_LEVEL || s.grana < c) return false;
+    var b = bizGet(s, id), c = bizMgrCost(id, s); if (!b || bizHeld(s, bizDef(id)) || !bizMine(s, bizDef(id)) || b.mgr || b.lvl < BIZ_MGR_LEVEL || s.grana < c) return false;
     s.grana -= c; b.mgr = 1; bizCollect(s, id); return true;
   }
   // pick 'a' = safe, 'b' = risky. Returns { win, grana, text } or null.
@@ -2594,7 +2921,8 @@
     var b = bizGet(s, id), d = bizDef(id); if (!b || !d || !b.ev || (pick !== 'a' && pick !== 'b')) return null;
     var e = d.ev, win = pick === 'a' || rand(s) < e.p, g = 0, text;
     b.ev = 0;
-    if (s.sp && !d.sp) {
+    if (d.sp && !d.lx && lxSold(s)) return null;
+    if (bizHeld(s, d)) {
       g = win ? Math.round(bizRate(s, id) * SP.share * (pick === 'a' ? e.ah : e.bh)) : -Math.min(Math.floor(spWallet(s, 'sp')), Math.round(bizRate(s, id) * SP.share / 2));
       spGive(s, g); if (g > 0) s.totalGrana += g;
       return { win: win, grana: g, text: win ? (pick === 'a' ? 'Resolvido sem susto.' : e.ok) : e.fail };
@@ -2607,9 +2935,9 @@
   }
   function bizTick(s) {
     for (var i = 0; i < BIZ.length; i++) {
-      var d = BIZ[i], b = s.biz[d.id]; if (!b || b.moved || (!d.sp && spSold(s))) continue;
+      var d = BIZ[i], b = s.biz[d.id]; if (!b || b.moved || bizSold(s, d)) continue;
       var rate = bizNow(s, d.id), cap = bizRate(s, d.id) * bizCapH(s, d.id);
-      if (s.sp && !d.sp) {} // holding: no till of its own, only the troubles from far away
+      if (bizHeld(s, d)) {} // holding: no till of its own, only the troubles from far away
       else if (b.mgr) {
         b.acc += rate * (1 - bizCut(s, d.id)) / 3600;
         if (b.acc >= 1) { var m = Math.floor(b.acc); b.acc -= m; if (d.sp) spGive(s, m); else s.grana += m; s.totalGrana += m; }
@@ -2655,6 +2983,28 @@
     s.sp.acc -= m; s.sp.paid += m; s.totalGrana += m; spGive(s, m); return m;
   }
 
+  /* Lisbon businesses (owner, 23 Dec; docs/SPEC.md "Negócios de Lisboa"): on the way to phase 101 the São Paulo businesses go
+     to the holding (40%, no stop) or are sold (7 days of that at once). The São Paulo wallet goes with her: it is the same one.
+     s.lx = null or { route, sale, acc, paid }. on: false on the site until the owner says "pode publicar"; game.js turns it on here. */
+  var LX = { on: false, share: 0.4, saleHours: 7 * 24 };
+  function lxReady(s) { return LX.on && !!s.mundo && !s.lx; }
+  function lxSold(s) { return !!(s.lx && s.lx.route === 'venda'); }
+  function lxHourly(s) { var t = 0; BIZ.forEach(function (d) { if (d.sp && !d.lx) t += bizRate(s, d.id); }); return t * LX.share; }
+  function lxSale(s) { return Math.round(lxHourly(s) * LX.saleHours); }
+  function lxChoose(s, route) {
+    if (!lxReady(s) || (route !== 'holding' && route !== 'venda')) return false;
+    BIZ.forEach(function (d) { if (d.sp && !d.lx) bizCollect(s, d.id); }); // nothing stays in the tills
+    var sale = route === 'venda' ? lxSale(s) : 0;
+    if (sale) { spGive(s, sale); s.totalGrana += sale; BIZ.forEach(function (d) { var b = bizGet(s, d.id); if (b && d.sp && !d.lx) b.ev = 0; }); }
+    s.lx = { route: route, sale: sale, acc: 0, paid: 0 }; return true;
+  }
+  function lxPay(s, secs) {
+    if (!s.lx || s.lx.route !== 'holding' || secs <= 0) return 0;
+    s.lx.acc += lxHourly(s) * secs / 3600;
+    var m = Math.floor(s.lx.acc + 1e-6); if (m < 1) return 0;
+    s.lx.acc = Math.max(0, s.lx.acc - m); s.lx.paid += m; s.totalGrana += m; spGive(s, m); return m;
+  }
+
   /* Minicaso "A Bolsa Trocada" (docs/PILOTO_BOLSA.md, part A): three witnesses, then where and who. A wrong guess never
      takes anything: it only counts and gives one more hint. The screens are in minicaso.js.
      s.caso = null (not started) or { p: [witnesses heard], onde, quem (solved: 1), erros, done }.
@@ -2675,7 +3025,7 @@
   function casoPrize(s) { // one hour of what she earns now
     var h = (s.sp ? holdingRate(s) : kioskRate(s)) + bizTotalRate(s); return Math.max(300, Math.round(h));
   }
-  function holdingRate(s) { return s.sp && s.sp.route === 'holding' ? holdingHourly(s) : 0; }
+  function holdingRate(s) { return (s.sp && s.sp.route === 'holding' ? holdingHourly(s) : 0) + (s.lx && s.lx.route === 'holding' ? lxHourly(s) : 0); }
   function casoMatch(id) { var a = CASO.suspeitas[id]; return !!a && a.chapeu === CASO.pistas.chapeu && a.cheiro === CASO.pistas.cheiro; }
   // null = not allowed now; { ok: false } = wrong; { ok: true, grana } = right (grana only when the case closes)
   function casoGuess(s, id) {
@@ -3748,6 +4098,86 @@
       alert: ["\"Minha bolsa!\" Levaram e pularam no bonde!", "O meliante corre pelos trilhos com a bolsa dela!"], escape: ["O condutor puxou a alavanca e o bonde parou na frente do ladrão!", "Bolsa recuperada! Todos os bondes tocaram o sino!"],
       porteiros: "Lisboa inteira tocou o sino!", caught: "Sumiu atrás da torre! Ela tenta de novo!", forkLeft: "Esquerda? Era a fila do pastel, e ninguém fura essa fila! Perdeu uns metros!",
       ev: {"onda": ["Bonde desgovernado! Sai do trilho!"], "balHer": ["O bonde passou raspando na Rosângela!"], "balHim": ["O ladrão quase virou passageiro!"], "escada": ["A escada do monumento! Último fôlego do caso!"], "derruba": ["Caiu um café! O Caio pediu um minuto de silêncio!"], "caioSegura": ["O Caio salvou o café! Prioridades!"]} },
+    103: { de: "Primeira cadeira", fim: "Passeio da praia", volta: "Voltando pela areia com a bolsa!", solto: "O {c} foi entregue à salva-vidas", pegou: "Agora é voltar antes que o sorvete vire suco...", retry: "volta pro começo (Primeira cadeira)",
+      alert: ["\"Minha bolsa!\" Levaram enquanto ela procurava o mar!", "O meliante atravessou a praia seca com a bolsa dela!"], escape: ["A salva-vidas jogou a boia e laçou o ladrão!", "Bolsa recuperada! A praia aplaudiu de pé, porque não dava para nadar!"],
+      porteiros: "Os banhistas aplaudiram com os chinelos!", caught: "Sumiu atrás das cabines! Ela tenta de novo!", forkLeft: "Esquerda? Era a fila do chuveiro! Perdeu uns metros!",
+      ev: {"onda": ["Alguém gritou \"achei o mar!\" e a praia inteira correu!"], "balHer": ["Levaram a Rosângela junto na corrida atrás do mar!"], "balHim": ["O ladrão foi parar no colo de um banhista!"], "derruba": ["Lá se foi um sorvete! A areia agradece!"], "caioSegura": ["O Caio pegou o sorvete no ar! E ele pingou na camisa!", "Sorvete salvo! O Caio já deu uma provadinha!"]} },
+    104: { de: "Portão do forte", fim: "Alto da muralha", volta: "Descendo a muralha com a bolsa!", solto: "O {c} foi entregue à guia do forte", pegou: "Agora é descer sem levar balde na cabeça...", retry: "volta pro começo (Portão do forte)",
+      alert: ["\"Minha bolsa!\" Levaram na hora da foto com o canhão!", "O meliante subiu a muralha com a bolsa dela!"], escape: ["O pescador esticou a vara e pescou o ladrão!", "Bolsa recuperada! O forte içou a bandeirinha!"],
+      porteiros: "Os guias aplaudiram do alto da muralha!", caught: "Sumiu numa guarita! Ela tenta de novo!", forkLeft: "Esquerda? Era o depósito de baldes! Perdeu uns metros!",
+      ev: {"granizo": ["Abriram o depósito lá em cima! Chove balde!"], "pedradaHer": ["Um balde encaixou certinho na cabeça da Rosângela!"], "pedradaHim": ["O ladrão ganhou um chapéu de plástico!"], "escada": ["Escadaria do forte! Cada degrau tem trezentos anos!"]} },
+    105: { de: "Palanque", fim: "Fim da praia", volta: "Voltando no gingado com a bolsa!", solto: "O {c} foi entregue aos juízes", pegou: "Agora é voltar sem perder o ritmo...", retry: "volta pro começo (Palanque)",
+      alert: ["\"Minha bolsa!\" Levaram no meio da pose!", "O meliante saiu surfando na areia com a bolsa dela!"], escape: ["Um surfista abriu a prancha e fechou o caminho!", "Bolsa recuperada! Nota dez da banca!"],
+      porteiros: "Os juízes levantaram nota dez!", caught: "Sumiu atrás das pranchas! Ela tenta de novo!", forkLeft: "Esquerda? Era a sala de secar cabelo! Perdeu uns metros!",
+      ev: {"compasso": ["Entrou no gingado! A praia bate palma junto!"], "atravessou": ["Perdeu a onda imaginária! Recomeça o gingado!"]} },
+    106: { de: "Passarela", fim: "Última duna", volta: "Voltando contra o vento com a bolsa!", solto: "O {c} foi entregue ao pessoal da pipa", pegou: "Agora é voltar com o vento na cara...", retry: "volta pro começo (Passarela)",
+      alert: ["\"Minha bolsa!\" O vento distraiu e o ladrão levou!", "O meliante subiu a duna com a bolsa dela!"], escape: ["Uma pipa enrolou o ladrão da cabeça aos pés!", "Bolsa recuperada! O vento assobiou de alegria!"],
+      porteiros: "O pessoal da pipa aplaudiu lá de cima!", caught: "Sumiu numa nuvem de areia! Ela tenta de novo!", forkLeft: "Esquerda? Era a duna errada! Perdeu uns metros!",
+      ev: {"bikeHer": ["Bicicleta sem dono na duna! A Rosângela pedalou a favor do vento!"], "bikeHim": ["O ladrão pegou a bicicleta e o vento pegou o ladrão!"], "onda": ["Lá vem rajada! Segura o chapéu, a canga e o Caio!"], "balHer": ["A rajada fez a Rosângela dar meia-volta!"], "balHim": ["O ladrão foi parar em cima de uma pipa!"], "bike": ["Bicicleta sem ciclista! E com campainha!"]} },
+    107: { de: "Primeira parada", fim: "Falésia", volta: "Voltando pelo trilho com a bolsa!", solto: "O {c} foi entregue ao maquinista", pegou: "Agora é voltar antes do próximo apito...", retry: "volta pro começo (Primeira parada)",
+      alert: ["\"Minha bolsa!\" Levaram na plataforma da praia!", "O meliante pulou no último vagão com a bolsa dela!"], escape: ["O vendedor soltou a caixa de bolinhos e o ladrão escorregou no açúcar!", "Bolsa recuperada! O trenzinho apitou três vezes!"],
+      porteiros: "Os passageiros acenaram do trenzinho!", caught: "Sumiu entre as cabanas! Ela tenta de novo!", forkLeft: "Esquerda? Era o estacionamento do trenzinho! Perdeu uns metros!",
+      ev: {"onda": ["Piuí! O trenzinho passou lotado e atrasado!"], "balHer": ["A Rosângela pegou carona sem querer!"], "balHim": ["O ladrão ficou preso na porta do vagão!"]} },
+    108: { de: "Entrada do porto", fim: "Fim do cais", volta: "Voltando entre as caixas de peixe!", solto: "O {c} foi entregue à peixeira", pegou: "Agora é voltar sem virar almoço de gato...", retry: "volta pro começo (Entrada do porto)",
+      alert: ["\"Minha bolsa!\" Levaram na pesagem do peixe!", "O meliante pulou as redes com a bolsa dela!"], escape: ["A peixeira acertou o ladrão com um robalo!", "Bolsa recuperada! O porto bateu caixa!"],
+      porteiros: "As peixeiras gritaram o nome dela, bem alto!", caught: "Sumiu atrás dos barcos! Ela tenta de novo!", forkLeft: "Esquerda? Era a câmara de gelo! Perdeu uns metros!",
+      ev: {"granizo": ["Os peixes perderam o caminho de casa! Chove sardinha!"], "pedradaHer": ["Uma sardinha entrou no lenço da Rosângela!"], "pedradaHim": ["O ladrão levou uma sardinhada na orelha!"]} },
+    109: { de: "Começo da trilha", fim: "Mirante da serra", volta: "Descendo a serra com a bolsa!", solto: "O {c} foi entregue ao monitor do caiaque", pegou: "Agora é descer sem pisar em galho...", retry: "volta pro começo (Começo da trilha)",
+      alert: ["\"Minha bolsa!\", ela gritou... bem baixinho!", "O meliante subiu a trilha com a bolsa dela!"], escape: ["Uma cabra curiosa barrou o ladrão!", "Bolsa recuperada! A serra inteira cochichou parabéns!"],
+      porteiros: "Os trilheiros aplaudiram com luva de lã!", caught: "Sumiu atrás de um pinheiro! Ela tenta de novo!", forkLeft: "Esquerda? Era a trilha do Guia Sem Bússola! Perdeu uns metros!",
+      ev: {"shhHer": ["A Rosângela pisou numa pinha! O pássaro fez cara feia!"], "shhHim": ["O ladrão pisou num galho seco! A serra inteira ouviu!"], "escada": ["A trilha empinou! Sobe, sobe, sobe!"]} },
+    110: { de: "Cais dos barcos", fim: "Palco do show", volta: "Voltando pelo cais com a bolsa!", solto: "O {c} foi entregue à bióloga", pegou: "Agora é voltar no ritmo da marimba...", retry: "volta pro começo (Cais dos barcos)",
+      alert: ["\"Minha bolsa!\" Levaram na hora dos aplausos!", "O meliante pulou de barco em barco com a bolsa dela!"], escape: ["A sardinha de óculos escuros passou a rasteira!", "Bolsa recuperada! A plateia pediu bis!"],
+      porteiros: "A plateia jogou flores e uma sardinha!", caught: "Sumiu dentro de um barco pintado! Ela tenta de novo!", forkLeft: "Esquerda? Era o camarim da sardinha! Perdeu uns metros!",
+      ev: {"bikeHer": ["Bicicleta livre no cais! A Rosângela foi, com golfinho inflável e tudo!"], "bikeHim": ["O ladrão pedalou até a corda do barco!"], "compasso": ["No compasso da marimba! O cais inteiro dança!"], "atravessou": ["Desafinou o passo! Recomeça a marimba!"], "bike": ["Bicicleta no cais! Com um golfinho inflável na garupa!"]} },
+    111: { de: "Primeira torre", fim: "Ruínas na areia", volta: "Voltando entre as torres com a bolsa!", solto: "O {c} foi entregue ao arqueólogo", pegou: "Agora é voltar sem derrubar nada...", retry: "volta pro começo (Primeira torre)",
+      alert: ["\"Minha bolsa!\" Levaram na inauguração da torre!", "O meliante passou pela ponte levadiça com a bolsa dela!"], escape: ["A escultora fechou o portão de areia no ladrão!", "Bolsa recuperada! O condomínio aprovou por unanimidade!"],
+      porteiros: "Os síndicos dos castelos aplaudiram!", caught: "Sumiu num labirinto de areia! Ela tenta de novo!", forkLeft: "Esquerda? Era o fosso! Perdeu uns metros!",
+      ev: {"granizo": ["Rachou a torre maior! Chove areia!"], "pedradaHer": ["Meia torre caiu no capacete da Rosângela!"], "pedradaHim": ["O ladrão virou escultura por três segundos!"], "derruba": ["Lá se foi uma maquete! O arquiteto chorou!"], "caioSegura": ["O Caio segurou a maquete! E sentou em outra!", "Maquete salva! O Caio já se mudou para ela!"]} },
+    112: { de: "Estação do teleférico", fim: "A última garrafa", volta: "Voltando pelo cais com a bolsa!", solto: "O {c} foi entregue à equipe do aquário", pegou: "Agora é voltar antes que a garrafa abra...", retry: "volta pro começo (Estação do teleférico)",
+      alert: ["\"Minha bolsa!\" Levaram na hora de tirar a rolha!", "O meliante subiu a rampa com a bolsa dela!"], escape: ["Uma onda recém-solta derrubou o ladrão, com gosto!", "Bolsa recuperada! O mar mandou um \"chuá\" de obrigado!"],
+      porteiros: "O aquário inteiro bateu nadadeira!", caught: "Sumiu atrás das garrafas! Ela tenta de novo!", forkLeft: "Esquerda? Era a sala das rolhas! Perdeu uns metros!",
+      ev: {"onda": ["Estourou uma rolha! Onda solta no cais!"], "balHer": ["A onda passou por cima e penteou a Rosângela!"], "balHim": ["A onda reconheceu o ladrão e foi atrás dele!"], "escada": ["Rampa do teleférico! Ladeira molhada!"], "derruba": ["Lá se foi um café! A onda bebeu!"], "caioSegura": ["O Caio salvou o café! E perdeu o sapato!", "Café salvo! O Caio está encharcado e sorrindo!"]} },
+    113: { de: "Porta da livraria", fim: "Alto do largo", volta: "Descendo o Chiado com a bolsa!", solto: "O {c} foi entregue ao engraxate", pegou: "Agora é descer sem borrar as pegadas...", retry: "volta pro começo (Porta da livraria)",
+      alert: ["\"Minha bolsa!\" Levaram na página mais interessante!", "O meliante subiu a rua com a bolsa dela!"], escape: ["A florista abriu o guarda-chuva na cara do ladrão!", "Bolsa recuperada! O café serviu uma rodada de aplausos!"],
+      porteiros: "Os garçons do café levantaram as xícaras!", caught: "Sumiu entre duas estantes! Ela tenta de novo!", forkLeft: "Esquerda? Era a seção de autoajuda! Perdeu uns metros!",
+      ev: {"escada": ["Rua empinada do Chiado! Fôlego de personagem principal!"], "fork3Ok": ["Rua certa! A tinta ainda está fresca!"], "fork3Bad": ["Rua errada! Era só um pintor de parede!"]} },
+    114: { de: "Balcão de empréstimo", fim: "Última estante", volta: "Voltando na ponta da pantufa!", solto: "O {c} foi entregue à leitora", pegou: "Agora é voltar antes do próximo \"shhh\"...", retry: "volta pro começo (Balcão de empréstimo)",
+      alert: ["\"Minha bolsa!\", escreveu ela num bilhete!", "O meliante sumiu entre as estantes com a bolsa dela!"], escape: ["A leitora ergueu um dedo e o ladrão congelou!", "Bolsa recuperada! A sala inteira sorriu em silêncio!"],
+      porteiros: "Os leitores aplaudiram virando as páginas!", caught: "Sumiu na letra M! Ela tenta de novo!", forkLeft: "Esquerda? Era o depósito de dicionários! Perdeu uns metros!",
+      ev: {"shhHer": ["A cadeira rangeu! Quatrocentas cabeças viraram para a Rosângela!"], "shhHim": ["O ladrão derrubou um dicionário! De A a Z!"]} },
+    115: { de: "Escadaria do jardim", fim: "Salão do baile", volta: "Voltando no passo do minueto!", solto: "O {c} foi entregue ao mestre do baile", pegou: "Agora é voltar dançando...", retry: "volta pro começo (Escadaria do jardim)",
+      alert: ["\"Minha bolsa!\" Levaram na hora da reverência!", "O meliante atravessou o salão com a bolsa dela!"], escape: ["O violinista esticou o arco e o ladrão tropeçou!", "Bolsa recuperada! O salão pediu mais uma valsa!"],
+      porteiros: "Os convidados aplaudiram de luva!", caught: "Sumiu atrás de uma cortina! Ela tenta de novo!", forkLeft: "Esquerda? Era o armário das perucas! Perdeu uns metros!",
+      ev: {"compasso": ["Um, dois, três! O salão inteiro no compasso dela!"], "atravessou": ["Pisou na cauda da condessa! Recomeça o minueto!"]} },
+    116: { de: "Porta do palácio", fim: "Estante de cima", volta: "Voltando de meia pelo mármore!", solto: "O {c} foi entregue ao guarda", pegou: "Agora é voltar sem acordar ninguém...", retry: "volta pro começo (Porta do palácio)",
+      alert: ["\"Minha bolsa!\", ela sussurrou para o guarda!", "O meliante subiu a escada de rodas com a bolsa dela!"], escape: ["Um morcego pousou no nariz do ladrão!", "Bolsa recuperada! Os morcegos bateram asa baixinho!"],
+      porteiros: "Os morcegos aplaudiram de cabeça para baixo!", caught: "Sumiu atrás de um globo! Ela tenta de novo!", forkLeft: "Esquerda? Era a sala do encerador! Perdeu uns metros!",
+      ev: {"shhHer": ["A meia escorregou no mármore! Um morcego abriu um olho!"], "shhHim": ["O ladrão derrubou o molho de chaves! Que barulheira!"], "escada": ["Escada da estante! Dois andares de livro!"]} },
+    117: { de: "Porta da vila", fim: "Torre do castelo", volta: "Voltando pela muralha com a bolsa!", solto: "O {c} foi entregue à livreira", pegou: "Agora é voltar antes da próxima pilha...", retry: "volta pro começo (Porta da vila)",
+      alert: ["\"Minha bolsa!\" Levaram entre o prefácio e o capítulo um!", "O meliante correu pela muralha com a bolsa dela!"], escape: ["Uma enciclopédia completa caiu no ladrão, volume por volume!", "Bolsa recuperada! O arauto tocou a corneta, enfim na hora!"],
+      porteiros: "A vila aplaudiu das janelas floridas!", caught: "Sumiu atrás de uma pilha! Ela tenta de novo!", forkLeft: "Esquerda? Era a prateleira de contas a pagar! Perdeu uns metros!",
+      ev: {"granizo": ["Desabou a pilha da muralha! Chove livro!"], "pedradaHer": ["Um romance de setecentas páginas acertou a Rosângela!"], "pedradaHim": ["O ladrão levou um dicionário na testa! Aprendeu a palavra \"ai\"!"]} },
+    118: { de: "Cais de Peniche", fim: "Pedras empilhadas", volta: "Voltando contra o vento com a bolsa!", solto: "O {c} foi entregue ao pescador", pegou: "Agora é voltar segurando as páginas...", retry: "volta pro começo (Cais de Peniche)",
+      alert: ["\"Minha bolsa!\" Levaram na virada da página!", "O meliante correu pelas pedras com a bolsa dela!"], escape: ["A rendeira jogou a renda e enrolou o ladrão!", "Bolsa recuperada! As gaivotas gritaram o final!"],
+      porteiros: "Os pescadores acenaram com as páginas pescadas!", caught: "Sumiu entre as pedras! Ela tenta de novo!", forkLeft: "Esquerda? Era a caixa de cartas perdidas! Perdeu uns metros!",
+      ev: {"onda": ["Voou o capítulo inteiro! Segura essa página!"], "balHer": ["Uma folha grudou no rosto da Rosângela! Ela leu e gostou!"], "balHim": ["O ladrão foi embrulhado para presente!"]} },
+    119: { de: "Areia dos barcos", fim: "Farol da falésia", volta: "Descendo a falésia com a bolsa!", solto: "O {c} foi entregue ao fotógrafo", pegou: "Agora é descer antes da próxima dobra...", retry: "volta pro começo (Areia dos barcos)",
+      alert: ["\"Minha bolsa!\" Levaram na hora da foto!", "O meliante subiu a falésia com a bolsa dela!"], escape: ["Sete saias rodaram ao mesmo tempo e o ladrão ficou tonto!", "Bolsa recuperada! O farol piscou para ela!"],
+      porteiros: "As vendedoras rodaram as sete saias!", caught: "Sumiu numa dobra da onda! Ela tenta de novo!", forkLeft: "Esquerda? Era a fila da selfie! Perdeu uns metros!",
+      ev: {"onda": ["Dobrou lá em cima! Onda de papel descendo!"], "balHer": ["A onda dobrou a Rosângela em forma de barquinho!"], "balHim": ["O ladrão virou aviãozinho!"], "escada": ["Ladeira da falésia! De tamanco é mais bonito!"]} },
+    120: { de: "Ponte levadiça", fim: "Torre redonda", volta: "Descendo a torre com a bolsa!", solto: "O {c} foi entregue à cavaleira", pegou: "Agora é descer sem virar suco...", retry: "volta pro começo (Ponte levadiça)",
+      alert: ["\"Minha bolsa!\" Levaram na hora do enigma!", "O meliante subiu a torre com a bolsa dela!"], escape: ["O bobo da corte trocou a placa do labirinto!", "Bolsa recuperada! A cavaleira ergueu a xícara!"],
+      porteiros: "A corte aplaudiu com armadura e tudo!", caught: "Sumiu no labirinto! Ela tenta de novo!", forkLeft: "Esquerda? Era o labirinto! Perdeu uns metros!",
+      ev: {"granizo": ["As laranjeiras acordaram! Chove laranja!"], "pedradaHer": ["Tóin! Laranja no elmo da Rosângela!"], "pedradaHim": ["O ladrão virou alvo de suco!"], "escada": ["Escada em caracol! Tonteira medieval!"]} },
+    121: { de: "Primeira barraca", fim: "Mirante do jardim", volta: "Voltando pela feira com a bolsa!", solto: "A {c} foi entregue ao livreiro", pegou: "Agora é voltar antes do próximo desconto...", retry: "volta pro começo (Primeira barraca)",
+      alert: ["\"Minha bolsa!\" Levaram na fila do autógrafo!", "O meliante furou a fila com a bolsa dela!"], escape: ["A avó leitora fechou o livro no dedo do ladrão!", "Bolsa recuperada! A feira deu desconto para comemorar!"],
+      porteiros: "Os livreiros aplaudiram batendo capa com capa!", caught: "Sumiu atrás de uma barraca! Ela tenta de novo!", forkLeft: "Esquerda? Era a fila do banheiro! Perdeu uns metros!",
+      ev: {"onda": ["\"TUDO PELA METADE!\" E a feira inteira correu!"], "balHer": ["A multidão levou a Rosângela até a seção de culinária!"], "balHim": ["O ladrão foi levado e saiu com três romances!"], "derruba": ["Lá se foi um bolo! As formigas agradecem!"], "caioSegura": ["O Caio salvou o bolo! Quase inteiro!", "Bolo salvo! O Caio diz que as migalhas são prova!"]} },
+    122: { de: "Beira do rio", fim: "O último trem", volta: "Voltando pela plataforma com a bolsa!", solto: "A {c} foi entregue à maquinista", pegou: "Agora é voltar antes da próxima correção...", retry: "volta pro começo (Beira do rio)",
+      alert: ["\"Minha bolsa!\" Levaram entre o parágrafo e a vírgula!", "O meliante pulou no trem com a bolsa dela!"], escape: ["O livro fechou de repente e prendeu o ladrão!", "Bolsa recuperada! Fim. Quer dizer, continua!"],
+      porteiros: "Os passageiros aplaudiram do último trem!", caught: "Sumiu numa nota de rodapé! Ela tenta de novo!", forkLeft: "Esquerda? Era o vagão dos rascunhos! Perdeu uns metros!",
+      ev: {"bikeHer": ["Bicicleta livre na estação! A Rosângela pedalou entre os dicionários!"], "bikeHim": ["O ladrão pegou uma bicicleta sem freio e sem vírgula!"], "shhHer": ["A Rosângela suspirou alto! A Dona Errata riscou o suspiro!"], "shhHim": ["O ladrão disse \"menas\"! A Dona Errata quase desmaiou!"], "bike": ["Bicicleta no cais! Carregada de dicionários!"]} },
   };
   var SCENE_AUTO = {};
   function scene(id) {
@@ -3777,7 +4207,8 @@
     if (s.snack && !DISH_FX[s.snack]) return 'snack';
     if (s.kioskBoost != null && !(s.kioskBoost >= 0 && s.kioskBoost <= KIOSK_BOOST.secs)) return 'kioskBoost';
     if (s.biz) for (var bz in s.biz) { var bo = s.biz[bz]; if (!bizDef(bz) || !bo || !(bo.lvl >= 1 && bo.lvl <= BIZ_MAX) || !isFinite(bo.stock) || bo.stock < 0 || !isFinite(bo.acc) || !isFinite(bo.t) || bo.t < 0 || (bo.d !== undefined && !(Array.isArray(bo.d) && bo.d.length === 3 && bo.d.every(function (v) { return v === 0 || v === 1 || v === 2; })))) return 'biz.' + bz; }
-    if (s.mundo && [s.mundo.onde, s.mundo.quem, s.mundo.erros].some(function (v) { return !isFinite(v) || v < 0; })) return 'mundo';
+    if (s.mundo && Object.keys(s.mundo).concat('onde', 'quem', 'erros').some(function (k) { var v = s.mundo[k]; return !isFinite(v) || v < 0; })) return 'mundo';
+    if (s.lx && ((s.lx.route !== 'holding' && s.lx.route !== 'venda') || [s.lx.sale, s.lx.acc, s.lx.paid].some(function (v) { return typeof v !== 'number' || !isFinite(v) || v < 0; }))) return 'lx';
     if (s.caso && (!Array.isArray(s.caso.p) || s.caso.p.some(function (k) { return CASO.quem.indexOf(k) < 0; }) || !isFinite(s.caso.erros) || s.caso.erros < 0)) return 'caso';
     if (!DIFFS[s.diff]) return 'diff';
     if (s.daily) { if (!Array.isArray(s.daily.tasks)) return 'daily'; for (var d = 0; d < s.daily.tasks.length; d++) { var dt = s.daily.tasks[d]; if (!MISSIONS[dt.id] || !isFinite(dt.need) || !isFinite(dt.base)) return 'daily.task'; } }
@@ -3810,8 +4241,8 @@
     newState: newState, tick: tick, catchUp: catchUp,
     xpToNext: xpToNext, maxHp: maxHp, heroAtk: heroAtk, heroDef: heroDef,
     kioskRate: kioskRate, kioskNow: kioskNow, KIOSK_BOOST: KIOSK_BOOST, kioskUpgradeCost: kioskUpgradeCost, unlockedDiffs: unlockedDiffs, PHASES: PHASES, phaseName: phaseName, goalHave: goalHave, goalMet: goalMet, phaseUnlocked: phaseUnlocked, openPhases: openPhases, currentPhase: currentPhase, setPhase: setPhase,
-    SP: SP, pathLen: pathLen, spSync: spSync, spReady: spReady, spSold: spSold, spChoose: spChoose, spTravel: spTravel, spWallet: spWallet, rioHourly: rioHourly, holdingHourly: holdingHourly, saleValue: saleValue,
-    MUNDO: MUNDO, mundoReady: mundoReady, mundoStart: mundoStart, mundoPorta: mundoPorta, mundoGuess: mundoGuess, mundoPistas: mundoPistas,
+    SP: SP, pathLen: pathLen, spSync: spSync, LX: LX, lxReady: lxReady, lxSold: lxSold, lxHourly: lxHourly, lxSale: lxSale, lxChoose: lxChoose, bizCity: bizCity, bizCityOf: bizCityOf, bizOpenEvs: bizOpenEvs, bizSafeAll: bizSafeAll, bizHeld: bizHeld, bizSold: bizSold, spReady: spReady, spSold: spSold, spChoose: spChoose, spTravel: spTravel, spWallet: spWallet, rioHourly: rioHourly, holdingHourly: holdingHourly, saleValue: saleValue,
+    MUNDO: MUNDO, mundoReady: mundoReady, mundoStart: mundoStart, mundoPorta: mundoPorta, mundoCaso: mundoCaso, mundoGuess: mundoGuess, mundoPistas: mundoPistas,
     CASO: CASO, casoReady: casoReady, casoStep: casoStep, casoStart: casoStart, casoAsk: casoAsk, casoGuess: casoGuess, casoPrize: casoPrize, casoMatch: casoMatch,
     AD: AD, adLeft: adLeft, adCan: adCan, adReward: adReward,
     GEAR: GEAR, roupaDe: roupaDe, vestir: vestir, tripMult: tripMult, loseAt: loseAt, fase: fase, praia: praia, topFx: topFx, phaseOf: phaseOf, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,

@@ -20,6 +20,40 @@
     barao: { nome: 'Barão do Trilho', img: 'barao-do-trilho-bolsa' }
   };
 
+  // cases 2 and 3 (docs/SPEC.md): same screens, other answers
+  var ONDE2 = {
+    titulo: 'Para onde foram as ondas?', fala: 'Peixe fresco nas caixas e quarenta sacos de vento. Confira o caderno e escolha o destino.',
+    certo: 'Na mosca! O cheiro de sardinha confirma, e o Caio já está com fome.', botao: 'Ir para Sesimbra',
+    sesimbra: { nome: 'Sesimbra', nota: 'Porto, peixe e castelo no alto', img: 'fundo-sesimbra-loop' },
+    arrabida: { nome: 'Arrábida', nota: 'Serra e enseada quieta', img: 'fundo-arrabida-loop', nao: 'Na Arrábida tem serra, silêncio e um pássaro de mau humor. Porto com castelo no alto, não. Releia o que o vento contou.' },
+    setubal: { nome: 'Setúbal', nota: 'Barcos pintados e golfinhos', img: 'fundo-setubal-loop', nao: 'Em Setúbal os golfinhos estão de folga e o castelo não olha para o porto de pesca. Olhe de novo as pistas do vento e do peixe.' }
+  };
+  var QUEM2 = {
+    titulo: 'Quem roubou as ondas?', fala: 'São três marcas: dois chinelos do pé esquerdo, coco com canudo e soluço. Só um tem as três.',
+    certo: 'Almirante Banheira, gerente da Mão Leve! "O mar é grande demais para... hic... ficar solto!"', botao: 'Abrir as garrafas!',
+    surfista: { nome: 'Surfista de Secador', img: 'surfista-de-secador-bolsa', nao: '"Soluço desmancha o topete, querida." Chinelos e coco ele tem. Mas não soluça nem de susto.' },
+    mergulhador: { nome: 'Mergulhador de Aquário', img: 'mergulhador-de-aquario-bolsa', nao: 'Coco na mão, soluço de bolha... e nadadeiras nos pés. As pegadas eram de chinelo.' },
+    sereio: { nome: 'Sereio de Aluguel', img: 'sereio-de-aluguel-bolsa', nao: 'Soluça e anda com dois chinelos esquerdos debaixo da cauda. Mas ele só bebe caldo de sardinha: nada de coco.' },
+    almirante: { nome: 'Almirante Banheira', img: 'almirante-banheira-bolsa' }
+  };
+  var ONDE3 = {
+    titulo: 'Para onde fugiu o livro?', fala: 'As pegadas cheiram a sal. Confira o caderno e escolha o destino.',
+    certo: 'Isso! Lá as pedras parecem páginas empilhadas. O livro se sentiu em casa.', botao: 'Ir para Peniche',
+    peniche: { nome: 'Peniche', nota: 'Mar e pedras em camadas', img: 'fundo-peniche-loop' },
+    nazare: { nome: 'Nazaré', nota: 'Falésia, farol e onda gigante', img: 'fundo-nazare-loop', nao: 'Na Nazaré tem sal de sobra, mas a falésia é lisa como capa nova. A livreira falou em pedras que parecem páginas.' },
+    tomar: { nome: 'Tomar', nota: 'Castelo, enigmas e laranjas', img: 'fundo-tomar-loop', nao: 'Tomar fica longe do mar. Se as pegadas cheiram a sal, o livro foi molhar os pés.' }
+  };
+  var QUEM3 = {
+    titulo: 'Quem persegue o livro?', fala: 'São três marcas: óculos de uma lente só, dedos de tinta verde e espirro com vírgula. Só uma pessoa tem as três.',
+    certo: 'Dona Errata, gerente da Mão Leve! "Esse final está errado e eu vou, atchim, corrigir!"', botao: 'Salvar o final!',
+    bibliotecario: { nome: 'Bibliotecário Barulhento', img: 'bibliotecario-barulhento-bolsa', nao: 'Uma lente só e dedos verdes, sim. Mas ele espirra tão alto que cai estante, e nenhuma vírgula junto.' },
+    poeta: { nome: 'Poeta de Rima Pobre', img: 'poeta-de-rima-pobre-bolsa', nao: 'Tinta nos dedos e vírgula no espirro. Só que ele enxerga muito bem, infelizmente para os poemas.' },
+    tradutora: { nome: 'Tradutora de Mímica', img: 'tradutora-de-mimica-bolsa', nao: 'Uma lente e espirro com vírgula. Mas as luvas dela estão branquinhas: nem um pingo de tinta.' },
+    errata: { nome: 'Dona Errata', img: 'dona-errata-bolsa' }
+  };
+  var TELAS = { onde: ONDE, quem: QUEM, onde2: ONDE2, quem2: QUEM2, onde3: ONDE3, quem3: QUEM3 };
+  var ABRE = { 1: 'Lisboa ficou sem bondes.', 2: 'O mar amanheceu sem ondas.', 3: 'O livro mais antigo de Lisboa fugiu.' };
+
   var host = null, box = null, back = null;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function but(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }
@@ -32,18 +66,18 @@
     n.appendChild(u); inn.appendChild(n);
   }
   function decide(porta) {
-    var d = porta === 'onde' ? ONDE : QUEM, inn = el('div', 'mc-in'), h = el('h2', '', d.titulo), f = el('p', 'mc-fala', d.fala), g = el('div', porta === 'onde' ? 'mc-tres' : 'mc-tres mc-dois');
+    var d = TELAS[porta], lugar = /^onde/.test(porta), inn = el('div', 'mc-in'), h = el('h2', '', d.titulo), f = el('p', 'mc-fala', d.fala), g = el('div', lugar ? 'mc-tres' : 'mc-tres mc-dois');
     f.setAttribute('aria-live', 'polite'); h.tabIndex = -1;
     box.textContent = ''; box.appendChild(but('mc-x', 'Fechar ✕', close)); box.appendChild(inn); inn.appendChild(h); inn.appendChild(f);
     host.L.MUNDO.opcoes[porta].forEach(function (k) {
-      var o = d[k], b = but('mc-op' + (porta === 'onde' ? ' mc-lugar' : ''), '', function () {
+      var o = d[k], b = but('mc-op' + (lugar ? ' mc-lugar' : ''), '', function () {
         var r = host.L.mundoGuess(S(), k); if (r === null) return; host.save();
         if (!r) { b.disabled = true; f.textContent = o.nao; f.classList.remove('mc-erro'); void f.offsetWidth; f.classList.add('mc-erro'); box.scrollTop = 0; return; }
         host.hit('mundo-' + porta); f.textContent = d.certo; g.remove(); box.scrollTop = 0;
         var to = host.L.openPhases(S()) - 1, go = but('mc-b', d.botao, function () { close(); host.go(to); }); f.after(go); go.focus();
       });
       b.dataset.id = k;
-      if (porta === 'onde') { var i = el('i'); i.style.backgroundImage = 'url(' + ART + o.img + '.png)'; i.style.backgroundPosition = '25% 50%'; b.appendChild(i); } else { var im = el('img'); im.src = ART + o.img + '.png'; im.alt = ''; b.appendChild(im); }
+      if (lugar) { var i = el('i'); i.style.backgroundImage = 'url(' + ART + o.img + '.png)'; i.style.backgroundPosition = '25% 50%'; b.appendChild(i); } else { var im = el('img'); im.src = ART + o.img + '.png'; im.alt = ''; b.appendChild(im); }
       b.appendChild(el('b', '', o.nome));
       if (o.nota) b.appendChild(el('span', '', o.nota));
       g.appendChild(b);
@@ -57,13 +91,14 @@
     if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
   }
   function land() { // after the reveal (watched or skipped): the world opens and she lands in Alfama
-    if (!host.L.mundoStart(S())) return; host.save(); host.hit('mundo-abriu'); host.go(host.L.MUNDO.first);
+    if (!host.L.mundoStart(S())) return; host.save(); host.hit('mundo-abriu'); host.go(host.L.MUNDO.first); if (window.RoleCenaSP && host.L.lxReady(S())) window.RoleCenaSP.open('lx');
   }
   function open() {
     if (!host || box) return false;
     if (host.L.mundoReady(S())) { if (window.RoleVirada) window.RoleVirada.play(land); else land(); return true; }
     var p = host.L.mundoPorta(S()); if (!p) return false;
-    back = document.activeElement; box = el('div', 'mc'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'O Roubo dos Bondes');
+    var caso = host.L.MUNDO.casos.filter(function (c) { return c.onde === p || c.quem === p; })[0];
+    back = document.activeElement; box = el('div', 'mc'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', caso.nome);
     document.body.appendChild(box); document.addEventListener('keydown', key); decide(p); return true;
   }
   function close() { if (!box) return; document.removeEventListener('keydown', key); box.remove(); box = null; if (back && back.focus) back.focus(); host.closed(); }
@@ -72,15 +107,16 @@
     var L = host.L, s = S();
     if (L.mundoReady(s)) return '<button type="button" class="mc-card" data-act="mundo"><img src="video/virada-poster.jpg" alt=""><span><b>👜 A bolsa está fazendo bip</b>O forro rasgou na chegada e tem uma luz lá dentro. Abrir?</span></button>';
     if (!s.mundo || !L.PHASES[cur] || !L.PHASES[cur].mundo) return '';
-    var l = L.mundoPistas(s), p = L.mundoPorta(s), tot = L.PHASES.filter(function (x) { return x.mundo; }).length;
-    return '<div class="goal mu-cad"><b>🕵️ Caso 1 · O Roubo dos Bondes</b><small>Caderno: ' + l.length + ' de ' + tot + ' pistas</small>' +
-      (l.length ? '<ul>' + l.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '<small>Lisboa ficou sem bondes. Cumpra a meta da fase para ganhar a primeira pista.</small>') +
-      (p ? '<button type="button" class="btn primary" data-act="mundo">' + (p === 'onde' ? 'Escolher o destino' : 'Fazer a acusação') + '</button>' : '') + '</div>';
+    var c = L.mundoCaso(cur), l = L.mundoPistas(s, c), p = L.mundoPorta(s), tot = c.ate - c.de;
+    if (p !== c.onde && p !== c.quem) p = ''; // the decision of another case is shown on that case's phases
+    return '<div class="goal mu-cad"><b>🕵️ Caso ' + c.n + ' · ' + c.nome + '</b><small>Caderno: ' + l.length + ' de ' + tot + ' pistas</small>' +
+      (l.length ? '<ul>' + l.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '<small>' + ABRE[c.n] + ' Cumpra a meta da fase para ganhar a primeira pista.</small>') +
+      (p ? '<button type="button" class="btn primary" data-act="mundo">' + (p === c.onde ? 'Escolher o destino' : 'Fazer a acusação') + '</button>' : '') + '</div>';
   }
   function start(h) {
     host = h; var st = el('style');
     st.textContent = '.mu-cad ul{margin:8px 0;padding-left:20px;font-size:13px;line-height:1.45}.mu-cad small{display:block}.mc-tres.mc-dois{grid-template-columns:repeat(2,minmax(0,1fr))}.mc-dois .mc-op img{height:136px}';
     document.head.appendChild(st);
   }
-  window.RoleMundo = { start: start, open: open, close: close, card: card, ONDE: ONDE, QUEM: QUEM };
+  window.RoleMundo = { start: start, open: open, close: close, card: card, ONDE: ONDE, QUEM: QUEM, TELAS: TELAS };
 })();
