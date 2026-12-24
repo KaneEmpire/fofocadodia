@@ -12,7 +12,7 @@
   (function topAd() {
     var SITE = window.ROLE_SITE || {}, cfg = SITE.ad || {}, app = document.getElementById('app');
     if (!cfg.top || !app || document.querySelector('.ad-top')) return;
-    var w = cfg.width || 320, h = cfg.height || 50, house = cfg.house || { text: '🔎 Jogue também: Fofoca do Dia', url: 'https://fofocadodia.com.br/' };
+    var w = cfg.width || 320, h = cfg.height || 50, house = cfg.houseTop || cfg.house || { text: '🔎 Jogue também: Fofoca do Dia', url: 'https://fofocadodia.com.br/' };
     var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
     var slot = document.createElement('aside');
     slot.className = 'ad-top';
@@ -21,6 +21,14 @@
     app.insertBefore(slot, app.firstChild);
     var box = slot.firstChild;
     if (!cfg.on || !cfg.html || local || /[?&]selftest/.test(location.search)) {
+      if (house.convite) { // our own invite, opens inside the game (game.js roleConvite)
+        slot.setAttribute('aria-label', 'Convite');
+        var c = document.createElement('button');
+        c.type = 'button'; c.className = 'ad-house conv'; c.textContent = house.text;
+        c.addEventListener('click', function () { if (window.roleConvite) window.roleConvite('topo'); });
+        box.appendChild(c);
+        return;
+      }
       var a = document.createElement('a');
       a.className = 'ad-house'; a.href = house.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = house.text;
       a.addEventListener('click', function () { if (window.__roleHit) window.__roleHit('house-ad-top'); });

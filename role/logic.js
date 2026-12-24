@@ -3516,6 +3516,7 @@
 
   /* Amigos e ranking (docs/SPEC.md): friend codes, no server. Pure functions; the page makes the random id and the clock. */
   var FRIENDS_MAX = 50;
+  var CONVITE = { mates: 5, max: 10 }; // prize for each NEW friend in the ranking, both sides, each friend once
   var RANK_METRICS = [
     { id: 'level', name: 'Nível', get: function (e) { return e.level; } },
     { id: 'phase', name: 'Fase', get: function (e) { return e.phase; } },
@@ -3569,7 +3570,11 @@
     var old = s.friends[e.pid];
     if (!old && Object.keys(s.friends).length >= FRIENDS_MAX) return { ok: false, why: 'full' };
     if (old && old.t >= e.t) return { ok: true, entry: old, updated: false, old: true };
-    s.friends[e.pid] = e; return { ok: true, entry: e, updated: !!old };
+    s.friends[e.pid] = e;
+    var prize = 0;
+    if (!s.conv) s.conv = {};
+    if (!old && !s.conv[e.pid] && Object.keys(s.conv).length < CONVITE.max) { s.conv[e.pid] = 1; s.mates += CONVITE.mates; prize = CONVITE.mates; }
+    return { ok: true, entry: e, updated: !!old, prize: prize };
   }
   function removeFriend(s, pid) { if (s.friends && s.friends[pid]) { delete s.friends[pid]; return true; } return false; }
   // Me and the friends, best first (ties by level, then nick); rank is shared by equal values.
@@ -4252,7 +4257,7 @@
     AD: AD, adLeft: adLeft, adCan: adCan, adReward: adReward,
     GEAR: GEAR, roupaDe: roupaDe, vestir: vestir, tripMult: tripMult, loseAt: loseAt, fase: fase, praia: praia, topFx: topFx, phaseOf: phaseOf, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
     PEDIDOS: PEDIDOS, pedidoSecs: pedidoSecs, pedidoPay: pedidoPay, startPedido: startPedido, pedidoReady: pedidoReady, collectPedido: collectPedido,
-    RANK_METRICS: RANK_METRICS, FRIENDS_MAX: FRIENDS_MAX, cleanNick: cleanNick, nickOk: nickOk, setProfile: setProfile, profileCode: profileCode, parseCode: parseCode, addFriend: addFriend, removeFriend: removeFriend, ranking: ranking,
+    RANK_METRICS: RANK_METRICS, FRIENDS_MAX: FRIENDS_MAX, CONVITE: CONVITE, cleanNick: cleanNick, nickOk: nickOk, setProfile: setProfile, profileCode: profileCode, parseCode: parseCode, addFriend: addFriend, removeFriend: removeFriend, ranking: ranking,
     EVENTS: EVENTS, eventActive: eventActive, eventNext: eventNext, evEnter: evEnter, evGoals: evGoals, evClaim: evClaim, evTrophies: evTrophies, evReady: evReady, evTrophyPrize: evTrophyPrize, CONQ: CONQ, conqProgress: conqProgress, conqNext: conqNext, claimAllConq: claimAllConq, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,
     ALTINHA: ALTINHA, altinhaPer: altinhaPer, altinhaLeft: altinhaLeft, altinhaClaim: altinhaClaim,
     BICHOS: BICHOS, BICHO: BICHO, bichoCost: bichoCost, bichoCan: bichoCan, bichoDrawn: bichoDrawn, buyBicho: buyBicho, bichoResolve: bichoResolve,

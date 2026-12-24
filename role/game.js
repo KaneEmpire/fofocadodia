@@ -2077,9 +2077,11 @@
     if (g.pechincha != null) return '🏷️ +' + pct(g.pechincha) + ' de chance de fechar negócio';
     return '';
   }
+  // ?de=yt: where a new visit came from. Known names only, once per device, then it leaves the address.
+  function origem(q) { var m = /[?&]de=(yt|ig|tt|fb|x|zap|criador)(?=&|$)/.exec(q); return m ? m[1] : ''; }
   function shareLink() { return SITE.shareUrl || (location.origin + location.pathname); }
   function shareText(s) { return 'Tô jogando Rolê, um jogo de humor num Rio em quadrinhos. Meu jogador de altinha já está no nível ' + s.level + ' e briga sozinho, até com o jogo fechado. Joga aí:'; }
-  function zapLink(s) { return 'https://wa.me/?text=' + encodeURIComponent(shareText(s) + ' ' + shareLink()); }
+  function zapLink(s) { return 'https://wa.me/?text=' + encodeURIComponent(shareText(s) + ' ' + shareLink() + '?de=zap'); }
   function item(title, sub, button, icon, fx) {
     var outfit = icon && icon.indexOf('item-') === 0 && L.GEAR[icon.slice(5)];
     if (outfit && outfit.roupa) icon = 'bancaria-fit-' + icon.slice(5); // gym clothes: her wearing them, in every list
@@ -2355,17 +2357,29 @@
     });
     return h + '<p class="hint">Ranking entre amigos, na confiança: os números vêm do código de cada um. Para atualizar, peça um código novo.</p>';
   }
-  function nickModal() {
+  function nickModal(next) {
+    var after = typeof next === 'function' ? next : null; // also used as a click handler
     showModal('Seu apelido', '<p>De 3 a 16 letras, números, _ ou -. Os amigos veem esse nome no ranking.</p><p><input id="nickIn" maxlength="24" value="' + (S.profile.nick || '') + '" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #2C2C2A;border-radius:8px"></p><p id="nickErr" class="hint"></p><p><button class="btn primary" type="button" id="nickOk">Salvar</button></p>');
     $('nickOk').onclick = function () {
       if (!L.setProfile(S, $('nickIn').value, newPid())) { $('nickErr').textContent = 'Esse apelido não vale. Use de 3 a 16 letras, números, _ ou -, sem palavrão.'; return; }
       save(); $('modal').hidden = true; renderPanel(); notePlay();
+      if (after) after();
     };
   }
+  /* Invite (docs/SPEC.md "Convite premiado"): the prize is for a new friend in the ranking, never for the tap. */
+  function convite(from) {
+    hit('conv-' + from);
+    if (S.profile.nick) { codeModal(); return; }
+    showModal('Chame um amigo', '<p>Escolha um apelido e mande o seu convite: quando um entra no ranking do outro, <b>ganha ' + L.CONVITE.mates + ' Mates Tigrão</b>.</p><p><button class="btn primary" type="button" id="cvNick">Escolher apelido</button></p><p><a class="btn zap" id="cvZap" href="' + zapLink(S) + '" target="_blank" rel="noopener">Só mandar o link do jogo (sem prêmio)</a></p>');
+    $('cvNick').onclick = function () { nickModal(codeModal); };
+    $('cvZap').onclick = function () { hit('share-zap'); };
+  }
+  window.roleConvite = convite;
+  function conviteNaFase(n) { return n === 3 || n === 5 || n === 8 || (n >= 10 && n % 10 === 0); }
   function codeModal() {
-    var code = L.profileCode(S, Date.now()), link = (SITE.shareUrl || (location.origin + location.pathname)) + '?amigo=' + code;
-    var txt = 'Entra no meu ranking do Rolê! Eu sou o ' + S.profile.nick + ', nível ' + S.level + '. Abre o link e toca em Adicionar:';
-    showModal('Meu código de amigo', '<p><a class="btn primary" href="https://wa.me/?text=' + encodeURIComponent(txt + ' ' + link) + '" target="_blank" rel="noopener">Mandar pelo WhatsApp</a></p><p>Ou copie o código:</p><p><input id="codeOut" readonly value="' + code + '" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #2C2C2A;border-radius:8px"></p><p><button class="btn" type="button" id="codeCopy">Copiar</button> <button class="btn" type="button" id="codeNick">Trocar apelido</button></p><p><small>O código mostra seu apelido, nível, fase, grana total, conquistas, recorde de altinha e dias seguidos. Nada mais.</small></p>');
+    var code = L.profileCode(S, Date.now()), link = (SITE.shareUrl || (location.origin + location.pathname)) + '?de=zap&amigo=' + code;
+    var txt = 'Entra no meu ranking do Rolê! Eu sou o ' + S.profile.nick + ', nível ' + S.level + '. Abre o link e toca em Adicionar que você ganha ' + L.CONVITE.mates + ' Mates:';
+    showModal('Chame um amigo', '<p>Seu amigo abre o link, toca em Adicionar e ganha ' + L.CONVITE.mates + ' Mates. Quando ele mandar o código dele de volta e você adicionar, você ganha também.</p><p><a class="btn primary" href="https://wa.me/?text=' + encodeURIComponent(txt + ' ' + link) + '" target="_blank" rel="noopener">Mandar pelo WhatsApp</a></p><p>Ou copie o código:</p><p><input id="codeOut" readonly value="' + code + '" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #2C2C2A;border-radius:8px"></p><p><button class="btn" type="button" id="codeCopy">Copiar</button> <button class="btn" type="button" id="codeNick">Trocar apelido</button></p><p><small>O código mostra seu apelido, nível, fase, grana total, conquistas, recorde de altinha e dias seguidos. Nada mais.</small></p>');
     $('codeCopy').onclick = function () { var el = $('codeOut'); el.select(); try { if (navigator.clipboard) navigator.clipboard.writeText(code); else document.execCommand('copy'); $('codeCopy').textContent = 'Copiado!'; } catch (e) { $('codeCopy').textContent = 'Copie à mão'; } };
     $('codeNick').onclick = nickModal;
   }
@@ -2376,8 +2390,14 @@
   function friendOk(res) {
     hit('friend-add'); save(); $('modal').hidden = true;
     $('tvLine').textContent = '"' + res.entry.nick + ' ' + (res.updated ? 'atualizou o código e subiu no seu ranking!' : res.old ? 'já estava no seu ranking com um código mais novo.' : 'entrou no seu ranking de amigos!') + '"';
-    renderPanel(); notePlay();
-    if (!S.profile.nick) setTimeout(nickModal, 250);
+    renderHud(); renderPanel(); notePlay();
+    if (res.prize) {
+      hit('conv-premio'); pop('+' + res.prize + ' MATES!', '#EF9F27', 34, 190, 210);
+      setTimeout(function () {
+        showModal('Ganhou ' + res.prize + ' Mates!', '<p><b>' + res.entry.nick + '</b> entrou no seu ranking. Mande o seu código de volta: quando ' + res.entry.nick + ' adicionar você, ganha também.</p><p><button class="btn primary" type="button" id="cvBack">Mandar o meu código de volta</button></p>');
+        $('cvBack').onclick = function () { if (S.profile.nick) codeModal(); else nickModal(codeModal); };
+      }, 250);
+    } else if (!S.profile.nick) setTimeout(nickModal, 250);
   }
   function addFriendModal() {
     if (!S.profile.nick) { nickModal(); return; }
@@ -2387,7 +2407,7 @@
   function offerInvite() {
     if (!pendingInvite) return;
     var e = pendingInvite; pendingInvite = null;
-    showModal('Convite do Rolê', '<p><b>' + e.nick + '</b> (nível ' + e.level + ') quer você no ranking de amigos.</p><p><button class="btn primary" type="button" id="invOk">Adicionar ' + e.nick + '</button></p>');
+    showModal('Convite do Rolê', '<p><b>' + e.nick + '</b> (nível ' + e.level + ') quer você no ranking de amigos.' + (S.conv && (S.conv[e.pid] || Object.keys(S.conv).length >= L.CONVITE.max) || S.friends && S.friends[e.pid] ? '' : ' Adicione e ganhe <b>' + L.CONVITE.mates + ' Mates Tigrão</b>.') + '</p><p><button class="btn primary" type="button" id="invOk">Adicionar ' + e.nick + '</button></p>');
     $('invOk').onclick = function () { var res = L.addFriend(S, inviteRaw); if (!res.ok) { showModal('Convite', '<p>' + addFriendResult(res) + '</p>'); return; } friendOk(res); };
   }
   var inviteRaw = '';
@@ -2861,6 +2881,7 @@
       L.COSTUMES.forEach(function (c) { h += item(c.name, 'Só visual, sem vantagem na briga', btn(wanted[c.id] ? 'Anotado!' : 'Quero', 'want-' + c.id, wanted[c.id] ? 'on' : ''), '', '✨ só visual'); });
     } else if (current === 'turma') {
       h += '<a class="btn zap" data-act="share-zap" href="' + zapLink(S) + '" target="_blank" rel="noopener">Mandar o jogo pelo WhatsApp</a>';
+      h += item('Chame um amigo e ganhe Mates', 'Cada amigo novo no ranking vale ' + L.CONVITE.mates + ' Mates para você e ' + L.CONVITE.mates + ' para ele. Premiados: ' + Object.keys(S.conv || {}).length + ' de ' + L.CONVITE.max + '.', btn('Convidar', 'convite', 'on'), 'item-mate');
       h += item('Chame a turma pro Rolê', 'Prefere outro app ou copiar o link? É grátis.', btn('Outro jeito', 'share'));
       h += friendsSection();
       h += '<h3>Sua ficha</h3>';
@@ -2958,6 +2979,7 @@
     else if (a.indexOf('want-') === 0) {
       var id = a.slice(5);
       if (!wanted[id]) { wanted[id] = true; hit('want-' + id); try { localStorage.setItem('role-wanted', JSON.stringify(wanted)); } catch (er) {} }
+    } else if (a === 'convite') { convite('turma'); return;
     } else if (a === 'share-zap') { hit('share-zap'); return; // the link itself opens WhatsApp
     } else if (a === 'share') {
       hit('share');
@@ -3649,7 +3671,8 @@
     var n = L.openPhases(S);
     if (lastOpen !== null && n > lastOpen) {
       var i = n - 1;
-      showModal('Fase ' + (i + 1) + ' liberada: ' + L.phaseName(i) + '!', '<p>' + PHASE_STORY[i] + '</p><p>' + btn('Ir para a Fase ' + (i + 1), 'phase-' + i) + '</p><p><small>Ou continue onde está: a fase nova fica aberta no Caminho do Rolê, na aba Rolê.</small></p>');
+      showModal('Fase ' + (i + 1) + ' liberada: ' + L.phaseName(i) + '!', '<p>' + PHASE_STORY[i] + '</p><p>' + btn('Ir para a Fase ' + (i + 1), 'phase-' + i) + '</p><p><small>Ou continue onde está: a fase nova fica aberta no Caminho do Rolê, na aba Rolê.</small></p>' + (conviteNaFase(n) ? '<p><button class="btn" type="button" id="cvFase">🧉 Contar para um amigo e ganhar Mates</button></p>' : ''));
+      if ($('cvFase')) $('cvFase').onclick = function () { convite('fase'); };
     }
     lastOpen = n;
   }
@@ -3773,6 +3796,7 @@
   // owner 4 Dec: the karaoke (and any phase with its own intro lines) does not open with the restaurant-robbery news
   function centroOpenLine() { var k = 'stage' + (S.run.stage || 0); return S.run.stage && L.hasLine(k) ? k : 'runStart'; }
   if (S.area === 1) tv(centroOpenLine());
+  (function () { var de = origem(location.search); if (!de) return; if (!meta.de) { meta.de = de; hit('de-' + de); save(); } if (!/[?&]amigo=/.test(location.search)) try { history.replaceState(null, '', location.pathname); } catch (e) { /* fine */ } })();
   if (location.search.indexOf('selftest') < 0) inviteFromUrl();
   renderHud(); renderPanel();
   setInterval(liveTick, 1000);

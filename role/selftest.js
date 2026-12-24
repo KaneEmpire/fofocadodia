@@ -33,7 +33,7 @@
       var keepS = S, keepC = current, z = L.newState(T0, 93); z.level = 7; S = z; current = 'turma'; renderPanel();
       var el = $('panel').querySelector('[data-act="share-zap"]'), href = el ? el.getAttribute('href') : ''; S = keepS; current = keepC; renderHud(); renderPanel();
       var txt = decodeURIComponent(href.split('?text=')[1] || '');
-      check('turma: o botão do WhatsApp leva o convite com o nível e o link do jogo', /^https:\/\/wa\.me\/\?text=/.test(href) && /nível 7 /.test(txt) && txt.slice(-shareLink().length) === shareLink(), txt);
+      check('turma: o botão do WhatsApp leva o convite com o nível e o link do jogo', /^https:\/\/wa\.me\/\?text=/.test(href) && /nível 7 /.test(txt) && txt.slice(-shareLink().length - 7) === shareLink() + '?de=zap', txt);
     })();
 
     // 2. Pace: level 2 within 2 minutes, boss within 15 minutes.
@@ -1453,6 +1453,25 @@
       });
       out.push('INFO Lisboa, time to the goal without stopping: ' + time.join(' · '));
       L.MUNDO.on = was; L.MUNDO.ate = wasAte; L.LX.on = wasLx;
+    })();
+
+    // Convite premiado (docs/SPEC.md, 24/12/2026)
+    (function () {
+      var a = L.newState(0, 901), b = L.newState(0, 902); L.setProfile(a, 'Convida', 'aaaa9010'); L.setProfile(b, 'Chegou', 'bbbb9020'); a.mates = b.mates = 0;
+      var ca = L.profileCode(a, 1.8e12), cb = L.profileCode(b, 1.8e12), r1 = L.addFriend(b, ca), r2 = L.addFriend(a, cb);
+      check('convite: os dois ganham 5 Mates quando um adiciona o outro', r1.prize === 5 && r2.prize === 5 && a.mates === 5 && b.mates === 5 && L.valid(a) === null);
+      var again = L.addFriend(a, L.profileCode(b, 1.8e12 + 6e5)); L.removeFriend(a, 'bbbb9020'); var back = L.addFriend(a, cb), own = L.addFriend(a, ca), bad = L.addFriend(a, 'ROLE1.x');
+      check('convite: código novo, tirar e pôr de novo, código próprio e inválido não pagam', !again.prize && !back.prize && !own.prize && !bad.prize && a.mates === 5);
+      for (var i = 0; i < 14; i++) { var f = L.newState(0, 910 + i); L.setProfile(f, 'Outro' + i, 'q' + (1000000 + i)); L.addFriend(a, L.profileCode(f, 1.8e12)); }
+      check('convite: para em 10 amigos premiados, os outros entram sem prêmio', a.mates === 50 && Object.keys(a.conv).length === 10 && Object.keys(a.friends).length === 15);
+      check('convite: aparece nas fases 3, 5, 8, 10, 20 e não nas outras', [2, 3, 4, 5, 6, 8, 9, 10, 11, 20].filter(conviteNaFase).join() === '3,5,8,10,20');
+      check('origem: só nomes conhecidos', origem('?de=yt') === 'yt' && origem('?de=zap&amigo=ROLE1.a') === 'zap' && origem('?x=1&de=ig') === 'ig' && origem('?de=ana') === '' && origem('?de=ytx') === '' && origem('') === '');
+      check('faixa do topo: configurada como convite, rede de anúncio desligada', !SITE.ad.on && SITE.ad.houseTop.convite === true && typeof window.roleConvite === 'function' && !document.querySelector('.ad-slot iframe'));
+      var keepS = S, open0 = $('modal').hidden, t0 = $('mTitle').textContent, m0 = $('mBody').innerHTML, n0 = events.length;
+      S = a; codeModal(); var href = $('mBody').querySelector('a').href, dec = decodeURIComponent(href.split('?text=')[1] || ''), pc = L.parseCode(dec.split('amigo=')[1] || '');
+      S = L.newState(0, 950); S.profile.nick = ''; convite('topo'); var semNick = !!$('cvNick') && /de%3Dzap/.test($('cvZap').getAttribute('href'));
+      S = keepS; $('mTitle').textContent = t0; $('mBody').innerHTML = m0; $('modal').hidden = open0; events.length = Math.min(events.length, n0);
+      check('convite: o link leva o código de quem convida; sem apelido oferece os dois caminhos', !!pc && pc.pid === 'aaaa9010' && semNick);
     })();
 
     window.__roleSelftest = { pass: pass, lines: out };
