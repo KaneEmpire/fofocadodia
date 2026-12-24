@@ -2427,7 +2427,7 @@
      (docs/SPEC.md "Avisos esperam o tutorial"). Two free checks in a row, so a window that follows another is not covered. */
   var avisos = [], avisoLivre = 0, avisoTimer = 0;
   function tutoPending(state, t) { return state === 'loading' || !!(t && t.pending && t.pending()); } // tutorial.js loads after this file
-  function telaOcupada() { return tabFrozen || !!document.querySelector('.intro') || !$('modal').hidden || tutoPending(document.readyState, window.__roleTuto); }
+  function telaOcupada() { return tabFrozen || !!document.querySelector('.intro') || !$('modal').hidden || overlayOpen() || tutoPending(document.readyState, window.__roleTuto); }
   function avisoPede(id, run, first) {
     if (avisos.some(function (a) { return a.id === id; })) return;
     avisos[first ? 'unshift' : 'push']({ id: id, run: run });
@@ -2446,10 +2446,15 @@
   function offerInvite() {
     if (!pendingInvite) return;
     var e = pendingInvite; pendingInvite = null; limpaEndereco();
-    showModal('Convite do Rolê', '<p><b>' + e.nick + '</b> (nível ' + e.level + ') quer você no ranking de amigos.' + (S.conv && (S.conv[e.pid] || Object.keys(S.conv).length >= L.CONVITE.max) || S.friends && S.friends[e.pid] ? '' : ' Adicione e ganhe <b>' + L.CONVITE.mates + ' Mates Tigrão</b>.') + '</p><p><button class="btn primary" type="button" id="invOk">Adicionar ' + e.nick + '</button></p>');
-    $('invOk').onclick = function () { var res = L.addFriend(S, inviteRaw); if (!res.ok) { showModal('Convite', '<p>' + addFriendResult(res) + '</p>'); return; } friendOk(res); };
+    showModal(CONVITE_T, '<p><b>' + e.nick + '</b> (nível ' + e.level + ') quer você no ranking de amigos.' + (S.conv && (S.conv[e.pid] || Object.keys(S.conv).length >= L.CONVITE.max) || S.friends && S.friends[e.pid] ? '' : ' Adicione e ganhe <b>' + L.CONVITE.mates + ' Mates Tigrão</b>.') + '</p><p><button class="btn primary" type="button" id="invOk">Adicionar ' + e.nick + '</button></p>');
+    inviteTela = e;
+    $('invOk').onclick = function () { inviteTela = null; var res = L.addFriend(S, inviteRaw); if (!res.ok) { showModal('Convite', '<p>' + addFriendResult(res) + '</p>'); return; } friendOk(res); };
   }
-  var inviteRaw = '';
+  var inviteRaw = '', inviteTela = null, CONVITE_T = 'Convite do Rolê'; // inviteTela: the invite on screen, not answered yet
+  function conviteVolta(title) { // another window took its place (a phase opened): it comes back after that one
+    if (!inviteTela || title === CONVITE_T) return;
+    pendingInvite = inviteTela; inviteTela = null; avisoPede('convite', offerInvite, true);
+  }
   function inviteFromUrl() {
     var m = /[?&]amigo=([^&#]+)/.exec(location.search); if (!m) return;
     inviteRaw = decodeURIComponent(m[1]); var e = L.parseCode(inviteRaw);
@@ -3749,7 +3754,7 @@
         onNoVideo: function () { showModal('Sem vídeo agora', '<p>Nenhum vídeo disponível no momento. Tente de novo daqui a pouco.</p>'); } });
     }
     if (!rwOn) { // switch off: our own screen, no bonus, the click is counted
-      showModal('Anotado, valeu!', '<p>Os vídeos com prêmio ainda não estão ligados no beta. Seu "Quero" ajuda a decidir se eles entram.</p><p><a href="https://fofocadodia.com.br/" target="_blank" rel="noopener">🔎 Enquanto isso, jogue o Fofoca do Dia</a></p>');
+      showModal('Anotado, valeu!', '<p>Os vídeos com prêmio ainda não estão ligados no beta. Seu "Quero" ajuda a decidir se eles entram.</p><p><a href="https://fofocadodia.com.br/caca-palavras/" target="_blank" rel="noopener">🔎 Enquanto isso, jogue o Fofoca do Dia</a></p>');
       return true;
     }
     var granted = false;
@@ -3783,8 +3788,8 @@
   window.RoleGame = { L: L, state: function () { return S; }, today: today, fmt: fmt, hit: hit,
     done: function (text) { save(); renderHud(); renderPanel(); if (text) pop(text, '#97C459', 34, 360, 200); } };
 
-  function showModal(title, body) { $('mTitle').textContent = title; $('mBody').innerHTML = body; $('modal').hidden = false; }
-  $('mOk').onclick = function () { $('modal').hidden = true; notePlay(); };
+  function showModal(title, body) { conviteVolta(title); $('mTitle').textContent = title; $('mBody').innerHTML = body; $('modal').hidden = false; }
+  $('mOk').onclick = function () { inviteTela = null; $('modal').hidden = true; notePlay(); };
   function dur(secs) { var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60); return (h ? h + 'h ' : '') + m + 'min'; }
   function showSummary(r, live, wasOpen, faints) {
     if (!r || r.secs < 120) return;

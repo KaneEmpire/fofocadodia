@@ -1190,6 +1190,8 @@
       var spg = h.grana;
       L.setPhase(h, 0);
       check('SP: going to a Rio phase brings back the Rio wallet', h.sp.city === 'rio' && h.grana === 1800 && L.spWallet(h, 'sp') === spg && L.spTravel(h, 'sp') && h.grana === spg);
+      var vp = done(), vq = done(); vp.pedido = { id: 'festa', left: 900, grana: 5000 }; L.spChoose(vp, 'venda'); L.spChoose(vq, 'venda');
+      check('SP: vender com pedido em andamento entrega o pedido na carteira do Rio', !vp.pedido && L.spWallet(vp, 'rio') === L.spWallet(vq, 'rio') + 5000 && vp.grana === vq.grana);
       var v = done(); L.spChoose(v, 'venda');
       for (var j = 0; j < 7300; j++) L.tick(v);
       check('SP: the sale pays at once and Rio stops', v.grana === sv && L.spWallet(v, 'rio') === 1800 && v.kioskStock === 0 && v.biz.mate.stock === 0 && !v.biz.mate.ev, v.grana + ' / ' + L.spWallet(v, 'rio'));
@@ -1512,6 +1514,25 @@
       evNow = null; $('modal').hidden = true; evIntro(); var gone = $('modal').hidden;
       evNow = ev0; if (had) meta.evAviso = k0; $('mTitle').textContent = h0; $('mBody').innerHTML = b0; $('modal').hidden = o0;
       check('avisos: o do evento abre uma vez e é descartado se o evento já acabou', shown && gone);
+    })();
+
+    // Avisos e pedido (24/12/2026, docs/SPEC.md)
+    (function () {
+      var livre0 = overlayOpen(), box = document.createElement('div'); box.setAttribute('role', 'dialog'); box.style.cssText = 'position:fixed;left:0;top:0;width:9px;height:9px'; document.body.appendChild(box);
+      var ocup = telaOcupada(); box.className = 'alt-over'; box.removeAttribute('role'); var mini = overlayOpen(); box.remove();
+      check('avisos: esperam minijogo e jornal fecharem', !livre0 && ocup && mini && !overlayOpen());
+      var a0 = avisos, l0 = avisoLivre, t0 = avisoTimer, p0 = pendingInvite, r0 = inviteRaw, u0 = location.href, o0 = $('modal').hidden, h0 = $('mTitle').textContent, b0 = $('mBody').innerHTML;
+      avisos = []; avisoTimer = -1; pendingInvite = { nick: 'Teste', pid: 'zz', level: 3 }; offerInvite();
+      showModal('Fase 3 liberada', 'x'); var guardou = avisos.length === 1 && avisos[0].id === 'convite' && !!pendingInvite;
+      $('modal').hidden = true; avisoTimer = -1; avisosTick(false); avisosTick(false); var voltou = !$('modal').hidden && $('mTitle').textContent === CONVITE_T;
+      inviteTela = null; showModal('Outra', 'x'); var fim = !avisos.length && !pendingInvite;
+      avisos = a0; avisoLivre = l0; avisoTimer = t0; pendingInvite = p0; inviteRaw = r0; try { history.replaceState(null, '', u0); } catch (e) { /* fine */ }
+      $('mTitle').textContent = h0; $('mBody').innerHTML = b0; $('modal').hidden = o0;
+      check('convite: coberto por outra janela volta depois dela; respondido não volta', guardou && voltou && fim, [guardou, voltou, fim].join());
+      function comPedido(route, city) { var c = L.newState(0, 970); c.level = 20; c.pedido = { id: 'festa', left: 900, grana: 5000 }; c.grana = 10; if (route) c.sp = { route: route, city: city, other: 7, acc: 0, paid: 0, sale: 0 }; return c; }
+      var rio = L.migrate(comPedido('venda', 'rio')), sp = L.migrate(comPedido('venda', 'sp')), hold = L.migrate(comPedido('holding', 'sp')), sem = L.migrate(comPedido()), m0 = L.newState(0, 970).mates;
+      check('pedido preso: quem vendeu o Rio recebe uma vez, na carteira do Rio', !rio.pedido && rio.grana === 5010 && rio.sp.other === 7 && !sp.pedido && sp.grana === 10 && sp.sp.other === 5007 && sp.mates === m0 + 1 && L.migrate(sp).sp.other === 5007 && L.valid(sp) === null, [rio.grana, sp.grana, sp.sp.other, L.valid(sp)].join());
+      check('pedido em andamento: holding e quem está no Rio não mudam', hold.pedido.left === 900 && hold.sp.other === 7 && sem.pedido.left === 900 && sem.grana === 10);
     })();
 
     (function () { // sold the Rio businesses: event goals and daily missions stay possible
