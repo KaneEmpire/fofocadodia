@@ -3130,7 +3130,7 @@
       side: ['Barraca de tapioca vende mais que o palco', 'Triângulo some da roda e reaparece na mão do prefeito', 'Chapéu de couro esgota antes do meio-dia'] },
     ouv28: { bg: 'fundo-marco-loop', hero: 'f3-marco-a', foe: 'f3-marco-ta', filter: '',
       head: ['PROMOÇÃO RELÂMPAGO ACABA EM PERSEGUIÇÃO NA 25 DE MARÇO!', 'CARIOCA CHEGA A SÃO PAULO E JÁ PECHINCHA ATÉ COM LADRÃO'],
-      sub: ['Rosângela compra um casaco e recupera a bolsa no mesmo quarteirão', 'Sacoleiras formam barreira humana e o meliante pede troco'],
+      sub: ['Rosângela compra um casaco e recupera a bolsa no mesmo quarteirão', 'Sacoleiras formam barreira humana e o gatuno pede troco'],
       side: [['GAROA', 'Meteorologia promete as quatro estações antes do almoço'], ['MERCADO', 'Rei do Paraguaizinho lança relógio que acerta duas vezes por dia']] },
     ouv29: { bg: 'fundo-se-loop', hero: 'f3-se-a', foe: 'f3-se-ta', filter: '',
       head: ['MILAGRE NA SÉ: BANCÁRIA ATRAVESSA A PLATAFORMA NO RUSH!', 'FURADOR DE FILA É OBRIGADO A ESPERAR A VEZ'],
@@ -3667,7 +3667,7 @@
   function faintStuck(s, faints, need) { return s.area === 0 && s.diff > 0 && s.mates <= 0 && faints >= need; }
   function faintHelpHtml(s) {
     var qty = FAINT.mates.filter(function (n) { return s.grana >= L.mateCost(s, n); })[0], can = !!qty;
-    return '<p><b>🥤 Seu jogador está desmaiando porque o Mate acabou.</b><br><small>' + (can ? 'Com Mate na mochila ele se recupera sozinho no meio da briga.' : 'Ainda falta grana para o Mate. Na Fase 1 os inimigos são mais fracos: junte grana e nível e volte.') + '</small></p>' +
+    return '<p><b>🥤 Seu herói está desmaiando porque o Mate acabou.</b><br><small>' + (can ? 'Com Mate na mochila ele se recupera sozinho no meio da briga.' : 'Ainda falta grana para o Mate. Na Fase 1 os inimigos são mais fracos: junte grana e nível e volte.') + '</small></p>' +
       '<p>' + (can ? btn('Comprar ' + qty + ' Mates: ' + fmt(L.mateCost(s, qty)) + ' grana', 'help-mate-' + qty, 'primary') + '</p><p>' : '') + btn('Voltar para a Fase 1', 'phase-0', can ? '' : 'primary') + '</p>';
   }
   function overlayOpen() { return [].some.call(document.querySelectorAll('.alt-over,.cl-back,.intro,[role="dialog"]'), function (el) { return el.getClientRects().length > 0; }); }

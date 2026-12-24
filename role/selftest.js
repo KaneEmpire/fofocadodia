@@ -1323,7 +1323,7 @@
     // consistency of texts (owner, 16 Dec: "revise todos os textos e as fases")
     (function () {
       var MEC = { granizo: ['granizo', 'pedradaHer', 'pedradaHim'], ondas: ['onda', 'balHer', 'balHim'], samba: ['compasso', 'atravessou'], opera: ['shhHer', 'shhHim'], live: ['topo'], bandeja: ['derruba'], caio: ['caio'], stairs: ['escada'], bikes: ['bikeHer', 'bikeHim'], kart: ['vacuo', 'grab', 'forkRight'] };
-      var RIO = /ouvidor|restaurante|porteiros do|13º|copacabana|calçadão|\borla\b|baía|\blapa\b|laranjinha|carioca|rede bolha|vai pro mar/i, RACE = /ladrão|meliante|minha bolsa|bolsa dela|bolsa de volta|roub|levou a bolsa|recuperar/i, KID = /criança|bebê|menin[oa]|garot[oa]/i;
+      var RIO = /ouvidor|restaurante|porteiros do|13º|copacabana|calçadão|\borla\b|baía|\blapa\b|laranjinha|carioca|rede bolha|vai pro mar/i, RACE = /ladrão|meliante|gatuno|larápio|pilantra|espertinho|mão-leve|minha bolsa|bolsa dela|bolsa de volta|roub|levou a bolsa|recuperar/i, KID = /criança|bebê|menin[oa]|garot[oa]/i;
       var none = [], rio = [], race = [], kid = [], fem = [];
       L.PHASES.forEach(function (p, i) {
         if (p.area !== 1) return;
