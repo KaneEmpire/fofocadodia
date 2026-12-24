@@ -6,6 +6,7 @@
 
   var TICK_CAP = 8 * 3600;          // offline cap: 8 hours
   var PIQUE_MAX = 8 * 60;           // pique in minutes of hunting
+  var PIQUE_BACK = 10;              // tired hero goes back by himself with this much pique
   var PIQUE_REGEN_SEC = 120;        // 1 minute of pique back every 2 minutes resting
   var KIOSK_MGR = { name: 'Dona Jurema', level: 5, cost: 20000, cut: 0.1 }; // kiosk manager (owner, 3 Dec)
   var KIOSK_CAP_H = 8;              // kiosk stores up to 8 hours of sales
@@ -2141,7 +2142,7 @@
       rng: (seed == null ? (now % 2147483647) : seed) | 0,
       level: 1, xp: 0, grana: 0, hp: 60,
       cord: 0, abada: 0, boia: 0, toalha: 0, oculos: 0, sun: 0, snack: '', snackLeft: 0, mates: 5, autoMate: true,
-      diff: 0, showT: 0, adDay: '', adCount: 0, gear: {}, collects: 0, dishCount: 0, daily: { day: '', tasks: [], chest: false }, streak: { last: '', n: 0, best: 0 }, bicho: null, bichoLast: null, altinha: { day: '', n: 0, best: 0 }, act: actFresh(), conq: {}, ev: {}, bichoWins: 0, pedido: null, pedidos: 0, profile: { nick: '', pid: '' }, friends: {}, hunting: true, pique: PIQUE_MAX, piqueAcc: 0,
+      diff: 0, showT: 0, adDay: '', adCount: 0, gear: {}, collects: 0, dishCount: 0, daily: { day: '', tasks: [], chest: false }, streak: { last: '', n: 0, best: 0 }, bicho: null, bichoLast: null, altinha: { day: '', n: 0, best: 0 }, act: actFresh(), conq: {}, ev: {}, bichoWins: 0, pedido: null, pedidos: 0, profile: { nick: '', pid: '' }, friends: {}, hunting: true, tired: 0, pique: PIQUE_MAX, piqueAcc: 0,
       kioskLevel: 1, kioskStock: 0, kioskAcc: 0, kioskBoost: 0, kioskMgr: 0, kioskPaid: 0, biz: {}, ritmo: 2, feitas: 0,
       enemy: null, bossMeter: 0, bossWins: 0, faintLeft: 0,
       kills: 0, bestiary: {}, totalGrana: 0, lastLoot: '', modelos: {}, look: { oculos: '', tenis: '' },
@@ -2150,7 +2151,7 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { cameloFix(s); if (s.sp === undefined) s.sp = null; if (s.caso === undefined) s.caso = null; if (s.mundo === undefined) s.mundo = null; if (s.lx === undefined) s.lx = null; if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (s.act && s.act.sandBest == null) s.act.sandBest = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return s; }
+  function migrate(s) { cameloFix(s); if (s.tired == null) s.tired = s.hunting ? 0 : 1; /* old saves: he stopped because the pique ended, let him go back once */ if (s.sp === undefined) s.sp = null; if (s.caso === undefined) s.caso = null; if (s.mundo === undefined) s.mundo = null; if (s.lx === undefined) s.lx = null; if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (s.act && s.act.sandBest == null) s.act.sandBest = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return s; }
   // Phases added to the middle of the path later: a save already past that spot gets them as done. `feitas` counts
   // phases by position, so it moves up by one for each new phase inside it.
   function addPhases(s, paced) {
@@ -2270,7 +2271,7 @@
     { area: 1, sub: 11, goal: 'stageBags', need: 1700, goalTxt: 'Cobrar 1.700 contas no Boteco do Jabuti' },
     { area: 1, sub: 21, goal: 'stageBags', need: 1200, grant: 'th1', goalTxt: 'Recuperar 1.200 bolsas na Noite de Ópera' },
     { area: 1, sub: 15, goal: 'stageBags', need: 620, grant: 'sa3', goalTxt: 'Fechar 620 listas de Natal no Saara' },
-    { area: 1, sub: 22, goal: 'stageBags', need: 1500, grant: 'sb1', goalTxt: 'Recuperar 1.900 bolsas no Sambódromo' },
+    { area: 1, sub: 22, goal: 'stageBags', need: 1500, grant: 'sb1', goalTxt: 'Recuperar 1.500 bolsas no Sambódromo' },
     { area: 1, sub: 4, goal: 'runLevel', need: 80, goalTxt: 'Bancária no nível 80' },
     { area: 1, sub: 23, goal: 'stageBags', need: 1400, grant: 'ba1', goalTxt: 'Recuperar 1.400 bolsas na barca' },
     { area: 0, sub: 5, goal: 'level', need: 29, goalTxt: 'Jogador de altinha no nível 29' },
@@ -2516,9 +2517,9 @@
     if (s.pedido && s.pedido.left > 0) s.pedido.left -= 1;
 
     if (!s.hunting || s.pique <= 0) {
-      if (s.hunting && s.pique <= 0) { s.hunting = false; event(s, 'tired'); }
+      if (s.hunting && s.pique <= 0) { s.hunting = false; s.tired = 1; event(s, 'tired'); }
       s.piqueAcc += has(s, 'cadeira') ? GEAR.cadeira.regen : 1;
-      if (s.piqueAcc >= PIQUE_REGEN_SEC) { s.piqueAcc = 0; s.pique = Math.min(PIQUE_MAX, s.pique + 1); }
+      if (s.piqueAcc >= PIQUE_REGEN_SEC) { s.piqueAcc = 0; s.pique = Math.min(PIQUE_MAX, s.pique + 1); if (s.pique >= PIQUE_BACK) wakeUp(s); }
       s.hp = Math.min(maxHp(s), s.hp + maxHp(s) * 0.02);
       s.enemy = null;
       return;
@@ -2528,7 +2529,7 @@
     s.piqueAcc += 1;
     if (s.piqueAcc >= 60) {
       s.piqueAcc = 0; s.pique -= 1;
-      if (s.pique <= 0) { s.pique = 0; s.hunting = false; s.enemy = null; event(s, 'tired'); return; }
+      if (s.pique <= 0) { s.pique = 0; s.hunting = false; s.tired = 1; s.enemy = null; event(s, 'tired'); return; }
     }
 
     if (s.sun > 0) s.sun -= 1; // the protetor wears off only while out on the rolê
@@ -2598,6 +2599,7 @@
     migrate(s);
     var before = { level: s.level, grana: s.grana, kills: s.kills, kiosk: s.kioskStock, kioskPaid: s.kioskPaid || 0, biz: bizStockTotal(s), bossWins: s.bossWins, escapes: s.run.escapes, caught: s.run.caught, runLevel: s.run.level, runBoss: s.run.bossWins };
     for (var i = 0; i < capped; i++) tick(s);
+    if (secs > capped) gainPique(s, Math.floor((secs - capped) * (has(s, 'cadeira') ? GEAR.cadeira.regen : 1) / PIQUE_REGEN_SEC)); // past the 8h he only rests
     spPay(s, Math.min(secs, SP.saleHours * 3600) - capped); lxPay(s, Math.min(secs, LX.saleHours * 3600) - capped);
     s.lastTick += secs * 1000;
     return {
@@ -2624,7 +2626,7 @@
   }
   function buyPanetone(s) {
     if (!ouvidorOpen(s) || s.grana < DEZ.panetone.cost || s.pique >= PIQUE_MAX) return false;
-    s.grana -= DEZ.panetone.cost; s.pique = Math.min(PIQUE_MAX, s.pique + DEZ.panetone.pique); return true;
+    s.grana -= DEZ.panetone.cost; gainPique(s, DEZ.panetone.pique); return true;
   }
   function buyProtetor(s) {
     if (s.grana < PROTETOR.cost || s.sun > 0) return false;
@@ -2647,7 +2649,7 @@
   function buyShoes(s) { var n = SHOES[s.run.shoes + 1]; if (!n || s.grana < n.cost) return false; s.grana -= n.cost; s.run.shoes += 1; return true; }
   function buyBiscoito(s) {
     var c = biscoitoCost(s); if (s.grana < c || s.pique >= PIQUE_MAX) return false;
-    s.grana -= c; s.pique = Math.min(PIQUE_MAX, s.pique + BISCOITO.pique); return true;
+    s.grana -= c; gainPique(s, BISCOITO.pique); return true;
   }
   function collectKiosk(s) { var g = s.kioskStock; if (g <= 0) return 0; s.grana += g; s.totalGrana += g; s.kioskStock = 0; s.collects = (s.collects || 0) + 1; return g; }
   function hireKioskMgr(s) {
@@ -3040,7 +3042,10 @@
   }
 
   function setDiff(s, id) { if (!unlockedDiffs(s).some(function (d) { return d.id === id; })) return false; s.diff = id; s.enemy = null; return true; }
-  function setHunting(s, on) { if (on && s.pique <= 0) return false; s.hunting = !!on; if (!on) s.enemy = null; return true; }
+  function setHunting(s, on) { if (on && s.pique <= 0) return false; s.hunting = !!on; s.tired = 0; if (!on) s.enemy = null; return true; }
+  // Pique back: a hero who stopped only because it ended (tired) goes back by himself; one paused by the player stays paused.
+  function wakeUp(s) { if (s.tired && s.pique > 0) { s.tired = 0; s.hunting = true; s.piqueAcc = 0; } }
+  function gainPique(s, n) { var was = s.pique; s.pique = Math.min(PIQUE_MAX, s.pique + n); wakeUp(s); return s.pique - was; }
 
   /* Rewarded videos (owner, 2 Dec: "videos de ads para monetizar"): the player chooses to watch; the bonus is applied here,
      outside tick, so offline == live still holds. 6 a day in all (Brasília date passed in by the page). */
@@ -3055,7 +3060,7 @@
   function adReward(s, spot, today, amount) {
     if (!adLeft(s, today) || !adCan(s, spot, amount)) return 0;
     var got = 0;
-    if (spot === 'pique') { got = Math.min(PIQUE_MAX, s.pique + AD.pique) - s.pique; s.pique += got; if (got > 0) s.hunting = true; }
+    if (spot === 'pique') { got = gainPique(s, AD.pique); if (got > 0) { s.hunting = true; s.tired = 0; } }
     else if (spot === 'kiosk') { var cap = kioskRate(s) * KIOSK_CAP_H; got = s.kioskMgr ? Math.round(kioskRate(s) * AD.kioskH) : Math.min(cap, s.kioskStock + Math.round(kioskRate(s) * AD.kioskH)) - s.kioskStock; if (s.kioskMgr) { s.grana += got; s.totalGrana += got; } else s.kioskStock += got; }
     else if (spot === 'offline') { got = Math.round(Math.min(amount, kioskRate(s) * AD.offlineCapH)); s.grana += got; s.totalGrana += got; }
     if (s.adDay !== today) { s.adDay = today; s.adCount = 0; }
@@ -3088,7 +3093,7 @@
     var n = (s.streak.last && dn - dayNum(s.streak.last) === 1) ? s.streak.n + 1 : 1;
     var g = streakReward(s, n), week = n % DAILY.streakCap === 0;
     s.grana += g; s.totalGrana += g;
-    if (week) { s.mates += DAILY.weekMates; s.pique = PIQUE_MAX; }
+    if (week) { s.mates += DAILY.weekMates; gainPique(s, PIQUE_MAX); }
     s.streak = { last: day, n: n, best: Math.max(s.streak.best || 0, n) };
     var ids = Object.keys(MISSIONS).filter(function (id) { return !MISSIONS[id].ok || MISSIONS[id].ok(s); });
     var seed = (dn * 2654435761) >>> 0, tasks = [];
@@ -3113,8 +3118,8 @@
   function chestReady(s) { return s.daily.tasks.length > 0 && !s.daily.chest && s.daily.tasks.every(function (t) { return t.done; }); }
   function claimChest(s) {
     if (!chestReady(s)) return null;
-    var g = missionReward(s) * 2, pq = Math.min(PIQUE_MAX, s.pique + DAILY.chestPique) - s.pique;
-    s.daily.chest = true; s.grana += g; s.totalGrana += g; s.mates += DAILY.chestMates; s.pique += pq;
+    var g = missionReward(s) * 2, pq = gainPique(s, DAILY.chestPique);
+    s.daily.chest = true; s.grana += g; s.totalGrana += g; s.mates += DAILY.chestMates;
     return { grana: g, mates: DAILY.chestMates, pique: pq };
   }
   function dailyClaimable(s) { return chestReady(s) || s.daily.tasks.some(function (t) { return !t.done && missionHave(s, t) >= t.need; }); }
@@ -4232,7 +4237,7 @@
 
   root.RoleLogic = {
     KIOSK_MGR: KIOSK_MGR, hireKioskMgr: hireKioskMgr,
-    TICK_CAP: TICK_CAP, PIQUE_MAX: PIQUE_MAX, BOSS_KILLS: BOSS_KILLS, KIOSK_CAP_H: KIOSK_CAP_H,
+    TICK_CAP: TICK_CAP, PIQUE_MAX: PIQUE_MAX, PIQUE_BACK: PIQUE_BACK, BOSS_KILLS: BOSS_KILLS, KIOSK_CAP_H: KIOSK_CAP_H,
     DIFFS: DIFFS, ENEMIES: ENEMIES, CORDS: CORDS, ABADAS: ABADAS, COSTUMES: COSTUMES, MATE_COST: MATE_COST, BISCOITO: BISCOITO, TIPS: TIPS, tip: tip, DEZ: DEZ, buyPanetone: buyPanetone, buyProtetor: buyProtetor, PROTETOR: PROTETOR, TOALHAS: TOALHAS, OCULOS: OCULOS, buyToalha: buyToalha, buyOculos: buyOculos, buyLeque: buyLeque, buyMedalha: buyMedalha, buySpray: buySpray, CENTRO: CENTRO,
     RUN: RUN, SHOES: SHOES, CHASERS: CHASERS, geralItem: geralItem, STAGES: STAGES, stairsFactor: stairsFactor, trainLimit: trainLimit, squeezeChance: squeezeChance, haggleChance: haggleChance, shopLimit: shopLimit, shopDoor: shopDoor, VAGAO: VAGAO, vagaoNew: vagaoNew, vagaoMove: vagaoMove, vagaoRotate: vagaoRotate, vagaoStep: vagaoStep, vagaoDrop: vagaoDrop, vagaoLand: vagaoLand, vagaoClaim: vagaoClaim, CAMELO: CAMELO, camelNew: camelNew, camelStep: camelStep, camelSell: camelSell, camelClaim: camelClaim, GRINGO: GRINGO, gringoNew: gringoNew, gringoStep: gringoStep, gringoServe: gringoServe, gringoClaim: gringoClaim, gringoGoal: gringoGoal, gringoLevel: gringoLevel, camelGoal: camelGoal, camelLevel: camelLevel, camelSecs: camelSecs, camelPatience: camelPatience, vagaoGoal: vagaoGoal, vagaoLevel: vagaoLevel, vagaoFall: vagaoFall, vagaoBase: vagaoBase, vagaoPrize: vagaoPrize, vagaoSecs: vagaoSecs, stage: stage, unlockedStages: unlockedStages, setStage: setStage, migrate: migrate, newRun: newRun,
     runXpToNext: runXpToNext, runSpeed: runSpeed, thiefSpeed: thiefSpeed, dodgeChance: dodgeChance, ouvidorOpen: ouvidorOpen, scene: scene, lineKey: lineKey,

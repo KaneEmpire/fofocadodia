@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   // ---- top banner (owner 2026-12-02: "coloque um banner em cima pra aumentar as visualizações"): a second placement
-  // of the same Adsterra unit, in its own sandboxed frame (cannot send the game page elsewhere). House banner locally.
+  // of the same Adsterra unit, in its own sandboxed frame (never allow-same-origin: it would read the save and the login; cannot send the game page elsewhere). House banner locally.
   (function topAd() {
     var SITE = window.ROLE_SITE || {}, cfg = SITE.ad || {}, app = document.getElementById('app');
     if (!cfg.top || !app || document.querySelector('.ad-top')) return;
@@ -28,7 +28,7 @@
       return;
     }
     var f = document.createElement('iframe');
-    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
     f.title = 'Publicidade'; f.width = w; f.height = h; f.scrolling = 'no';
     f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}</style></head><body>' + cfg.html + '</body></html>';
     box.appendChild(f);

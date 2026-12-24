@@ -15,12 +15,13 @@
   var events = [];
   if (isLocal) window.__roleEvents = events;
   // Our own tests are not players: ?selftest / ?nointro links never count; ?semcontar marks this device for good (=0 undoes).
-  function testVisit(q, store) {
+  function testVisit(q, store, h) {
+    if (/\.localhost$/.test(h || '')) return true; // site-mode tests on this PC
     var m = /[?&]semcontar(?:=([^&]*))?(?:&|$)/.exec(q);
     try { if (m) { if (m[1] === '0') store.removeItem('role-nocount'); else store.setItem('role-nocount', '1'); } if (store.getItem('role-nocount')) return true; } catch (e) { if (m && m[1] !== '0') return true; }
     return /[?&](selftest|nointro)(=|&|$)/.test(q);
   }
-  var noCount = testVisit(location.search, { getItem: function (k) { return localStorage.getItem(k); }, setItem: function (k, v) { localStorage.setItem(k, v); }, removeItem: function (k) { localStorage.removeItem(k); } });
+  var noCount = testVisit(location.search, { getItem: function (k) { return localStorage.getItem(k); }, setItem: function (k, v) { localStorage.setItem(k, v); }, removeItem: function (k) { localStorage.removeItem(k); } }, host);
   function hit(key) {
     var ns = (SITE.counter || {}).abacus;
     if (isLocal) { events.push(key); return; }
@@ -77,7 +78,7 @@
     }
     if (!cfg.on || !cfg.html || isLocal || inApp() || /[?&]selftest/.test(location.search)) { houseAd(); return; } // the web banner code never runs in the app
     var f = document.createElement('iframe');
-    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'); // no top navigation
+    f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox'); // no top navigation; never allow-same-origin: with srcdoc the ad would read the save and the login
     f.title = 'Publicidade'; f.width = w; f.height = h; f.scrolling = 'no';
     f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}</style></head><body>' + cfg.html + '</body></html>';
     box.appendChild(f);
@@ -125,7 +126,7 @@
   // Used by cloud.js (login and cloud save): the current save as text, and replacing it (then reload).
   if (!TESTE) window.RoleBridge = {
     snapshot: function () { save(); try { return localStorage.getItem(KEY); } catch (e) { return null; } },
-    apply: function (raw) { cloudFrozen = true; try { localStorage.setItem(KEY, raw); } catch (e) {} location.reload(); }
+    apply: function (raw) { cloudFrozen = true; try { localStorage.setItem(KEY, raw); } catch (e) { cloudFrozen = false; return false; } location.reload(); return true; } // false: could not store it, nothing changed
   };
   function notePlay() {
     var today = brDate(Date.now());
@@ -1726,7 +1727,7 @@
     if (S.hunting && S.pique > 0) return;
     cx.fillStyle = 'rgba(255,255,255,.85)'; rect(W / 2 - 200, 198, 400, 70, 'rgba(255,255,255,.92)', 14);
     cx.fillStyle = '#2C2C2A'; cx.font = 'bold 24px system-ui'; cx.textAlign = 'center';
-    cx.fillText(S.pique <= 0 ? 'Sem pique: descansando na sombra' : 'Rolê pausado', W / 2, 241);
+    cx.fillText(S.pique <= 0 ? 'Sem pique: descansa e volta sozinho' : 'Rolê pausado', W / 2, 241);
   }
 
   var lastFrame = performance.now();

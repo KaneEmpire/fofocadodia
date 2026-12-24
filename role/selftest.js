@@ -25,8 +25,8 @@
       var stuck = faintStuck(v, 3, 3), few = faintStuck(v, 2, 3); v.mates = 1; var hasMate = faintStuck(v, 9, 3); v.mates = 0; L.setPhase(v, 0); var f1 = faintStuck(v, 9, 3); L.setPhase(v, 2); var centro = faintStuck(v, 9, 3);
       check('desmaio: ajuda só sem Mate, na praia depois da fase 1, com desmaios bastantes', stuck && !few && !hasMate && !f1 && !centro);
       var box = {}, st = { getItem: function (k) { return box[k] || null; }, setItem: function (k, x) { box[k] = x; }, removeItem: function (k) { delete box[k]; } };
-      var c = [testVisit('', st), testVisit('?amigo=ana', st), testVisit('?selftest&nointro', st), testVisit('?nointro&cb=1', st), testVisit('', st), testVisit('?semcontar', st), testVisit('', st), testVisit('?semcontar=0', st), testVisit('', st)].map(Number).join('');
-      check('contador: links de teste e aparelho marcado não contam, jogador conta', c === '001101100', c);
+      var c = [testVisit('', st), testVisit('?amigo=ana', st), testVisit('?selftest&nointro', st), testVisit('?nointro&cb=1', st), testVisit('', st), testVisit('?semcontar', st), testVisit('', st), testVisit('?semcontar=0', st), testVisit('', st), testVisit('', st, 'role.localhost'), testVisit('', st, 'fofocadodia.com.br')].map(Number).join('');
+      check('contador: links de teste e aparelho marcado não contam, jogador conta', c === '00110110010', c);
     })();
 
     (function () {
@@ -45,7 +45,23 @@
     // 3. Cap and pique: 20h away counts 8h; pique empties then refills when resting.
     var c = L.newState(T0, 9), rc = L.catchUp(c, T0 + 20 * 3600 * 1000);
     check('offline cap 8h', rc.capped === L.TICK_CAP, rc.capped + ' ticks');
-    check('pique ran out', c.hunting === false, 'pique ' + c.pique);
+    check('pique: past the 8h he rests, and he is back out by himself', c.hunting === true && c.pique === 360, 'pique ' + c.pique);
+    (function () { // 2nd review (24 Dec): the second day was dead
+      function away(prep, h) { var x = L.newState(T0, 9); if (prep) prep(x); L.catchUp(x, T0 + h * 3600 * 1000); return x; }
+      var d1 = away(null, 24), k1 = d1.kills; L.catchUp(d1, T0 + 48 * 3600 * 1000);
+      check('pique: quem volta uma vez por dia joga também no segundo dia', d1.pique === L.PIQUE_MAX && d1.hunting && d1.kills - k1 > 1000, 'dia 2: ' + (d1.kills - k1));
+      var short = away(function (x) { x.pique = 1; }, 1), paused = away(function (x) { L.setHunting(x, false); x.pique = 0; }, 24);
+      check('pique: volta sozinho com o jogo aberto; pausa do jogador continua pausa', short.kills > 0 && short.tired + short.hunting === 1 && !paused.hunting && paused.pique === L.PIQUE_MAX && paused.kills === 0);
+      function tiredOne() { var x = L.newState(T0, 9); x.pique = 0; L.tick(x); return x; }
+      var ch = tiredOne(), was = ch.tired === 1 && !ch.hunting; ch.daily = { day: 'x', tasks: [{ id: 'kills', done: true }], chest: false }; L.claimChest(ch);
+      var bi = tiredOne(); bi.grana = 1e6; L.buyBiscoito(bi); var wk = tiredOne(); wk.streak = { last: '2026-12-06', n: 6, best: 6 }; L.dailyStart(wk, '2026-12-07');
+      var pz = tiredOne(); pz.tired = 0; pz.grana = 1e6; L.buyBiscoito(pz);
+      check('pique: baú, prêmio de 7 dias e biscoito tiram ele do descanso, mas não da pausa', was && ch.hunting && bi.hunting && wk.hunting && !pz.hunting);
+      var old = L.newState(T0, 9); delete old.tired; old.hunting = false; old.pique = 200; L.migrate(old); L.tick(old); for (var i = 0; i < 300; i++) L.tick(old);
+      check('pique: save antigo parado volta ao rolê', old.hunting === true);
+    })();
+    check('fases: o número do texto da meta é o da regra', L.PHASES.every(function (p) { var m = p.goalTxt.replace(/18h/, '').match(/\d[\d.]*/); return !m || +m[0].replace(/\./g, '') === p.need; }));
+    check('anúncio: o quadro nunca recebe allow-same-origin', !/allow-same-origin/.test(setupAd.toString().replace(/\/\/.*/g, '')));
     check('state valid after 20h', L.valid(c) === null, L.valid(c));
     // Biscoito Bobo: shop gives +60 min pique (capped), the pombo drops one sometimes.
     var bz = L.newState(0, 7); bz.grana = 1000; bz.pique = 100;
@@ -818,6 +834,12 @@
     var cBadS = nrun(7, 304); cBadS.pique = 1e12; var cBad = JSON.stringify({ state: cBadS, meta: {} });
     check('login: lê o token na volta do link do e-mail e ignora hash sem token', !!hOk && hOk.access_token === 'abc' && hOk.refresh_token === 'def' && hOk.expires_at > Date.now() / 1000 + 3000 && hNo === null);
     check('login: resumo do save e decisão de sincronização (nuvem vazia envia, aparelho novo baixa, iguais ficam, diferentes perguntam)', !!RC && RC.summary(cBig).grana > RC.summary(cMid).grana && RC.summary(cBig).phases > 5 && RC.isFresh(RC.summary(cFresh)) && !RC.isFresh(RC.summary(cBig)) && RC.decide(cBig, null) === 'upload' && RC.decide(cFresh, { data: JSON.parse(cBig) }) === 'download' && RC.decide(cBig, { data: JSON.parse(cBig) }) === 'same' && RC.decide(cMid, { data: JSON.parse(cBig) }) === 'ask');
+    (function () {
+      function sv(ph, grana, lvl) { var x = nrun(ph, 305); x.totalGrana = grana; x.level = lvl; x.pique = L.PIQUE_MAX; return JSON.stringify({ state: x, meta: {} }); }
+      function row(t) { return { data: JSON.parse(t), updated_at: 'x' }; }
+      var a = sv(7, 1e6, 60), more = sv(7, 2e6, 61), mix = sv(7, 3e6, 59);
+      check('nuvem: atrás em tudo baixa, à frente em tudo envia, misto pergunta, igual não faz nada', RC.syncPlan(a, row(more)) === 'download' && RC.syncPlan(more, row(a)) === 'upload' && RC.syncPlan(mix, row(more)) === 'ask' && RC.syncPlan(a, row(a)) === 'same' && RC.syncPlan(a, null) === 'upload' && RC.syncPlan(cFresh, row(a)) === 'download');
+    })();
     check('login: save da nuvem só entra se passar na conferência do jogo (lixo, versão errada e números absurdos são recusados)', !!RC && RC.incomingOk(cBig) && !RC.incomingOk('lixo') && !RC.incomingOk(JSON.stringify({ state: { v: 2 } })) && !RC.incomingOk(cBad) && RC.summary('lixo') === null);
     check('login: sem URL e chave no site.js o login fica desligado e o jogo segue igual', !!RC && RC.enabled === !!(window.ROLE_SITE.cloud && window.ROLE_SITE.cloud.url && window.ROLE_SITE.cloud.anonKey) && !!window.RoleBridge && typeof window.RoleBridge.snapshot === 'function');
     // Central: a late bag pays half

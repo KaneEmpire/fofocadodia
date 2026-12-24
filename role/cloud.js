@@ -33,16 +33,26 @@
     if (progress(loc) === progress(cl)) return 'same';
     return 'ask';
   }
+  // The cloud has a version this device did not write or load. Behind or equal in everything: load it. Ahead in everything:
+  // send ours. Mixed: the player chooses. No row: send.
+  function syncPlan(localRaw, row) {
+    var loc = summary(localRaw), cl = row && row.data ? summary(row.data) : null, up = 0, down = 0;
+    if (!cl) return 'upload';
+    if (isFresh(loc)) return 'download';
+    ['phases', 'level', 'runLevel', 'grana'].forEach(function (k) { if (loc[k] > cl[k]) up += 1; if (loc[k] < cl[k]) down += 1; });
+    return !up && !down ? 'same' : !up ? 'download' : !down ? 'upload' : 'ask';
+  }
   function incomingOk(raw) { // never apply a save that does not pass the game's own checks
     var d = typeof raw === 'string' ? parseSave(raw) : raw; if (!d) return false;
     try { var st = JSON.parse(JSON.stringify(d.state)); L.migrate(st); return L.valid(st) === null; } catch (e) { return false; }
   }
-  window.RoleCloud = { enabled: enabled, parseHash: parseHash, summary: summary, decide: decide, incomingOk: incomingOk, isFresh: isFresh };
+  window.RoleCloud = { enabled: enabled, parseHash: parseHash, summary: summary, decide: decide, syncPlan: syncPlan, incomingOk: incomingOk, isFresh: isFresh };
   if (!enabled) return;
   if (location.search.indexOf('selftest') >= 0) return;
 
   /* ---------- session and API ---------- */
-  var session = null, lastSent = '', status = '';
+  var PUSH_MS = 5 * 60000, VKEY = 'role_cloud_version'; // VKEY: updated_at of the cloud version this device last sent or loaded
+  var session = null, lastSent = '', lastPush = 0, conflict = null, busy = null, status = '';
   try { session = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { session = null; }
   function setSession(s) { session = s; try { if (s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); } catch (e) { /* private mode */ } refreshLink(); }
   function api(path, opt) {
@@ -50,7 +60,7 @@
     var headers = { apikey: cfg.anonKey, 'Content-Type': 'application/json' };
     if (opt.auth && session) headers.Authorization = 'Bearer ' + session.access_token; else headers.Authorization = 'Bearer ' + cfg.anonKey;
     if (opt.prefer) headers.Prefer = opt.prefer;
-    return fetch(base + path, { method: opt.method || 'GET', headers: headers, body: opt.body ? JSON.stringify(opt.body) : undefined }).then(function (r) {
+    return fetch(base + path, { method: opt.method || 'GET', headers: headers, keepalive: !!opt.keep, body: opt.body ? JSON.stringify(opt.body) : undefined }).then(function (r) {
       return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; } if (!r.ok) { var err = new Error((j && (j.msg || j.message || j.error_description || j.error)) || ('HTTP ' + r.status)); err.status = r.status; throw err; } return j; });
     });
   }
@@ -68,13 +78,58 @@
     });
   }
   function cloudGet() { return ensureFresh().then(function () { return api('/rest/v1/role_saves?select=data,updated_at&limit=1', { auth: true }); }).then(function (rows) { return rows && rows[0] || null; }); }
-  function cloudPut(raw) {
+  function version() { try { return localStorage.getItem(VKEY) || ''; } catch (e) { return ''; } }
+  function setVersion(v) { try { if (v) localStorage.setItem(VKEY, v); else localStorage.removeItem(VKEY); } catch (e) { /* private mode */ } }
+  function cloudVersion() { return ensureFresh().then(function () { return api('/rest/v1/role_saves?select=updated_at&limit=1', { auth: true }); }).then(function (rows) { return rows && rows[0] ? rows[0].updated_at : ''; }); }
+  // Writes only over the version this device knows; resolves false when another device wrote in between.
+  // force = the player chose this device: write over anything.
+  function cloudPut(raw, force) {
     var d = parseSave(raw); if (!d) return Promise.reject(new Error('save inválido'));
-    return ensureFresh().then(function () { return api('/rest/v1/role_saves?on_conflict=user_id', { method: 'POST', auth: true, prefer: 'resolution=merge-duplicates,return=minimal', body: { user_id: session.user.id, data: d } }); })
-      .then(function () { lastSent = raw; status = 'Salvo na nuvem às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); });
+    var keep = raw.length < 50000; // browsers refuse keepalive over 64 KB; it lets the save finish while the page closes
+    return ensureFresh().then(function () {
+      var v = version(), uid = encodeURIComponent(session.user.id);
+      if (force) return api('/rest/v1/role_saves?on_conflict=user_id&select=updated_at', { method: 'POST', auth: true, keep: keep, prefer: 'resolution=merge-duplicates,return=representation', body: { user_id: session.user.id, data: d } });
+      if (v) return api('/rest/v1/role_saves?user_id=eq.' + uid + '&updated_at=eq.' + encodeURIComponent(v) + '&select=updated_at', { method: 'PATCH', auth: true, keep: keep, prefer: 'return=representation', body: { data: d } });
+      return api('/rest/v1/role_saves?select=updated_at', { method: 'POST', auth: true, keep: keep, prefer: 'return=representation', body: { user_id: session.user.id, data: d } })
+        .catch(function (e) { if (e.status === 409) return []; throw e; });
+    }).then(function (rows) {
+      if (!rows || !rows[0]) return false;
+      setVersion(rows[0].updated_at); lastSent = raw; lastPush = Date.now(); conflict = null;
+      status = 'Salvo na nuvem às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      return true;
+    });
   }
   function snapshot() { try { return window.RoleBridge ? window.RoleBridge.snapshot() : null; } catch (e) { return null; } }
-  function pushIfChanged(force) { if (!session) return Promise.resolve(); var raw = snapshot(); if (!raw || (!force && raw === lastSent)) return Promise.resolve(); return cloudPut(raw).catch(function (e) { status = 'Não consegui salvar agora (' + e.message + ')'; }); }
+  function pushIfChanged(force) {
+    if (!session) return Promise.resolve();
+    if (busy) return force ? busy.then(function () { return pushIfChanged(true); }) : busy;
+    if (conflict) { if (force) { close(); askConflict(); } return Promise.resolve(); }
+    var raw = snapshot(); if (!raw || (!force && raw === lastSent)) return Promise.resolve();
+    return run(cloudPut(raw).then(function (ok) { return ok ? null : compare(); }));
+  }
+  function run(p) { var q = p.catch(function (e) { status = 'Não consegui salvar agora (' + e.message + ')'; }).then(function () { if (busy === q) busy = null; }); busy = q; return q; } // one conversation with the cloud at a time
+  // Someone else wrote (or this device never synced): look at both saves and act.
+  function compare() {
+    return cloudGet().then(function (row) {
+      var raw = snapshot(); if (!raw) return;
+      var plan = syncPlan(raw, row);
+      if (plan === 'download') { applyCloud(row); return; }
+      if (plan === 'ask') { conflict = row; status = 'Há outro progresso na nuvem. Escolha qual usar.'; askConflict(); return; }
+      setVersion(row ? row.updated_at : '');
+      if (plan === 'same') { lastSent = raw; status = 'Seu progresso já está igual na nuvem.'; return; }
+      return cloudPut(raw).then(function (ok) { if (!ok) status = 'Outro aparelho está salvando agora. Tento de novo daqui a pouco.'; });
+    });
+  }
+  function checkCloud() { // on opening and on coming back: did another device move on?
+    if (!session || busy || conflict || !snapshot()) return Promise.resolve();
+    return run(cloudVersion().then(function (v) { return v && v === version() ? null : compare(); }));
+  }
+  function askConflict() { // wait for the opening and the game's own messages
+    var m = document.getElementById('modal');
+    if (!conflict || back) return;
+    if (document.hidden || document.querySelector('.intro,.tuto-card,.shv') || (m && !m.hidden)) { setTimeout(askConflict, 1500); return; }
+    choiceScreen(null, conflict);
+  }
 
   /* ---------- screen ---------- */
   var css = document.createElement('style');
@@ -125,16 +180,16 @@
     };
   }
   function accountScreen() {
-    var c = open('<h3>Sua conta</h3><p>Conectado como <b>' + esc(session.user && session.user.email || '') + '</b>.</p><p class="cl-small" id="clSt">' + esc(status || 'O jogo salva na nuvem a cada minuto.') + '</p>' +
+    var c = open('<h3>Sua conta</h3><p>Conectado como <b>' + esc(session.user && session.user.email || '') + '</b>.</p><p class="cl-small" id="clSt">' + esc(status || 'O jogo salva na nuvem sozinho: a cada 5 minutos e quando você sai.') + '</p>' +
       '<div class="cl-msg"></div><button class="cl-btn" id="clNow" type="button">Salvar agora</button><button class="cl-btn alt" id="clOut" type="button">Sair</button><br>' +
       '<button class="cl-btn bad" id="clDel" type="button">Apagar minha conta e dados</button><button class="cl-btn alt" id="clX" type="button">Fechar</button>');
     c.querySelector('#clX').onclick = close;
     c.querySelector('#clNow').onclick = function () { msg(c, 'Salvando...'); pushIfChanged(true).then(function () { msg(c, status || 'Salvo.'); }); };
-    c.querySelector('#clOut').onclick = function () { pushIfChanged(false).then(function () { setSession(null); lastSent = ''; close(); }); };
+    c.querySelector('#clOut').onclick = function () { pushIfChanged(false).then(function () { setSession(null); setVersion(''); conflict = null; lastSent = ''; close(); }); };
     c.querySelector('#clDel').onclick = function () {
       if (!window.confirm('Apagar sua conta e o save da nuvem? O progresso deste aparelho continua aqui, mas o da nuvem não volta.')) return;
       msg(c, 'Apagando...');
-      ensureFresh().then(function () { return api('/rest/v1/rpc/delete_my_account', { method: 'POST', auth: true, body: {} }); }).then(function () { setSession(null); lastSent = ''; close(); }, function (e) { msg(c, 'Não consegui apagar agora (' + e.message + ').', true); });
+      ensureFresh().then(function () { return api('/rest/v1/rpc/delete_my_account', { method: 'POST', auth: true, body: {} }); }).then(function () { setSession(null); setVersion(''); conflict = null; lastSent = ''; close(); }, function (e) { msg(c, 'Não consegui apagar agora (' + e.message + ').', true); });
     };
   }
   function choiceScreen(loc, row) {
@@ -142,21 +197,22 @@
       '<div class="cl-msg"></div><button class="cl-btn" id="clCl" type="button">Usar a nuvem</button><button class="cl-btn alt" id="clLo" type="button">Usar este aparelho</button>' +
       '<p class="cl-small">O outro lado é substituído na próxima sincronização.</p>');
     c.querySelector('#clCl').onclick = function () { applyCloud(row); };
-    c.querySelector('#clLo').onclick = function () { cloudPut(snapshot()).then(function () { close(); accountScreen(); }, function (e) { msg(c, 'Erro: ' + e.message, true); }); };
+    c.querySelector('#clLo').onclick = function () { cloudPut(snapshot(), true).then(function () { close(); accountScreen(); }, function (e) { msg(c, 'Erro: ' + e.message, true); }); };
   }
   function applyCloud(row) {
     var raw = JSON.stringify({ state: row.data.state, meta: row.data.meta || {} });
-    if (!incomingOk(raw)) { var c0 = open('<h3>Save da nuvem inválido</h3><p>O save na nuvem não passou na conferência do jogo, então não foi usado. O seu progresso deste aparelho está intacto.</p><button class="cl-btn" id="clX" type="button">Ok</button>'); c0.querySelector('#clX').onclick = close; return; }
-    lastSent = raw;
-    if (window.RoleBridge) window.RoleBridge.apply(raw);
+    if (!incomingOk(raw)) { conflict = row; status = 'O save da nuvem não passou na conferência.'; var c0 = open('<h3>Save da nuvem inválido</h3><p>O save na nuvem não passou na conferência do jogo, então não foi usado. O seu progresso deste aparelho está intacto.</p><button class="cl-btn" id="clX" type="button">Ok</button>'); c0.querySelector('#clX').onclick = close; return; }
+    var was = version(); setVersion(row.updated_at); // first: the page reloads inside apply
+    if (window.RoleBridge && window.RoleBridge.apply(raw)) { lastSent = raw; return; }
+    setVersion(was); conflict = row; status = 'Não consegui guardar o save da nuvem neste aparelho.';
   }
   function reconcile() {
     open('<h3>Conectando...</h3><p class="cl-small">Conferindo seu save na nuvem.</p>');
     cloudGet().then(function (row) {
       var d = decide(snapshot(), row);
-      if (d === 'upload') return cloudPut(snapshot()).then(function () { close(); accountScreen(); });
+      if (d === 'upload') return cloudPut(snapshot(), true).then(function () { close(); accountScreen(); });
       if (d === 'download') return applyCloud(row);
-      if (d === 'same') { lastSent = snapshot() || ''; status = 'Seu progresso já está igual na nuvem.'; close(); accountScreen(); return; }
+      if (d === 'same') { setVersion(row.updated_at); lastSent = snapshot() || ''; status = 'Seu progresso já está igual na nuvem.'; close(); accountScreen(); return; }
       choiceScreen(snapshot(), row);
     }, function (e) { var c = open('<h3>Não deu para conectar</h3><p>' + esc(e.message) + '</p><button class="cl-btn" id="clX" type="button">Ok</button>'); c.querySelector('#clX').onclick = close; });
   }
@@ -178,6 +234,7 @@
     var tryUser = function () { return api('/auth/v1/user', { auth: true }); };
     session = fromLink; tryUser().then(function (u) { setSession({ access_token: fromLink.access_token, refresh_token: fromLink.refresh_token, expires_at: fromLink.expires_at, user: u }); setTimeout(reconcile, 1500); }, function () { session = null; });
   }
-  setInterval(function () { pushIfChanged(false); }, 60000);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) pushIfChanged(false); });
+  else if (session) setTimeout(checkCloud, 1500);
+  setInterval(function () { if (!document.hidden) pushIfChanged(false); }, PUSH_MS);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkCloud(); else if (Date.now() - lastPush > 20000) pushIfChanged(false); });
 })();
