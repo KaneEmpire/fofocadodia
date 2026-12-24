@@ -2151,7 +2151,7 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { cameloFix(s); if (s.tired == null) s.tired = s.hunting ? 0 : 1; /* old saves: he stopped because the pique ended, let him go back once */ if (s.sp === undefined) s.sp = null; if (s.caso === undefined) s.caso = null; if (s.mundo === undefined) s.mundo = null; if (s.lx === undefined) s.lx = null; if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (s.act && s.act.sandBest == null) s.act.sandBest = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return s; }
+  function migrate(s) { cameloFix(s); if (s.tired == null) s.tired = s.hunting ? 0 : 1; /* old saves: he stopped because the pique ended, let him go back once */ if (s.sp === undefined) s.sp = null; if (s.caso === undefined) s.caso = null; if (s.mundo === undefined) s.mundo = null; if (s.lx === undefined) s.lx = null; if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (s.act && s.act.sandBest == null) s.act.sandBest = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return dailyFix(s); }
   // Phases added to the middle of the path later: a save already past that spot gets them as done. `feitas` counts
   // phases by position, so it moves up by one for each new phase inside it.
   function addPhases(s, paced) {
@@ -2969,6 +2969,7 @@
     s.sp = { route: route, city: 'sp', other: s.grana, acc: 0, paid: 0, sale: sale };
     s.grana = sale; s.totalGrana += sale; s.kioskBoost = 0; s.kioskAcc = 0;
     if (route === 'venda') BIZ.forEach(function (d) { var b = bizGet(s, d.id); if (b) b.ev = 0; });
+    dailyFix(s);
     return true;
   }
   function spTravel(s, city) {
@@ -3077,7 +3078,7 @@
     pombo: { txt: 'Derrote {n} Pombos Brigões', have: function (s) { return (s.bestiary && s.bestiary['pombo-brigao']) || 0; }, need: function (s) { return Math.min(30, 6 + Math.floor(s.level / 3)); } },
     grana: { txt: 'Ganhe {n} de grana', have: function (s) { return s.totalGrana; }, need: function (s) { return Math.round(kioskRate(s) * 0.5 + 150 * s.level); } },
     collect: { txt: 'Recolha o caixa do Seu Tião', have: function (s) { return s.collects || 0; }, need: function () { return 1; }, ok: function (s) { return !s.kioskMgr && !s.sp; } },
-    dish: { txt: 'Peça um prato no quiosque', have: function (s) { return s.dishCount || 0; }, need: function () { return 1; }, ok: function (s) { return s.kioskLevel >= 2; } },
+    dish: { txt: 'Peça um prato no quiosque', have: function (s) { return s.dishCount || 0; }, need: function () { return 1; }, ok: function (s) { return s.kioskLevel >= 2 && !spSold(s); } },
     bags: { txt: 'Recupere {n} bolsas no Centro', have: function (s) { return s.run.escapes; }, need: function (s) { return Math.min(25, 4 + Math.floor(s.run.level / 4)); }, ok: function (s) { return ouvidorOpen(s); } },
     boss: { txt: 'Desmonte um Arrastão ou prenda o Rei do Ouvidor', have: function (s) { return s.bossWins + s.run.bossWins; }, need: function () { return 1; }, ok: function (s) { return s.level >= 6; } }
   };
@@ -3104,6 +3105,16 @@
     }
     s.daily = { day: day, tasks: tasks, chest: false };
     return { streak: n, grana: g, week: week };
+  }
+  // Sold the Rio businesses with today's "peça um prato" still open: it became impossible, so another mission takes its place.
+  function dailyFix(s) {
+    if (!spSold(s) || !s.daily) return s;
+    s.daily.tasks.forEach(function (t, i) {
+      if (t.id !== 'dish' || t.done || missionHave(s, t) >= t.need) return;
+      var id = ['bags', 'kills', 'pombo', 'grana'].filter(function (k) { return (!MISSIONS[k].ok || MISSIONS[k].ok(s)) && !s.daily.tasks.some(function (o) { return o.id === k; }); })[0];
+      if (id) s.daily.tasks[i] = { id: id, need: MISSIONS[id].need(s), base: MISSIONS[id].have(s), done: false };
+    });
+    return s;
   }
   function missionHave(s, t) { return Math.max(0, Math.min(t.need, MISSIONS[t.id].have(s) - t.base)); }
   function missionText(t) { return MISSIONS[t.id].txt.replace('{n}', Math.floor(t.need).toLocaleString('pt-BR')); }
@@ -3620,13 +3631,13 @@
   var EV_GOALS = {
     reveillon: [
       { id: 'kills', txt: 'Derrotar {n} inimigos na orla', count: 'kills', need: 200, mult: 1 },
-      { id: 'pratos', txt: 'Pedir {n} pratos no quiosque do Seu Tião', count: 'pratos', need: 3, mult: 1 },
+      { id: 'pratos', txt: 'Pedir {n} pratos no quiosque do Seu Tião', count: 'pratos', need: 3, mult: 1, semQuiosque: { txt: 'Recuperar {n} bolsas no Centro', count: 'bags', need: 10 } },
       { id: 'boss', txt: 'Desmontar {n} Arrastão', count: 'boss', need: 1, mult: 2 }
     ],
     carnaval: [
       { id: 'kills', txt: 'Derrotar {n} inimigos na orla', count: 'kills', need: 200, mult: 1 },
       { id: 'bags', txt: 'Recuperar {n} bolsas no Centro', count: 'bags', need: 10, mult: 1, needsCentro: true },
-      { id: 'pedidos', txt: 'Fazer {n} Pedidos no quiosque', count: 'pedidos', need: 2, mult: 1 }
+      { id: 'pedidos', txt: 'Fazer {n} Pedidos no quiosque', count: 'pedidos', need: 2, mult: 1, semQuiosque: { txt: 'Desmontar {n} Arrastão', count: 'boss', need: 1 } }
     ]
   };
   function evPrize(s, mult) { return Math.round(mult * (1500 + s.level * 400)); }
@@ -3638,10 +3649,15 @@
     if (!s.ev[a.key]) { var st = {}; Object.keys(EV_COUNT).forEach(function (k) { st[k] = EV_COUNT[k](s); }); s.ev[a.key] = { start: st, claimed: {}, trophy: false }; }
     return a;
   }
+  // Without the kiosk (sold in São Paulo) its goal keeps the id and the prize but asks for something else, unless it was already met.
+  function evGoalFor(s, e, g) {
+    if (!g.semQuiosque || !spSold(s) || EV_COUNT[g.count](s) - (e.start[g.count] || 0) >= g.need) return g;
+    var q = g.semQuiosque; return { id: g.id, txt: q.txt, count: q.count, need: q.need, mult: g.mult };
+  }
   function evGoals(s, a) {
     var e = s.ev && s.ev[a.key]; if (!e) return [];
-    return EV_GOALS[a.id].filter(function (g) { return !g.needsCentro || ouvidorOpen(s); }).map(function (g) {
-      var have = Math.min(g.need, EV_COUNT[g.count](s) - (e.start[g.count] || 0)), done = !!e.claimed[g.id];
+    return EV_GOALS[a.id].filter(function (g) { return !g.needsCentro || ouvidorOpen(s); }).map(function (g0) {
+      var g = evGoalFor(s, e, g0), have = Math.min(g.need, EV_COUNT[g.count](s) - (e.start[g.count] || 0)), done = !!e.claimed[g.id];
       return { id: g.id, txt: g.txt.replace('{n}', g.need), have: Math.max(0, have), need: g.need, prize: evPrize(s, g.mult), claimed: done, ready: !done && have >= g.need };
     });
   }

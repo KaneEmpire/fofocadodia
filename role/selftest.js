@@ -1481,7 +1481,7 @@
       check('revisão: Short do YouTube nunca dá prêmio (vidOn na web depende só da rede de anúncio)', !/RoleShorts/.test(String(vidOn)) && vidOn() === false);
       var fa = document.querySelectorAll('.foot a'), hrefs = Array.prototype.map.call(fa, function (a) { return a.getAttribute('href'); }).join(' ');
       check('revisão: rodapé leva à privacidade e ao canal, e não diz mais que tudo é inventado', /privacidade\.html/.test(hrefs) && /youtube\.com\/@Novela\.da\.Fofoca/.test(hrefs) && !/fatos são inventados/.test(document.querySelector('.foot').textContent), hrefs);
-      check('revisão: faixa de baixo leva ao canal e o convite diz quando cada um ganha', /youtube\.com\/@/.test(SITE.ad.house.url) && /quando ele te adicionar/.test(SITE.ad.houseTop.text));
+      check('revisão: faixa de baixo leva ao canal e o convite diz quando cada um ganha', /youtube\.com\/@/.test(SITE.ad.house.url) && /ele ganha 5 Mates, e você também ao adicionar o código dele/.test(SITE.ad.houseTop.text));
       var keep = null, had = false, ruim = null;
       try { keep = localStorage.getItem(KEY); had = keep !== null; ruim = localStorage.getItem(KEY + '-ruim'); } catch (e) { /* no storage */ }
       var meta0 = meta, copied = false, nul = false;
@@ -1493,6 +1493,84 @@
       try { localStorage.setItem(KEY, 'marca'); tabFrozen = true; save(); same = localStorage.getItem(KEY) === 'marca'; tabFrozen = false; if (had) localStorage.setItem(KEY, keep); else localStorage.removeItem(KEY); } catch (e4) { tabFrozen = false; }
       check('revisão: aba parada (jogo aberto em outra aba) não grava por cima', same);
       check('revisão: texto de convite sem "jogador de altinha" e trilha diz "Rio" enquanto só o Rio está aberto', !/jogador de altinha/.test(shareText(L.newState(0, 1))) && L.pathLen(L.newState(0, 1)) <= L.SP.rioPhases);
+    })();
+
+    // Correções de lançamento (24/12/2026, docs/SPEC.md)
+    (function () {
+      var a0 = avisos, l0 = avisoLivre, t0 = avisoTimer, log = [];
+      avisos = []; avisoLivre = 0; avisoTimer = -1; // -1: no real timer during the check
+      avisoPede('evento', function () { log.push('evento'); }); avisoPede('convite', function () { log.push('convite'); }, true); avisoPede('evento', function () { log.push('repetido'); });
+      for (var i = 0; i < 500; i++) avisosTick(true); // over 4 minutes with the tutorial open: nothing opens, nothing is dropped
+      var held = log.length === 0 && avisos.length === 2;
+      avisosTick(false); avisosTick(true); avisosTick(false); var gap = log.length === 0; // free only for a moment: still waits
+      avisosTick(false); var one = log.join(); avisosTick(true); avisosTick(false); avisosTick(false);
+      check('avisos: esperam o tutorial sem se perder e abrem um de cada vez, convite antes do evento', held && gap && one === 'convite' && log.join() === 'convite,evento' && !avisos.length, log.join());
+      avisos = a0; avisoLivre = l0; avisoTimer = t0;
+      check('avisos: tutorial aberto ou por abrir segura; já visto, desligado ou sem o arquivo não segura', tutoPending('loading') && tutoPending('interactive', { pending: function () { return true; } }) && !tutoPending('interactive', { pending: function () { return false; } }) && !tutoPending('complete', undefined));
+      var ev0 = evNow, k0 = meta.evAviso, had = 'evAviso' in meta, o0 = $('modal').hidden, h0 = $('mTitle').textContent, b0 = $('mBody').innerHTML;
+      evNow = { id: 'reveillon', key: 'x', left: 8 }; meta.evAviso = 'x'; $('modal').hidden = true; evIntro(); var shown = !$('modal').hidden && /Réveillon/.test($('mTitle').textContent) && !('evAviso' in meta);
+      evNow = null; $('modal').hidden = true; evIntro(); var gone = $('modal').hidden;
+      evNow = ev0; if (had) meta.evAviso = k0; $('mTitle').textContent = h0; $('mBody').innerHTML = b0; $('modal').hidden = o0;
+      check('avisos: o do evento abre uma vez e é descartado se o evento já acabou', shown && gone);
+    })();
+
+    (function () { // sold the Rio businesses: event goals and daily missions stay possible
+      function dono(seed, route) { var c = L.newState(0, seed); c.level = 20; c.bossWins = 1; c.kioskLevel = 4; if (route) c.sp = { route: route, city: 'rio', other: 0, acc: 0, paid: 0, sale: 0 }; return c; }
+      function meta1(c, day, id) { return L.evGoals(c, L.eventActive(day)).filter(function (g) { return g.id === id; })[0]; }
+      var RV = '2026-12-27', CV = '2027-02-06', v = dono(960, 'venda'); L.evEnter(v, RV); L.evEnter(v, CV);
+      var gr = meta1(v, RV, 'pratos'), gc = meta1(v, CV, 'pedidos'), pr = gr.prize;
+      v.run.escapes += 9; var nine = meta1(v, RV, 'pratos').ready; v.run.escapes += 1; v.kills += 200; v.bossWins += 1;
+      var pays = ['kills', 'pratos', 'boss'].map(function (id) { return L.evClaim(v, RV, id); }), twice = L.evClaim(v, RV, 'pratos'), after = meta1(v, RV, 'pratos');
+      check('vendeu o Rio: no Réveillon os pratos viram 10 bolsas, mesmo prêmio, uma vez, e o Troféu sai', gr.txt === 'Recuperar 10 bolsas no Centro' && gr.need === 10 && !nine && pays[0] > 0 && pays[1] === pr && pays[2] > pays[1] && twice === 0 && after.claimed && /bolsas/.test(after.txt) && L.evTrophies(v).length === 1 && L.valid(v) === null);
+      check('vendeu o Rio: no Carnaval os Pedidos viram 1 Arrastão e as três metas são diferentes', gc.txt === 'Desmontar 1 Arrastão' && gc.need === 1 && meta1(v, CV, 'pedidos').ready && L.evGoals(v, L.eventActive(CV)).map(function (g) { return g.txt; }).filter(function (t, i, l) { return l.indexOf(t) === i; }).length === 3);
+      var same = [null, 'holding'].every(function (r) { var c = dono(961, r); L.evEnter(c, RV); L.evEnter(c, CV); return meta1(c, RV, 'pratos').txt === 'Pedir 3 pratos no quiosque do Seu Tião' && meta1(c, RV, 'pratos').need === 3 && meta1(c, CV, 'pedidos').txt === 'Fazer 2 Pedidos no quiosque' && meta1(c, CV, 'pedidos').need === 2; });
+      check('com quiosque (sem São Paulo ou na holding): metas do evento iguais às de antes', same);
+      var m1 = dono(962), m2 = dono(963), m3 = dono(964); [m1, m2, m3].forEach(function (c) { L.evEnter(c, RV); }); m1.dishCount += 3; m2.dishCount += 3; m3.dishCount += 2; m3.run.escapes += 4;
+      var got = L.evClaim(m1, RV, 'pratos'); [m1, m2, m3].forEach(function (c) { c.sp = { route: 'venda', city: 'rio', other: 0, acc: 0, paid: 0, sale: 0 }; c.run.escapes += 50; });
+      check('evento já começado: prêmio pego antes da venda não paga de novo, meta pronta ainda paga, bolsas contam desde o começo', got > 0 && meta1(m1, RV, 'pratos').claimed && L.evClaim(m1, RV, 'pratos') === 0 && /pratos/.test(meta1(m2, RV, 'pratos').txt) && L.evClaim(m2, RV, 'pratos') === got && L.evClaim(m3, RV, 'pratos') === got);
+      var vend = 0, comDish = 0, igual = true, ref = L.MISSIONS.dish.ok;
+      for (var i = 0; i < 60; i++) {
+        var day = new Date(Date.UTC(2026, 11, 26 + i)).toISOString().slice(0, 10), a = dono(970), b = dono(970), h = dono(970, 'holding'), h2 = dono(970, 'holding'), z = dono(970, 'venda');
+        L.dailyStart(a, day); L.dailyStart(h, day); L.dailyStart(z, day);
+        L.MISSIONS.dish.ok = function (s) { return s.kioskLevel >= 2; }; L.dailyStart(b, day); L.dailyStart(h2, day); L.MISSIONS.dish.ok = ref; // the rule before this fix
+        if (JSON.stringify(a.daily) !== JSON.stringify(b.daily) || JSON.stringify(h.daily) !== JSON.stringify(h2.daily)) igual = false;
+        if (a.daily.tasks.some(function (t) { return t.id === 'dish'; })) comDish += 1;
+        if (z.daily.tasks.length !== 3 || z.daily.tasks.some(function (t) { return t.id === 'dish' || t.id === 'collect'; })) vend += 1;
+      }
+      check('missão do prato: nunca sorteada para quem vendeu; 60 dias iguais aos de antes para os outros', vend === 0 && igual && comDish > 0, comDish + ' dias com prato para quem tem quiosque');
+      function comPrato(others) { var c = dono(965, 'venda'); c.daily = { day: RV, chest: false, tasks: [{ id: 'dish', need: 1, base: 0, done: false }].concat(others) }; return c; }
+      var s1 = comPrato([{ id: 'kills', need: 70, base: 0, done: true }, { id: 'bags', need: 5, base: 0, done: false }]); s1.run.escapes = 5; L.migrate(s1); var t1 = s1.daily.tasks[0];
+      s1.bestiary['pombo-brigao'] = 500; var c1 = L.claimMission(s1, 0), c2 = L.claimMission(s1, 2), bau = L.claimChest(s1);
+      var s2 = comPrato([]); s2.dishCount = 1; L.migrate(s2); var s3 = comPrato([]); s3.sp = null; L.migrate(s3); var s4 = comPrato([]); s4.daily.tasks[0].done = true; L.migrate(s4);
+      check('save com a missão do prato impossível: vira outra que não repete e o baú do dia abre', t1.id === 'pombo' && c1 > 0 && c2 > 0 && !!bau && L.valid(s1) === null);
+      check('missão do prato já cumprida, já paga ou com quiosque: não é trocada', [s2, s3, s4].every(function (c) { return c.daily.tasks[0].id === 'dish'; }) && L.claimMission(s2, 0) > 0);
+      var sv = L.newState(0, 966), on0 = L.SP.on; L.SP.on = true; sv.feitas = L.SP.rioPhases; sv.bossWins = 2; sv.level = 60; sv.kioskLevel = 5; sv.daily = { day: RV, chest: false, tasks: [{ id: 'dish', need: 1, base: 0, done: false }] };
+      var sold = L.spChoose(sv, 'venda'); L.SP.on = on0;
+      check('vender com a missão do prato aberta já troca a missão na hora', sold && sv.daily.tasks.length === 1 && sv.daily.tasks[0].id === 'bags', String(sold));
+    })();
+
+    (function () { // the opening link must not give up because of another footer link
+      var x = new XMLHttpRequest(), t = ''; try { x.open('GET', 'opening.js?t=' + Date.now(), false); x.send(); t = x.status === 200 ? x.responseText : ''; } catch (e) { /* t stays empty */ }
+      check('rodapé: "Ver abertura" só desiste se o próprio link já existe', /querySelector\('\.ab-link'\)\) return/.test(t) && /className = 'intro-link ab-link'/.test(t) && !/querySelector\('\.intro-link'\)/.test(t));
+    })();
+
+    (function () { // invite texts say the real rule
+      var keepS = S, cur0 = current, o0 = $('modal').hidden, t0 = $('mTitle').textContent, b0 = $('mBody').innerHTML, n0 = events.length;
+      S = L.newState(0, 980); S.profile.nick = ''; convite('turma'); var jan = $('mBody').textContent; current = 'turma'; renderPanel(); var tur = $('panel').textContent;
+      S = keepS; current = cur0; renderPanel(); $('mTitle').textContent = t0; $('mBody').innerHTML = b0; $('modal').hidden = o0; events.length = Math.min(events.length, n0);
+      var regra = /amigo ganha 5 Mates.*Adicionar.*Você ganha 5 quando adicionar o código/;
+      check('Turma e "Chame um amigo": dizem quando cada um ganha; sem "Em breve: amigos" e sem guildas', regra.test(tur) && regra.test(jan) && !/Em breve: amigos|guilda/i.test(tur + jan), jan.slice(0, 200));
+    })();
+
+    (function () { // counting: visible time added up, and the arrival of a new device
+      function run(parts) { var o = { at: 0, on: parts[0][1], ms: 0, n: 0 }, now = 0, got = []; parts.forEach(function (p) { sessStep(o, now, p[1]).forEach(function (k) { got.push(k); }); for (var i = 0; i < p[0]; i++) { now += 1000; sessStep(o, now, p[1]).forEach(function (k) { got.push(k + '@' + now / 1000); }); } }); return got.join(); }
+      check('sessão: 1, 5 e 15 min visíveis contam uma vez cada', run([[4000, true]]) === 'sess-1m@60,sess-5m@300,sess-15m@900', run([[4000, true]]));
+      check('sessão: soma os pedaços visíveis e ignora o tempo escondido', run([[40, true], [500, false], [20, true], [900, false]]) === 'sess-1m@560' && run([[59, true], [5000, false]]) === '' && run([[5000, false]]) === '');
+      var o = { at: 0, on: true, ms: 0, n: 0 }, z = sessStep(o, 3600000, true), back = sessStep(o, 1000, true);
+      check('sessão: aparelho suspenso soma no máximo 5 s e relógio atrasado não tira tempo', z.length === 0 && back.length === 0 && o.ms === 5000);
+      function loja(full) { var d = {}; return { getItem: function (k) { return d[k] || null; }, setItem: function (k, v) { if (full) throw new Error('cheio'); d[k] = v; } }; }
+      var a = loja(), first = chegouAgora(true, a), again = chegouAgora(true, a);
+      check('chegou: uma vez por aparelho novo; com save ou sem poder guardar a marca não conta', first && !again && !chegouAgora(false, loja()) && !chegouAgora(true, loja(true)));
     })();
 
     window.__roleSelftest = { pass: pass, lines: out };

@@ -18,7 +18,7 @@ window.ROLE_SITE = {
         html: `<script>atOptions = {'key':'d330acb2b06de32073be61e426004a51','format':'iframe','height':50,'width':320,'params':{}};<\/script><script data-cfasync="false" src="https://bauval.org/22/d330acb2b06de32073be61e426004a51"><\/script>`,
         // 2026-12-24 (owner, launch review): the bottom space leads to the channel; the invite says who gets the Mates and when.
         house: { text: '▶ Novela da Fofoca no YouTube: fofoca nova todo dia', url: 'https://www.youtube.com/@Novela.da.Fofoca' },
-        houseTop: { text: '🧉 Chame um amigo: ele ganha 5 Mates, e você também quando ele te adicionar', convite: true } },
+        houseTop: { text: '🧉 Chame um amigo: ele ganha 5 Mates, e você também ao adicionar o código dele', convite: true } },
   // Phone app only (app-video.js). Empty or test: true = Google's test videos, which earn nothing. After the owner
   // creates the AdMob rewarded unit: rewardedId: 'ca-app-pub-…/…', test: false.
   appVideo: { rewardedId: '', interstitialId: '', test: true },

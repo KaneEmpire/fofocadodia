@@ -80,9 +80,9 @@
 
   function addLink() {
     var foot = document.querySelector('.foot');
-    if (!foot || foot.querySelector('.intro-link')) return;
+    if (!foot || foot.querySelector('.ab-link')) return; // its own class: other footer links share .intro-link
     var b = document.createElement('button');
-    b.className = 'intro-link';
+    b.className = 'intro-link ab-link';
     b.type = 'button';
     b.textContent = 'Ver abertura';
     b.addEventListener('click', function () { play(false); });

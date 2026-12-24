@@ -192,6 +192,13 @@
     fresh = false; S.feitas = L.SP.rioPhases; S.bossWins = 2; S.level = 60; S.run.bossWins = 10; S.run.level = 128; S.run.shoes = 4; S.kioskLevel = 8; S.grana = 2000000;
     S.biz = { mate: { lvl: 10, stock: 0, acc: 0, mgr: 0, t: 0, ev: 0 }, barca: { lvl: 4, stock: 0, acc: 0, mgr: 0, t: 0, ev: 0 }, estudio: { lvl: 3, stock: 0, acc: 0, mgr: 0, t: 0, ev: 0 } };
   }
+  // chegou-<date>: a new device opened the page, even if it leaves before "Bora!" (new- needs that). Once per device:
+  // only counted when the mark could be stored, so a reload never counts again.
+  function chegouAgora(isNew, store) {
+    if (!isNew) return false;
+    try { if (store.getItem('role_chegou_v1')) return false; store.setItem('role_chegou_v1', '1'); return store.getItem('role_chegou_v1') === '1'; } catch (e) { return false; }
+  }
+  if (!SELF && !badSave && chegouAgora(fresh, { getItem: function (k) { return localStorage.getItem(k); }, setItem: function (k, v) { localStorage.setItem(k, v); } })) hit('chegou-' + brDate(Date.now()));
   var jump = TESTE && +(/[?&]fase=(\d+)/.exec(location.search) || [])[1]; // &fase=38..43: go straight to a São Paulo phase of the test save
   if (jump >= 36 && jump <= L.PHASES.length) {
     if (!S.sp) { L.SP.on = true; L.spChoose(S, 'holding'); }
@@ -2382,7 +2389,7 @@
   function convite(from) {
     hit('conv-' + from);
     if (S.profile.nick) { codeModal(); return; }
-    showModal('Chame um amigo', '<p>Escolha um apelido e mande o seu convite: quando um entra no ranking do outro, <b>ganha ' + L.CONVITE.mates + ' Mates Tigrão</b>.</p><p><button class="btn primary" type="button" id="cvNick">Escolher apelido</button></p><p><a class="btn zap" id="cvZap" href="' + zapLink(S) + '" target="_blank" rel="noopener">Só mandar o link do jogo (sem prêmio)</a></p>');
+    showModal('Chame um amigo', '<p>Escolha um apelido e mande o seu convite: seu amigo ganha <b>' + L.CONVITE.mates + ' Mates Tigrão</b> ao entrar pelo link e tocar em Adicionar. Você ganha <b>' + L.CONVITE.mates + '</b> quando adicionar o código que ele mandar de volta.</p><p><button class="btn primary" type="button" id="cvNick">Escolher apelido</button></p><p><a class="btn zap" id="cvZap" href="' + zapLink(S) + '" target="_blank" rel="noopener">Só mandar o link do jogo (sem prêmio)</a></p>');
     $('cvNick').onclick = function () { nickModal(codeModal); };
     $('cvZap').onclick = function () { hit('share-zap'); };
   }
@@ -2416,9 +2423,29 @@
     showModal('Adicionar um amigo', '<p>Cole aqui o código (ou o link) que seu amigo mandou.</p><p><input id="friendIn" autocomplete="off" placeholder="ROLE1.…" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #2C2C2A;border-radius:8px"></p><p id="friendErr" class="hint"></p><p><button class="btn primary" type="button" id="friendOk">Adicionar</button></p>');
     $('friendOk').onclick = function () { var res = L.addFriend(S, $('friendIn').value); if (!res.ok) { $('friendErr').textContent = addFriendResult(res); return; } friendOk(res); };
   }
+  /* Avisos que abrem sozinhos (convite, evento): one at a time, after the opening, any window and the tutorial
+     (docs/SPEC.md "Avisos esperam o tutorial"). Two free checks in a row, so a window that follows another is not covered. */
+  var avisos = [], avisoLivre = 0, avisoTimer = 0;
+  function tutoPending(state, t) { return state === 'loading' || !!(t && t.pending && t.pending()); } // tutorial.js loads after this file
+  function telaOcupada() { return tabFrozen || !!document.querySelector('.intro') || !$('modal').hidden || tutoPending(document.readyState, window.__roleTuto); }
+  function avisoPede(id, run, first) {
+    if (avisos.some(function (a) { return a.id === id; })) return;
+    avisos[first ? 'unshift' : 'push']({ id: id, run: run });
+    if (!avisoTimer) avisoTimer = setInterval(function () { avisosTick(telaOcupada()); }, 500);
+  }
+  function avisosTick(busy) { // returns the id of the notice it opened, or ''
+    if (busy) { avisoLivre = 0; return ''; }
+    avisoLivre += 1; if (avisoLivre < 2) return '';
+    avisoLivre = 0;
+    var a = avisos.shift();
+    if (!avisos.length) { clearInterval(avisoTimer); avisoTimer = 0; }
+    if (a) a.run();
+    return a ? a.id : '';
+  }
+  function limpaEndereco() { try { history.replaceState(null, '', location.pathname); } catch (x) { /* fine */ } }
   function offerInvite() {
     if (!pendingInvite) return;
-    var e = pendingInvite; pendingInvite = null;
+    var e = pendingInvite; pendingInvite = null; limpaEndereco();
     showModal('Convite do Rolê', '<p><b>' + e.nick + '</b> (nível ' + e.level + ') quer você no ranking de amigos.' + (S.conv && (S.conv[e.pid] || Object.keys(S.conv).length >= L.CONVITE.max) || S.friends && S.friends[e.pid] ? '' : ' Adicione e ganhe <b>' + L.CONVITE.mates + ' Mates Tigrão</b>.') + '</p><p><button class="btn primary" type="button" id="invOk">Adicionar ' + e.nick + '</button></p>');
     $('invOk').onclick = function () { var res = L.addFriend(S, inviteRaw); if (!res.ok) { showModal('Convite', '<p>' + addFriendResult(res) + '</p>'); return; } friendOk(res); };
   }
@@ -2426,10 +2453,8 @@
   function inviteFromUrl() {
     var m = /[?&]amigo=([^&#]+)/.exec(location.search); if (!m) return;
     inviteRaw = decodeURIComponent(m[1]); var e = L.parseCode(inviteRaw);
-    try { history.replaceState(null, '', location.pathname); } catch (x) { /* fine */ }
-    if (!e || (S.profile && e.pid === S.profile.pid)) return;
-    pendingInvite = e;
-    var tries = 0, w = setInterval(function () { tries += 1; if (tries > 120) clearInterval(w); else if (!document.querySelector('.intro') && $('modal').hidden) { clearInterval(w); offerInvite(); } }, 500);
+    if (!e || (S.profile && e.pid === S.profile.pid)) { limpaEndereco(); return; }
+    pendingInvite = e; avisoPede('convite', offerInvite, true); // the address keeps ?amigo= until the window opens: a reload does not lose it
   }
 
   /* ---------- Conquistas: UX (docs/SPEC.md "Conquistas: melhor UX") ---------- */
@@ -2475,15 +2500,17 @@
     evNow = L.evEnter(S, evToday());
     if (evNow) {
       if (!meta.evSeen) meta.evSeen = {};
-      if (!meta.evSeen[evNow.key]) { meta.evSeen[evNow.key] = 1; save(); hit('ev-start-' + evNow.id); evIntro(evNow); }
+      if (!meta.evSeen[evNow.key]) { meta.evSeen[evNow.key] = 1; meta.evAviso = evNow.key; save(); hit('ev-start-' + evNow.id); }
+      if (meta.evAviso === evNow.key) avisoPede('evento', evIntro); // still not shown (also after a reload)
     }
     var ready = evNow ? L.evReady(S, evToday()) : 0;
     return evNow ? evNow.key + ':' + ready + ':' + L.evGoals(S, evNow).map(function (g) { return g.claimed ? 'c' : Math.floor(g.have * 10 / g.need); }).join('') : 'none:' + (L.eventNext(evToday()) || {}).in;
   }
-  function evIntro(a) {
+  function evIntro() {
+    var a = evNow; delete meta.evAviso; save();
+    if (!a) return; // the event ended while the notice waited
     var E = L.EVENTS[a.id];
-    var run = function () { showModal(E.emoji + ' ' + E.name, '<div class="conq-news"><div class="cn-mast">O BAFAFÁ · EXTRA</div><h3 class="cn-head">' + E.head + '</h3><p>' + E.intro + '</p><p class="cn-more">Metas na aba Rolê · faltam ' + a.left + (a.left === 1 ? ' dia' : ' dias') + '</p></div>'); };
-    var w = setInterval(function () { if (!document.querySelector('.intro') && $('modal').hidden) { clearInterval(w); run(); } }, 700);
+    showModal(E.emoji + ' ' + E.name, '<div class="conq-news"><div class="cn-mast">O BAFAFÁ · EXTRA</div><h3 class="cn-head">' + E.head + '</h3><p>' + E.intro + '</p><p class="cn-more">Metas na aba Rolê · faltam ' + a.left + (a.left === 1 ? ' dia' : ' dias') + '</p></div>');
   }
   function eventCard() {
     if (evNow) {
@@ -2893,7 +2920,7 @@
       L.COSTUMES.forEach(function (c) { h += item(c.name, 'Só visual, sem vantagem na briga', btn(wanted[c.id] ? 'Anotado!' : 'Quero', 'want-' + c.id, wanted[c.id] ? 'on' : ''), '', '✨ só visual'); });
     } else if (current === 'turma') {
       h += '<a class="btn zap" data-act="share-zap" href="' + zapLink(S) + '" target="_blank" rel="noopener">Mandar o jogo pelo WhatsApp</a>';
-      h += item('Chame um amigo e ganhe Mates', 'Cada amigo novo no ranking vale ' + L.CONVITE.mates + ' Mates para você e ' + L.CONVITE.mates + ' para ele. Premiados: ' + Object.keys(S.conv || {}).length + ' de ' + L.CONVITE.max + '.', btn('Convidar', 'convite', 'on'), 'item-mate');
+      h += item('Chame um amigo e ganhe Mates', 'Seu amigo ganha ' + L.CONVITE.mates + ' Mates ao entrar pelo convite e tocar em Adicionar. Você ganha ' + L.CONVITE.mates + ' quando adicionar o código dele de volta. Amigos premiados: ' + Object.keys(S.conv || {}).length + ' de ' + L.CONVITE.max + '.', btn('Convidar', 'convite', 'on'), 'item-mate');
       h += item('Chame a turma pro Rolê', 'Prefere outro app ou copiar o link? É grátis.', btn('Outro jeito', 'share'));
       h += friendsSection();
       h += '<h3>Sua ficha</h3>';
@@ -2905,7 +2932,6 @@
       Object.keys(L.ENEMIES).forEach(function (id) { var bn = S.bestiary[id] || 0; h += item(L.ENEMIES[id].name, fmt(bn) + (bn === 1 ? ' derrotado' : ' derrotados')); });
       if (SITE.feedbackUrl) h += btn('Dar feedback sobre o beta', 'feedback');
       h += item('💡 Caixa de sugestões', 'Fase, item, piada ou bug: conte o que você quer ver no jogo.', btn('Mandar ideia', 'sugestao'));
-      h += '<p>Em breve: amigos, ranking e guildas por time de futebol (Urubus FC, Almirantes, Tricolor Pó-de-Arroz e Estrela Solitária).</p>';
       h += btn('Apagar meu progresso', 'reset', 'off');
     }
     $('panel').innerHTML = h;
@@ -3804,9 +3830,20 @@
     var born = Date.now(); // no BroadcastChannel: a save written by another tab right after it opened means a newer tab
     window.addEventListener('storage', function (e) { if (e.key === KEY && e.newValue && Date.now() - born > 5000) freezeTab(); });
   })();
+  /* Visible time of this visit, added up. o = { at: last check, on: was it visible since then, ms: total, n: marks sent }.
+     Returns the keys reached now. A step adds 5 s at most: a sleeping phone is not play time. */
+  var SESS = [[60, 'sess-1m'], [300, 'sess-5m'], [900, 'sess-15m']];
+  function sessStep(o, now, visible) {
+    if (o.on) o.ms += Math.max(0, Math.min(5000, now - o.at));
+    o.at = now; o.on = visible;
+    var out = [];
+    while (o.n < SESS.length && o.ms >= SESS[o.n][0] * 1000) { out.push(SESS[o.n][1]); o.n += 1; }
+    return out;
+  }
   if (!SELF) {
     window.addEventListener('error', function () { if (!window.__roleErr) { window.__roleErr = 1; hit('erro-js'); } });
-    [[60, 'sess-1m'], [300, 'sess-5m'], [900, 'sess-15m']].forEach(function (p) { setTimeout(function () { if (!document.hidden && !tabFrozen) hit(p[1]); }, p[0] * 1000); });
+    var sess = { at: Date.now(), on: !document.hidden, ms: 0, n: 0 }, sessGo = function () { sessStep(sess, Date.now(), !document.hidden && !tabFrozen).forEach(hit); };
+    setInterval(sessGo, 1000); document.addEventListener('visibilitychange', sessGo);
     var cf = document.querySelector('.foot .canal'); if (cf) cf.addEventListener('click', function () { hit('canal-rodape'); });
   }
 

@@ -42,7 +42,7 @@
     '.tuto-next:active{transform:translateY(2px);box-shadow:0 1px 0 #2C2C2A}';
   document.head.appendChild(css);
 
-  var ring, card, block, idx = 0;
+  var ring, card, block, idx = 0, waiting = false; // waiting: the first-visit tutorial has not opened yet
 
   function busy() {
     var m = document.getElementById('modal');
@@ -50,6 +50,7 @@
   }
 
   function close(done) {
+    waiting = false;
     if (!seen() && window.__roleHit) window.__roleHit(done === true ? 'm-tuto-done' : 'm-tuto-skip');
     markSeen();
     window.removeEventListener('resize', place);
@@ -124,12 +125,14 @@
   }
 
   addLink();
-  window.__roleTuto = { start: start, steps: STEPS.length };
+  // pending(): open now or about to open; game.js holds the invite and the event news until it is over.
+  window.__roleTuto = { start: start, steps: STEPS.length, pending: function () { return waiting || !!ring; } };
   if (!seen()) {
+    waiting = true;
     // Wait for the opening video and any game modal (welcome back, new phase) to close.
     var tries = 0, t = setInterval(function () {
       tries += 1;
-      if (tries > 1200) { clearInterval(t); return; } // give up after 10 minutes
+      if (tries > 1200) { clearInterval(t); waiting = false; return; } // give up after 10 minutes
       if (!busy() && tries > 2) { clearInterval(t); start(); }
     }, 500);
   }
