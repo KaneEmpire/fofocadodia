@@ -5,7 +5,10 @@
    Prize only when the video ends AND it was really watched (>= 90% of its length, counted from small steps of
    playback time, so jumping ahead does not count). "Fechar" closes with no prize.
    game.js calls window.RoleShorts.ready() and window.RoleShorts.play(opts). Off in ?selftest and with ?noshorts;
-   window.RoleShorts.enough() is the pure watched-time rule, also checked by the self-test. */
+   window.RoleShorts.enough() is the pure watched-time rule, also checked by the self-test.
+   2026-12-24 (owner, launch review): the game no longer gives a prize for watching (YouTube API policy III.F: no
+   rewards for views), so game.js only calls play({ intro: true }) before a minigame. The player keeps YouTube's own
+   controls and nothing covers it. The prize path below stays only for the self-test of the watched-time rule. */
 (function () {
   'use strict';
   var q = location.search;
@@ -43,7 +46,7 @@
     '.shv-bar i{display:block;height:100%;width:0;background:#97C459;transition:width .25s}' +
     '.shv-box{position:relative;flex:1;min-height:0;aspect-ratio:9/16;max-width:100%;background:#000;border-radius:12px;overflow:hidden}' +
     '.shv-box iframe,.shv-box>div{position:absolute;inset:0;width:100%;height:100%;border:0}' +
-    '.shv-shield{position:absolute;inset:0;cursor:pointer}' +
+    '.shv-ch{display:block;margin-top:8px;padding:10px 14px;border-radius:10px;background:#d8182a;color:#fff;border:2px solid #fff;font:800 13px system-ui,sans-serif;text-decoration:none}' +
     '.shv-go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 18px/1.1 "Arial Black",Impact,sans-serif;color:#ffe850;background:#d8182a;border:3px solid #fff;box-shadow:0 4px 0 #600,0 0 0 3px #000;padding:14px 20px;cursor:pointer;white-space:nowrap}' +
     '.shv-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;background:rgba(10,8,24,.92)}' +
     '.shv-end h4{margin:0;font:900 22px/1.15 "Arial Black",Impact,sans-serif;color:#ffe850}' +
@@ -88,10 +91,12 @@
     box.innerHTML =
       '<div class="shv-top"><b>' + (opts.intro ? 'Antes do jogo: <span>Novela da Fofoca</span>' : 'Assista até o fim e ganhe <span>' + esc(opts.prize || 'um prêmio') + '</span>') + '</b><button class="shv-x" type="button">' + (opts.intro ? 'Pular ▶' : 'Fechar') + '</button></div>' +
       '<div class="shv-bar"><i></i></div>' +
-      '<div class="shv-box"><div id="shvPlayer"></div><div class="shv-shield"></div><button class="shv-go" type="button" hidden>▶ Começar</button></div>' +
-      '<div class="shv-cap"></div>';
+      '<div class="shv-box"><div id="shvPlayer"></div><button class="shv-go" type="button" hidden>▶ Começar</button></div>' +
+      '<div class="shv-cap"></div>' +
+      '<a class="shv-ch" href="' + esc(channel) + '" target="_blank" rel="noopener">▶ Novela da Fofoca no YouTube</a>';
     document.body.appendChild(box);
-    var bar = box.querySelector('.shv-bar i'), go = box.querySelector('.shv-go'), shield = box.querySelector('.shv-shield'), cap = box.querySelector('.shv-cap');
+    var bar = box.querySelector('.shv-bar i'), go = box.querySelector('.shv-go'), cap = box.querySelector('.shv-cap');
+    box.querySelector('.shv-ch').addEventListener('click', function () { hit('canal-short'); });
 
     function close() {
       clearInterval(timer);
@@ -147,7 +152,7 @@
       player = new window.YT.Player('shvPlayer', {
         host: 'https://www.youtube-nocookie.com',
         videoId: list[idx].id,
-        playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, fs: 0, iv_load_policy: 3, modestbranding: 1 },
+        playerVars: { controls: 1, playsinline: 1, rel: 0, iv_load_policy: 3 },
         events: {
           onReady: function () { go.hidden = false; try { player.playVideo(); } catch (e) { /* needs a tap */ } },
           onStateChange: function (e) {
@@ -156,7 +161,7 @@
               go.hidden = true;
               if (!started) { started = true; hit(opts.intro ? 'short-intro' : 'short-start'); }
               clearInterval(timer); timer = setInterval(tick, 250);
-            } else if (e.data === S.PAUSED) { clearInterval(timer); go.hidden = false; go.textContent = '▶ Continuar'; }
+            } else if (e.data === S.PAUSED) { clearInterval(timer); } // YouTube's own controls resume it
             else if (e.data === S.ENDED && !done) finish();
           },
           onError: function () { nextVideo(); }
@@ -165,10 +170,6 @@
     }, function () { close(); if (opts.onNoVideo) opts.onNoVideo(); });
 
     go.addEventListener('click', function () { if (player && player.playVideo) player.playVideo(); });
-    shield.addEventListener('click', function () { // tap the video: pause / play (keeps taps off YouTube's own links)
-      if (!player || !player.getPlayerState || done) return;
-      if (player.getPlayerState() === window.YT.PlayerState.PLAYING) player.pauseVideo(); else player.playVideo();
-    });
     return true;
   }
 })();

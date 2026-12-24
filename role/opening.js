@@ -46,23 +46,35 @@
     box.appendChild(v); box.appendChild(go); box.appendChild(skip);
     document.body.appendChild(box);
 
+    function count(k) { try { if (auto && window.__roleHit) window.__roleHit(k); } catch (e) { /* counting never breaks the opening */ } } // first visit only
+    // The 16:9 video is letterboxed: the button goes in the free band under it, or, when the video fills the
+    // window (wide screens), at 80% of its height, above the caption drawn at the bottom of the frame.
+    function place() {
+      var W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+      var vh = Math.min(H, W * 9 / 16), top = (H - vh) / 2, below = H - (top + vh);
+      go.style.top = Math.round(below >= 90 ? top + vh + below / 2 : top + vh * 0.8) + 'px';
+    }
     function close() {
       markSeen();
       try { v.pause(); } catch (e) { /* ignore */ }
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', place);
       if (box.parentNode) box.parentNode.removeChild(box);
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
     function start() {
       go.style.display = 'none';
+      count('abertura-start');
       var p = v.play();
       if (p && p.catch) p.catch(function () { go.style.display = ''; });
     }
     go.addEventListener('click', start);
-    skip.addEventListener('click', close);
-    v.addEventListener('ended', close);
+    skip.addEventListener('click', function () { count('abertura-pulou'); close(); });
+    v.addEventListener('ended', function () { count('abertura-fim'); close(); });
     v.addEventListener('error', close);
     document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', place);
+    place();
     if (!auto) start();
   }
 

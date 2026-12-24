@@ -150,7 +150,7 @@
       var lg = panel.querySelector('.track-legend'), h = track && track.previousElementSibling;
       var m = lg && lg.textContent.match(/(\d+)\s+de\s+(\d+)\s+abertas/);
       if (m && h && h.tagName === 'H3' && !h.querySelector('.h-count')) {
-        h.insertAdjacentHTML('beforeend', '<span class="h-count">' + m[1] + '/' + m[2] + ' abertas</span>');
+        h.insertAdjacentHTML('beforeend', '<span class="h-count">' + (/Rio: \d/.test(lg.textContent) ? 'Rio: ' : '') + m[1] + ' de ' + m[2] + ' abertas</span>');
       }
     }
   }

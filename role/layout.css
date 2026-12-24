@@ -31,6 +31,9 @@ html.lay2,html.lay2 body{height:100%;overflow:hidden}
 .lay2 .role-btn{left:auto;right:4px;bottom:2px;z-index:2;width:36px;height:30px;padding:0;font-size:0;box-shadow:2px 2px 0 var(--line)}
 .lay2 .role-btn::before{content:"❚❚";font-size:11px;letter-spacing:-1px;color:#141028}
 .lay2 .role-btn.paused::before{content:"▶";font-size:14px;letter-spacing:0}
+/* bigger touch area, same drawing (owner 2026-12-24, launch review) */
+.lay2 .role-btn::after{content:"";position:absolute;inset:-10px -4px -4px -8px}
+.lay2 .track.many .dot::before{content:"";position:absolute;inset:-7px -6px}
 
 /* tab bar with icons */
 .lay2 .tabs button{padding:5px 0 6px;font-size:10px;line-height:1.1}

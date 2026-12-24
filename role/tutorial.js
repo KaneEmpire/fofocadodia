@@ -13,9 +13,9 @@
 
   var STEPS = [
     { sel: '.stage-wrap', title: 'Seu herói se vira sozinho',
-      text: 'Na praia ele joga altinha contra os vilões da orla. No Centro, corre atrás do ladrão. Você não precisa tocar em nada.' },
+      text: 'Na praia, o jogador de altinha encara os vilões da orla. No Centro, a Rosângela corre atrás do ladrão. Você não precisa tocar em nada.' },
     { sel: '.hud', title: 'Vida, Pique e Nível',
-      text: 'Cada vitória dá XP e grana. O Pique é a energia do rolê (8h): quando acaba, o herói descansa e o Pique volta sozinho.' },
+      text: 'Cada vitória dá XP e grana. O Pique é a energia do rolê (8h): quando acaba, o herói descansa uns 20 minutos e volta sozinho.' },
     { sel: '.track', tab: 'role', title: 'O Caminho do Rolê',
       text: 'Cada fase tem uma meta. Cumpriu, a próxima fase abre. Toque numa bolinha aberta para mudar de fase.' },
     { sel: '#tabs', title: 'Gaste a grana',

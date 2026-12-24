@@ -1476,6 +1476,25 @@
       check('convite: o link leva o código de quem convida; sem apelido oferece os dois caminhos', !!pc && pc.pid === 'aaaa9010' && semNick);
     })();
 
+    // Launch review fixes (owner 2026-12-24, docs/SPEC.md "Launch review fixes")
+    (function () {
+      check('revisão: Short do YouTube nunca dá prêmio (vidOn na web depende só da rede de anúncio)', !/RoleShorts/.test(String(vidOn)) && vidOn() === false);
+      var fa = document.querySelectorAll('.foot a'), hrefs = Array.prototype.map.call(fa, function (a) { return a.getAttribute('href'); }).join(' ');
+      check('revisão: rodapé leva à privacidade e ao canal, e não diz mais que tudo é inventado', /privacidade\.html/.test(hrefs) && /youtube\.com\/@Novela\.da\.Fofoca/.test(hrefs) && !/fatos são inventados/.test(document.querySelector('.foot').textContent), hrefs);
+      check('revisão: faixa de baixo leva ao canal e o convite diz quando cada um ganha', /youtube\.com\/@/.test(SITE.ad.house.url) && /quando ele te adicionar/.test(SITE.ad.houseTop.text));
+      var keep = null, had = false, ruim = null;
+      try { keep = localStorage.getItem(KEY); had = keep !== null; ruim = localStorage.getItem(KEY + '-ruim'); } catch (e) { /* no storage */ }
+      var meta0 = meta, copied = false, nul = false;
+      try { localStorage.setItem(KEY, '{quebrado'); nul = load() === null; copied = badSave === true && localStorage.getItem(KEY + '-ruim') === '{quebrado'; } catch (e2) { /* no storage */ }
+      badSave = false; meta = meta0;
+      try { if (had) localStorage.setItem(KEY, keep); else localStorage.removeItem(KEY); if (ruim === null) localStorage.removeItem(KEY + '-ruim'); else localStorage.setItem(KEY + '-ruim', ruim); } catch (e3) { /* no storage */ }
+      check('revisão: save ilegível vira cópia guardada antes do jogo novo', nul && copied);
+      var before = null, same = false;
+      try { localStorage.setItem(KEY, 'marca'); tabFrozen = true; save(); same = localStorage.getItem(KEY) === 'marca'; tabFrozen = false; if (had) localStorage.setItem(KEY, keep); else localStorage.removeItem(KEY); } catch (e4) { tabFrozen = false; }
+      check('revisão: aba parada (jogo aberto em outra aba) não grava por cima', same);
+      check('revisão: texto de convite sem "jogador de altinha" e trilha diz "Rio" enquanto só o Rio está aberto', !/jogador de altinha/.test(shareText(L.newState(0, 1))) && L.pathLen(L.newState(0, 1)) <= L.SP.rioPhases);
+    })();
+
     window.__roleSelftest = { pass: pass, lines: out };
     showModal(pass ? 'Self-test: PASS' : 'Self-test: FAIL', '<pre style="white-space:pre-wrap;font-size:12px">' + out.join('\n') + '</pre>');
   }

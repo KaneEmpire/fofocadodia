@@ -91,7 +91,7 @@
      The bonus is given only when Google reports the ad as viewed (adViewed). See docs/SPEC.md "Rewarded video ads". */
   var RW = SITE.rewarded || {};
   var rwOn = !!(!inApp() && RW.on && /^ca-pub-\d{10,20}$/.test(RW.client || '') && !/[?&]selftest/.test(location.search) && (!isLocal || RW.test));
-  function vidOn() { if (inApp()) return window.RoleAppVideo.ready(); return rwOn || !!(window.RoleShorts && window.RoleShorts.ready()); } // app: AdMob only; web: AdSense, or our Shorts (shorts.js) until then
+  function vidOn() { if (inApp()) return window.RoleAppVideo.ready(); return rwOn; } // app: AdMob only; web: AdSense only. Our YouTube Shorts never give a prize (owner 24 Dec: YouTube forbids rewards for views)
   (function setupRewarded() {
     if (!rwOn) return;
     var sc = document.createElement('script');
@@ -109,19 +109,30 @@
 
   /* ---------- save / load ---------- */
   var meta = { first: null, lastPlay: null, ret1: false, ret7: false };
+  var badSave = false; // a save was there but could not be read: its text is kept in KEY + '-ruim' and the player is told
   function load() {
+    var raw = null;
     try {
-      var raw = localStorage.getItem(KEY);
+      raw = localStorage.getItem(KEY);
       if (!raw) return null;
       var d = JSON.parse(raw);
-      if (d && d.meta) meta = d.meta;
-      return d && d.state && d.state.v === 1 ? L.migrate(d.state) : null;
-    } catch (e) { return null; }
+      if (d && d.state && d.state.v === 1) { var st = L.migrate(d.state); if (d.meta) meta = d.meta; return st; }
+    } catch (e) { /* falls to the copy below */ }
+    if (raw) { badSave = true; try { localStorage.setItem(KEY + '-ruim', raw); } catch (e2) { /* full: nothing else to do */ } }
+    return null;
   }
   var cloudFrozen = false; // set while a cloud save is being applied, so the page does not overwrite it on the way out
+  var tabFrozen = false;   // the game was opened in another tab: this one stops saving (see "second tab" below)
+  var saveFailed = false, SELF = location.search.indexOf('selftest') >= 0;
   function save() {
-    if (cloudFrozen) return;
-    try { localStorage.setItem(KEY, JSON.stringify({ state: S, meta: meta })); } catch (e) {}
+    if (cloudFrozen || tabFrozen) return;
+    try { localStorage.setItem(KEY, JSON.stringify({ state: S, meta: meta })); }
+    catch (e) { if (!saveFailed && !SELF) { saveFailed = true; setTimeout(saveWarning, 1500); } }
+  }
+  function saveWarning() { // once per page: the browser refused to store the save (full storage, private window)
+    hit('erro-salvar');
+    if (!$('modal').hidden) { setTimeout(saveWarning, 3000); return; }
+    showModal('Não consegui salvar', '<p>Este navegador não deixou guardar o seu progresso (memória cheia ou janela anônima). Se você fechar o jogo agora, pode perder o que fez.</p><p>Para não perder: toque em <b>Entrar</b> no rodapé e salve na nuvem, ou abra o jogo numa janela normal.</p>');
   }
   // Used by cloud.js (login and cloud save): the current save as text, and replacing it (then reload).
   if (!TESTE) window.RoleBridge = {
@@ -134,6 +145,7 @@
     if (!meta.first) { meta.first = today; hit('new-' + today); }
     else {
       var gap = daysBetween(meta.first, today);
+      if (gap === 1 && !meta.d1) { meta.d1 = true; hit('d1-' + today); } // came back exactly the day after the first visit
       if (!meta.ret1 && gap >= 1 && gap <= 6) { meta.ret1 = true; hit('ret1-' + today); }
       if (!meta.ret7 && gap >= 7 && gap <= 13) { meta.ret7 = true; hit('ret7-' + today); }
     }
@@ -1901,7 +1913,7 @@
     $('bossTxt').textContent = S.enemy && S.enemy.boss ? 'O CHEFE DO ARRASTÃO ESTÁ AQUI!' : 'Arrastão chegando: ' + Math.round(100 * S.bossMeter / L.BOSS_KILLS) + '%';
     $('bossBar').style.width = (100 * S.bossMeter / L.BOSS_KILLS) + '%';
     $('mateTxt').textContent = 'Mate Tigrão: ' + S.mates;
-    $('loot').textContent = 'Loot: ' + (S.lastLoot || 'nada ainda.');
+    $('loot').textContent = 'Achado: ' + (S.lastLoot || 'nada ainda.');
     $('btnRole').textContent = S.hunting ? 'Pausar o rolê' : (S.pique > 0 ? 'Voltar pro rolê' : 'Sem pique');
   }
 
@@ -1911,7 +1923,7 @@
     $('areaTxt').textContent = 'Fase ' + (L.currentPhase(S) + 1) + ' · ' + L.stage(S).name;
     $('xpBar').style.width = Math.min(100, 100 * r.xp / L.runXpToNext(r.level)) + '%';
     var kz = L.stage(S).karaoke;
-    if (kz) { $('hpLbl').textContent = 'Plateia'; $('hpTxt').textContent = Math.round(r.mood) + '%'; $('hpBar').style.width = Math.round(r.mood) + '%'; $('piqueTxt').textContent = hm(S.pique); $('piqueBar').style.width = (100 * S.pique / L.PIQUE_MAX) + '%'; $('bossTxt').textContent = 'Acertos seguidos: ' + (r.combo || 0) + (r.combo >= kz.comboFrom ? ' · cachê +10%' : ''); $('bossBar').style.width = Math.min(100, 100 * (r.combo || 0) / kz.comboFrom) + '%'; $('mateTxt').textContent = 'Músicas cantadas: ' + fmt(r.escapes); $('loot').textContent = 'Loot: ' + (S.lastLoot || 'nada ainda.'); $('btnRole').textContent = S.hunting ? 'Pausar o karaokê' : (S.pique > 0 ? 'Voltar ao karaokê' : 'Sem pique'); return; }
+    if (kz) { $('hpLbl').textContent = 'Plateia'; $('hpTxt').textContent = Math.round(r.mood) + '%'; $('hpBar').style.width = Math.round(r.mood) + '%'; $('piqueTxt').textContent = hm(S.pique); $('piqueBar').style.width = (100 * S.pique / L.PIQUE_MAX) + '%'; $('bossTxt').textContent = 'Acertos seguidos: ' + (r.combo || 0) + (r.combo >= kz.comboFrom ? ' · cachê +10%' : ''); $('bossBar').style.width = Math.min(100, 100 * (r.combo || 0) / kz.comboFrom) + '%'; $('mateTxt').textContent = 'Músicas cantadas: ' + fmt(r.escapes); $('loot').textContent = 'Achado: ' + (S.lastLoot || 'nada ainda.'); $('btnRole').textContent = S.hunting ? 'Pausar o karaokê' : (S.pique > 0 ? 'Voltar ao karaokê' : 'Sem pique'); return; }
     var sz = L.stage(S).shop;
     if (sz) {
       var feitas = r.byStage[r.stage] || 0, ph = L.currentPhase(S);
@@ -1921,7 +1933,7 @@
       $('bossTxt').textContent = r.phase === 'return' ? 'Voltando' : r.t > L.shopLimit(S) ? 'Metade!' : (sz.gym ? 'Sol: ' : 'Fecha: ') + (L.shopLimit(S) - r.t) + 's';
       $('bossBar').style.width = Math.max(0, 100 - 100 * r.t / L.shopLimit(S)) + '%';
       $('mateTxt').textContent = (sz.gym ? 'Treinos completos: ' : sz.hunt ? 'Coleções completas: ' : 'Listas fechadas aqui: ') + fmt(feitas);
-      $('loot').textContent = 'Loot: ' + (S.lastLoot || 'nada ainda.');
+      $('loot').textContent = 'Achado: ' + (S.lastLoot || 'nada ainda.');
       $('btnRole').textContent = S.hunting ? 'Pausar as compras' : (S.pique > 0 ? 'Voltar às compras' : 'Sem pique');
       if (sz.gym) $('btnRole').textContent = S.hunting ? 'Pausar o treino' : (S.pique > 0 ? 'Voltar ao treino' : 'Sem pique');
       return;
@@ -1936,7 +1948,7 @@
       $('bossTxt').textContent = c.boss ? boss8.toUpperCase() + ' SEGURA O TREM!' : r.phase === 'chase' && falta < 0 ? 'Esperando o próximo trem' : boss8 + ' chegando: ' + Math.round(100 * r.meter / L.RUN.bossEvery) + '%';
       $('bossBar').style.width = (100 * r.meter / L.RUN.bossEvery) + '%';
       $('mateTxt').textContent = 'Trens pegos no horário: ' + fmt(r.onTime || 0);
-      $('loot').textContent = 'Loot: ' + (S.lastLoot || 'nada ainda.');
+      $('loot').textContent = 'Achado: ' + (S.lastLoot || 'nada ainda.');
       $('btnRole').textContent = S.hunting ? 'Pausar a corrida' : (S.pique > 0 ? 'Voltar a correr' : 'Sem pique');
       return;
     }
@@ -1949,7 +1961,7 @@
       $('bossTxt').textContent = c.boss ? 'PEGA O BUTICO!' : 'Butico chegando: ' + Math.round(100 * r.meter / L.RUN.bossEvery) + '%';
       $('bossBar').style.width = (100 * r.meter / L.RUN.bossEvery) + '%';
       $('mateTxt').textContent = 'Vitórias: ' + fmt(r.byStage[r.stage] || 0);
-      $('loot').textContent = 'Loot: ' + (S.lastLoot || 'nada ainda.');
+      $('loot').textContent = 'Achado: ' + (S.lastLoot || 'nada ainda.');
       $('btnRole').textContent = S.hunting ? 'Pausar a corrida' : (S.pique > 0 ? 'Voltar a correr' : 'Sem pique');
       return;
     }
@@ -1962,7 +1974,7 @@
     var bn = L.CHASERS[L.stage(S).boss || 'rei-ouvidor'].name; $('bossTxt').textContent = c.boss ? bn.toUpperCase() + (kh ? ' NA PISTA!' : ' LEVOU A BOLSA!') : bn + ' chegando: ' + Math.round(100 * r.meter / L.RUN.bossEvery) + '%';
     $('bossBar').style.width = (100 * r.meter / L.RUN.bossEvery) + '%';
     $('mateTxt').textContent = kh ? 'Corridas ganhas aqui: ' + fmt(r.byStage[r.stage] || 0) : 'Bolsas recuperadas: ' + fmt(r.escapes);
-    $('loot').textContent = 'Loot: ' + (S.lastLoot || 'nada ainda.');
+    $('loot').textContent = 'Achado: ' + (S.lastLoot || 'nada ainda.');
     $('btnRole').textContent = S.hunting ? 'Pausar a corrida' : (S.pique > 0 ? 'Voltar a correr' : 'Sem pique');
   }
 
@@ -2080,7 +2092,7 @@
   // ?de=yt: where a new visit came from. Known names only, once per device, then it leaves the address.
   function origem(q) { var m = /[?&]de=(yt|ig|tt|fb|x|zap|criador)(?=&|$)/.exec(q); return m ? m[1] : ''; }
   function shareLink() { return SITE.shareUrl || (location.origin + location.pathname); }
-  function shareText(s) { return 'Tô jogando Rolê, um jogo de humor num Rio em quadrinhos. Meu jogador de altinha já está no nível ' + s.level + ' e briga sozinho, até com o jogo fechado. Joga aí:'; }
+  function shareText(s) { return 'Tô jogando Rolê, um jogo de humor num Rio em quadrinhos. Já estou no nível ' + s.level + ' e meu personagem se vira sozinho, até com o jogo fechado. Joga aí:'; }
   function zapLink(s) { return 'https://wa.me/?text=' + encodeURIComponent(shareText(s) + ' ' + shareLink() + '?de=zap'); }
   function item(title, sub, button, icon, fx) {
     var outfit = icon && icon.indexOf('item-') === 0 && L.GEAR[icon.slice(5)];
@@ -2748,7 +2760,7 @@
         var open = i < nOpen, cls = 'dot' + (i === cur ? ' here' : '') + (open ? '' : ' locked') + (ph.area === 1 ? ' centro' : '') + (open && L.goalMet(S, i) && i !== cur ? ' done' : '');
         h += '<button class="' + cls + '" role="listitem" data-act="phase-' + i + '"' + (open ? '' : ' disabled') + ' aria-label="Fase ' + (i + 1) + ': ' + L.phaseName(i) + (open ? '' : ' (fechada)') + '">' + (i + 1) + '</button>';
       });
-      h += '</div><div class="track-legend"><span><i class="sw"></i>praia</span><span><i class="sw centro"></i>Centro</span><span><i class="sw done"></i>meta cumprida</span><span>' + nOpen + ' de ' + L.pathLen(S) + ' abertas</span></div>';
+      h += '</div><div class="track-legend"><span><i class="sw"></i>praia</span><span><i class="sw centro"></i>Centro</span><span><i class="sw done"></i>meta cumprida</span><span>' + (L.pathLen(S) <= L.SP.rioPhases ? 'Rio: ' : '') + nOpen + ' de ' + L.pathLen(S) + ' abertas</span></div>';
       h += '<div class="now"><small>Você está na</small><b>Fase ' + (cur + 1) + ' · ' + L.phaseName(cur) + '</b></div>';
       h += goalCard(cur, nOpen);
       if (window.RoleMundo) h += window.RoleMundo.card(cur); // Rolê pelo Mundo (mundo.js), from phase 100 on
@@ -3768,6 +3780,36 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) save(); else liveTick(); });
   window.addEventListener('pagehide', save);
 
+  /* Second tab (owner 24 Dec, launch review): two open tabs used to write over each other's save. The newest tab
+     plays; an older one stops saving and offers to take over (a reload, which makes it the newest). */
+  function freezeTab() {
+    if (tabFrozen) return;
+    tabFrozen = true; hit('outra-aba');
+    var d = document.createElement('div');
+    d.className = 'tab-frozen'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Jogo aberto em outra aba');
+    d.style.cssText = 'position:fixed;inset:0;z-index:9996;background:rgba(20,16,10,.82);display:flex;align-items:center;justify-content:center;padding:16px';
+    d.innerHTML = '<div style="background:#FFF8EC;color:#2C2C2A;border:3px solid #2C2C2A;border-radius:14px;box-shadow:0 5px 0 #2C2C2A;padding:16px;max-width:340px;font:15px/1.4 system-ui,sans-serif"><h3 style="margin:0 0 6px;font-size:18px">O Rolê abriu em outra aba</h3><p style="margin:0 0 12px">Para não perder progresso, esta aba parou de salvar. O jogo continua na outra.</p><button type="button" class="btn primary">Usar esta aba</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('button').onclick = function () { location.reload(); };
+  }
+  if (!SELF && !TESTE) (function () {
+    try {
+      if (typeof BroadcastChannel === 'function') {
+        var ch = new BroadcastChannel('role-aba-' + KEY);
+        ch.onmessage = function (e) { if (e.data === 'abri') freezeTab(); };
+        ch.postMessage('abri');
+        return;
+      }
+    } catch (e) { /* falls to the storage event */ }
+    var born = Date.now(); // no BroadcastChannel: a save written by another tab right after it opened means a newer tab
+    window.addEventListener('storage', function (e) { if (e.key === KEY && e.newValue && Date.now() - born > 5000) freezeTab(); });
+  })();
+  if (!SELF) {
+    window.addEventListener('error', function () { if (!window.__roleErr) { window.__roleErr = 1; hit('erro-js'); } });
+    [[60, 'sess-1m'], [300, 'sess-5m'], [900, 'sess-15m']].forEach(function (p) { setTimeout(function () { if (!document.hidden && !tabFrozen) hit(p[1]); }, p[0] * 1000); });
+    var cf = document.querySelector('.foot .canal'); if (cf) cf.addEventListener('click', function () { hit('canal-rodape'); });
+  }
+
   /* ---------- start ---------- */
   // São Paulo is open to all (L.SP.on, 9 Dec); ?sp on this PC is kept for the test links.
   warmStage(S.run.stage || 0); warmAhead(S.run.stage || 0);
@@ -3788,6 +3830,10 @@
     if (casoDemo) window.RoleCaso.open();
   }
   if (location.search.indexOf('selftest') >= 0) { loadSelftest(); }
+  else if (badSave) {
+    hit('erro-save');
+    showModal('Não consegui abrir seu progresso', '<p>O save guardado neste aparelho estava danificado, então o jogo começou do zero.</p><p>Guardamos uma cópia do save antigo neste aparelho. Se você tem conta, toque em <b>Entrar</b> no rodapé para puxar o progresso da nuvem. Se não tem, escreva para <a href="mailto:noveladafofoca@proton.me">noveladafofoca@proton.me</a> antes de limpar os dados do navegador.</p>');
+  }
   else if (fresh) {
     showModal('Bem-vindo ao Rolê!', '<p>Copacabana está um caos: pombos brigões, baratas voadoras, ladrões de canga, sol de rachar e o arrastão.</p><p>Seu jogador de altinha encara tudo isso <b>sozinho</b>, até com o jogo fechado.</p><p><small>Beta grátis. Seu progresso fica salvo neste aparelho.</small></p>');
   } else if (summary && summary.secs >= 120) { showSummary(summary, false, openAway, (S.faints || 0) - faintsAway); }
@@ -3799,6 +3845,7 @@
   (function () { var de = origem(location.search); if (!de) return; if (!meta.de) { meta.de = de; hit('de-' + de); save(); } if (!/[?&]amigo=/.test(location.search)) try { history.replaceState(null, '', location.pathname); } catch (e) { /* fine */ } })();
   if (location.search.indexOf('selftest') < 0) inviteFromUrl();
   renderHud(); renderPanel();
+  if (!SELF) hit('carregou'); // the first screen is up
   setInterval(liveTick, 1000);
   requestAnimationFrame(frame);
 

@@ -211,7 +211,8 @@
       var done = (S.act && S.act.day === day) ? S.act.quiz : [];
       var qi = 0; while (qi < qs.length && done.indexOf(qi) >= 0) qi++;
       if (qi >= qs.length) {
-        body.innerHTML = '<p class="act-msg">Você já respondeu as ' + qs.length + ' de hoje. Amanhã tem mais!</p><p>Enquanto isso, veja as fofocas no canal:</p><div class="act-row"><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/@Novela.da.Fofoca">▶ Novela da Fofoca</a></div>';
+        body.innerHTML = '<p class="act-msg">Você já respondeu as ' + qs.length + ' de hoje. Amanhã tem mais!</p><p>Enquanto isso, veja as fofocas no canal:</p><div class="act-row"><a class="btn" target="_blank" rel="noopener" data-canal href="https://www.youtube.com/@Novela.da.Fofoca">▶ Novela da Fofoca</a></div>';
+        body.querySelector('[data-canal]').onclick = function () { g.hit('canal-quiz'); };
         return;
       }
       var q = qs[qi];

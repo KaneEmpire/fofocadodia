@@ -178,6 +178,7 @@
   document.head.appendChild(css);
 
   var back = null;
+  function count(k) { try { if (window.__roleHit) window.__roleHit(k); } catch (e) { /* counting never breaks the login */ } } // anonymous counter in game.js
   function close() { if (back && back.parentNode) back.parentNode.removeChild(back); back = null; }
   function open(html) { close(); back = document.createElement('div'); back.className = 'cl-back'; back.innerHTML = '<div class="cl-card" role="dialog" aria-label="Conta do Rolê">' + html + '</div>'; document.body.appendChild(back); back.addEventListener('click', function (e) { if (e.target === back) close(); }); return back.firstChild; }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -190,13 +191,14 @@
   function loginScreen(text) {
     var app = inApp(navigator.userAgent);
     var c = open('<h3>Entrar no Rolê</h3><p>Salve seu progresso na nuvem e continue em outro aparelho.</p><div class="cl-msg" role="status" aria-live="polite"></div>' +
-      '<label><input type="checkbox" id="clOk"> <span>Guardamos só o seu e-mail e o seu save do jogo, para entrar e sincronizar. Não vendemos nem mostramos para ninguém, e você pode apagar tudo a qualquer hora.</span></label>' +
+      '<label><input type="checkbox" id="clOk"> <span>Guardamos só o seu e-mail e o seu save do jogo, para entrar e sincronizar. Não vendemos nem mostramos para ninguém, e você pode apagar tudo a qualquer hora. <a href="privacidade.html" target="_blank" rel="noopener">Ler a política de privacidade</a>.</span></label>' +
       (app ? '<p class="cl-nota">O Google não aceita entrar por dentro deste aplicativo. <span id="clApp">Use e-mail e senha aqui, ou abra fofocadodia.com.br/role no navegador do celular.</span></p>' : '<button class="cl-btn cl-wide" id="clGoogle" type="button">Entrar com Google</button>') +
       '<form id="clForm" novalidate><div class="cl-ou">ou com e-mail</div><input type="email" id="clEmail" name="email" placeholder="seu@email.com" aria-label="E-mail" autocomplete="username" autocapitalize="none" spellcheck="false">' +
       '<input type="password" id="clPass" name="password" placeholder="senha (8 ou mais caracteres)" aria-label="Senha" autocomplete="current-password" maxlength="72">' +
       '<button class="cl-btn" id="clIn" type="submit">Entrar</button><button class="cl-btn alt" id="clNew" type="button">Criar conta</button><br><button class="cl-lk cl-eye" type="button">Mostrar senha</button> · <button class="cl-lk" id="clLost" type="button">Esqueci a senha</button></form>' +
       '<button class="cl-btn alt" id="clX" type="button">Fechar</button>');
     var q = function (id) { return c.querySelector(id); };
+    count('login-abriu');
     if (typeof text === 'string') msg(c, text, true);
     q('#clX').onclick = close; eye(c);
     function agreed() { if (q('#clOk').checked) return true; msg(c, 'Marque o aviso de privacidade para continuar.', true); q('#clOk').focus(); return false; }
@@ -207,7 +209,7 @@
       if (make ? pw.length < 8 : !pw) { msg(c, make ? 'Crie uma senha com 8 ou mais caracteres.' : 'Digite a sua senha.', true); q('#clPass').focus(); return; }
       if (make && !agreed()) return;
       msg(c, make ? 'Criando sua conta...' : 'Entrando...'); lock(c, true);
-      (make ? signUp : signIn)(em, pw).then(function () { reconcile(); }, function (e) { lock(c, false); msg(c, authError(e), true); });
+      (make ? signUp : signIn)(em, pw).then(function () { count('login-ok'); reconcile(); }, function (e) { count('login-erro'); lock(c, false); msg(c, authError(e), true); });
     }
     q('#clForm').onsubmit = function (e) { e.preventDefault(); if (!q('#clIn').disabled) go(false); };
     q('#clNew').onclick = function () { q('#clPass').autocomplete = 'new-password'; go(true); };
@@ -281,8 +283,8 @@
     history.replaceState(null, '', location.pathname + location.search);
     session = fromLink;
     var tryUser = function () {
-      api('/auth/v1/user', { auth: true }).then(function (u) { fromLink.user = u; setSession(fromLink); setTimeout(reconcile, 600); }, function (e) {
-        if (e.status) { session = null; loginScreen(authError(e)); return; }
+      api('/auth/v1/user', { auth: true }).then(function (u) { fromLink.user = u; setSession(fromLink); count('login-ok'); setTimeout(reconcile, 600); }, function (e) {
+        if (e.status) { session = null; count('login-erro'); loginScreen(authError(e)); return; }
         var c = open('<h3>Quase lá</h3><p>Sem conexão para terminar a entrada.</p><button class="cl-btn" id="clRe" type="button">Tentar de novo</button>'); c.querySelector('#clRe').onclick = tryUser;
       });
     };
