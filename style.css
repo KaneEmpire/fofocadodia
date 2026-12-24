@@ -138,3 +138,11 @@ footer a { color: var(--clay); }
   .grid.miss { animation: none; }
   .cell.hint { animation: none; background: var(--brown); color: #fff; }
 }
+
+/* Card to our other game, on the result screen (docs/SPEC.md "Botão do Rolê"). */
+.role-card { display: block; margin: 18px 0; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; color: var(--ink); text-decoration: none; }
+.role-card img { display: block; width: 100%; height: auto; }
+.role-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.role-txt { display: block; padding: 10px 14px 0; font-size: 17px; }
+.role-txt b { display: block; font-size: 20px; }
+.role-go { display: block; margin: 10px 14px 14px; padding: 12px; background: var(--clay); color: #fff; border-radius: 10px; font-weight: 800; font-size: 20px; text-align: center; }

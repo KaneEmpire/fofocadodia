@@ -632,6 +632,7 @@
     $('h-next').addEventListener('click', openRound3);
     $('t-next').addEventListener('click', openEnd);
     $('share').addEventListener('click', function () { track('share'); });
+    $('go-role').addEventListener('click', function () { trackLink('role-end'); });   // our other game, same site
     var screen = L.screenFor(day, puzzle);
     if (screen === 'round1') show('round1');
     else if (screen === 'round2') openRound2();
