@@ -2386,7 +2386,7 @@
      nothing. s.mundo = null or { onde, quem, erros }. on: true for everyone since 2026-12-23 (owner: "pode publicar"). */
   // ate: the last phase a player can see (game.js raises it on this PC while new cases are being built).
   // casos: de = index of the first phase, ate = number of the last one; its doors are the keys used in PHASES[].porta and s.mundo.
-  var MUNDO = { on: true, first: 100, ate: 110, casos: [{ n: 1, nome: 'O Roubo dos Bondes', de: 100, ate: 110, onde: 'onde', quem: 'quem' }, { n: 2, nome: 'A Onda Sumida', de: 110, ate: 120, onde: 'onde2', quem: 'quem2' }, { n: 3, nome: 'O Livro que Fugiu', de: 120, ate: 130, onde: 'onde3', quem: 'quem3' }],
+  var MUNDO = { on: true, first: 100, ate: 130, casos: [{ n: 1, nome: 'O Roubo dos Bondes', de: 100, ate: 110, onde: 'onde', quem: 'quem' }, { n: 2, nome: 'A Onda Sumida', de: 110, ate: 120, onde: 'onde2', quem: 'quem2' }, { n: 3, nome: 'O Livro que Fugiu', de: 120, ate: 130, onde: 'onde3', quem: 'quem3' }],
     certo: { onde: 'sintra', quem: 'barao', onde2: 'sesimbra', quem2: 'almirante', onde3: 'peniche', quem3: 'errata' },
     opcoes: { onde: ['cascais', 'sintra', 'almada'], quem: ['maestro', 'conde', 'barao', 'colecionador'], onde2: ['arrabida', 'setubal', 'sesimbra'], quem2: ['surfista', 'almirante', 'mergulhador', 'sereio'], onde3: ['peniche', 'nazare', 'tomar'], quem3: ['bibliotecario', 'poeta', 'tradutora', 'errata'] },
     // three marks per case, in the order of `marcas`; only the culprit has all of them
@@ -2986,7 +2986,7 @@
   /* Lisbon businesses (owner, 23 Dec; docs/SPEC.md "Negócios de Lisboa"): on the way to phase 101 the São Paulo businesses go
      to the holding (40%, no stop) or are sold (7 days of that at once). The São Paulo wallet goes with her: it is the same one.
      s.lx = null or { route, sale, acc, paid }. on: false on the site until the owner says "pode publicar"; game.js turns it on here. */
-  var LX = { on: false, share: 0.4, saleHours: 7 * 24 };
+  var LX = { on: true, share: 0.4, saleHours: 7 * 24 };
   function lxReady(s) { return LX.on && !!s.mundo && !s.lx; }
   function lxSold(s) { return !!(s.lx && s.lx.route === 'venda'); }
   function lxHourly(s) { var t = 0; BIZ.forEach(function (d) { if (d.sp && !d.lx) t += bizRate(s, d.id); }); return t * LX.share; }
