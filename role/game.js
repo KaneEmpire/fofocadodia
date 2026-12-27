@@ -2239,7 +2239,7 @@
     var l = L.bizOpenEvs(S), CITY = { rio: 'Rio', sp: 'São Paulo', lx: 'Lisboa' }, h = '<h3>Perrengues abertos' + (l.length ? ' · ' + l.length : '') + '</h3>';
     if (!l.length) return h + '<p>Tudo resolvido! Quando aparecer outro perrengue, ele vem para esta tela.</p>';
     h += '<p><small>A primeira opção é garantida. A segunda paga mais, mas pode dar errado.</small></p>';
-    if (l.length > 1) { var safe = 0; l.forEach(function (d) { safe += Math.round(L.bizRate(S, d.id) * (L.bizHeld(S, d) ? L.SP.share : 1) * d.ev.ah); }); h += '<p>' + btn('Resolver todos sem arriscar (+' + fmt(safe) + ')', 'bz-safe', 'on') + '</p>'; }
+    if (l.length > 1) { var safe = 0, top = 0; l.forEach(function (d) { var v = L.bizRate(S, d.id) * (L.bizHeld(S, d) ? L.SP.share : 1); safe += Math.round(v * d.ev.ah); top += Math.round(v * d.ev.bh); }); h += '<p>' + btn('Resolver todos sem arriscar (+' + fmt(safe) + ')', 'bz-safe', 'on') + '</p><p>' + btn('🎲 Arriscar todos (até +' + fmt(top) + ')', 'bz-risk') + '<br><small>Cada negócio tem a sua chance, que aparece abaixo. Onde der errado, você perde meia hora de vendas ou metade do caixa.</small></p>'; }
     l.forEach(function (d) {
       var im = IMG['barraca-' + d.id] || IMG['biz-' + d.id];
       h += '<div class="biz perr-l"><div class="perr-t">' + (im ? '<img src="' + im.src + '" alt="">' : '<span>' + d.emoji + '</span>') + '<b>' + d.name + '</b><small>' + CITY[L.bizCityOf(d)] + '</small></div>' + bizEvBox(d) + '</div>';
@@ -2325,6 +2325,12 @@
     var m = a.split('-'), k = m[1], id = m[2], d = null;
     L.BIZ.forEach(function (x) { if (x.id === id) d = x; });
     if (k === 'safe') { var sa = L.bizSafeAll(S); if (sa.n) { bizMsg = (sa.n === 1 ? '1 perrengue resolvido' : sa.n + ' perrengues resolvidos') + ': +' + fmt(sa.grana) + ' grana'; hit('perrengue-todos'); pop('+' + fmt(sa.grana), '#97C459', 40, 360, 200); } return sa.n > 0; }
+    if (k === 'risk') {
+      var ra = L.bizRiskAll(S), bad = ra.n - ra.ok; if (!ra.n) return false;
+      bizMsg = '🎲 ' + (!ra.ok ? 'Nenhum deu certo' : ra.ok === 1 ? '1 deu certo' : ra.ok + ' deram certo') + ', ' + (!bad ? 'nenhum deu errado' : bad === 1 ? '1 deu errado' : bad + ' deram errado') + '. Saldo: ' + (ra.grana < 0 ? '-' : '+') + fmt(Math.abs(ra.grana)) + ' grana' +
+        '<ul class="perr-r">' + ra.list.map(function (r) { return '<li class="' + (r.win ? 'ok' : 'bad') + '"><b>' + (r.win ? '✅ ' : '❌ ') + r.name + '</b> <span>' + (r.grana < 0 ? '-' : r.win ? '+' : '') + fmt(Math.abs(r.grana)) + ' grana</span><small>' + r.text + '</small></li>'; }).join('') + '</ul>';
+      hit('perrengue-arrisca'); pop(ra.grana < 0 ? 'IH...' : '+' + fmt(ra.grana), ra.grana < 0 ? '#E24B4A' : '#97C459', 40, 360, 200); return true;
+    }
     if (k === 'all') { var t = L.bizCollectAll(S); if (t) pop('+' + fmt(t), '#97C459', 44, 360, 200); return t > 0; }
     if (!d) return false;
     if (k === 'open') { var ok = L.bizOpen(S, id); if (ok) { bizMsg = '🎉 Inaugurou: ' + d.name + '!'; hit('biz-open-' + id); pop('NOVO NEGÓCIO!', '#FAC775', 36, 360, 200); $('tvLine').textContent = '"Inaugurou: ' + d.name + '! O empreendedorismo ' + (d.lx ? 'em Lisboa' : d.sp ? 'paulistano' : 'carioca') + ' não para!"'; } return ok; }

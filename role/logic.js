@@ -2893,6 +2893,8 @@
   // every perrengue she can solve from where she is: the city's own and the holding's, from any city (owner, 23 Dec: one screen for all)
   function bizOpenEvs(s) { return BIZ.filter(function (d) { var b = bizGet(s, d.id); return b && b.ev && !b.moved && !bizSold(s, d) && (bizHeld(s, d) || bizCityOf(d) === bizCity(s)); }); }
   function bizSafeAll(s) { var n = 0, g = 0; bizOpenEvs(s).forEach(function (d) { var r = bizChoose(s, d.id, 'a'); if (r) { n += 1; g += r.grana; } }); return { n: n, grana: g }; }
+  // the risky twin (owner, 27 Dec): each business rolls its own chance, exactly like tapping them one by one
+  function bizRiskAll(s) { var o = { n: 0, ok: 0, grana: 0, list: [] }; bizOpenEvs(s).forEach(function (d) { var r = bizChoose(s, d.id, 'b'); if (r) { o.n += 1; if (r.win) o.ok += 1; o.grana += r.grana; o.list.push({ id: d.id, name: d.name, win: r.win, grana: r.grana, text: r.text }); } }); return o; }
   function spCity(s) { return s.sp && s.sp.city === 'sp' ? 'sp' : 'rio'; }
   // the businesses of the city she is in; the ones sold to the Sargento are not hers any more
   function bizHere(s) { var c = bizCity(s); return BIZ.filter(function (d) { return bizCityOf(d) === c && !bizSold(s, d) && !(d.lx && d.fase > MUNDO.ate) && !(s.biz && s.biz[d.id] && s.biz[d.id].moved); }); }
@@ -4275,7 +4277,7 @@
     newState: newState, tick: tick, catchUp: catchUp,
     xpToNext: xpToNext, maxHp: maxHp, heroAtk: heroAtk, heroDef: heroDef,
     kioskRate: kioskRate, kioskNow: kioskNow, KIOSK_BOOST: KIOSK_BOOST, kioskUpgradeCost: kioskUpgradeCost, unlockedDiffs: unlockedDiffs, PHASES: PHASES, phaseName: phaseName, goalHave: goalHave, goalMet: goalMet, phaseUnlocked: phaseUnlocked, openPhases: openPhases, currentPhase: currentPhase, setPhase: setPhase,
-    SP: SP, pathLen: pathLen, spSync: spSync, LX: LX, lxReady: lxReady, lxSold: lxSold, lxHourly: lxHourly, lxSale: lxSale, lxChoose: lxChoose, bizCity: bizCity, bizCityOf: bizCityOf, bizOpenEvs: bizOpenEvs, bizSafeAll: bizSafeAll, bizHeld: bizHeld, bizSold: bizSold, spReady: spReady, spSold: spSold, spChoose: spChoose, spTravel: spTravel, spWallet: spWallet, rioHourly: rioHourly, holdingHourly: holdingHourly, saleValue: saleValue,
+    SP: SP, pathLen: pathLen, spSync: spSync, LX: LX, lxReady: lxReady, lxSold: lxSold, lxHourly: lxHourly, lxSale: lxSale, lxChoose: lxChoose, bizCity: bizCity, bizCityOf: bizCityOf, bizOpenEvs: bizOpenEvs, bizRiskAll: bizRiskAll, bizSafeAll: bizSafeAll, bizHeld: bizHeld, bizSold: bizSold, spReady: spReady, spSold: spSold, spChoose: spChoose, spTravel: spTravel, spWallet: spWallet, rioHourly: rioHourly, holdingHourly: holdingHourly, saleValue: saleValue,
     MUNDO: MUNDO, mundoReady: mundoReady, mundoStart: mundoStart, mundoPorta: mundoPorta, mundoCaso: mundoCaso, mundoGuess: mundoGuess, mundoPistas: mundoPistas,
     CASO: CASO, casoReady: casoReady, casoStep: casoStep, casoStart: casoStart, casoAsk: casoAsk, casoGuess: casoGuess, casoPrize: casoPrize, casoMatch: casoMatch,
     AD: AD, adLeft: adLeft, adCan: adCan, adReward: adReward,

@@ -1445,6 +1445,17 @@
         var boxes = $('panel').querySelectorAll('.biz-ev').length; bizAct('bz-eva-mate'); renderPanel(); var after = $('panel').querySelectorAll('.biz-ev').length, txt = bizMsg;
         var sum = 0; L.bizOpenEvs(a).forEach(function (d) { sum += Math.round(L.bizRate(a, d.id) * (L.bizHeld(a, d) ? 0.4 : 1) * d.ev.ah); }); var gb = a.grana, all2 = bizAct('bz-safe'); renderPanel();
         check('perrengues: one screen lists all of them (Rio, São Paulo and Lisbon), solves one by one or all safely, and pays the same', ids.length === 4 && ban && boxes === 4 && after === 3 && /Mate/.test(txt) && all2 && a.grana === gb + sum && !L.bizOpenEvs(a).length && /Tudo resolvido/.test($('panel').textContent) && L.valid(a) === null, [ids.join(), sum, ban, boxes, after, txt, all2, a.grana - gb, L.valid(a)].join(' / '));
+        // the risky twin: same rolls and same money as tapping the risky answer one by one
+        var twin, sums = true, wins = 0, fails = 0, rk = null;
+        for (var ri = 0; ri < 40; ri++) {
+          ids.forEach(function (id) { a.biz[id].ev = 1; if (!a.biz[id].mgr) a.biz[id].stock = 1000; }); twin = JSON.parse(JSON.stringify(a)); rk = L.bizRiskAll(a); var one = 0, okN = 0;
+          ids.forEach(function (id) { var r = L.bizChoose(twin, id, 'b'); one += r.grana; if (r.win) okN++; });
+          sums = sums && rk.n === 4 && rk.list.length === 4 && rk.list.every(function (r) { return r.win ? r.grana > 0 : r.grana <= 0; }) && rk.ok === okN && rk.grana === one && JSON.stringify(a) === JSON.stringify(twin) && L.valid(a) === null; wins += rk.ok; fails += rk.n - rk.ok;
+        }
+        check('perrengues: risking them all gives the same result as risking one by one, with wins and losses', sums && wins > 0 && fails > 0 && !L.bizOpenEvs(a).length, [sums, wins, fails].join(' / '));
+        ids.forEach(function (id) { a.biz[id].ev = 1; }); renderPanel(); var rb = !!$('panel').querySelector('[data-act="bz-risk"]'), rd = bizAct('bz-risk'), rm = bizMsg, re = bizAct('bz-risk'); renderPanel(); var rl = $('panel').querySelectorAll('.perr-r li').length;
+        ids.forEach(function (id, i) { a.biz[id].ev = i ? 0 : 1; }); renderPanel(); var r1 = !!$('panel').querySelector('[data-act="bz-risk"]'); a.biz[ids[0]].ev = 0;
+        check('perrengues: the risk-all button shows with 2 or more, lists the result of each business, and does nothing when none is open', rb && rd && !re && !r1 && rl === 4 && /certo, .*errado\. Saldo: [+-]/.test(rm), [rb, rd, rm, re, r1, rl].join(' / '));
         L.lxChoose(dead, 'venda'); dead.biz.box25.ev = 1; check('perrengues: a sold business never shows up', !L.bizOpenEvs(dead).some(function (d) { return d.id === 'box25'; }) && L.bizChoose(dead, 'box25', 'a') === null);
         S = keepS; current = keepT; bizSel = keepSel; bizMsg = keepMsg; fx.length = 0; renderPanel();
       })();
