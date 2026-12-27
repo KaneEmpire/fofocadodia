@@ -2327,9 +2327,9 @@
     if (k === 'safe') { var sa = L.bizSafeAll(S); if (sa.n) { bizMsg = (sa.n === 1 ? '1 perrengue resolvido' : sa.n + ' perrengues resolvidos') + ': +' + fmt(sa.grana) + ' grana'; hit('perrengue-todos'); pop('+' + fmt(sa.grana), '#97C459', 40, 360, 200); } return sa.n > 0; }
     if (k === 'risk') {
       var ra = L.bizRiskAll(S), bad = ra.n - ra.ok; if (!ra.n) return false;
-      bizMsg = '🎲 ' + (!ra.ok ? 'Nenhum deu certo' : ra.ok === 1 ? '1 deu certo' : ra.ok + ' deram certo') + ', ' + (!bad ? 'nenhum deu errado' : bad === 1 ? '1 deu errado' : bad + ' deram errado') + '. Saldo: ' + (ra.grana < 0 ? '-' : '+') + fmt(Math.abs(ra.grana)) + ' grana' +
+      bizMsg = '🎲 ' + (!ra.ok ? 'Nenhum deu certo' : ra.ok === 1 ? '1 deu certo' : ra.ok + ' deram certo') + ', ' + (!bad ? 'nenhum deu errado' : bad === 1 ? '1 deu errado' : bad + ' deram errado') + '. Saldo: ' + (ra.grana < 0 ? '-' : ra.grana > 0 ? '+' : '') + fmt(Math.abs(ra.grana)) + ' grana' +
         '<ul class="perr-r">' + ra.list.map(function (r) { return '<li class="' + (r.win ? 'ok' : 'bad') + '"><b>' + (r.win ? '✅ ' : '❌ ') + r.name + '</b> <span>' + (r.grana < 0 ? '-' : r.win ? '+' : '') + fmt(Math.abs(r.grana)) + ' grana</span><small>' + r.text + '</small></li>'; }).join('') + '</ul>';
-      hit('perrengue-arrisca'); pop(ra.grana < 0 ? 'IH...' : '+' + fmt(ra.grana), ra.grana < 0 ? '#E24B4A' : '#97C459', 40, 360, 200); return true;
+      hit('perrengue-arrisca'); pop(ra.grana <= 0 ? 'IH...' : '+' + fmt(ra.grana), ra.grana <= 0 ? '#E24B4A' : '#97C459', 40, 360, 200); return true;
     }
     if (k === 'all') { var t = L.bizCollectAll(S); if (t) pop('+' + fmt(t), '#97C459', 44, 360, 200); return t > 0; }
     if (!d) return false;
@@ -3047,8 +3047,9 @@
 
   $('tabs').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    current = b.getAttribute('data-t');
-    bizSel = ''; bizMsg = '';
+    var was = current; current = b.getAttribute('data-t');
+    // the results of "Arriscar todos" stay until she goes back to the square or taps Negócios again
+    if (!(bizSel === 'perrengues' && bizMsg.indexOf('perr-r') >= 0 && !(was === 'quiosque' && current === 'quiosque'))) { bizSel = ''; bizMsg = ''; }
     Array.prototype.forEach.call($('tabs').children, function (x) { x.classList.toggle('on', x === b); });
     renderPanel();
   });

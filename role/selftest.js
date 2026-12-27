@@ -1456,6 +1456,14 @@
         ids.forEach(function (id) { a.biz[id].ev = 1; }); renderPanel(); var rb = !!$('panel').querySelector('[data-act="bz-risk"]'), rd = bizAct('bz-risk'), rm = bizMsg, re = bizAct('bz-risk'); renderPanel(); var rl = $('panel').querySelectorAll('.perr-r li').length;
         ids.forEach(function (id, i) { a.biz[id].ev = i ? 0 : 1; }); renderPanel(); var r1 = !!$('panel').querySelector('[data-act="bz-risk"]'); a.biz[ids[0]].ev = 0;
         check('perrengues: the risk-all button shows with 2 or more, lists the result of each business, and does nothing when none is open', rb && rd && !re && !r1 && rl === 4 && /certo, .*errado\. Saldo: [+-]/.test(rm), [rb, rd, rm, re, r1, rl].join(' / '));
+        // the list survives a visit to another tab; tapping Negócios twice goes back to the square
+        var tabB = function (t) { return $('tabs').querySelector('[data-t="' + t + '"]'); }, onT = $('tabs').querySelector('.on'), rows = function () { return $('panel').querySelectorAll('.perr-r li').length; };
+        tabB('loja').click(); var away = rows(); tabB('quiosque').click(); var back = rows(); tabB('quiosque').click(); var gone = rows(), sq = !!$('panel').querySelector('.praca-chao');
+        check('perrengues: the list of results is still there after a visit to another tab, and leaves when she goes back to the square', !away && back === 4 && !gone && sq, [away, back, gone, sq].join(' / '));
+        // every risk lost with empty wallets: "0", never "+0"
+        var zero = '', zr; for (var zi = 0; zi < 400 && !zero; zi++) { ids.forEach(function (id) { a.biz[id].ev = 1; a.biz[id].stock = 0; }); a.grana = 0; a.sp.other = 0; bizAct('bz-risk'); if (/^🎲 Nenhum/.test(bizMsg)) zero = bizMsg; }
+        check('perrengues: losing them all with nothing in the wallets says "Saldo: 0"', /Saldo: 0 grana/.test(zero) && !/[+]0|-0/.test(zero) && L.valid(a) === null, zero.slice(0, 90));
+        if (onT) onT.click();
         L.lxChoose(dead, 'venda'); dead.biz.box25.ev = 1; check('perrengues: a sold business never shows up', !L.bizOpenEvs(dead).some(function (d) { return d.id === 'box25'; }) && L.bizChoose(dead, 'box25', 'a') === null);
         S = keepS; current = keepT; bizSel = keepSel; bizMsg = keepMsg; fx.length = 0; renderPanel();
       })();

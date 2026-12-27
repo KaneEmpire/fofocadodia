@@ -2666,7 +2666,7 @@
   var BIZ_MAX = 10, BIZ_CAP_H = 8, BIZ_EVENT_SECS = 7200, BIZ_MGR_LEVEL = 5, BIZ_MGR_CUT = 0.1;
   var BIZ = [
     { id: 'mate', emoji: '🧉', name: 'Carrinho de Mate e Biscoito Bobo', fase: 2, open: 2000, base: 170,
-      ev: { title: 'Sol de rachar!', a: 'Reforçar o estoque', ah: 1, b: 'Esperar o calor apertar', p: 0.6, bh: 2.5, ok: 'A praia ferveu e o mate sumiu!', fail: 'Veio o toró. Metade do caixa virou prejuízo.' } },
+      ev: { title: 'Sol de rachar!', a: 'Reforçar o estoque', ah: 1, b: 'Esperar o calor apertar', p: 0.6, bh: 2.5, ok: 'A praia ferveu e o mate sumiu!', fail: 'Veio o toró e o estoque virou prejuízo.' } },
     { id: 'farinha', emoji: '🌾', name: 'Empório da Farinha de Mandioca', fase: 3, open: 3500, base: 230,
       ev: { title: 'Saco de farinha furado!', a: 'Varrer e costurar o saco', ah: 0.8, b: 'Vender como farofa pronta', p: 0.6, bh: 2.6, ok: 'A farofa da casa virou febre no almoço de domingo!', fail: 'Farofa sem tempero ninguém quis. Foi tudo pros pombos.' } },
     { id: 'cadeira', emoji: '⛱️', name: 'Aluguel de Cadeira e Guarda-sol', fase: 4, open: 6000, base: 450,
