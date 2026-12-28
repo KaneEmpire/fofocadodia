@@ -1646,6 +1646,11 @@
       check('chegou: uma vez por aparelho novo; com save ou sem poder guardar a marca não conta', first && !again && !chegouAgora(false, loja()) && !chegouAgora(true, loja(true)));
     })();
 
+    (function () {
+      var lx = L.BIZ.filter(function (d) { return d.lx; }), sem = lx.filter(function (d) { return !IMG_KNOWN['biz-' + d.id] || !IMG_KNOWN['barraca-' + d.id]; });
+      check('negócios de Lisboa: os 20 têm cartão com foto e barraca', lx.length === 20 && sem.length === 0, sem.map(function (d) { return d.id; }).join());
+    })();
+
     window.__roleSelftest = { pass: pass, lines: out };
     showModal(pass ? 'Self-test: PASS' : 'Self-test: FAIL', '<pre style="white-space:pre-wrap;font-size:12px">' + out.join('\n') + '</pre>');
   }
