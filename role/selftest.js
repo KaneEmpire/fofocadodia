@@ -1571,14 +1571,35 @@
       function meta1(c, day, id) { return L.evGoals(c, L.eventActive(day)).filter(function (g) { return g.id === id; })[0]; }
       var RV = '2026-12-27', CV = '2027-02-06', v = dono(960, 'venda'); L.evEnter(v, RV); L.evEnter(v, CV);
       var gr = meta1(v, RV, 'pratos'), gc = meta1(v, CV, 'pedidos'), pr = gr.prize;
-      v.run.escapes += 9; var nine = meta1(v, RV, 'pratos').ready; v.run.escapes += 1; v.kills += 200; v.bossWins += 1;
+      function bolsas(c, id, n) { c.run.byStage[id] = (c.run.byStage[id] || 0) + n; c.run.escapes += n; }
+      bolsas(v, 0, 9); var nine = meta1(v, RV, 'pratos').ready; bolsas(v, 0, 1); v.kills += 200; v.bossWins += 1;
       var pays = ['kills', 'pratos', 'boss'].map(function (id) { return L.evClaim(v, RV, id); }), twice = L.evClaim(v, RV, 'pratos'), after = meta1(v, RV, 'pratos');
       check('vendeu o Rio: no Réveillon os pratos viram 10 bolsas, mesmo prêmio, uma vez, e o Troféu sai', gr.txt === 'Recuperar 10 bolsas no Centro' && gr.need === 10 && !nine && pays[0] > 0 && pays[1] === pr && pays[2] > pays[1] && twice === 0 && after.claimed && /bolsas/.test(after.txt) && L.evTrophies(v).length === 1 && L.valid(v) === null);
+      // the goals follow the city she is in (owner, 27 Dec)
+      function em(c, id) { L.setPhase(c, L.phaseOf(1, id)); return c; }
+      function txts(c) { return L.evGoals(c, L.eventActive(RV)).map(function (g) { return g.txt + (g.ready ? '*' : ''); }).join(' | '); }
+      function viaja(seed) { var c = L.newState(0, seed); c.level = 60; c.bossWins = 2; c.feitas = 130; c.run.level = 500; c.grana = 1e9; c.mundo = { onde: 1, quem: 1, onde2: 1, quem2: 1, onde3: 1, quem3: 1, erros: 0 }; for (var q = 0; q < L.STAGES.length; q++) c.run.byStage[q] = 40; L.spChoose(c, 'holding'); return c; }
+      var spOn = L.SP.on; L.SP.on = true; var w = viaja(961), SPID = L.STAGES.filter(function (g) { return g.sp && !g.mundo; })[0].id, LXID = L.STAGES.filter(function (g) { return g.mundo; })[0].id; L.SP.on = spOn;
+      L.setArea(w, 0); L.evEnter(w, RV); var tr = txts(w), cr = L.evCity(w); L.setArea(w, 1); em(w, SPID); var ts = txts(w), cs = L.evCity(w); em(w, LXID); var tl = txts(w), cl = L.evCity(w);
+      check('Réveillon por cidade: Rio, São Paulo e Portugal têm metas próprias, e nada começa pronto', cr === 'rio' && cs === 'sp' && cl === 'lx' && /orla.*Seu Tião.*Arrastão/.test(tr) && /10 bolsas em São Paulo \| Fazer 3 pedidos no Camelô do Terminal \| Virar o ano com 50 bolsas em São Paulo/.test(ts) && /10 bolsas em Portugal \| Fazer 3 pedidos no Camelô do Terminal \| Virar o ano com 50 bolsas em Portugal/.test(tl) && !/\*/.test(tr + ts + tl) && L.evText(w, 'reveillon').name === 'Réveillon no Tejo', [cr, cs, cl, tr, ts, tl].join(' / '));
+      w.run.byStage[LXID] += 10; var a1 = txts(w); em(w, SPID); var a2 = txts(w); // met in Portugal: still ready in São Paulo
+      w.grana = 1e9; L.buyMates(w, 5); L.buyMates(w, 5); w.pique = 10; L.buyBiscoito(w); w.run.byStage[SPID] += 50; w.run.escapes += 60;
+      var pg = ['kills', 'pratos', 'boss'].map(function (id) { return L.evClaim(w, RV, id); }), again = L.evClaim(w, RV, 'kills'); L.setArea(w, 0); var fimT = L.evGoals(w, L.eventActive(RV)).every(function (g) { return g.claimed && g.have === g.need; });
+      check('Réveillon por cidade: meta cumprida continua cumprida ao viajar; paga uma vez e dá um só Troféu', /10 bolsas em Portugal\*/.test(a1) && /10 bolsas em Portugal\*/.test(a2) && pg[0] > 0 && pg[1] === pg[0] && pg[2] === 5 * pg[0] && again === 0 && fimT && L.evTrophies(w).length === 1 && L.valid(w) === null, [a1, a2, pg.join(), again, fimT, L.valid(w)].join(' / '));
+      var old = viaja(962), oe = L.evEnter(old, RV); old.ev[oe.key].start = { kills: 0, bags: 0, pratos: 0, pedidos: 0, boss: 0, rei: 0 }; old.ev[oe.key].claimed = { kills: 1 }; delete old.lanches; old = L.migrate(JSON.parse(JSON.stringify(old))); L.setArea(old, 1); em(old, SPID);
+      var before = txts(old); L.evEnter(old, RV); var og = L.evGoals(old, L.eventActive(RV)); // a save that entered the event before this change
+      check('Réveillon por cidade: save que já estava no evento guarda o que recebeu e conta as bolsas daqui para a frente', !/São Paulo\*/.test(before) && og[0].claimed && og[1].have === 0 && L.evClaim(old, RV, 'kills') === 0 && old.ev[oe.key].start.bagsSp > 0 && L.valid(old) === null, [before, JSON.stringify(og), L.valid(old)].join(' / '));
+      // sold Rio: bags of São Paulo do not meet the orders goal; one already met before the change still pays, once
+      function vend(seed) { var c = viaja(seed); c.sp.route = 'venda'; L.setArea(c, 1); em(c, SPID); return c; }
+      var nv = vend(963); L.evEnter(nv, RV); bolsas(nv, SPID, 10); var g1 = L.evGoals(nv, L.eventActive(RV));
+      var ov = vend(964), ok1 = L.evEnter(ov, RV).key; ov.ev[ok1].start = { kills: 0, bags: 0, pratos: 0, pedidos: 0, boss: 0, rei: 0 }; ov.run.escapes = 12; ov = L.migrate(JSON.parse(JSON.stringify(ov))); L.evEnter(ov, RV); L.evEnter(ov, RV);
+      var g2 = L.evGoals(ov, L.eventActive(RV))[1], p1 = L.evClaim(ov, RV, 'pratos'), p2 = L.evClaim(ov, RV, 'pratos');
+      check('Réveillon por cidade: vendeu o Rio, bolsa de São Paulo não cumpre os pedidos; meta que já estava pronta ainda paga, uma vez', g1[0].ready && !g1[1].ready && /Camelô/.test(g1[1].txt) && g2.ready && p1 > 0 && p2 === 0 && L.evTrophies(w)[0].name === 'Troféu da Virada' && L.valid(ov) === null && L.valid(nv) === null, [JSON.stringify(g1), JSON.stringify(g2), p1, p2, L.valid(ov)].join(' / '));
       check('vendeu o Rio: no Carnaval os Pedidos viram 1 Arrastão e as três metas são diferentes', gc.txt === 'Desmontar 1 Arrastão' && gc.need === 1 && meta1(v, CV, 'pedidos').ready && L.evGoals(v, L.eventActive(CV)).map(function (g) { return g.txt; }).filter(function (t, i, l) { return l.indexOf(t) === i; }).length === 3);
       var same = [null, 'holding'].every(function (r) { var c = dono(961, r); L.evEnter(c, RV); L.evEnter(c, CV); return meta1(c, RV, 'pratos').txt === 'Pedir 3 pratos no quiosque do Seu Tião' && meta1(c, RV, 'pratos').need === 3 && meta1(c, CV, 'pedidos').txt === 'Fazer 2 Pedidos no quiosque' && meta1(c, CV, 'pedidos').need === 2; });
       check('com quiosque (sem São Paulo ou na holding): metas do evento iguais às de antes', same);
-      var m1 = dono(962), m2 = dono(963), m3 = dono(964); [m1, m2, m3].forEach(function (c) { L.evEnter(c, RV); }); m1.dishCount += 3; m2.dishCount += 3; m3.dishCount += 2; m3.run.escapes += 4;
-      var got = L.evClaim(m1, RV, 'pratos'); [m1, m2, m3].forEach(function (c) { c.sp = { route: 'venda', city: 'rio', other: 0, acc: 0, paid: 0, sale: 0 }; c.run.escapes += 50; });
+      var m1 = dono(962), m2 = dono(963), m3 = dono(964); [m1, m2, m3].forEach(function (c) { L.evEnter(c, RV); }); m1.dishCount += 3; m2.dishCount += 3; m3.dishCount += 2; bolsas(m3, 0, 4);
+      var got = L.evClaim(m1, RV, 'pratos'); [m1, m2, m3].forEach(function (c) { c.sp = { route: 'venda', city: 'rio', other: 0, acc: 0, paid: 0, sale: 0 }; bolsas(c, 0, 50); });
       check('evento já começado: prêmio pego antes da venda não paga de novo, meta pronta ainda paga, bolsas contam desde o começo', got > 0 && meta1(m1, RV, 'pratos').claimed && L.evClaim(m1, RV, 'pratos') === 0 && /pratos/.test(meta1(m2, RV, 'pratos').txt) && L.evClaim(m2, RV, 'pratos') === got && L.evClaim(m3, RV, 'pratos') === got);
       var vend = 0, comDish = 0, igual = true, ref = L.MISSIONS.dish.ok;
       for (var i = 0; i < 60; i++) {

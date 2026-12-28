@@ -2515,17 +2515,17 @@
       if (meta.evAviso === evNow.key) avisoPede('evento', evIntro); // still not shown (also after a reload)
     }
     var ready = evNow ? L.evReady(S, evToday()) : 0;
-    return evNow ? evNow.key + ':' + ready + ':' + L.evGoals(S, evNow).map(function (g) { return g.claimed ? 'c' : Math.floor(g.have * 10 / g.need); }).join('') : 'none:' + (L.eventNext(evToday()) || {}).in;
+    return evNow ? evNow.key + ':' + L.evCity(S) + ':' + ready + ':' + L.evGoals(S, evNow).map(function (g) { return g.claimed ? 'c' : Math.floor(g.have * 10 / g.need); }).join('') : 'none:' + (L.eventNext(evToday()) || {}).in;
   }
   function evIntro() {
     var a = evNow; delete meta.evAviso; save();
     if (!a) return; // the event ended while the notice waited
-    var E = L.EVENTS[a.id];
+    var E = L.evText(S, a.id);
     showModal(E.emoji + ' ' + E.name, '<div class="conq-news"><div class="cn-mast">O BAFAFÁ · EXTRA</div><h3 class="cn-head">' + E.head + '</h3><p>' + E.intro + '</p><p class="cn-more">Metas na aba Rolê · faltam ' + a.left + (a.left === 1 ? ' dia' : ' dias') + '</p></div>');
   }
   function eventCard() {
     if (evNow) {
-      var E = L.EVENTS[evNow.id], gs = L.evGoals(S, evNow), tr = S.ev[evNow.key].trophy;
+      var E = L.evText(S, evNow.id), gs = L.evGoals(S, evNow), tr = S.ev[evNow.key].trophy;
       var h = '<div class="daily evcard ' + evNow.id + '"><b>' + E.emoji + ' ' + E.name + '</b> <small>· ' + (evNow.left === 1 ? 'último dia!' : 'faltam ' + evNow.left + ' dias') + (tr ? ' · 🏆 troféu conquistado' : '') + '</small>';
       gs.forEach(function (g) {
         h += '<div class="daily-row"><div><span>' + g.txt + '</span><div class="bar thin"><i class="xp" style="width:' + Math.round(100 * g.have / g.need) + '%"></i></div><small>' + (g.claimed ? 'Feito ✓' : fmt(g.have) + ' de ' + fmt(g.need) + ' · prêmio ' + fmt(g.prize)) + '</small></div>' + (g.ready ? btn('+' + fmt(g.prize), 'ev-' + g.id, 'on') : '') + '</div>';
@@ -2980,7 +2980,7 @@
     }
     else if (a.indexOf('diff-') === 0) ok = L.setDiff(S, Number(a.slice(5)));
     else if (a.indexOf('mission-') === 0) { var mg = L.claimMission(S, +a.slice(8)); ok = mg > 0; if (ok) { hit('mission'); pop('MISSÃO! +' + fmt(mg), '#97C459', 34, 360, 200); } }
-    else if (a.indexOf('ev-') === 0) { var ea = evNow, eg = a.slice(3), tBefore = ea && S.ev[ea.key].trophy, ep = L.evClaim(S, evToday(), eg); ok = ep > 0; if (ok) { hit('ev-claim-' + ea.id); var trNow = !tBefore && S.ev[ea.key].trophy; pop(trNow ? 'TROFÉU! +' + fmt(ep) : 'META! +' + fmt(ep), '#FAC775', 36, 360, 200); if (trNow) { hit('ev-trophy-' + ea.id); showModal(L.EVENTS[ea.id].emoji + ' Troféu: ' + ea.name, '<div class="conq-news"><div class="cn-mast">O BAFAFÁ · EXTRA</div><h3 class="cn-head">' + L.EVENTS[ea.id].head + '</h3><p class="cn-prize">+' + fmt(ep) + ' de grana</p><p class="cn-more">O troféu fica na aba Turma para sempre.</p></div>'); } } }
+    else if (a.indexOf('ev-') === 0) { var ea = evNow, eg = a.slice(3), tBefore = ea && S.ev[ea.key].trophy, ep = L.evClaim(S, evToday(), eg); ok = ep > 0; if (ok) { hit('ev-claim-' + ea.id); var trNow = !tBefore && S.ev[ea.key].trophy; pop(trNow ? 'TROFÉU! +' + fmt(ep) : 'META! +' + fmt(ep), '#FAC775', 36, 360, 200); if (trNow) { hit('ev-trophy-' + ea.id); showModal(L.EVENTS[ea.id].emoji + ' ' + (L.EVENTS[ea.id].trofeu || 'Troféu: ' + ea.name), '<div class="conq-news"><div class="cn-mast">O BAFAFÁ · EXTRA</div><h3 class="cn-head">' + L.evText(S, ea.id).head + '</h3><p class="cn-prize">+' + fmt(ep) + ' de grana</p><p class="cn-more">O troféu fica na aba Turma para sempre.</p></div>'); } } }
     else if (a === 'conq-all') { var ca = L.claimAllConq(S); ok = ca.items.length > 0; if (ok) { hit('conq-all'); pop('CONQUISTAS! +' + fmt(ca.grana), '#FAC775', 32, 360, 200); conqNews(ca.items, ca.grana); } }
     else if (a.indexOf('conq-') === 0) { var cq = a.slice(5), cg = L.claimConq(S, cq); ok = cg > 0; if (ok) { hit('conq-' + cq); pop('CONQUISTA! +' + fmt(cg), '#FAC775', 34, 360, 200); L.CONQ.forEach(function (c) { if (c.id === cq) { $('tvLine').textContent = '"Saiu no Bafafá: ' + c.head + '!"'; conqNews([c], cg); } }); } }
     else if (a === 'goto-turma') { document.querySelector('#tabs [data-t="turma"]').click(); return; }

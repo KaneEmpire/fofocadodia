@@ -2151,7 +2151,7 @@
     };
   }
   // Saves from before phase 2 get the new fields.
-  function migrate(s) { cameloFix(s); if (s.sp && s.sp.route === 'venda') fechaPedido(s); /* sold before 24 Dec 2026 with an order open: it was stuck */ if (s.tired == null) s.tired = s.hunting ? 0 : 1; /* old saves: he stopped because the pique ended, let him go back once */ if (s.sp === undefined) s.sp = null; if (s.caso === undefined) s.caso = null; if (s.mundo === undefined) s.mundo = null; if (s.lx === undefined) s.lx = null; if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (s.act && s.act.sandBest == null) s.act.sandBest = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return dailyFix(s); }
+  function migrate(s) { cameloFix(s); if (s.sp && s.sp.route === 'venda') fechaPedido(s); /* sold before 24 Dec 2026 with an order open: it was stuck */ if (s.tired == null) s.tired = s.hunting ? 0 : 1; /* old saves: he stopped because the pique ended, let him go back once */ if (s.sp === undefined) s.sp = null; if (s.caso === undefined) s.caso = null; if (s.mundo === undefined) s.mundo = null; if (s.lx === undefined) s.lx = null; if (!s.modelos) s.modelos = {}; if (!s.look) s.look = { oculos: '', tenis: '' }; if (s.enemy && !ENEMIES[s.enemy.id]) s.enemy = null; if (s.boia == null) s.boia = 0; if (!s.run) s.run = newRun(); if (s.area == null) s.area = 0; if (s.sun == null) s.sun = s.run.sun || 0; if (s.toalha == null) { s.toalha = 0; s.oculos = 0; } if (s.snackLeft == null) { s.snack = ''; s.snackLeft = 0; } if (s.run.fan == null) s.run.fan = 0; if (s.run.medal == null) { s.run.medal = 0; s.run.spray = 0; s.run.sprayed = 0; } if (!s.run.phase) { s.run.phase = 'chase'; s.run.ret = 0; s.run.fork = 0; } if (s.run.stage == null) { s.run.stage = 0; s.run.forkN = s.run.fork ? 1 : 0; } if (s.showT == null) s.showT = 0; if (s.adCount == null) { s.adDay = ''; s.adCount = 0; } if (!s.gear) s.gear = {}; if (s.collects == null) { s.collects = 0; s.dishCount = 0; } if (!s.daily || !s.daily.tasks) s.daily = { day: '', tasks: [], chest: false }; if (!s.streak) s.streak = { last: '', n: 0, best: 0 }; if (!s.altinha) s.altinha = { day: '', n: 0, best: 0 }; if (!s.act || !s.act.n) s.act = actFresh(); if (!s.profile) s.profile = { nick: '', pid: '' }; if (!s.friends) s.friends = {}; if (s.pedido === undefined) s.pedido = null; if (!s.pedidos) s.pedidos = 0; if (!s.conq) s.conq = {}; if (!s.ev) s.ev = {}; if (!s.lanches) s.lanches = 0; if (!s.bichoWins) s.bichoWins = 0; if (s.bicho === undefined) s.bicho = null; if (s.bichoLast === undefined) s.bichoLast = null; if (s.run.clock == null) s.run.clock = 0; if (s.run.t == null) { s.run.t = 0; s.run.aud = 0; s.run.onTime = 0; s.run.topWins = 0; } if (!s.run.byStage) s.run.byStage = {}; if (!s.run.byBoss) s.run.byBoss = {}; if (s.run.combo == null) s.run.combo = 0; if (s.run.tray == null) s.run.tray = 0; if (s.run.mood == null) s.run.mood = 0; if (s.run.door == null) s.run.door = 0; if (s.act && s.act.n && s.act.n.vagao == null) s.act.n.vagao = 0; if (s.act && s.act.vgWins == null) s.act.vgWins = 0; if (s.act && s.act.n && s.act.n.camelo == null) s.act.n.camelo = 0; if (s.act && s.act.cmWins == null) s.act.cmWins = 0; if (s.act && s.act.n && s.act.n.gringo == null) s.act.n.gringo = 0; if (s.act && s.act.grWins == null) s.act.grWins = 0; if (s.act && s.act.sandBest == null) s.act.sandBest = 0; if (!s.biz) s.biz = {}; if (!s.kioskMgr) { s.kioskMgr = 0; s.kioskPaid = 0; } if (s.kioskBoost == null) s.kioskBoost = 0; if (!DIFFS[s.diff]) s.diff = 0; if (!STAGES[s.run.stage]) s.run.stage = 0; var paced = s.ritmo === 2; if (!paced) keepPhases(s); addPhases(s, paced); return dailyFix(s); }
   // Phases added to the middle of the path later: a save already past that spot gets them as done. `feitas` counts
   // phases by position, so it moves up by one for each new phase inside it.
   function addPhases(s, paced) {
@@ -2615,7 +2615,8 @@
   function buyCord(s) { var n = CORDS[s.cord + 1]; if (!n || s.grana < n.cost) return false; s.grana -= n.cost; s.cord += 1; return true; }
   function buyAbada(s) { var n = ABADAS[s.abada + 1]; if (!n || s.grana < n.cost) return false; s.grana -= n.cost; s.abada += 1; return true; }
   function buyBoia(s) { if (s.boia || s.grana < BOIA.cost) return false; s.grana -= BOIA.cost; s.boia = 1; return true; }
-  function buyMates(s, n) { var c = mateCost(s, n); if (s.grana < c) return false; s.grana -= c; s.mates += n; return true; }
+  function buyMates(s, n) { var c = mateCost(s, n); if (s.grana < c) return false; s.grana -= c; s.mates += n; lanche(s); return true; }
+  function lanche(s) { if (spCity(s) === 'sp') s.lanches = (s.lanches || 0) + 1; } // orders at the Camelô do Terminal (São Paulo and Lisbon)
   function setArea(s, a) {
     if (a === 1 && !ouvidorOpen(s)) return false;
     if (a !== 0 && a !== 1) return false;
@@ -2649,7 +2650,7 @@
   function buyShoes(s) { var n = SHOES[s.run.shoes + 1]; if (!n || s.grana < n.cost) return false; s.grana -= n.cost; s.run.shoes += 1; return true; }
   function buyBiscoito(s) {
     var c = biscoitoCost(s); if (s.grana < c || s.pique >= PIQUE_MAX) return false;
-    s.grana -= c; gainPique(s, BISCOITO.pique); return true;
+    s.grana -= c; gainPique(s, BISCOITO.pique); lanche(s); return true;
   }
   function collectKiosk(s) { var g = s.kioskStock; if (g <= 0) return 0; s.grana += g; s.totalGrana += g; s.kioskStock = 0; s.collects = (s.collects || 0) + 1; return g; }
   function hireKioskMgr(s) {
@@ -3647,7 +3648,9 @@
   function addDays(d, n) { return new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n)).toISOString().slice(0, 10); }
   function daysTo(a, b) { return Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86400000); }
   var EVENTS = {
-    reveillon: { name: 'Réveillon na Areia', emoji: '🎆', head: 'FOGO NO CÉU: ARRASTÃO LEVA BRONCA ATÉ DE IEMANJÁ', intro: 'A virada chegou na orla! Cumpra as metas do Réveillon até 2 de janeiro e ganhe o Troféu da Virada.',
+    reveillon: { name: 'Réveillon na Areia', trofeu: 'Troféu da Virada', emoji: '🎆', head: 'FOGO NO CÉU: ARRASTÃO LEVA BRONCA ATÉ DE IEMANJÁ', intro: 'A virada chegou na orla! Cumpra as metas do Réveillon até 2 de janeiro e ganhe o Troféu da Virada.',
+      cidade: { sp: { name: 'Réveillon na Paulista', head: 'VIRADA NA PAULISTA: LADRÃO PEDE TRÉGUA ATÉ O ANO QUE VEM', intro: 'A virada chegou na Paulista! Cumpra as metas de São Paulo até 2 de janeiro e ganhe o Troféu da Virada.' },
+        lx: { name: 'Réveillon no Tejo', head: 'FOGO SOBRE O TEJO: LADRÃO COME AS DOZE PASSAS E ENTREGA A BOLSA', intro: 'A virada chegou ao Tejo! Cumpra as metas de Portugal até 2 de janeiro e ganhe o Troféu da Virada.' } },
       windows: function (y) { return [{ key: 'reveillon-' + y, year: y, from: y + '-12-26', to: (y + 1) + '-01-02' }]; } },
     carnaval: { name: 'Carnaval', emoji: '🎭', head: 'CARNAVAL TOMA O RIO E O LADRÃO VIRA FOLIÃO SEM QUERER', intro: 'O bloco está na rua! Cumpra as metas do Carnaval até a Quarta de Cinzas e ganhe o Troféu do Bloco.',
       windows: function (y) { var t = CARNAVAL_TUE[y]; return t ? [{ key: 'carnaval-' + y, year: y, from: addDays(t, -4), to: addDays(t, 1) }] : []; } }
@@ -3664,15 +3667,24 @@
     all.sort(function (a, b) { return a.from < b.from ? -1 : 1; });
     return all.length ? { id: all[0].id, name: EVENTS[all[0].id].name, from: all[0].from, in: daysTo(date, all[0].from) } : null;
   }
+  // The city of the goals (owner, 27 Dec: "de acordo com a cidade em q o jogador esta"): where she is now, not which businesses she runs.
+  function evCity(s) { return s.area !== 1 ? 'rio' : stageCity(stage(s)); }
+  function evText(s, id) { var E = EVENTS[id], c = (E.cidade || {})[evCity(s)] || E; return { emoji: E.emoji, name: c.name, head: c.head, intro: c.intro }; }
+  function stageCity(g) { return !g.sp ? 'rio' : g.mundo ? 'lx' : 'sp'; }
+  function bagsIn(s, city) { return STAGES.reduce(function (t, g) { return t + (stageCity(g) === city ? s.run.byStage[g.id] || 0 : 0); }, 0); }
   var EV_COUNT = {
+    bagsRio: function (s) { return bagsIn(s, 'rio'); }, bagsSp: function (s) { return bagsIn(s, 'sp'); }, bagsLx: function (s) { return bagsIn(s, 'lx'); }, lanches: function (s) { return s.lanches || 0; },
     kills: function (s) { return s.kills; }, bags: function (s) { return s.run.escapes; }, pratos: function (s) { return s.dishCount || 0; },
     pedidos: function (s) { return s.pedidos || 0; }, boss: function (s) { return s.bossWins; }, rei: function (s) { return s.run.bossWins; }
   };
   var EV_GOALS = {
     reveillon: [
-      { id: 'kills', txt: 'Derrotar {n} inimigos na orla', count: 'kills', need: 200, mult: 1 },
-      { id: 'pratos', txt: 'Pedir {n} pratos no quiosque do Seu Tião', count: 'pratos', need: 3, mult: 1, semQuiosque: { txt: 'Recuperar {n} bolsas no Centro', count: 'bags', need: 10 } },
-      { id: 'boss', txt: 'Desmontar {n} Arrastão', count: 'boss', need: 1, mult: 2 }
+      { id: 'kills', txt: 'Derrotar {n} inimigos na orla', count: 'kills', need: 200, mult: 1,
+        cidade: { sp: { txt: 'Recuperar {n} bolsas em São Paulo', count: 'bagsSp', need: 10 }, lx: { txt: 'Recuperar {n} bolsas em Portugal', count: 'bagsLx', need: 10 } } },
+      { id: 'pratos', txt: 'Pedir {n} pratos no quiosque do Seu Tião', count: 'pratos', need: 3, mult: 1, semQuiosque: { txt: 'Recuperar {n} bolsas no Centro', count: 'bagsRio', need: 10 },
+        cidade: { sp: { txt: 'Fazer {n} pedidos no Camelô do Terminal', count: 'lanches', need: 3 }, lx: { txt: 'Fazer {n} pedidos no Camelô do Terminal', count: 'lanches', need: 3 } } },
+      { id: 'boss', txt: 'Desmontar {n} Arrastão', count: 'boss', need: 1, mult: 2,
+        cidade: { sp: { txt: 'Virar o ano com {n} bolsas em São Paulo', count: 'bagsSp', need: 50 }, lx: { txt: 'Virar o ano com {n} bolsas em Portugal', count: 'bagsLx', need: 50 } } }
     ],
     carnaval: [
       { id: 'kills', txt: 'Derrotar {n} inimigos na orla', count: 'kills', need: 200, mult: 1 },
@@ -3687,17 +3699,25 @@
     var a = eventActive(date); if (!a) return null;
     if (!s.ev) s.ev = {};
     if (!s.ev[a.key]) { var st = {}; Object.keys(EV_COUNT).forEach(function (k) { st[k] = EV_COUNT[k](s); }); s.ev[a.key] = { start: st, claimed: {}, trophy: false }; }
+    var e = s.ev[a.key];
+    // before 28 Dec 2026 the bags of any city met this goal for who sold the Rio businesses: one already met then stays met
+    if (a.id === 'reveillon' && e.start.bagsRio == null && spSold(s) && !e.claimed.pratos && s.run.escapes - (e.start.bags || 0) >= 10) e.pronta = { pratos: 1 };
+    Object.keys(EV_COUNT).forEach(function (k) { if (e.start[k] == null) e.start[k] = EV_COUNT[k](s); }); // counters created after she entered start from now
     return a;
   }
   // Without the kiosk (sold in São Paulo) its goal keeps the id and the prize but asks for something else, unless it was already met.
+  // Each city has its own version of a goal, with the same id and prize. The one of the city she is in is shown; a version already met anywhere stays met.
+  function evHave(s, e, count) { return e.start[count] == null ? 0 : EV_COUNT[count](s) - e.start[count]; }
   function evGoalFor(s, e, g) {
-    if (!g.semQuiosque || !spSold(s) || EV_COUNT[g.count](s) - (e.start[g.count] || 0) >= g.need) return g;
-    var q = g.semQuiosque; return { id: g.id, txt: q.txt, count: q.count, need: q.need, mult: g.mult };
+    var c = g.cidade || {}, rio = g.semQuiosque && spSold(s) ? g.semQuiosque : g, now = c[evCity(s)] || rio;
+    var met = [c[evCity(s)], g, rio, c.sp, c.lx].filter(function (v) { return v && evHave(s, e, v.count) >= v.need; })[0], v = met || now;
+    var ja = !!(e.pronta && e.pronta[g.id]); if (ja) v = rio;
+    return { id: g.id, txt: v.txt, count: v.count, need: v.need, mult: g.mult, ja: ja };
   }
   function evGoals(s, a) {
     var e = s.ev && s.ev[a.key]; if (!e) return [];
     return EV_GOALS[a.id].filter(function (g) { return !g.needsCentro || ouvidorOpen(s); }).map(function (g0) {
-      var g = evGoalFor(s, e, g0), have = Math.min(g.need, EV_COUNT[g.count](s) - (e.start[g.count] || 0)), done = !!e.claimed[g.id];
+      var g = evGoalFor(s, e, g0), have = g.ja ? g.need : Math.min(g.need, evHave(s, e, g.count)), done = !!e.claimed[g.id];
       return { id: g.id, txt: g.txt.replace('{n}', g.need), have: Math.max(0, have), need: g.need, prize: evPrize(s, g.mult), claimed: done, ready: !done && have >= g.need };
     });
   }
@@ -3710,7 +3730,7 @@
     s.grana += pay; s.totalGrana += pay; return pay;
   }
   function evTrophies(s) {
-    return Object.keys(s.ev || {}).filter(function (k) { return s.ev[k].trophy; }).sort().map(function (k) { var id = k.slice(0, k.lastIndexOf('-')); return { key: k, id: id, year: +k.slice(k.lastIndexOf('-') + 1), name: EVENTS[id] ? EVENTS[id].name : id, emoji: EVENTS[id] ? EVENTS[id].emoji : '🏆' }; });
+    return Object.keys(s.ev || {}).filter(function (k) { return s.ev[k].trophy; }).sort().map(function (k) { var id = k.slice(0, k.lastIndexOf('-')); return { key: k, id: id, year: +k.slice(k.lastIndexOf('-') + 1), name: EVENTS[id] ? EVENTS[id].trofeu || EVENTS[id].name : id, emoji: EVENTS[id] ? EVENTS[id].emoji : '🏆' }; });
   }
   function evReady(s, date) { var a = eventActive(date); return a && s.ev && s.ev[a.key] ? evGoals(s, a).filter(function (g) { return g.ready; }).length : 0; }
 
@@ -4314,7 +4334,7 @@
     GEAR: GEAR, roupaDe: roupaDe, vestir: vestir, tripMult: tripMult, loseAt: loseAt, fase: fase, praia: praia, topFx: topFx, phaseOf: phaseOf, has: has, buyGear: buyGear, ISOPOR: ISOPOR, dish: dish,
     PEDIDOS: PEDIDOS, pedidoSecs: pedidoSecs, pedidoPay: pedidoPay, startPedido: startPedido, pedidoReady: pedidoReady, collectPedido: collectPedido,
     RANK_METRICS: RANK_METRICS, FRIENDS_MAX: FRIENDS_MAX, CONVITE: CONVITE, cleanNick: cleanNick, nickOk: nickOk, setProfile: setProfile, profileCode: profileCode, parseCode: parseCode, addFriend: addFriend, removeFriend: removeFriend, ranking: ranking,
-    EVENTS: EVENTS, eventActive: eventActive, eventNext: eventNext, evEnter: evEnter, evGoals: evGoals, evClaim: evClaim, evTrophies: evTrophies, evReady: evReady, evTrophyPrize: evTrophyPrize, CONQ: CONQ, conqProgress: conqProgress, conqNext: conqNext, claimAllConq: claimAllConq, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,
+    EVENTS: EVENTS, eventActive: eventActive, eventNext: eventNext, evEnter: evEnter, evCity: evCity, evText: evText, evGoals: evGoals, evClaim: evClaim, evTrophies: evTrophies, evReady: evReady, evTrophyPrize: evTrophyPrize, CONQ: CONQ, conqProgress: conqProgress, conqNext: conqNext, claimAllConq: claimAllConq, conqDone: conqDone, conqReady: conqReady, conqClaimable: conqClaimable, claimConq: claimConq,
     ALTINHA: ALTINHA, altinhaPer: altinhaPer, altinhaLeft: altinhaLeft, altinhaClaim: altinhaClaim,
     BICHOS: BICHOS, BICHO: BICHO, bichoCost: bichoCost, bichoCan: bichoCan, bichoDrawn: bichoDrawn, buyBicho: buyBicho, bichoResolve: bichoResolve,
     MISSIONS: MISSIONS, DAILY: DAILY, dailyStart: dailyStart, missionHave: missionHave, missionText: missionText, missionReward: missionReward, streakReward: streakReward, claimMission: claimMission, chestReady: chestReady, claimChest: claimChest, dailyClaimable: dailyClaimable,
