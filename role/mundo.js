@@ -51,8 +51,23 @@
     tradutora: { nome: 'Tradutora de Mímica', img: 'tradutora-de-mimica-bolsa', nao: 'Uma lente e espirro com vírgula. Mas as luvas dela estão branquinhas: nem um pingo de tinta.' },
     errata: { nome: 'Dona Errata', img: 'dona-errata-bolsa' }
   };
-  var TELAS = { onde: ONDE, quem: QUEM, onde2: ONDE2, quem2: QUEM2, onde3: ONDE3, quem3: QUEM3 };
-  var ABRE = { 1: 'Lisboa ficou sem bondes.', 2: 'O mar amanheceu sem ondas.', 3: 'O livro mais antigo de Lisboa fugiu.' };
+  var ONDE4 = {
+    titulo: 'Para onde levaram o azul?', fala: 'Um caminhão cheio de azul passou pela cidade. Confira o caderno e escolha o destino.',
+    certo: 'Acertou! Chegando lá, o forno está quente, o azulejo está branco e o Caio já achou o queijo.', botao: 'Ir para Azeitão',
+    azeitao: { nome: 'Azeitão', nota: 'Fábrica de azulejos e queijo', img: 'fundo-azeitao-loop' },
+    palmela: { nome: 'Palmela', nota: 'Castelo no morro e moinhos', img: 'fundo-palmela-loop', nao: 'Em Palmela tem castelo, moinho e muita farinha. Forno de azulejo, nenhum. Olhe de novo a foto do caminhão.' },
+    evora: { nome: 'Évora', nota: 'Templo, praça e sol forte', img: 'fundo-evora-loop', nao: 'Em Évora o único forno é a praça ao meio-dia. O caminhão procurava um lugar que assa azulejo e cheira a queijo.' }
+  };
+  var QUEM4 = {
+    titulo: 'Quem apagou os azulejos?', fala: 'São três marcas: galochas brancas, cheiro de limão e risada com eco. Só uma pessoa tem as três.',
+    certo: 'Madame Alvejante, gerente da Mão Leve! "Cidade limpa é cidade branca! Ca, ca, ca!" O eco riu junto.', botao: 'Abrir a torneira do azul!',
+    fotografo: { nome: 'Fotógrafo de Dedo na Lente', img: 'fotografo-de-dedo-na-lente-bolsa', nao: 'Galochas brancas e perfume de limão ele tem. Mas a risada sai igual às fotos: abafada, sem eco nenhum.' },
+    pintor: { nome: 'Pintor de Meia Parede', img: 'pintor-de-meia-parede-bolsa', nao: 'Limão ele usa para tirar tinta, e a risada ecoa pela metade. Só que as botas dele têm todas as cores, menos branco.' },
+    confeiteiro: { nome: 'Confeiteiro de Açúcar Fino', img: 'confeiteiro-de-acucar-fino-bolsa', nao: 'Galochas de cozinha e risada de panela vazia, sim. Mas ele cheira a baunilha: limão estraga o ponto do doce.' },
+    alvejante: { nome: 'Madame Alvejante', img: 'madame-alvejante-bolsa' }
+  };
+  var TELAS = { onde: ONDE, quem: QUEM, onde2: ONDE2, quem2: QUEM2, onde3: ONDE3, quem3: QUEM3, onde4: ONDE4, quem4: QUEM4 };
+  var ABRE = { 1: 'Lisboa ficou sem bondes.', 2: 'O mar amanheceu sem ondas.', 3: 'O livro mais antigo de Lisboa fugiu.', 4: 'Os azulejos de Lisboa amanheceram brancos.' };
 
   var host = null, box = null, back = null;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }

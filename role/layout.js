@@ -139,7 +139,8 @@
         var p = sm.textContent.match(/([\d.]+)\s*grana/);
         if (p && /^(Comprar|Melhorar|Contratar)$/i.test(b.textContent.trim())) {
           b.setAttribute('aria-label', b.textContent.trim() + ' por ' + p[1] + ' grana');
-          b.textContent = '💰 ' + p[1];
+          var v = +p[1].split('.').join(''); // from 1 billion on, the short form: the full price stays in the text and in the aria-label
+          b.textContent = '💰 ' + (v >= 1e9 ? (v / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' bi' : p[1]);
           b.dataset.lay = '1';
         }
       });
