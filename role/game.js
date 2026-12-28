@@ -2285,7 +2285,7 @@
     return item('5 Mate Tigrão', 'Recupera ' + (L.has(S, 'pochete') ? 75 : 60) + '% da vida quando aperta · ' + fmt(mc) + ' grana', btn('Pedir', 'mates', S.grana >= mc ? '' : 'off'), 'item-mate')
       + item('Biscoito Bobo', '+1h de pique (até 8h) · ' + fmt(bc) + ' grana. Cuidado com os pombos!', btn('Pedir', 'biscoito', biscOk ? '' : 'off'), 'biscoito-bobo');
   }
-  function pracaBack() { return '<div class="praca-volta">' + btn('← Voltar à praça', 'lot-', '') + '</div>' + (bizMsg ? '<div class="praca-msg" role="status">' + bizMsg + '</div>' : ''); }
+  function pracaBack(noMsg) { return '<div class="praca-volta">' + btn('← Voltar à praça', 'lot-', '') + '</div>' + (bizMsg && !noMsg ? '<div class="praca-msg" role="status">' + bizMsg + '</div>' : ''); }
   function bizDecisions(d, b) {
     var h = '<div class="biz-dec"><h4>Decisões do negócio</h4>';
     L.BIZ_DEC_LVL.forEach(function (lv, i) {
@@ -2858,7 +2858,9 @@
     } else if (current === 'quiosque' && !bizSel) {
       h += praca();
     } else if (current === 'quiosque' && bizSel === 'perrengues') {
-      h += pracaBack() + perrPage();
+      // new perrengues come first; the list of the last "Arriscar todos" goes below them
+      var under = bizMsg.indexOf('perr-r') >= 0 && L.bizOpenEvs(S).length > 0;
+      h += pracaBack(under) + perrPage() + (under ? '<h3>Resultado de antes</h3><div class="praca-msg">' + bizMsg + '</div>' : '');
     } else if (current === 'quiosque' && bizSel === 'vendinha' && inSP()) {
       h += pracaBack() + '<h3>Camelô do Terminal</h3>';
       if (IMG['barraca-camelo']) h += '<img class="kiosk-art" src="' + IMG['barraca-camelo'].src + '" alt="Camelô do Terminal">';
@@ -3039,7 +3041,7 @@
     } else if (a === 'sugestao') { if (window.RoleSugestoes) window.RoleSugestoes.open(); ok = !!window.RoleSugestoes;
     } else if (a === 'feedback') { hit('feedback'); window.open(SITE.feedbackUrl, '_blank', 'noopener'); }
     else if (a === 'reset') {
-      if (confirm('Apagar todo o progresso deste aparelho? Não dá para desfazer.')) { S = L.newState(Date.now()); save(); }
+      if (confirm('Apagar todo o progresso deste aparelho? Não dá para desfazer.')) { S = L.newState(Date.now()); bizSel = ''; bizMsg = ''; save(); }
     }
     if (!ok) { b.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 200 }); }
     save(); renderHud(); renderPanel();

@@ -1463,6 +1463,18 @@
         // every risk lost with empty wallets: "0", never "+0"
         var zero = '', zr; for (var zi = 0; zi < 400 && !zero; zi++) { ids.forEach(function (id) { a.biz[id].ev = 1; a.biz[id].stock = 0; }); a.grana = 0; a.sp.other = 0; bizAct('bz-risk'); if (/^🎲 Nenhum/.test(bizMsg)) zero = bizMsg; }
         check('perrengues: losing them all with nothing in the wallets says "Saldo: 0"', /Saldo: 0 grana/.test(zero) && !/[+]0|-0/.test(zero) && L.valid(a) === null, zero.slice(0, 90));
+        // a new perrengue shows above the old list; without one the list stays on top
+        ids.forEach(function (id) { a.biz[id].ev = 1; }); current = 'quiosque'; bizSel = 'perrengues'; bizMsg = ''; bizAct('bz-risk'); renderPanel();
+        var isUp = function () { var q = $('panel').querySelector('.perr-r'), t = $('panel').querySelector('.biz-ev') || $('panel').querySelector('h3'); return !!q && !!t && !!(q.compareDocumentPosition(t) & 4); };
+        var alone = isUp(); a.biz[ids[0]].ev = 1; renderPanel(); var under = !isUp() && rows() === 4 && $('panel').querySelectorAll('.perr-r').length === 1 && $('panel').querySelectorAll('.biz-ev').length === 1;
+        check('perrengues: a new one shows above the list of old results', alone && under, [alone, under].join(' / '));
+        // erasing the progress takes the old results away (nothing is saved while tabFrozen is on)
+        var cf = window.confirm, fz = tabFrozen, asked = 0, noKeep = false, wiped = false; tabFrozen = true;
+        try {
+          current = 'turma'; renderPanel(); window.confirm = function () { asked++; return false; }; $('panel').querySelector('[data-act="reset"]').click(); noKeep = S === a && bizMsg.indexOf('perr-r') >= 0;
+          window.confirm = function () { asked++; return true; }; $('panel').querySelector('[data-act="reset"]').click(); wiped = S !== a && !bizMsg && !bizSel; current = 'quiosque'; renderPanel(); wiped = wiped && !rows() && !!$('panel').querySelector('.praca-chao');
+        } finally { window.confirm = cf; tabFrozen = fz; S = a; }
+        check('perrengues: "Apagar meu progresso" also clears the old results, and answering no keeps them', asked === 2 && noKeep && wiped, [asked, noKeep, wiped].join(' / '));
         if (onT) onT.click();
         L.lxChoose(dead, 'venda'); dead.biz.box25.ev = 1; check('perrengues: a sold business never shows up', !L.bizOpenEvs(dead).some(function (d) { return d.id === 'box25'; }) && L.bizChoose(dead, 'box25', 'a') === null);
         S = keepS; current = keepT; bizSel = keepSel; bizMsg = keepMsg; fx.length = 0; renderPanel();
