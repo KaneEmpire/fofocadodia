@@ -1431,12 +1431,12 @@
         var gv = v.grana, sold = L.lxChoose(v, 'venda') && v.grana === gv + 1000 + sale && sale === Math.round(hr * 168); v.hunting = false; gv = v.grana; rio = L.holdingHourly(v); for (k = 0; k < 3600; k++) L.tick(v);
         L.setPhase(v, 99); var none = L.bizCity(v) === 'sp' && L.bizHere(v).length === 0 && !L.bizUpgrade(v, 'box25'); L.setPhase(v, 100);
         check('negócios de Lisboa: the sale pays 7 days at once and São Paulo stops', sold && Math.abs(v.grana - gv - rio) <= 2 && none && L.valid(v) === null, sale);
-        a.grana = 1e13; var sq = L.bizHere(a), open = L.bizCity(a) === 'lx' && sq.length === 10 && sq.every(function (d) { return d.lx; }) && L.bizOpen(a, 'pastelaria') && !L.bizOpen(a, 'tuktuk') && !L.bizUpgrade(a, 'box25');
+        a.grana = 1e13; var sq = L.bizHere(a), open = L.bizCity(a) === 'lx' && sq.length === 20 && sq.every(function (d) { return d.lx; }) && L.bizOpen(a, 'pastelaria') && !L.bizOpen(a, 'tuktuk') && !L.bizUpgrade(a, 'box25');
         var ga = a.grana; for (k = 0; k < 3600; k++) L.tick(a); var st = a.biz.pastelaria.stock, got = L.bizCollect(a, 'pastelaria'); a.biz.pastelaria.lvl = 5; var hire = L.bizHire(a, 'pastelaria');
         L.setPhase(a, 99); var back = L.bizCity(a) === 'sp' && !L.bizHere(a).some(function (d) { return d.lx; }) && L.bizUpgrade(a, 'box25') && !L.bizHire(a, 'box25'); L.setPhase(a, 100);
-        check('negócios de Lisboa: ten of them, opened by phase, with till and manager; São Paulo is still managed from there', open && st === 1300000000 && got === st && hire && back && L.valid(a) === null, [sq.length, st, open, got, hire, back, L.valid(a)].join(' '));
+        check('negócios de Lisboa: twenty of them, opened by phase, with till and manager; São Paulo is still managed from there', open && st === 1300000000 && got === st && hire && back && L.valid(a) === null, [sq.length, st, open, got, hire, back, L.valid(a)].join(' '));
         var lb = L.BIZ.filter(function (d) { return d.lx; });
-        check('negócios de Lisboa: each one opens later, costs more and pays more than the one before; names, decisions and square label', lb.length === 10 && lb.every(function (d, i) { return !!BIZ_SHORT[d.id] && L.BIZ_DEC_NAMES[d.id].length === 3 && (!i || (d.fase > lb[i - 1].fase && d.open > lb[i - 1].open && d.base > lb[i - 1].base)); }));
+        check('negócios de Lisboa: each one opens later, costs more and pays more than the one before; names, decisions and square label', lb.length === 20 && lb.every(function (d, i) { return !!BIZ_SHORT[d.id] && L.BIZ_DEC_NAMES[d.id].length === 3 && (!i || (d.fase > lb[i - 1].fase && d.open > lb[i - 1].open && d.base > lb[i - 1].base)); }));
         delete dead.lx; L.migrate(dead); dead.lx = { route: 'x', sale: 0, acc: 0, paid: 0 }; var bad = L.valid(dead); dead.lx = null; check('negócios de Lisboa: old saves get none; a bad value is refused', bad === 'lx' && L.valid(dead) === null);
         // one screen for every open perrengue
         L.BIZ.forEach(function (d) { if (a.biz[d.id]) a.biz[d.id].ev = 1; }); a.grana = 5e9;
