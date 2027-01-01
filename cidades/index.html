@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Jogo de construir cidade no Rio de Janeiro, em português, com vista isométrica. O jogador abre ruas, marca moradia, comércio e indústria, cuida de água, energia, encostas, serviços, trânsito e bairros, de 1900 em diante. Funciona com mouse ou toque, no computador e no tablet.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="estilo.css?v=bf805337">
+<link rel="stylesheet" href="estilo.css?v=ef1d4554">
 </head>
 <body>
 <canvas id="cena"></canvas><canvas id="ar"></canvas>
@@ -59,12 +59,13 @@
     <div id="legServicos"></div>
   </div>
   <div id="viagens" hidden><div id="resumoViagens"></div><button id="piorRua" class="bt">Ver a rua mais cheia</button></div>
+  <div id="historia" hidden><div id="resumoHistoria"></div><button id="proximoAntigo" class="bt"></button></div>
   <div id="encostas" hidden>
     <b>Encostas</b><div id="resumoEncostas"></div>
     <button id="proxima" class="bt">Ver a próxima em risco</button><button id="protegerTodas" class="bt forte"></button>
   </div>
   <div class="camadas" role="group" aria-label="Camadas">
-    <button data-cam="">Cidade</button><button data-cam="luz">Energia</button><button data-cam="agua">Água</button><button data-cam="valor">Valor</button><button data-cam="encosta">Encosta</button><button data-cam="transito" title="Verde: rua livre. Amarela: cheia. Vermelha: parada">Trânsito</button><button data-cam="povo" title="Verde: moradia com escola, saúde e bombeiros por perto. Vermelho: sem nenhum">Serviços</button>
+    <button data-cam="">Cidade</button><button data-cam="luz">Energia</button><button data-cam="agua">Água</button><button data-cam="valor">Valor</button><button data-cam="encosta">Encosta</button><button data-cam="transito" title="Verde: rua livre. Amarela: cheia. Vermelha: parada">Trânsito</button><button data-cam="historia" title="Cada cor é uma época. Selo dourado: prédio tombado">História</button><button data-cam="povo" title="Verde: moradia com escola, saúde e bombeiros por perto. Vermelho: sem nenhum">Serviços</button>
   </div>
 </section>
 
@@ -80,6 +81,8 @@
   <div class="linha"><button id="salvar" class="bt forte">Salvar</button><button id="carregar" class="bt">Voltar ao último salvo</button><button id="exportar" class="bt">Baixar arquivo</button><label class="bt arq">Abrir arquivo<input id="arquivo" type="file" aria-label="Abrir arquivo"></label></div>
   <p id="msgSalvo" class="aviso" role="status"></p>
   <details id="outroJeito"><summary>Passar a cidade por texto, sem arquivo</summary><p class="nota">No aparelho de origem, toque em Copiar. Mande o texto para você mesmo e cole aqui no outro.</p><div class="linha"><button id="copiar" class="bt">Copiar cidade</button></div><textarea id="colar" rows="2" placeholder="Cole aqui o texto da cidade" aria-label="Colar cidade copiada"></textarea></details>
+  <h3>Som</h3>
+  <label class="liga"><input id="som" type="checkbox"> Sons do jogo, mar e cidade (tecla M)</label>
   <h3>Cidade nova</h3>
   <div class="linha"><select id="dif" class="bt" aria-label="Dificuldade"></select><button id="nova" class="bt perigo">Começar de novo</button></div>
   <details><summary>Créditos do relevo</summary><p class="nota">produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. O mapa é uma versão simplificada do relevo e não serve como planta. Desenhos dos prédios gerados por IA (ChatGPT).</p></details>
@@ -124,11 +127,12 @@
 </dialog>
 
 <script src="mapa-rio.js?v=9a2eb224"></script>
-<script src="metas.js?v=6e076c53"></script>
+<script src="metas.js?v=373625a9"></script>
 <script src="transito.js?v=f37fe6af"></script>
-<script src="sim.js?v=2bbec473"></script>
+<script src="sim.js?v=bfbe5046"></script>
 <script src="arte/arte.js?v=84bc4c8a"></script>
-<script src="desenho.js?v=17441d60"></script>
-<script src="jogo.js?v=5bd4ecb7"></script>
+<script src="desenho.js?v=75d17f08"></script>
+<script src="som.js?v=166d470d"></script>
+<script src="jogo.js?v=aa3ee7ab"></script>
 </body>
 </html>

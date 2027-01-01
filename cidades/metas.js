@@ -7,7 +7,7 @@ const titulo = pop => TITULOS.reduce((r, t) => pop >= t[0] ? t[1] : r, '');
 // Números da cidade usados por metas e desafios.
 function contar(e) {
   const f = e.info, T = e.ter, n = e.n, q = { pop: f.pop, emp: f.empC + f.empI, empI: f.empI, saldo: Math.round(f.receita - f.despesa), impostos: Math.round(f.contas.impostos), caixa: Math.round(e.caixa), popBarata: e.imposto <= 7 ? f.pop : 0,
-    obrasG: e.obras.length, resolvidos: e.resolvidos, jeitos: [...e.jeito].filter(j => j > 0).length, jeitosDif: new Set([...e.jeito].filter(j => j > 0)).size, tuneis: e.tuneis.length, passa: Math.floor(f.transito.passageiros), avenidas: f.avenidas, metros: f.transito.nPontos[3] > 1 ? f.transito.nPontos[3] : 0, fluiu: f.pop >= 10000 ? Math.floor(100 * (1 - ((f.povo.queixas.find(c => c.id === 'transito') || { parte: 0 }).parte))) : 0, bairros: globalThis.Sim.quantosAbertos(e), povo: f.pop >= 1000 ? f.povo.nota : 0, povoG: f.pop >= 5000 ? f.povo.nota : 0, escolas: f.nServ[4], atende: f.pop >= 2000 ? Math.floor(100 * (1 - Math.max(0, ...f.povo.queixas.filter(c => ['escola', 'saude', 'bombeiro'].includes(c.id)).map(c => c.parte)))) : 0, programas: [0, 1, 2, 3, 4, 5].filter(i => (e.programas >> i) & 1).length, desafios: e.vencidos ? e.vencidos.length : 0, anos: f.pop ? Math.floor(e.mes / 12) : 0, luz: 0, agua: 0, pracas: 0, quiosques: 0, represas: 0, mata: 0, mataNova: 0, mar: 0, altos: 0, valor: 0, casas: 0, morro: 0, firme: 0, tipos: 0, eras: [0, 0, 0, 0] };
+    tombados: f.turismo.tombados, turistas: f.turismo.turistas, obrasG: e.obras.length, resolvidos: e.resolvidos, jeitos: [...e.jeito].filter(j => j > 0).length, jeitosDif: new Set([...e.jeito].filter(j => j > 0)).size, tuneis: e.tuneis.length, passa: Math.floor(f.transito.passageiros), avenidas: f.avenidas, metros: f.transito.nPontos[3] > 1 ? f.transito.nPontos[3] : 0, fluiu: f.pop >= 10000 ? Math.floor(100 * (1 - ((f.povo.queixas.find(c => c.id === 'transito') || { parte: 0 }).parte))) : 0, bairros: globalThis.Sim.quantosAbertos(e), povo: f.pop >= 1000 ? f.povo.nota : 0, povoG: f.pop >= 5000 ? f.povo.nota : 0, escolas: f.nServ[4], atende: f.pop >= 2000 ? Math.floor(100 * (1 - Math.max(0, ...f.povo.queixas.filter(c => ['escola', 'saude', 'bombeiro'].includes(c.id)).map(c => c.parte)))) : 0, programas: [0, 1, 2, 3, 4, 5].filter(i => (e.programas >> i) & 1).length, desafios: e.vencidos ? e.vencidos.length : 0, anos: f.pop ? Math.floor(e.mes / 12) : 0, luz: 0, agua: 0, pracas: 0, quiosques: 0, represas: 0, mata: 0, mataNova: 0, mar: 0, altos: 0, valor: 0, casas: 0, morro: 0, firme: 0, tipos: 0, eras: [0, 0, 0, 0] };
   const tem = {}; let obras = 0;
   for (let k = 0; k < n * n; k++) {
     if (e.mata[k]) { q.mata++; if (T.tipo[k] !== '3') q.mataNova++; }
@@ -85,7 +85,7 @@ const GRUPOS = {
   'Prédios e bairros': [
     ['bonde1', 'Olha o bonde!', 'Leve 100 passageiros: faça 2 paradas de Bonde perto de casas e empregos', 'passa', 100, 800],
     ['avenida', 'Avenida nova', 'Tenha 20 casas de avenida', 'avenidas', 20, 800],
-    ['passa1000', 'Hora do rush', 'Leve 1.000 passageiros por dia', 'passa', 1000, 2500],
+    ['passa1000', 'Hora do rush', 'Leve 500 passageiros por dia', 'passa', 500, 2500],
     ['fluiu', 'Trânsito livre', 'Com 10.000 moradores, deixe 95 de cada 100 sem trânsito parado', 'fluiu', 95, 4000],
     ['metro5', 'Cidade por baixo', 'Tenha 5 estações de Metrô (a partir de 1980)', 'metros', 5, 5000],
     ['obra1', 'Placa de inauguração', 'Faça 1 grande obra: botão Obras, na esquerda', 'obrasG', 1, 5000],
@@ -93,6 +93,8 @@ const GRUPOS = {
     ['obra6', 'Marcas na cidade', 'Faça as 6 grandes obras', 'obrasG', 6, 50000],
     ['jeito1', 'Bairro com cara própria', 'Faça um bairro ganhar jeito: veja como no botão Bairros, no alto', 'jeitos', 1, 2000],
     ['jeito3', 'Cada um no seu estilo', 'Tenha bairros de 3 jeitos diferentes', 'jeitosDif', 3, 8000],
+    ['turista300', 'Cartão-postal', 'Receba 300 turistas num mês: precisa de hotéis e de atrações', 'turistas', 300, 1500],
+    ['turista2000', 'Alta temporada', 'Receba 2.000 turistas num mês', 'turistas', 2000, 8000],
     ['orla', 'Vista para a água', 'Construa 10 quadras a até 2 casas da areia ou da água', 'mar', 10, 1000],
     ['mercados', 'Dia de feira', 'Tenha 5 mercados: marque Comércio em qualquer lugar', 't21', 5, 800],
     ['oficinas', 'Mão na massa', 'Tenha 8 oficinas: marque Indústria em qualquer lugar', 't33', 8, 800],
@@ -105,13 +107,15 @@ const GRUPOS = {
     ['valor', 'Endereço nobre', 'Tenha 20 quadras de moradia com valor 60 ou mais', 'valor', 20, 2000],
     ['altos', 'Horizonte de prédios', 'Tenha 10 prédios de porte 3 (a partir de 1930)', 'altos', 10, 3000],
     ['orla40', 'Avenida da praia', 'Construa 40 quadras a até 2 casas da areia ou da água', 'mar', 40, 2500],
-    ['hoteis12', 'Cartão-postal', 'Tenha 12 hotéis', 't22', 12, 3000],
+    ['hoteis12', 'Rede hoteleira', 'Tenha 12 hotéis', 't22', 12, 3000],
     ['altos25', 'Selva de pedra', 'Tenha 25 prédios de porte 3', 'altos', 25, 4000],
     ['valor60', 'Metro quadrado caro', 'Tenha 60 quadras de moradia com valor 60 ou mais', 'valor', 60, 4000]],
   'História': [
     ['anos10', 'Primeiro mandato', 'Governe por 10 anos', 'anos', 10, 500],
     ['desafio1', 'Palavra cumprida', 'Vença 1 desafio', 'desafios', 1, 1000],
     ['aconteceu1', 'Mão na massa', 'Aja em 1 acontecimento da cidade', 'resolvidos', 1, 1000],
+    ['tombo10', 'Guardião da memória', 'Tenha 10 prédios tombados: use Tombar num prédio de época passada', 'tombados', 10, 1500],
+    ['tombo40', 'Centro histórico', 'Tenha 40 prédios tombados', 'tombados', 40, 6000],
     ['belle', 'Belle Époque', 'Tenha 60 prédios do estilo de 1900', 'era0', 60, 1000],
     ['anos30', 'Uma geração', 'Governe por 30 anos', 'anos', 30, 1000],
     ['deco', 'Linhas retas', 'Tenha 20 prédios art déco (a partir de 1930)', 'era1', 20, 1500],
@@ -150,7 +154,7 @@ const RODIZIO = [
 for (let ano = 1995, i = 0; ano <= 2095; ano += 4, i++) { const [nome, texto, fazer, mede, mais, premio, multa] = RODIZIO[i % RODIZIO.length]; DESAFIOS.push({ id: 'convite' + ano, ini: mesDe(ano), fim: mesDe(ano + 2, 12), nome, texto, fazer, mede, mais, premio, multa }); }
 const D = Object.fromEntries(DESAFIOS.map(d => [d.id, d]));
 const medir = (q, m) => m === 'deco' ? q.eras[1] : m.startsWith('era') ? q.eras[+m[3]] : q[m];
-const VERSAO = 8;                                 // sobe quando entram metas novas
+const VERSAO = 9;                                 // sobe quando entram metas novas
 const FIM_VERBA = mesDe(1960, 4), TEMPORAL = mesDe(1966);
 
 function iniciar(e) { e.metas = []; e.versaoMetas = VERSAO; e.desafio = null; e.oferta = ''; e.vencidos = []; }

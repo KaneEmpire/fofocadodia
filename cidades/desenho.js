@@ -208,6 +208,7 @@ function corCamada(e, k) {
     if (!e.nivel[k]) return 'rgba(225,205,120,.4)'; if (e.muro[k]) return '#4f7f9e';
     const r = Sim.encostaRisco(e, k); return e.trinca[k] ? '#8e1020' : r >= Sim.PERIGO ? '#d8392b' : r > Sim.RISCO ? '#f0b53a' : '#4fa866';
   }
+  if (c === 'historia') return e.nivel[k] ? ['#8e5bb5', '#2f9c95', '#e08a3c', '#7d93a8'][e.era[k]] : null;
   if (c === 'povo' && D.servico) {                       // um serviço só: atendido, sem atendimento e a área do posto escolhido
     if (e.serv[k] === Sim.POSTOS[D.servico]) return '#fffdf6'; if (!e.zona[k] || e.zona[k] !== 1 && !(D.area && D.area.has(k))) return null;
     return D.area && D.area.has(k) ? '#2b8fd6' : e.zona[k] !== 1 ? null : f[D.servico][k] ? '#4fa866' : '#c8322b';
@@ -304,7 +305,7 @@ D.quadro = function () {
           if (sp) poe(sp, b.frente[0], b.frente[1]);
           else if (e.serv[k] > 3) posto(b, e.serv[k]);
           else { pinta(b.topo, '#ddd3bf'); caixa(b, e.serv[k] ? 14 : 12 + 22 * (e.nivel[k] - 1), '#f3e3c8', '#cfae86', ZCOR[e.zona[k]] || '#8f8f8f'); }
-          if (e.muro[k]) muro(p);
+          if (e.muro[k]) muro(p); if (e.tombo[k] && z >= .5) medalha(b.frente[0], b.frente[1] - 9 * z, 6 * z);
           if (z >= .75 && e.nivel[k] && e.info.acesso[k] < 0) aviso(b, '!');
         }
       } else { if (cc) pinta(p, cc, D.camada === 'transito' && e.rua[k] ? '#ffffffcc' : null); if (e.muro[k]) muro(p); if (e.ponto[k] && D.camada !== 'transito') parada(e, k, p); }
@@ -318,6 +319,7 @@ D.quadro = function () {
     const c = l.casas.map(D.centro); ctx.lineCap = ctx.lineJoin = 'round';
     for (const [g, cor1] of [[7, '#fffdf6'], [4, PLACA[l.tipo][0]]]) { ctx.lineWidth = Math.max(g * .7, g * z); ctx.strokeStyle = cor1; ctx.beginPath(); c.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke(); } ctx.lineCap = 'butt'; ctx.lineWidth = 1;
   }
+  if (D.camada === 'historia') for (let k = 0; k < n * n; k++) if (e.tombo[k]) { const [x, y] = D.centro(k); if (x > -20 && y > -20 && x < W + 20 && y < H + 40) medalha(x, y - 8 * e.nivel[k] * z - 4 * z, Math.max(5, 9 * z)); }
   if (e.info.transito.paradas.size && z >= .5) for (const k of e.info.transito.paradas.keys()) if (D.camada === 'transito') { const [x, y] = D.centro(k); if (x > -20 && y > -20 && x < W + 20 && y < H + 60) { const [u, v] = gira(k % n, k / n | 0, n - 1); parada(e, k, quad(u, v)); } }
   for (let k = 0; k < n * n; k++) if (e.trinca[k]) {     // quadra rachada: placa de alerta por cima de tudo
     const [x, y0] = D.centro(k), r = Math.max(9, 12 * z), y = y0 - 26 * z; if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
@@ -339,6 +341,11 @@ D.quadro = function () {
   }
   D.ms = performance.now() - t0; D.desenhadas = q;
 };
+// Selo dourado de prédio tombado, com estrela.
+function medalha(x, y, r) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#f4b230'; ctx.fill(); ctx.lineWidth = Math.max(1, r * .22); ctx.strokeStyle = '#7a4d05'; ctx.stroke(); ctx.lineWidth = 1;
+  ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .28 : r * .66; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fillStyle = '#7a4d05'; ctx.fill();
+}
 // Muro de contenção: faixa de pedra nas duas bordas da frente da casa.
 function muro(p) {
   const h = Math.max(3, 9 * Z()), b = [ponto(p, .02, .98), ponto(p, .98, .98), ponto(p, .98, .02)];
