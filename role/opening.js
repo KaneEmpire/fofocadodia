@@ -76,6 +76,14 @@
     window.addEventListener('resize', place);
     place();
     if (!auto) start();
+    else viu(0);
+    // abertura-viu: the first-visit opening stayed on a visible screen for 2 s. Once per device, only if the mark could be stored.
+    function viu(ms) {
+      if (!box.parentNode) return;
+      if (ms < 2000) { setTimeout(function () { viu(document.hidden ? ms : ms + 500); }, 500); return; }
+      try { if (localStorage.getItem('role_intro_viu') === '1') return; localStorage.setItem('role_intro_viu', '1'); } catch (e) { return; }
+      count('abertura-viu');
+    }
   }
 
   function addLink() {

@@ -1654,6 +1654,10 @@
       var o = { at: 0, on: true, ms: 0, n: 0 }, z = sessStep(o, 3600000, true), back = sessStep(o, 1000, true);
       check('sessão: aparelho suspenso soma no máximo 5 s e relógio atrasado não tira tempo', z.length === 0 && back.length === 0 && o.ms === 5000);
       function loja(full) { var d = {}; return { getItem: function (k) { return d[k] || null; }, setItem: function (k, v) { if (full) throw new Error('cheio'); d[k] = v; } }; }
+      check('novo: só conta depois de um toque; aparelho já contado segue contando', !contaNovo({ first: null }, false) && contaNovo({ first: null }, true) && contaNovo({ first: '2026-12-01' }, false));
+      check('novo: F5, Ctrl+R, Cmd+R e Shift sozinho não contam; Espaço, Enter, Escape, Tab e setas contam', !teclaJoga({ key: 'F5' }) && !teclaJoga({ key: 'r', ctrlKey: true }) && !teclaJoga({ key: 'r', metaKey: true }) && !teclaJoga({ key: 'Shift' }) && !teclaJoga({}) && [' ', 'Enter', 'Escape', 'Tab', 'ArrowUp', 'a'].every(function (k) { return teclaJoga({ key: k }); }));
+      var fm = { vinda: 1 }, f9 = ficouAgora(fm, 9999), f10 = ficouAgora(fm, 10000), f11 = ficouAgora(fm, 20000);
+      check('ficou 10 s: uma vez, e só para aparelho que chegou novo', !f9 && f10 && !f11 && !ficouAgora({ first: '2026-12-01' }, 60000));
       var a = loja(), first = chegouAgora(true, a), again = chegouAgora(true, a);
       check('chegou: uma vez por aparelho novo; com save ou sem poder guardar a marca não conta', first && !again && !chegouAgora(false, loja()) && !chegouAgora(true, loja(true)));
     })();

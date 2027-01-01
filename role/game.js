@@ -139,9 +139,15 @@
     snapshot: function () { save(); try { return localStorage.getItem(KEY); } catch (e) { return null; } },
     apply: function (raw) { cloudFrozen = true; try { localStorage.setItem(KEY, raw); } catch (e) { cloudFrozen = false; return false; } location.reload(); return true; } // false: could not store it, nothing changed
   };
+  /* A device only counts as new after a real touch or key (owner, 1 Jan 2027): reloading the page without touching
+     anything used to count. Devices already counted are not affected. */
+  function contaNovo(m, touched) { return !!m.first || touched; }
+  // Keys that play: a letter, number or space, Enter, Escape, Tab, arrows. Not F5, Ctrl+R or Shift alone (QA, 1 Jan).
+  function teclaJoga(e) { return !e.ctrlKey && !e.altKey && !e.metaKey && /^(.|Enter|Escape|Tab|Arrow(Up|Down|Left|Right))$/.test(e.key || ''); }
+  var tocou = false;
   function notePlay() {
     var today = brDate(Date.now());
-    if (meta.lastPlay === today) return;
+    if (meta.lastPlay === today || !contaNovo(meta, tocou)) return;
     if (!meta.first) { meta.first = today; hit('new-' + today); }
     else {
       var gap = daysBetween(meta.first, today);
@@ -198,7 +204,7 @@
     if (!isNew) return false;
     try { if (store.getItem('role_chegou_v1')) return false; store.setItem('role_chegou_v1', '1'); return store.getItem('role_chegou_v1') === '1'; } catch (e) { return false; }
   }
-  if (!SELF && !badSave && chegouAgora(fresh, { getItem: function (k) { return localStorage.getItem(k); }, setItem: function (k, v) { localStorage.setItem(k, v); } })) hit('chegou-' + brDate(Date.now()));
+  if (!SELF && !badSave && chegouAgora(fresh, { getItem: function (k) { return localStorage.getItem(k); }, setItem: function (k, v) { localStorage.setItem(k, v); } })) { meta.vinda = 1; hit('chegou-' + brDate(Date.now())); }
   var jump = TESTE && +(/[?&]fase=(\d+)/.exec(location.search) || [])[1]; // &fase=38..43: go straight to a São Paulo phase of the test save
   if (jump >= 36 && jump <= L.PHASES.length) {
     if (!S.sp) { L.SP.on = true; L.spChoose(S, 'holding'); }
@@ -3939,9 +3945,12 @@
     while (o.n < SESS.length && o.ms >= SESS[o.n][0] * 1000) { out.push(SESS[o.n][1]); o.n += 1; }
     return out;
   }
+  // ficou-<date>: a device that arrived as new (chegou-) had the page visible for 10 s, added up in one visit. Once per device.
+  function ficouAgora(m, ms) { if (!m.vinda || m.ficou || ms < 10000) return false; m.ficou = 1; return true; }
   if (!SELF) {
+    ['pointerdown', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, function (e) { if (tocou || !e.isTrusted || (t === 'keydown' && !teclaJoga(e))) return; tocou = true; if (!meta.first) notePlay(); }, true); });
     window.addEventListener('error', function () { if (!window.__roleErr) { window.__roleErr = 1; hit('erro-js'); } });
-    var sess = { at: Date.now(), on: !document.hidden, ms: 0, n: 0 }, sessGo = function () { sessStep(sess, Date.now(), !document.hidden && !tabFrozen).forEach(hit); };
+    var sess = { at: Date.now(), on: !document.hidden, ms: 0, n: 0 }, sessGo = function () { sessStep(sess, Date.now(), !document.hidden && !tabFrozen).forEach(hit); if (ficouAgora(meta, sess.ms)) { hit('ficou-' + brDate(Date.now())); save(); } };
     setInterval(sessGo, 1000); document.addEventListener('visibilitychange', sessGo);
     var cf = document.querySelector('.foot .canal'); if (cf) cf.addEventListener('click', function () { hit('canal-rodape'); });
   }
