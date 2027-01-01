@@ -32,7 +32,7 @@ function calcular(e, acesso, usa, t) {
   }
 
   // ---- linhas: cada parada se liga às vizinhas do mesmo tipo ----
-  const P = []; for (let i = 0; i < m; i++) { const q = e.ponto[ruas[i]]; if (q) { P.push({ i, k: ruas[i], tipo: q }); r.nPontos[q]++; } }
+  const P = []; for (let i = 0; i < m; i++) { const q = e.ponto[ruas[i]]; if (q && !e.greve) { P.push({ i, k: ruas[i], tipo: q }); r.nPontos[q]++; } }
   const pai = P.map((_, i) => i), raiz = a => { while (pai[a] !== a) a = pai[a]; return a; }, junta = (a, b) => { a = raiz(a); b = raiz(b); if (a === b) return false; pai[Math.max(a, b)] = Math.min(a, b); return true; };
   const cob = [null];                                 // por tipo: parada que atende cada rua
   for (let tipo = 1; tipo <= 3; tipo++) {

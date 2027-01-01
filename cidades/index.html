@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Jogo de construir cidade no Rio de Janeiro, em português, com vista isométrica. O jogador abre ruas, marca moradia, comércio e indústria, cuida de água, energia, encostas, serviços, trânsito e bairros, de 1900 em diante. Funciona com mouse ou toque, no computador e no tablet.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="estilo.css?v=3a90578d">
+<link rel="stylesheet" href="estilo.css?v=930a96b2">
 </head>
 <body>
 <canvas id="cena"></canvas><canvas id="ar"></canvas>
@@ -47,6 +47,7 @@
 
 <section id="direita">
   <button id="recolhe" class="bt so-toque" aria-expanded="true">Esconder painel</button>
+  <div id="efeitos" hidden></div>
   <div id="povo" hidden></div>
   <div id="jornal" aria-live="polite"></div>
   <div class="mapabox">
@@ -89,8 +90,24 @@
 <dialog id="bairros">
   <h2>Bairros</h2>
   <p class="nota">Abra um bairro vizinho para construir nele. Cada bairro aberto encarece o próximo em 25% do preço inicial.</p>
+  <details><summary>Como um bairro ganha jeito próprio</summary><div id="listaJeitos"></div><p class="nota">Vale para bairro com 25 quadras construídas ou mais. O jogo confere todo mês de janeiro.</p></details>
   <div id="listaBairros"></div>
   <form method="dialog"><button class="bt">Voltar à cidade</button></form>
+</dialog>
+
+<dialog id="obras">
+  <h2>Grandes obras</h2>
+  <p class="nota">Uma de cada na cidade. Cada obra ocupa 3 x 3 casas.</p>
+  <div id="listaObras"></div>
+  <form method="dialog"><button class="bt">Voltar à cidade</button></form>
+</dialog>
+
+<dialog id="evento">
+  <small>Acontecimento</small>
+  <h2 id="evTitulo" tabindex="-1" autofocus></h2>
+  <p id="evTexto"></p>
+  <table id="evContas"></table>
+  <div class="linha fim"><button id="passar" class="bt">Deixar passar</button><button id="agir" class="bt forte"></button></div>
 </dialog>
 
 <dialog id="todas">
@@ -108,11 +125,11 @@
 </dialog>
 
 <script src="mapa-rio.js?v=9a2eb224"></script>
-<script src="metas.js?v=8ea00452"></script>
-<script src="transito.js?v=2c5b8471"></script>
-<script src="sim.js?v=4d9defe7"></script>
-<script src="arte/arte.js?v=d5d3e0ec"></script>
-<script src="desenho.js?v=cc157c71"></script>
-<script src="jogo.js?v=e2077205"></script>
+<script src="metas.js?v=6e076c53"></script>
+<script src="transito.js?v=f37fe6af"></script>
+<script src="sim.js?v=2bbec473"></script>
+<script src="arte/arte.js?v=84bc4c8a"></script>
+<script src="desenho.js?v=17441d60"></script>
+<script src="jogo.js?v=5be69c18"></script>
 </body>
 </html>

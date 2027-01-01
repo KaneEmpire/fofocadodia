@@ -173,6 +173,20 @@ function posto(b, tipo) {
   const [x, y] = em(.5, .27), r = 8 * z; ctx.beginPath(); ctx.ellipse(x, y - 24 * z, r, r, 0, 0, 7); ctx.fillStyle = '#fffdf6'; ctx.fill(); ctx.lineWidth = Math.max(1, 1.5 * z); ctx.strokeStyle = esc; ctx.stroke(); ctx.lineWidth = 1;
   if (z >= .5) { ctx.fillStyle = esc; ctx.font = `800 ${11 * z}px "Segoe UI",sans-serif`; ctx.textAlign = 'center'; ctx.fillText(letra, x, y - 20 * z); }
 }
+// Grande obra (3 x 3): o desenho é cortado em cinco faixas, uma por casa da frente, para os prédios vizinhos taparem ou aparecerem na ordem certa.
+function frentesDasObras(e) {
+  const r = new Map(); for (const o of e.obras) { const [u, v] = gira(o.k % n, o.k / n | 0, n - 1); [[-1, 1], [0, 1], [1, 1], [1, 0], [1, -1]].forEach(([a, b], i) => r.set(casa(u + a, v + b), { o, u, v, i })); } return r;
+}
+function faixaObra(e, { o, u, v, i }, tu, tv) {
+  const hs = []; for (let b = -1; b <= 2; b++) for (let a = -1; a <= 2; a++) hs.push(alt(u + a, v + b));
+  const h = o.id === 'mirante' ? hs.reduce((s, q) => s + q, 0) / 16 : Math.max(2, ...hs), z = Z(), B = (a, b, q) => [PX(a, b), PY(a, b, q)], c = o.id === 'mirante' ? ['#8d8a72', '#6f6c58'] : ['#d9cdb4', '#b3a58b'];
+  if (i <= 2) pinta([B(tu, tv + 1, h), B(tu + 1, tv + 1, h), B(tu + 1, tv + 1, Math.min(h, alt(tu + 1, tv + 1))), B(tu, tv + 1, Math.min(h, alt(tu, tv + 1)))], c[0], c[0]);
+  if (i >= 2) pinta([B(tu + 1, tv, h), B(tu + 1, tv + 1, h), B(tu + 1, tv + 1, Math.min(h, alt(tu + 1, tv + 1))), B(tu + 1, tv, Math.min(h, alt(tu + 1, tv)))], c[1], c[1]);
+  const [x, y] = B(u + 2, v + 2, h), s = sprite('obra-' + o.id, 2.98), m = q => Math.round((x + q * TW / 2 * z) * dpr);
+  if (!s) { pinta([B(tu, tv, h), B(tu + 1, tv, h), B(tu + 1, tv + 1, h), B(tu, tv + 1, h)], '#c9b8a0'); return; }
+  const esq = Math.round((x - s.ax) * dpr), de = i ? Math.max(0, m([-3, -2, -1, 1, 2][i]) - esq) : 0, ate = i < 4 ? m([-2, -1, 1, 2, 3][i]) - esq : s.c.width, l = Math.min(s.c.width, ate) - de;
+  if (l > 0) ctx.drawImage(s.c, de, 0, l, s.c.height, (esq + de) / dpr, Math.round((y - s.ay) * dpr) / dpr, l / dpr, s.c.height / dpr);
+}
 function mata(k, u, v, p) {
   const r = ruido[k], q = Math.floor(r * 997), esp = q % 2 === 1;
   // poucas medidas fixas, para reaproveitar as imagens já reduzidas
@@ -198,7 +212,7 @@ function corCamada(e, k) {
     if (e.serv[k] === Sim.POSTOS[D.servico]) return '#fffdf6'; if (!e.zona[k] || e.zona[k] !== 1 && !(D.area && D.area.has(k))) return null;
     return D.area && D.area.has(k) ? '#2b8fd6' : e.zona[k] !== 1 ? null : f[D.servico][k] ? '#4fa866' : '#c8322b';
   }
-  if (c === 'povo') { if (e.serv[k] > 3) return '#fffdf6'; if (e.zona[k] !== 1) return null; return ['#c8322b', '#ee8a3a', '#e9cf4a', '#4fa866'][f.escola[k] + f.saude[k] + f.bombeiro[k]]; }
+  if (c === 'povo') { if (e.serv[k] > 3 && e.serv[k] < 7) return '#fffdf6'; if (e.zona[k] !== 1) return null; return ['#c8322b', '#ee8a3a', '#e9cf4a', '#4fa866'][f.escola[k] + f.saude[k] + f.bombeiro[k]]; }
   if (c === 'transito') return e.rua[k] ? corLotacao(f.transito.lot[k]) : D.area && D.area.has(k) ? '#2b8fd6' : e.zona[k] === 1 && f.acesso[k] >= 0 && f.transito.perto[f.acesso[k]] ? '#9cc4e6' : null;
   if (!e.zona[k] && !e.serv[k]) return null;
   if (c === 'luz') return f.luz[k] ? 'rgba(255,206,64,.72)' : 'rgba(170,30,40,.7)';
@@ -257,6 +271,7 @@ D.quadro = function () {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#a9dbe8'); g.addColorStop(1, '#e9f3e4'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.lineWidth = 1; ctx.lineJoin = 'round'; let q = 0;
   const F = D.zi <= 1 ? fazFundo(e) : null; if (F) ctx.drawImage(F.tela, F.x0 * z - D.cx + W / 2, F.y0 * z - D.cy + H / 2, F.larg * z, F.alta * z);
+  const frente = frentesDasObras(e), minhaObra = D.sel >= 0 ? Sim.obraEm(e, D.sel) : null;
   const pv = D.previa, plano = D.camada !== '', [su, sv] = D.sel >= 0 ? gira(D.sel % n, D.sel / n | 0, n - 1) : [999, 999];
   for (let s = 0; s <= 2 * n - 2; s++) {
     // só a faixa visível de cada diagonal
@@ -265,7 +280,7 @@ D.quadro = function () {
     const yb = (s * TH / 2) * z - D.cy + H / 2; if (yb < -80 * z) continue; if (yb - 360 * z > H) break;
     for (let u = u0; u <= u1; u++) {
       const v = s - u, k = casa(u, v); const livre = T.agua[k] || Sim.aberto(e, k), pronto = F && !F.repinta[k] && (!livre || F.mata[k] === e.mata[k]), marca = k === D.sel || pv && pv.set.has(k);
-      if (pronto && !marca && (!livre || T.agua[k] && !plano)) continue;
+      if (pronto && !marca && (!livre || T.agua[k] && !plano && !e.serv[k])) continue;
       const p = quad(u, v);
       if (Math.min(p[0][1], p[1][1], p[3][1], p[2][1]) - 200 * z > H || p[2][1] < -TH * z && p[0][1] < -TH * z) continue;
       q++;
@@ -280,7 +295,8 @@ D.quadro = function () {
       if (e.zona[k] && !e.nivel[k]) { ctx.globalAlpha = .55; pinta([ponto(p, .06, .06), ponto(p, .94, .06), ponto(p, .94, .94), ponto(p, .06, .94)], ZCOR[e.zona[k]]); ctx.globalAlpha = 1; }
       // o que fica na frente da casa escolhida vira transparente, para ela aparecer
       const veu = u >= su && v >= sv && u - su <= 4 && v - sv <= 4 && Math.abs((u - su) - (v - sv)) <= 2 && k !== D.sel; if (veu) ctx.globalAlpha = .25;
-      if (e.nivel[k] || e.serv[k]) {
+      if (e.serv[k] === Sim.OBRA && !plano) { const q = frente.get(k); if (q) { if (q.o === minhaObra) ctx.globalAlpha = 1; faixaObra(e, q, u, v); } }
+      else if (e.nivel[k] || e.serv[k]) {
         const b = base(u, v);
         if (plano) { pinta(b.topo, cc || 'rgba(120,120,120,.5)', '#ffffff88'); if (e.nivel[k]) caixa(b, 8 * e.nivel[k], '#e9e4d8', '#c9c2b2', cc || '#ddd'); }
         else {

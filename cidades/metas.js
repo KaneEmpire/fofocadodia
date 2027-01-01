@@ -7,7 +7,7 @@ const titulo = pop => TITULOS.reduce((r, t) => pop >= t[0] ? t[1] : r, '');
 // Números da cidade usados por metas e desafios.
 function contar(e) {
   const f = e.info, T = e.ter, n = e.n, q = { pop: f.pop, emp: f.empC + f.empI, empI: f.empI, saldo: Math.round(f.receita - f.despesa), impostos: Math.round(f.contas.impostos), caixa: Math.round(e.caixa), popBarata: e.imposto <= 7 ? f.pop : 0,
-    tuneis: e.tuneis.length, passa: Math.floor(f.transito.passageiros), avenidas: f.avenidas, metros: f.transito.nPontos[3] > 1 ? f.transito.nPontos[3] : 0, fluiu: f.pop >= 10000 ? Math.floor(100 * (1 - ((f.povo.queixas.find(c => c.id === 'transito') || { parte: 0 }).parte))) : 0, bairros: globalThis.Sim.quantosAbertos(e), povo: f.pop >= 1000 ? f.povo.nota : 0, povoG: f.pop >= 5000 ? f.povo.nota : 0, escolas: f.nServ[4], atende: f.pop >= 2000 ? Math.floor(100 * (1 - Math.max(0, ...f.povo.queixas.filter(c => ['escola', 'saude', 'bombeiro'].includes(c.id)).map(c => c.parte)))) : 0, programas: [0, 1, 2, 3, 4, 5].filter(i => (e.programas >> i) & 1).length, desafios: e.vencidos ? e.vencidos.length : 0, anos: f.pop ? Math.floor(e.mes / 12) : 0, luz: 0, agua: 0, pracas: 0, quiosques: 0, represas: 0, mata: 0, mataNova: 0, mar: 0, altos: 0, valor: 0, casas: 0, morro: 0, firme: 0, tipos: 0, eras: [0, 0, 0, 0] };
+    obrasG: e.obras.length, resolvidos: e.resolvidos, jeitos: [...e.jeito].filter(j => j > 0).length, jeitosDif: new Set([...e.jeito].filter(j => j > 0)).size, tuneis: e.tuneis.length, passa: Math.floor(f.transito.passageiros), avenidas: f.avenidas, metros: f.transito.nPontos[3] > 1 ? f.transito.nPontos[3] : 0, fluiu: f.pop >= 10000 ? Math.floor(100 * (1 - ((f.povo.queixas.find(c => c.id === 'transito') || { parte: 0 }).parte))) : 0, bairros: globalThis.Sim.quantosAbertos(e), povo: f.pop >= 1000 ? f.povo.nota : 0, povoG: f.pop >= 5000 ? f.povo.nota : 0, escolas: f.nServ[4], atende: f.pop >= 2000 ? Math.floor(100 * (1 - Math.max(0, ...f.povo.queixas.filter(c => ['escola', 'saude', 'bombeiro'].includes(c.id)).map(c => c.parte)))) : 0, programas: [0, 1, 2, 3, 4, 5].filter(i => (e.programas >> i) & 1).length, desafios: e.vencidos ? e.vencidos.length : 0, anos: f.pop ? Math.floor(e.mes / 12) : 0, luz: 0, agua: 0, pracas: 0, quiosques: 0, represas: 0, mata: 0, mataNova: 0, mar: 0, altos: 0, valor: 0, casas: 0, morro: 0, firme: 0, tipos: 0, eras: [0, 0, 0, 0] };
   const tem = {}; let obras = 0;
   for (let k = 0; k < n * n; k++) {
     if (e.mata[k]) { q.mata++; if (T.tipo[k] !== '3') q.mataNova++; }
@@ -88,6 +88,11 @@ const GRUPOS = {
     ['passa1000', 'Hora do rush', 'Leve 1.000 passageiros por dia', 'passa', 1000, 2500],
     ['fluiu', 'Trânsito livre', 'Com 10.000 moradores, deixe 95 de cada 100 sem trânsito parado', 'fluiu', 95, 4000],
     ['metro5', 'Cidade por baixo', 'Tenha 5 estações de Metrô (a partir de 1980)', 'metros', 5, 5000],
+    ['obra1', 'Placa de inauguração', 'Faça 1 grande obra: botão Obras, na esquerda', 'obrasG', 1, 5000],
+    ['obra3', 'Prefeito das obras', 'Faça 3 grandes obras', 'obrasG', 3, 15000],
+    ['obra6', 'Marcas na cidade', 'Faça as 6 grandes obras', 'obrasG', 6, 50000],
+    ['jeito1', 'Bairro com cara própria', 'Faça um bairro ganhar jeito: veja como no botão Bairros, no alto', 'jeitos', 1, 2000],
+    ['jeito3', 'Cada um no seu estilo', 'Tenha bairros de 3 jeitos diferentes', 'jeitosDif', 3, 8000],
     ['orla', 'Vista para a água', 'Construa 10 quadras a até 2 casas da areia ou da água', 'mar', 10, 1000],
     ['mercados', 'Dia de feira', 'Tenha 5 mercados: marque Comércio em qualquer lugar', 't21', 5, 800],
     ['oficinas', 'Mão na massa', 'Tenha 8 oficinas: marque Indústria em qualquer lugar', 't33', 8, 800],
@@ -106,12 +111,14 @@ const GRUPOS = {
   'História': [
     ['anos10', 'Primeiro mandato', 'Governe por 10 anos', 'anos', 10, 500],
     ['desafio1', 'Palavra cumprida', 'Vença 1 desafio', 'desafios', 1, 1000],
+    ['aconteceu1', 'Mão na massa', 'Aja em 1 acontecimento da cidade', 'resolvidos', 1, 1000],
     ['belle', 'Belle Époque', 'Tenha 60 prédios do estilo de 1900', 'era0', 60, 1000],
     ['anos30', 'Uma geração', 'Governe por 30 anos', 'anos', 30, 1000],
     ['deco', 'Linhas retas', 'Tenha 20 prédios art déco (a partir de 1930)', 'era1', 20, 1500],
     ['desafio3', 'Gosto por desafio', 'Vença 3 desafios', 'desafios', 3, 2000],
     ['moderno', 'Curvas de concreto', 'Tenha 25 prédios modernistas (a partir de 1950)', 'era2', 25, 2000],
     ['estilos', 'Três épocas', 'Tenha 8 prédios de cada uma de três épocas', 'estilos', 3, 3000],
+    ['aconteceu8', 'Sempre de prontidão', 'Aja em 8 acontecimentos da cidade', 'resolvidos', 8, 5000],
     ['anos60', 'Meio século e mais', 'Governe por 60 anos', 'anos', 60, 2000],
     ['antigos', 'Memória viva', 'Chegue a 1980 com 15 prédios de 1900 ainda de pé', 'antigos', 15, 3000],
     ['contemp', 'Vidro e aço', 'Tenha 25 prédios contemporâneos (a partir de 1980)', 'era3', 25, 2500],
@@ -143,7 +150,7 @@ const RODIZIO = [
 for (let ano = 1995, i = 0; ano <= 2095; ano += 4, i++) { const [nome, texto, fazer, mede, mais, premio, multa] = RODIZIO[i % RODIZIO.length]; DESAFIOS.push({ id: 'convite' + ano, ini: mesDe(ano), fim: mesDe(ano + 2, 12), nome, texto, fazer, mede, mais, premio, multa }); }
 const D = Object.fromEntries(DESAFIOS.map(d => [d.id, d]));
 const medir = (q, m) => m === 'deco' ? q.eras[1] : m.startsWith('era') ? q.eras[+m[3]] : q[m];
-const VERSAO = 7;                                 // sobe quando entram metas novas
+const VERSAO = 8;                                 // sobe quando entram metas novas
 const FIM_VERBA = mesDe(1960, 4), TEMPORAL = mesDe(1966);
 
 function iniciar(e) { e.metas = []; e.versaoMetas = VERSAO; e.desafio = null; e.oferta = ''; e.vencidos = []; }

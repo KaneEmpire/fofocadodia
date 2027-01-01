@@ -47,7 +47,8 @@ dialog form{margin-top:16px;text-align:right}
 @media(max-height:720px){#dock button{height:33px}#mini{width:130px;height:130px}}
 #topo .dado{white-space:nowrap}@media(max-width:1500px){#topo{gap:12px}#topo .bt{padding:8px 10px}.dem button{min-width:86px}}@media(max-width:1280px){#titulo,.marca span{display:none}#topo{gap:6px}#topo .bt{padding:8px 6px;font-size:13px}.tempo button{min-width:24px}#data{min-width:0}.dem button{min-width:0;padding:3px 5px}}@media(max-width:1080px){#topo{gap:12px}#passos,#metas,#info{width:240px}}
 
-#dock button[hidden]{display:none}@media(max-height:850px){#dock{gap:1px}#dock button{height:31px}}
+#dock button[hidden]{display:none}@media(max-height:850px){#dock{gap:1px}#dock button{height:31px}}@media(max-height:790px){#dock button{height:28px}#dock hr{margin:1px 0}}
+#evTitulo:focus{outline:0}
 
 /* ---------- toque (tablet) ---------- */
 #cena{touch-action:none}html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none}button{touch-action:manipulation}
@@ -66,4 +67,10 @@ dialog form{margin-top:16px;text-align:right}
 @media(max-width:820px){.toque .tempo{margin-left:0}.toque #passos,.toque #metas,.toque #info{width:230px}.toque #jornal button:nth-child(n+2){display:none}}
 .toque #direita{max-height:calc(100dvh - var(--topo,66px) - 26px);overflow-y:auto;touch-action:pan-y;scrollbar-width:none}
 @media(max-height:900px){.toque #direita:has(#viagens:not([hidden]),#servicos:not([hidden]),#encostas:not([hidden])) #jornal{display:none}}
-@media(min-width:821px) and (max-width:1100px){.toque #topo{flex-wrap:nowrap;gap:8px;padding:6px 8px}.toque .marca{display:none}.toque #topo .bt{padding:8px 7px}.toque .tempo button{min-width:34px}}
+@media(min-width:821px) and (max-width:1100px){.toque #topo{flex-wrap:nowrap;gap:8px;padding:6px 8px}.toque .marca{display:none}.toque #topo .bt{padding:8px 7px}.toque .tempo button{min-width:33px}.toque .dem button{min-width:0;padding:3px 5px 4px}.toque .dado:has(#saldo) small{display:none}.toque #saldo{display:block;margin:0;font-size:12px}.toque #era{font-size:10px}.toque .dado b{font-size:16px}.toque #data,.toque #caixa{min-width:0}.toque .dem b{font-size:12px}}
+
+/* ---------- grandes obras e acontecimentos ---------- */
+.obra{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--fio)}.obra img{width:150px;height:118px;object-fit:contain}.obra b{font-size:16px}.obra p{margin:2px 0 6px}.obra .nota{margin:0 0 6px}.obra span.nota{margin-left:8px}.obra .bt:disabled,#evento .bt:disabled{opacity:.55;cursor:default}
+#efeitos{display:grid;gap:3px;padding:7px 10px;border-radius:12px;background:#ffe08a;font-size:13px;font-weight:600;box-shadow:0 2px 0 #12312f22}#efeitos[hidden]{display:none}
+#evContas td{vertical-align:top}#evContas td:first-child{padding-right:14px;white-space:nowrap;font-weight:600}#evContas tr:last-child td{font-weight:400}#listaJeitos p{margin:6px 0;font-size:13px}#bairros details{margin:8px 0}
+@media(max-width:520px){.obra{grid-template-columns:90px 1fr}.obra img{width:90px;height:72px}}
