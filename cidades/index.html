@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cidades Reais · Rio (protótipo)</title>
+<meta name="claude:search" content="Jogo de construir cidade no Rio de Janeiro, em português, com vista isométrica. O jogador abre ruas, marca moradia, comércio e indústria, cuida de água, energia, encostas, serviços, trânsito e bairros, de 1900 em diante. Funciona com mouse ou toque, no computador e no tablet.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="estilo.css?v=3a90578d">
+</head>
+<body>
+<canvas id="cena"></canvas><canvas id="ar"></canvas>
+
+<header id="topo">
+  <div class="marca"><b>Rio</b><span>protótipo</span></div>
+  <div class="dado"><small id="era">Belle Époque</small><b id="data">jan 1900</b></div>
+  <div class="dado"><small>Caixa</small><b id="caixa">0</b><i id="saldo"></i></div>
+  <div class="dado"><small>População</small><b id="pop">0</b><i id="titulo"></i></div>
+  <div class="dem" role="group" aria-label="O que a cidade precisa">
+    <button class="r" id="dr" data-z="res"><small>Moradia</small><b></b></button><button class="c" id="dc" data-z="com"><small>Comércio</small><b></b></button><button class="i" id="di" data-z="ind"><small>Indústria</small><b></b></button></div>
+  <div class="tempo" role="group" aria-label="Velocidade">
+    <button data-vel="0" title="Pausar (espaço)">❚❚</button><button data-vel="1" title="Velocidade 1: bem devagar, um mês a cada 12 segundos (tecla 1)">1</button><button data-vel="2" title="Velocidade 2: devagar, um mês a cada 6 segundos (tecla 2)">2</button><button data-vel="3" title="Velocidade 3: normal, um mês a cada 3 segundos (tecla 3)">3</button><button data-vel="4" title="Velocidade 4: rápida (tecla 4)">4</button><button data-vel="5" title="Velocidade 5: muito rápida (tecla 5)">5</button>
+  </div>
+  <button id="bBairros" class="bt" title="Abrir bairros novos">Bairros</button>
+  <button id="bMetas" class="bt" title="Mostrar ou esconder as metas">Metas</button>
+  <button id="bPref" class="bt">Prefeitura</button>
+</header>
+
+<nav id="dock" aria-label="Ferramentas"></nav>
+
+<aside id="info" hidden></aside>
+<div id="dica" hidden></div>
+<div id="confirma" hidden><span></span><button id="desiste" class="bt">Cancelar</button><button id="confirmar" class="bt forte">Construir</button></div>
+
+<section id="passos">
+  <header><b>Primeiros passos</b><button id="fechaPassos" title="Fechar">✕</button></header>
+  <ol id="lista"></ol>
+  <p class="nota so-toque">Com uma ferramenta na mão, um dedo constrói. Dois dedos movem o mapa, aproximam e afastam.</p>
+</section>
+
+<section id="metas" hidden>
+  <header><b>Metas</b><button id="fechaMetas" title="Fechar">✕</button></header>
+  <div id="listaMetas"></div>
+</section>
+
+<section id="direita">
+  <button id="recolhe" class="bt so-toque" aria-expanded="true">Esconder painel</button>
+  <div id="povo" hidden></div>
+  <div id="jornal" aria-live="polite"></div>
+  <div class="mapabox">
+    <canvas id="mini" width="192" height="192"></canvas>
+    <div class="visao"><button id="giraE" title="Girar (Q)">⟲</button><button id="menos" title="Afastar (-)">−</button><button id="mais" title="Aproximar (+)">+</button><button id="giraD" title="Girar (E)">⟳</button></div>
+  </div>
+  <div id="servicos" hidden>
+    <div class="escolha" role="group" aria-label="Qual serviço mostrar"><button data-s="">Todos</button><button data-s="escola">Escola</button><button data-s="saude">Saúde</button><button data-s="bombeiro">Bombeiros</button></div>
+    <div id="legServicos"></div>
+  </div>
+  <div id="viagens" hidden><div id="resumoViagens"></div><button id="piorRua" class="bt">Ver a rua mais cheia</button></div>
+  <div id="encostas" hidden>
+    <b>Encostas</b><div id="resumoEncostas"></div>
+    <button id="proxima" class="bt">Ver a próxima em risco</button><button id="protegerTodas" class="bt forte"></button>
+  </div>
+  <div class="camadas" role="group" aria-label="Camadas">
+    <button data-cam="">Cidade</button><button data-cam="luz">Energia</button><button data-cam="agua">Água</button><button data-cam="valor">Valor</button><button data-cam="encosta">Encosta</button><button data-cam="transito" title="Verde: rua livre. Amarela: cheia. Vermelha: parada">Trânsito</button><button data-cam="povo" title="Verde: moradia com escola, saúde e bombeiros por perto. Vermelho: sem nenhum">Serviços</button>
+  </div>
+</section>
+
+<dialog id="pref">
+  <h2>Prefeitura</h2>
+  <label class="imp">Imposto <input id="imposto" type="range" min="0" max="20" step="1"><b id="impV"></b></label>
+  <p class="nota">Imposto alto enche o caixa, mas espanta morador e empresa.</p>
+  <table id="contas"></table>
+  <div class="linha"><button id="emprestimo" class="bt"></button></div>
+  <h3>Programas</h3>
+  <div id="programas"></div>
+  <h3>Sua cidade</h3>
+  <div class="linha"><button id="salvar" class="bt forte">Salvar</button><button id="carregar" class="bt">Carregar</button><button id="exportar" class="bt">Baixar arquivo</button><button id="importar" class="bt">Abrir arquivo</button></div>
+  <h3>Cidade nova</h3>
+  <div class="linha"><select id="dif" class="bt" aria-label="Dificuldade"></select><button id="nova" class="bt perigo">Começar de novo</button></div>
+  <input id="arquivo" type="file" accept=".json" hidden>
+  <textarea id="colar" rows="2" placeholder="Para trazer uma cidade copiada, cole o texto aqui" aria-label="Colar cidade copiada" hidden></textarea>
+  <p id="msgSalvo" class="nota"></p>
+  <details><summary>Créditos do relevo</summary><p class="nota">produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. O mapa é uma versão simplificada do relevo e não serve como planta. Desenhos dos prédios gerados por IA (ChatGPT).</p></details>
+  <form method="dialog"><button class="bt">Voltar à cidade</button></form>
+</dialog>
+
+<dialog id="bairros">
+  <h2>Bairros</h2>
+  <p class="nota">Abra um bairro vizinho para construir nele. Cada bairro aberto encarece o próximo em 25% do preço inicial.</p>
+  <div id="listaBairros"></div>
+  <form method="dialog"><button class="bt">Voltar à cidade</button></form>
+</dialog>
+
+<dialog id="todas">
+  <h2 id="todasTitulo"></h2>
+  <div id="todasLista"></div>
+  <form method="dialog"><button class="bt forte">Voltar à cidade</button></form>
+</dialog>
+
+<dialog id="oferta">
+  <small>Desafio</small>
+  <h2 id="ofTitulo"></h2>
+  <p id="ofTexto"></p>
+  <table id="ofContas"></table>
+  <div class="linha fim"><button id="recusar" class="bt">Agora não</button><button id="aceitar" class="bt forte">Aceitar</button></div>
+</dialog>
+
+<script src="mapa-rio.js?v=9a2eb224"></script>
+<script src="metas.js?v=8ea00452"></script>
+<script src="transito.js?v=2c5b8471"></script>
+<script src="sim.js?v=4d9defe7"></script>
+<script src="arte/arte.js?v=d5d3e0ec"></script>
+<script src="desenho.js?v=cc157c71"></script>
+<script src="jogo.js?v=e2077205"></script>
+</body>
+</html>
