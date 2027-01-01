@@ -355,14 +355,17 @@ const msg = t => { $('msgSalvo').textContent = t; };
 function guardar(quieto) { try { localStorage.setItem(CHAVE, Sim.salvar(e)); if (!quieto) msg(`Cidade salva neste navegador (${dataDe(e.mes)}).`); return true; } catch (x) { msg('Não consegui salvar neste navegador. Use "Baixar arquivo".'); return false; } }
 function abrir(texto) { const nova = Sim.carregar(texto); e = nova; D.sel = -1; plantio(-1); avisou = ''; D.cidade(e); if (ferramenta === 'obra') escolher('ver'); if (ferramenta === 'tunel') lugares(true, false); if ($('evento').open) $('evento').close(); painel(); }
 $('salvar').onclick = () => guardar();
-$('carregar').onclick = () => { const s = localStorage.getItem(CHAVE); if (!s) return msg('Ainda não há cidade salva.'); try { abrir(s); msg(`Cidade carregada (${dataDe(e.mes)}).`); contas(); } catch (x) { msg(x.message); } };
+$('carregar').onclick = () => { const s = localStorage.getItem(CHAVE); if (!s) return msg('Não há cidade salva neste aparelho. Para trazer a do outro, use Abrir arquivo.'); try { abrir(s); msg(`Cidade carregada (${dataDe(e.mes)}).`); contas(); } catch (x) { msg(x.message); } };
 $('exportar').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Sim.salvar(e)], { type: 'application/json' })); a.download = `cidade-rio-${Sim.ano(e)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); msg('Arquivo baixado.'); };
 // Dentro de outra página (link privado) o navegador não deixa baixar arquivo: copia e cola o texto da cidade.
-if (self !== top) { $('exportar').textContent = 'Copiar cidade'; $('exportar').onclick = () => navigator.clipboard.writeText(Sim.salvar(e)).then(() => msg('Cidade copiada. Cole num lugar seguro, como uma nota.'), () => msg('O navegador não deixou copiar.')); $('colar').hidden = false; }
-$('colar').oninput = ev => { const t = ev.target.value; ev.target.value = ''; try { abrir(t); msg('Cidade aberta.'); contas(); } catch (x) { msg('Não abri: o texto não é uma cidade.'); } };
+if (self !== top) { $('exportar').hidden = true; $('outroJeito').open = true; }
+$('copiar').onclick = () => navigator.clipboard.writeText(Sim.salvar(e)).then(() => msg('Cidade copiada. Cole num lugar seguro, como uma nota.'), () => msg('O navegador não deixou copiar.'));
+$('colar').oninput = ev => { const t = ev.target.value; ev.target.value = ''; try { receber(t); } catch (x) { msg('Não abri: o texto não é uma cidade, ou foi cortado no caminho.'); } };
 addEventListener('pagehide', () => guardar(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) guardar(true); });
-$('importar').onclick = () => $('arquivo').click();
-$('arquivo').onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; try { abrir(await f.text()); msg('Cidade aberta.'); contas(); } catch (x) { msg('Não abri: ' + (x instanceof SyntaxError ? 'o arquivo não é uma cidade.' : x.message)); } };
+// Cidade vinda de fora: abre e já guarda neste aparelho. O iPad pode fechar a página sem avisar.
+function receber(t) { const s = t.replace(/^\uFEFF/, '').trim(); if (!s) throw Error('está vazio.'); abrir(s); const ok = guardar(true); msg(`Cidade aberta (${dataDe(e.mes)}, ${fmt(e.info.pop)} moradores)${ok ? ' e salva neste aparelho.' : ', mas este navegador não deixou salvar.'}`); contas(); }
+const lerTexto = f => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => erro(Error('o aparelho não deixou ler o arquivo. Salve-o primeiro no app Arquivos.')); r.readAsText(f); });
+$('arquivo').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; msg('Abrindo…'); try { receber(await lerTexto(f)); } catch (x) { msg('Não abri: ' + (x instanceof SyntaxError ? 'o arquivo não é uma cidade.' : x.message)); } ev.target.value = ''; };
 let certeza = 0;
 $('nova').onclick = () => { if (Date.now() - certeza > 4000) { certeza = Date.now(); $('nova').textContent = 'Clique de novo para confirmar'; setTimeout(() => { $('nova').textContent = 'Começar de novo'; }, 4000); return msg('Clique de novo para confirmar. A cidade atual será substituída.'); } certeza = 0; comecar(); guardar(true); $('pref').close(); };
 $('dif').innerHTML = Sim.NIVEIS.map((q, i) => `<option value="${i}">${q.nome} (caixa de ${fmt(q.caixa)}${i ? `, gastos ${Math.round((q.gasto - 1) * 100)}% maiores` : ''})</option>`).join('');
