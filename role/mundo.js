@@ -66,8 +66,23 @@
     confeiteiro: { nome: 'Confeiteiro de Açúcar Fino', img: 'confeiteiro-de-acucar-fino-bolsa', nao: 'Galochas de cozinha e risada de panela vazia, sim. Mas ele cheira a baunilha: limão estraga o ponto do doce.' },
     alvejante: { nome: 'Madame Alvejante', img: 'madame-alvejante-bolsa' }
   };
-  var TELAS = { onde: ONDE, quem: QUEM, onde2: ONDE2, quem2: QUEM2, onde3: ONDE3, quem3: QUEM3, onde4: ONDE4, quem4: QUEM4 };
-  var ABRE = { 1: 'Lisboa ficou sem bondes.', 2: 'O mar amanheceu sem ondas.', 3: 'O livro mais antigo de Lisboa fugiu.', 4: 'Os azulejos de Lisboa amanheceram brancos.' };
+  var ONDE5 = {
+    titulo: 'Para onde foi a mala verdadeira?', fala: 'A mala do leilão era falsa. A verdadeira atravessou o rio. Confira o caderno e escolha o destino.',
+    certo: 'Acertou! Duzentos flamingos olham para a Rosângela. Nenhum diz uma palavra.', botao: 'Ir para Alcochete',
+    montijo: { nome: 'Montijo', nota: 'Do outro lado da ponte', img: 'fundo-ponte-loop', nao: 'No Montijo ninguém viu pena cor-de-rosa, só gaivota de mau humor. Olhe de novo o que havia dentro da mala falsa.' },
+    cacilhas: { nome: 'Cacilhas', nota: 'Cais, barcos e peixe na brasa', img: 'fundo-barreiro-loop', nao: 'Em Cacilhas tem sal, mas é no peixe. E a única pena é a do espanador. Falta uma ave cor-de-rosa nessa história.' },
+    alcochete: { nome: 'Alcochete', nota: 'Salinas e aves de perna comprida', img: 'fundo-alcochete-loop' }
+  };
+  var QUEM5 = {
+    titulo: 'Quem levou a mala da Diretoria?', fala: 'São três marcas: etiqueta no pescoço, sapato que range e sotaque inventado. Só uma pessoa tem as três.',
+    certo: 'O Comandante Sem Bagagem, piloto da Mão Leve! "Senhorrras e senhorrres, aperrrtem os cintos!" O sapato rangeu na hora.', botao: 'Correr para a pista!',
+    leiloeiro: { nome: 'Leiloeiro Afobado', img: 'leiloeiro-afobado-bolsa', nao: 'Etiqueta no pescoço e sapato que range ele tem. Mas fala tão rápido que não sobra tempo para inventar sotaque.' },
+    maquinista: { nome: 'Maquinista de Brinquedo', img: 'maquinista-de-brinquedo-bolsa', nao: 'Sapato de mola e sotaque de lugar nenhum, sim. Só que no pescoço dele não tem etiqueta nenhuma.' },
+    piloto: { nome: 'Piloto de Simulador', img: 'piloto-de-simulador-bolsa', nao: 'Etiqueta e sotaque inventado, confere. Mas o sapato dele é engraxado e não faz barulho nenhum.' },
+    comandante: { nome: 'Comandante Sem Bagagem', img: 'comandante-sem-bagagem-bolsa' }
+  };
+  var TELAS = { onde: ONDE, quem: QUEM, onde2: ONDE2, quem2: QUEM2, onde3: ONDE3, quem3: QUEM3, onde4: ONDE4, quem4: QUEM4, onde5: ONDE5, quem5: QUEM5 };
+  var ABRE = { 1: 'Lisboa ficou sem bondes.', 2: 'O mar amanheceu sem ondas.', 3: 'O livro mais antigo de Lisboa fugiu.', 4: 'Os azulejos de Lisboa amanheceram brancos.', 5: 'A mala da Diretoria sumiu no meio de quinhentas iguais.' };
 
   var host = null, box = null, back = null;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }

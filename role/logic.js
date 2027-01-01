@@ -450,6 +450,46 @@
     galochaazul: { name: "Galocha Azul", cost: 4968000000, stage: 132, silencio: 0.25, txt: "Pisa na água sem fazer \"ploc\": quase nenhum barulho entrega ela" },
     frascoazul: { name: "Frasco de Azul", cost: 6434000000, stage: 132, premio: 0.2, txt: "O azul verdadeiro, colhido na nascente: +20% de grana" },
     trofeuazulejo: { name: "Troféu do Azulejo", top: true, sp: true, cost: 52120000000, stage: 132, passo: 0.02, ouro: 0.4, txt: "Pintado à mão pela cidade inteira: +40% de grana e +2% de velocidade" },
+    // fase 141
+    chapeumala: { name: "Chapéu Amortecedor", cost: 5341000000, stage: 133, her: 0.15, txt: "Forrado de meia de viagem: só 15% das malas acertam a Rosângela" },
+    etiquetadourada: { name: "Etiqueta Dourada", cost: 6916000000, stage: 133, premio: 0.2, txt: "Mala com etiqueta dourada sai primeiro: +20% de grana" },
+    carrinhoparticular: { name: "Carrinho de Mala Particular", top: true, sp: true, cost: 56030000000, stage: 133, passo: 0.02, ouro: 0.4, txt: "Motorista, buzina e tapete: +40% de grana e +2% de velocidade" },
+    // fase 142
+    meianeoprene: { name: "Meia de Neoprene", cost: 5741000000, stage: 134, silencio: 0.25, txt: "Pisa no molhado sem fazer \"chlep\": quase nenhum barulho entrega ela" },
+    escamadourada: { name: "Escama Dourada", cost: 7435000000, stage: 134, premio: 0.2, txt: "Presente do peixe mais fofoqueiro: +20% de grana" },
+    aquarioparticular: { name: "Aquário Particular", top: true, sp: true, cost: 60230000000, stage: 134, passo: 0.02, ouro: 0.4, txt: "Com um peixe que escuta tudo e não conta nada: +40% de grana e +2% de velocidade" },
+    // fase 143
+    coletevento: { name: "Colete Corta-Vento", cost: 6172000000, stage: 135, equilibrio: 0.2, txt: "Fecha até o pescoço: a rajada vem e ela quase não balança" },
+    farolprata: { name: "Farol de Prata", cost: 7993000000, stage: 135, premio: 0.2, txt: "Ilumina a ponte e o caminho da grana: +20% de grana" },
+    ponteparticular: { name: "Ponte Particular", top: true, sp: true, cost: 64750000000, stage: 135, passo: 0.02, ouro: 0.4, txt: "Liga a cozinha à varanda, sem pedágio: +40% de grana e +2% de velocidade" },
+    // fase 144
+    caixotedecabeca: { name: "Caixote de Cabeça", cost: 6635000000, stage: 136, her: 0.15, txt: "Tem até janelinha: só 15% dos pacotes acertam a Rosângela" },
+    botaarmazem: { name: "Bota de Armazém", cost: 8592000000, stage: 136, degrau: 0.12, txt: "Sobe a escada de ferro do armazém sem ranger nem cansar" },
+    leilaoparticular: { name: "Salão de Leilão Particular", top: true, sp: true, cost: 69610000000, stage: 136, passo: 0.02, ouro: 0.4, txt: "Quem dá mais é sempre ela: +40% de grana e +2% de velocidade" },
+    // fase 145
+    sapatoconves: { name: "Sapato de Convés", cost: 7132000000, stage: 137, tombo: 0.65, txt: "Sola que não escorrega: tropeços atrasam 35% menos" },
+    ancoradourada: { name: "Âncora Dourada", cost: 9237000000, stage: 137, premio: 0.2, txt: "Segura a grana no lugar: +20% de grana" },
+    barcodasseis: { name: "Barco das Seis Particular", top: true, sp: true, cost: 74830000000, stage: 137, passo: 0.02, ouro: 0.4, txt: "Sai na hora que ela chegar: +40% de grana e +2% de velocidade" },
+    // fase 146
+    botasalina: { name: "Bota de Salina", cost: 7667000000, stage: 138, equilibrio: 0.2, txt: "Cano alto e pé firme no sal: a revoada passa e ela quase não balança" },
+    penarosa: { name: "Pena Cor-de-Rosa", cost: 9929000000, stage: 138, premio: 0.2, txt: "Presente de um flamingo que não quis se identificar: +20% de grana" },
+    salinaparticular: { name: "Salina Particular", top: true, sp: true, cost: 80440000000, stage: 138, passo: 0.02, ouro: 0.4, txt: "Tempera a cidade inteira: +40% de grana e +2% de velocidade" },
+    // fase 147
+    sapatoembarque: { name: "Sapato de Embarque", cost: 8242000000, stage: 139, equilibrio: 0.2, txt: "Firme na plataforma: a despedida empurra e ela quase não balança" },
+    botinaestacao: { name: "Botina de Estação", cost: 10674000000, stage: 139, degrau: 0.12, txt: "Sobe a escadaria com o trem apitando e não perde o fôlego" },
+    vagaoparis: { name: "Vagão-Leito Particular", top: true, sp: true, cost: 86470000000, stage: 139, passo: 0.02, ouro: 0.4, txt: "Cama, abajur e janela com vista para a fofoca: +40% de grana e +2% de velocidade" },
+    // fase 148
+    sapatilhafila: { name: "Sapatilha de Fila", cost: 8860000000, stage: 140, silencio: 0.25, txt: "Avança na fila sem ninguém notar: quase nenhum barulho entrega ela" },
+    senhadourada: { name: "Senha Dourada", cost: 11475000000, stage: 140, premio: 0.2, txt: "É sempre a próxima a ser chamada: +20% de grana" },
+    guicheparticular: { name: "Guichê Particular", top: true, sp: true, cost: 92960000000, stage: 140, passo: 0.02, ouro: 0.4, txt: "Atende só ela, com cafezinho: +40% de grana e +2% de velocidade" },
+    // fase 149
+    tenisembarque: { name: "Tênis de Portão", cost: 9525000000, stage: 141, equilibrio: 0.2, txt: "Corre do portão 1 ao 90: a multidão empurra e ela quase não balança" },
+    milhasdouradas: { name: "Milhas Douradas", cost: 12335000000, stage: 141, premio: 0.2, txt: "Acumula até andando a pé: +20% de grana" },
+    jatinhofofoca: { name: "Jatinho da Fofoca", top: true, sp: true, cost: 99930000000, stage: 141, passo: 0.02, ouro: 0.4, txt: "Decola com notícia fresca: +40% de grana e +2% de velocidade" },
+    // fase 150
+    botaturbina: { name: "Bota Antiturbina", cost: 10239000000, stage: 142, equilibrio: 0.2, txt: "Pesa na hora certa: a hélice sopra e ela quase não balança" },
+    oculosaviadora: { name: "Óculos de Aviadora", cost: 13260000000, stage: 142, premio: 0.2, txt: "Enxerga a grana acima das nuvens: +20% de grana" },
+    trofeumala: { name: "Troféu da Mala", top: true, sp: true, cost: 107430000000, stage: 142, passo: 0.02, ouro: 0.4, txt: "De ouro, com rodinhas: +40% de grana e +2% de velocidade" },
     // @@GEAR
     capacetelivro: { name: 'Capacete de Enciclopédia', cost: 90000, stage: 24, her: 0.12, txt: 'Livro que cai ali fica ali: só 12% dos livros acertam ela' },
     carrinholivros: { name: 'Carrinho de Livros', cost: 120000, stage: 24, premio: 0.2, txt: 'Entrega de acervo dá gorjeta: +20% de grana' },
@@ -889,6 +929,16 @@
     'guia-de-olho-fechado': { name: "Guia de Olho Fechado", spd: 1.12, xp: 2520, grana: 2620, boss: true },
     'confeiteiro-de-acucar-fino': { name: "Confeiteiro de Açúcar Fino", spd: 1.12, xp: 2560, grana: 2660, boss: true },
     'madame-alvejante': { name: "Madame Alvejante", fem: true, spd: 1.12, xp: 2600, grana: 2700, boss: true },
+    'carregador-de-desculpas': { name: "Carregador de Desculpas", spd: 1.12, xp: 2640, grana: 2740, boss: true },
+    'tratador-de-peixe-palhaco': { name: "Tratador de Peixe-Palhaço", spd: 1.12, xp: 2680, grana: 2780, boss: true },
+    'engenheiro-de-maquete': { name: "Engenheiro de Maquete", spd: 1.12, xp: 2720, grana: 2820, boss: true },
+    'leiloeiro-afobado': { name: "Leiloeiro Afobado", spd: 1.12, xp: 2760, grana: 2860, boss: true },
+    'marujo-de-pedalinho': { name: "Marujo de Pedalinho", spd: 1.12, xp: 2800, grana: 2900, boss: true },
+    'observador-de-pombo': { name: "Observador de Pombo", spd: 1.12, xp: 2840, grana: 2940, boss: true },
+    'maquinista-de-brinquedo': { name: "Maquinista de Brinquedo", spd: 1.12, xp: 2880, grana: 2980, boss: true },
+    'atendente-de-outro-guiche': { name: "Atendente de Outro Guichê", spd: 1.12, xp: 2920, grana: 3020, boss: true },
+    'piloto-de-simulador': { name: "Piloto de Simulador", spd: 1.12, xp: 2960, grana: 3060, boss: true },
+    'comandante-sem-bagagem': { name: "Comandante Sem Bagagem", spd: 1.12, xp: 3000, grana: 3100, boss: true },
     // @@CHASERS
     'furador-de-fila': { name: 'Furador de Fila Supremo', spd: 1.1, xp: 300, grana: 360, boss: true }
   };
@@ -1488,6 +1538,56 @@
       opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: "Primeiro arco", ate: "Tanque do azul",
       skin: {"pausa": "ELA ESTÁ ESCUTANDO O ECO!", "forte": "A TORNEIRA ABRIU!", "shhHer": "PLOC! O ECO CONTOU!", "shhHim": "O ECO ENTREGOU ELE!"},
       obstacles: ["tanque de azul", "balde de espuma", "cano comprido", "degrau molhado", "arco de pedra", "escovão gigante", "pilha de esponja", "poça azul"] },
+    // 141: Estação do Oriente
+    { id: 133, place: "Estação do Oriente", boss: 'carregador-de-desculpas', leve: true, sp: true, mundo: true, name: "A Mala Errada", unlock: 538, thief: 1.13, reward: 15630, obstacle: 0.28, forks: [120, 260],
+      granizo: { cycle: 14, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, de: "Escada da estação", ate: "Última plataforma",
+      skin: {"granizo": "CHUVA DE MALA!", "pedHer": "MALA NELA!", "pedHim": "MALA NELE!"},
+      obstacles: ["mala sem dono", "carrinho de bagagem", "escada de ferro", "banco da estação", "mochila gigante", "fila do táxi", "placa apagada", "guarda-chuva aberto"] },
+    // 142: Oceanário
+    { id: 134, place: "Oceanário", boss: 'tratador-de-peixe-palhaco', leve: true, sp: true, mundo: true, name: "O Peixe Viu Tudo", unlock: 542, thief: 1.13, reward: 19728, obstacle: 0.28, forks: [120, 260],
+      opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, de: "Entrada azul", ate: "Tanque grande",
+      skin: {"pausa": "PSIU! O PEIXE VAI FALAR!", "forte": "O PEIXE FOI COMER!", "shhHer": "CHLEP! QUE BARULHO!", "shhHim": "BATEU NO VIDRO!"},
+      obstacles: ["balde de ração", "piso molhado", "excursão parada", "banco redondo", "pinguim de pelúcia", "corda de fila", "carrinho de limpeza", "placa de silêncio"] },
+    // 143: Ponte Comprida
+    { id: 135, place: "Ponte Comprida", boss: 'engenheiro-de-maquete', leve: true, sp: true, mundo: true, name: "Dezessete Quilômetros de Fofoca", unlock: 546, thief: 1.13, reward: 23133, obstacle: 0.28, forks: [120, 260], sides: 3,
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, bikes: 0.05, de: "Começo da ponte", ate: "Outra margem",
+      skin: {"onda": "RAJADA!", "balHer": "O VENTO LEVOU ELA!", "balHim": "O VENTO LEVOU ELE!"},
+      obstacles: ["cone de trânsito", "placa de vento", "gaivota folgada", "cabo de aço", "caixa de ferramentas", "bicicleta caída", "mureta", "chapéu voando"] },
+    // 144: Marvila
+    { id: 136, place: "Marvila", boss: 'leiloeiro-afobado', leve: true, sp: true, mundo: true, name: "O Armazém das Malas", unlock: 550, thief: 1.2, reward: 14236, obstacle: 0.28, forks: [120, 260],
+      granizo: { cycle: 14, hail: 5, pelt: 0.35, stone: 3, guarda: 0.3 }, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: "Porta do armazém", ate: "Mezanino",
+      skin: {"granizo": "CHUVA DE PACOTE!", "pedHer": "PACOTE NELA!", "pedHim": "PACOTE NELE!"},
+      obstacles: ["pilha de malas", "martelo de leilão", "caixote de madeira", "escada de ferro", "cadeira dobrável", "empilhadeira parada", "tapete enrolado", "relógio de parede"] },
+    // 145: Barreiro
+    { id: 137, place: "Barreiro", boss: 'marujo-de-pedalinho', leve: true, sp: true, mundo: true, name: "O Barco das Seis", unlock: 554, thief: 1.13, reward: 12331, obstacle: 0.28, forks: [120, 260],
+      samba: { base: 0.6, perLevel: 0.003, max: 0.9, combo: 10, speed: 0.008, pay: 0.05 }, de: "Cais de embarque", ate: "Proa do barco",
+      skin: {"compasso": "NO BALANÇO!", "atravessou": "PERDEU O PASSO!"},
+      obstacles: ["boia salva-vidas", "corda enrolada", "banco do barco", "tambor de ferro", "rádio ligado", "marmita aberta", "escadinha do cais", "balde de peixe"] },
+    // 146: Alcochete
+    { id: 138, place: "Alcochete", boss: 'observador-de-pombo', leve: true, sp: true, mundo: true, name: "Flamingo Não Fala", unlock: 558, thief: 1.13, reward: 18944, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: "Entrada das salinas", ate: "Ninho dos flamingos",
+      skin: {"onda": "REVOADA!", "balHer": "OS FLAMINGOS EMPURRARAM ELA!", "balHim": "OS FLAMINGOS EMPURRARAM ELE!"},
+      obstacles: ["monte de sal", "rodo de madeira", "flamingo parado", "passarela de tábua", "poça rasa", "carrinho de mão", "binóculo no tripé", "cesto de sal"] },
+    // 147: Santa Apolônia
+    { id: 139, place: "Santa Apolônia", boss: 'maquinista-de-brinquedo', leve: true, sp: true, mundo: true, name: "O Trem Para Paris", unlock: 562, thief: 1.21, reward: 18300, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: "Saguão", ate: "Plataforma do trem",
+      skin: {"onda": "O TREM APITOU!", "balHer": "ABRAÇARAM ELA!", "balHim": "ABRAÇARAM ELE!"},
+      obstacles: ["baú de viagem", "lenço de despedida", "carrinho de jornal", "relógio da estação", "escadinha do vagão", "buquê esquecido", "fila do embarque", "mala de chapéu"] },
+    // 148: Achados e Perdidos
+    { id: 140, place: "Achados e Perdidos", boss: 'atendente-de-outro-guiche', leve: true, sp: true, mundo: true, name: "Procura-se um Caio", unlock: 566, thief: 1.13, reward: 3312, obstacle: 0.28, forks: [120, 260],
+      opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, stairs: { from: 140, len: 120, thief: 0.7, base: 0.5, perLevel: 0.004, cap: 0.92 }, de: "Porta giratória", ate: "Arquivo do alto",
+      skin: {"pausa": "SENHA 902! SILÊNCIO!", "forte": "HORA DO CAFÉ!", "shhHer": "ELA SUSPIROU!", "shhHim": "ELE GRITOU BINGO!"},
+      obstacles: ["caixa de guarda-chuvas", "pilha de senhas", "escada de arquivo", "carimbo gigante", "cadeira de espera", "luva sem par", "ficheiro aberto", "urso empalhado"] },
+    // 149: Aeroporto
+    { id: 141, place: "Aeroporto", boss: 'piloto-de-simulador', leve: true, sp: true, mundo: true, name: "Raio X da Fofoca", unlock: 570, thief: 1.13, reward: 21735, obstacle: 0.28, forks: [120, 260],
+      ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: "Raio X", ate: "Portão 90",
+      skin: {"onda": "MUDOU O PORTÃO!", "balHer": "A MULTIDÃO LEVOU ELA!", "balHim": "A MULTIDÃO LEVOU ELE!"},
+      obstacles: ["bandeja de raio X", "cinto no chão", "carrinho de mala", "fila do portão", "esteira rolante", "travesseiro de pescoço", "frasco gigante", "placa de portão"] },
+    // 150: Pista do Aeroporto
+    { id: 142, place: "Pista do Aeroporto", boss: 'comandante-sem-bagagem', leve: true, sp: true, mundo: true, name: "Última Chamada", unlock: 574, thief: 1.13, reward: 27257, obstacle: 0.28, forks: [120, 260],
+      opera: { cycle: 22, loud: 14, base: 0.6, perLevel: 0.003, max: 0.92, shh: 3, him: 0.2 }, ondas: { cycle: 12, base: 0.5, perLevel: 0.003, max: 0.85, push: 6, him: 0.5 }, bandeja: { max: 6, min: 0.5 }, caio: { segura: 0.35 }, de: "Portão da pista", ate: "Escada do avião",
+      skin: {"pausa": "A TORRE ESTÁ FALANDO!", "forte": "PISTA LIVRE!", "shhHer": "A TORRE OUVIU ELA!", "shhHim": "ELE DISSE CÂMBIO!", "onda": "HÉLICE LIGADA!", "balHer": "A HÉLICE SOPROU ELA!", "balHim": "A HÉLICE SOPROU ELE!"},
+      obstacles: ["cone da pista", "carrinho de bagagem", "escada do avião", "mala da Diretoria", "biruta caída", "mangueira enrolada", "luz da pista", "calço de roda"] },
     // @@STAGES
   ];
   var GERAL_XP = 0.25; // Seu Geraldo's wins barely level the bancária, so her later goals keep their length
@@ -1968,6 +2068,16 @@
     stage130: ["A sombra mudou de lugar! A Rosângela atravessa a praça de Évora contra a excursão!"],
     stage131: ["Silêncio que o doce está crescendo! A Rosângela atravessa a cozinha com a bandeja na mão!"],
     stage132: ["FINAL! O azul de Lisboa está preso no Aqueduto, e a Madame Alvejante vem com o escovão!"],
+    stage133: ["QUINHENTAS MALAS IGUAIS! A Rosângela procura a da Diretoria enquanto chove bagagem!"],
+    stage134: ["Silêncio que o peixe vai depor! A Rosângela atravessa o Oceanário na ponta do pé!"],
+    stage135: ["Vento na ponte! A Rosângela cruza o rio segurando o cabelo e a dignidade!"],
+    stage136: ["Dou-lhe uma, dou-lhe duas! A Rosângela invade o leilão atrás da mala da Diretoria!"],
+    stage137: ["O barco virou baile! A Rosângela corre pelo convés no balanço do rio!"],
+    stage138: ["Revoada cor-de-rosa em Alcochete! A Rosângela protege a bandeja e procura a mala!"],
+    stage139: ["O CAIO SUMIU! A Rosângela procura a mala, o trem e o Caio, nessa ordem!"],
+    stage140: ["Senha 902! A Rosângela atravessa os Achados e Perdidos em silêncio atrás do Caio!"],
+    stage141: ["O CAIO VOLTOU, COM CROISSANT! A Rosângela finge que nem notou e corre atrás da mala!"],
+    stage142: ["FINAL! O avião da Diretoria está na pista e o Comandante corre com a mala!"],
     // @@LSTAGE
     stage36: ['Domingo no Minhocão! Elevado fechado pros carros e aberto pro ladrão de bolsa!'],
     runBoss30: ['URGENTE! O Mestre do Karaokê fugiu com a bolsa cantando em falsete!'],
@@ -2072,6 +2182,16 @@
     runBoss130: ["URGENTE! O Guia de Olho Fechado apontou para o lado errado e fugiu com a bolsa pelo outro!"],
     runBoss131: ["URGENTE! O Confeiteiro de Açúcar Fino polvilhou o corredor e deslizou com a bolsa!"],
     runBoss132: ["URGENTE! A Madame Alvejante calçou as galochas, riu com eco e levou a bolsa!"],
+    runBoss133: ["URGENTE! O Carregador de Desculpas disse \"foi sem querer\" e saiu correndo com a bolsa!"],
+    runBoss134: ["URGENTE! O Tratador de Peixe-Palhaço soltou uma piada ruim e fugiu com a bolsa!"],
+    runBoss135: ["URGENTE! O Engenheiro de Maquete achou que a ponte era de papelão e correu com a bolsa!"],
+    runBoss136: ["URGENTE! O Leiloeiro Afobado bateu o martelo, vendeu a própria cadeira e fugiu com a bolsa!"],
+    runBoss137: ["URGENTE! O Marujo de Pedalinho pedalou no seco e escapou com a bolsa!"],
+    runBoss138: ["URGENTE! O Observador de Pombo confundiu a bolsa com um ninho e saiu correndo!"],
+    runBoss139: ["URGENTE! O Maquinista de Brinquedo apitou com a boca e partiu com a bolsa!"],
+    runBoss140: ["URGENTE! O Atendente de Outro Guichê fechou para o almoço e levou a bolsa!"],
+    runBoss141: ["URGENTE! O Piloto de Simulador apertou o botão errado e decolou a pé com a bolsa!"],
+    runBoss142: ["URGENTE! O Comandante Sem Bagagem subiu a escada do avião com a bolsa e a mala!"],
     // @@LBOSS
     runBoss36: ['URGENTE! O Patinador Turbo passou de patins e a bolsa foi junto!'],
     runBossWin30: ['O Mestre do Karaokê perdeu a voz e devolveu a bolsa!'],
@@ -2176,6 +2296,16 @@
     runBossWin130: ["O Guia deu de cara com uma coluna! Bolsa de volta, com desconto no passeio!"],
     runBossWin131: ["O doce do Confeiteiro murchou, e ele também! Bolsa de volta, açucarada!"],
     runBossWin132: ["A Madame Alvejante caiu no tanque e saiu azul! Bolsa de volta, e a cor da cidade também!"],
+    runBossWin133: ["O Carregador ficou sem desculpa! Bolsa de volta, com pedido de perdão por escrito!"],
+    runBossWin134: ["Ninguém riu da piada do Tratador, nem o peixe! Bolsa de volta, um pouco úmida!"],
+    runBossWin135: ["O Engenheiro descobriu o tamanho da ponte! Bolsa de volta, na metade do caminho!"],
+    runBossWin136: ["Dou-lhe três! O Leiloeiro foi arrematado pela polícia! Bolsa de volta!"],
+    runBossWin137: ["O Marujo enjoou no cais! Bolsa de volta, em terra firme!"],
+    runBossWin138: ["O Observador foi observado por duzentos flamingos! Bolsa de volta, salgadinha!"],
+    runBossWin139: ["O Maquinista descarrilou na própria pilha! Bolsa de volta! E o Caio?"],
+    runBossWin140: ["O Atendente foi mandado para outro guichê, o da polícia! Bolsa de volta, em três vias!"],
+    runBossWin141: ["O Piloto pediu pausa no jogo! Bolsa de volta, em pouso forçado!"],
+    runBossWin142: ["O Comandante ficou em terra! Bolsa de volta, e a mala da Diretoria também!"],
     // @@LWIN
     runBossWin36: ['O Patinador Turbo freou de cara no canteiro e devolveu a bolsa!'],
     stage24: ['Biblioteca Nacional! Levaram a bolsa dela entre as estantes e a Rosângela vai atrás, em silêncio... ou quase!'],
@@ -2520,6 +2650,16 @@
     { area: 1, sub: 130, sp: true, mundo: true, goal: 'stageBags', need: 390, goalTxt: "Ganhar 390 perseguições em Évora", pista: "O vendedor de chapéu vendeu um para alguém de galochas brancas, num sol de rachar" },
     { area: 1, sub: 131, sp: true, mundo: true, goal: 'stageBags', need: 285, goalTxt: "Ganhar 285 perseguições em Alcobaça", pista: "O doceiro ouviu no cano a risada de três ecos, vindo de um aqueduto" },
     { area: 1, sub: 132, sp: true, mundo: true, porta: 'quem4', goal: 'stageBags', need: 565, goalTxt: "Ganhar 565 perseguições no Aqueduto", pista: "O azul voltou! No fundo do tanque havia uma mala com etiqueta: \"Diretoria, Paris\"" },
+    { area: 1, sub: 133, sp: true, mundo: true, goal: 'stageBags', need: 310, goalTxt: "Ganhar 310 perseguições na Estação do Oriente", pista: "O carregador lembra de uma etiqueta de mala pendurada num pescoço" },
+    { area: 1, sub: 134, sp: true, mundo: true, goal: 'stageBags', need: 290, goalTxt: "Ganhar 290 perseguições no Oceanário", pista: "O peixe contou, em bolhas: quem levou a mala tinha um sapato que range" },
+    { area: 1, sub: 135, sp: true, mundo: true, goal: 'stageBags', need: 340, goalTxt: "Ganhar 340 perseguições na Ponte Comprida", pista: "Uma ciclista ouviu alguém dizer \"bonjur, minha gente\" com sotaque inventado" },
+    { area: 1, sub: 136, sp: true, mundo: true, goal: 'stageBags', need: 440, goalTxt: "Ganhar 440 perseguições em Marvila", pista: "Dentro da mala vendida havia só uma pena cor-de-rosa e um punhado de sal: a verdadeira já foi embora" },
+    { area: 1, sub: 137, sp: true, mundo: true, goal: 'stageBags', need: 475, goalTxt: "Ganhar 475 perseguições no Barreiro", pista: "A mestra do barco viu a mala rumo às salinas, onde moram as aves cor-de-rosa" },
+    { area: 1, sub: 138, sp: true, mundo: true, porta: 'onde5', goal: 'stageBags', need: 405, goalTxt: "Ganhar 405 perseguições em Alcochete", pista: "A salineira confirma: a mala saiu daqui na mão de um sapato que range" },
+    { area: 1, sub: 139, sp: true, mundo: true, goal: 'stageBags', need: 465, goalTxt: "Ganhar 465 perseguições em Santa Apolônia", pista: "O maquinista ouviu \"mercy bocú\" num sotaque que não é de lugar nenhum" },
+    { area: 1, sub: 140, sp: true, mundo: true, goal: 'stageBags', need: 560, goalTxt: "Ganhar 560 perseguições nos Achados e Perdidos", pista: "No livro de entrada, alguém assinou com etiqueta de mala no lugar do nome. Ao lado, uma migalha de croissant" },
+    { area: 1, sub: 141, sp: true, mundo: true, goal: 'stageBags', need: 460, goalTxt: "Ganhar 460 perseguições no Aeroporto", pista: "A fiscal viu no raio X: sapato com mola que range, e um convite dentro da mala" },
+    { area: 1, sub: 142, sp: true, mundo: true, porta: 'quem5', goal: 'stageBags', need: 410, goalTxt: "Ganhar 410 perseguições na Pista do Aeroporto", pista: "A mala abriu! Dentro havia só um convite: \"Paris espera por você, Rosângela\"" },
     // @@PHASES
   ];
   /* Rolê pelo Mundo (docs/PLANO_LISBOA.md): phases 101+ open when phase 100 is done AND the player opened the lining of the bag
@@ -2527,12 +2667,12 @@
      nothing. s.mundo = null or { onde, quem, erros }. on: true for everyone since 2026-12-23 (owner: "pode publicar"). */
   // ate: the last phase a player can see (game.js raises it on this PC while new cases are being built).
   // casos: de = index of the first phase, ate = number of the last one; its doors are the keys used in PHASES[].porta and s.mundo.
-  var MUNDO = { on: true, first: 100, ate: 140, casos: [{ n: 1, nome: 'O Roubo dos Bondes', de: 100, ate: 110, onde: 'onde', quem: 'quem' }, { n: 2, nome: 'A Onda Sumida', de: 110, ate: 120, onde: 'onde2', quem: 'quem2' }, { n: 3, nome: 'O Livro que Fugiu', de: 120, ate: 130, onde: 'onde3', quem: 'quem3' }, { n: 4, nome: 'O Apagão dos Azulejos', de: 130, ate: 140, onde: 'onde4', quem: 'quem4' }],
-    certo: { onde: 'sintra', quem: 'barao', onde2: 'sesimbra', quem2: 'almirante', onde3: 'peniche', quem3: 'errata', onde4: 'azeitao', quem4: 'alvejante' },
-    opcoes: { onde: ['cascais', 'sintra', 'almada'], quem: ['maestro', 'conde', 'barao', 'colecionador'], onde2: ['arrabida', 'setubal', 'sesimbra'], quem2: ['surfista', 'almirante', 'mergulhador', 'sereio'], onde3: ['peniche', 'nazare', 'tomar'], quem3: ['bibliotecario', 'poeta', 'tradutora', 'errata'], onde4: ['palmela', 'azeitao', 'evora'], quem4: ['fotografo', 'pintor', 'alvejante', 'confeiteiro'] },
+  var MUNDO = { on: true, first: 100, ate: 150, casos: [{ n: 1, nome: 'O Roubo dos Bondes', de: 100, ate: 110, onde: 'onde', quem: 'quem' }, { n: 2, nome: 'A Onda Sumida', de: 110, ate: 120, onde: 'onde2', quem: 'quem2' }, { n: 3, nome: 'O Livro que Fugiu', de: 120, ate: 130, onde: 'onde3', quem: 'quem3' }, { n: 4, nome: 'O Apagão dos Azulejos', de: 130, ate: 140, onde: 'onde4', quem: 'quem4' }, { n: 5, nome: 'A Mala da Diretoria', de: 140, ate: 150, onde: 'onde5', quem: 'quem5' }],
+    certo: { onde: 'sintra', quem: 'barao', onde2: 'sesimbra', quem2: 'almirante', onde3: 'peniche', quem3: 'errata', onde4: 'azeitao', quem4: 'alvejante', onde5: 'alcochete', quem5: 'comandante' },
+    opcoes: { onde: ['cascais', 'sintra', 'almada'], quem: ['maestro', 'conde', 'barao', 'colecionador'], onde2: ['arrabida', 'setubal', 'sesimbra'], quem2: ['surfista', 'almirante', 'mergulhador', 'sereio'], onde3: ['peniche', 'nazare', 'tomar'], quem3: ['bibliotecario', 'poeta', 'tradutora', 'errata'], onde4: ['palmela', 'azeitao', 'evora'], quem4: ['fotografo', 'pintor', 'alvejante', 'confeiteiro'], onde5: ['montijo', 'cacilhas', 'alcochete'], quem5: ['leiloeiro', 'comandante', 'maquinista', 'piloto'] },
     // three marks per case, in the order of `marcas`; only the culprit has all of them
-    marcas: { quem: ['luvas roxas', 'bigode torto', 'assobio'], quem2: ['dois chinelos do pé esquerdo', 'coco com canudo', 'soluço'], quem3: ['óculos de uma lente', 'dedos de tinta', 'espirro de vírgula'], quem4: ['galochas brancas', 'cheiro de limão', 'risada com eco'] },
-    suspeitos: { quem: { maestro: [1, 0, 1], conde: [0, 1, 1], colecionador: [1, 1, 0], barao: [1, 1, 1] }, quem2: { surfista: [1, 1, 0], mergulhador: [0, 1, 1], sereio: [1, 0, 1], almirante: [1, 1, 1] }, quem3: { bibliotecario: [1, 1, 0], poeta: [0, 1, 1], tradutora: [1, 0, 1], errata: [1, 1, 1] }, quem4: { fotografo: [1, 1, 0], pintor: [0, 1, 1], confeiteiro: [1, 0, 1], alvejante: [1, 1, 1] } } };
+    marcas: { quem: ['luvas roxas', 'bigode torto', 'assobio'], quem2: ['dois chinelos do pé esquerdo', 'coco com canudo', 'soluço'], quem3: ['óculos de uma lente', 'dedos de tinta', 'espirro de vírgula'], quem4: ['galochas brancas', 'cheiro de limão', 'risada com eco'], quem5: ['etiqueta no pescoço', 'sapato que range', 'sotaque inventado'] },
+    suspeitos: { quem: { maestro: [1, 0, 1], conde: [0, 1, 1], colecionador: [1, 1, 0], barao: [1, 1, 1] }, quem2: { surfista: [1, 1, 0], mergulhador: [0, 1, 1], sereio: [1, 0, 1], almirante: [1, 1, 1] }, quem3: { bibliotecario: [1, 1, 0], poeta: [0, 1, 1], tradutora: [1, 0, 1], errata: [1, 1, 1] }, quem4: { fotografo: [1, 1, 0], pintor: [0, 1, 1], confeiteiro: [1, 0, 1], alvejante: [1, 1, 1] }, quem5: { leiloeiro: [1, 1, 0], maquinista: [0, 1, 1], piloto: [1, 0, 1], comandante: [1, 1, 1] } } };
   function mundoCaso(i) { return MUNDO.casos.filter(function (c) { return i >= c.de && i < c.ate; })[0] || null; } // the case of phase index i
   function mundoReady(s) { return MUNDO.on && !!s.sp && !s.mundo && phaseUnlocked(s, MUNDO.first - 1) && goalMet(s, MUNDO.first - 1); }
   function mundoStart(s) { if (!mundoReady(s)) return false; s.mundo = { onde: 0, quem: 0, erros: 0 }; return true; }
@@ -4444,6 +4584,46 @@
       alert: ["\"Minha bolsa!\" O eco repetiu três vezes!", "O meliante correu pelos arcos com a bolsa dela!"], escape: ["A guardiã abriu a comporta e o ladrão desceu de tobogã!", "Bolsa recuperada! Bolsa recuperada! Era o eco!"],
       porteiros: "O eco aplaudiu junto!", caught: "Sumiu num arco! Ela tenta de novo!", forkLeft: "Esquerda? Era o cano do escovão! Perdeu uns metros!",
       ev: {"shhHer": ["\"Ploc!\" A Rosângela pisou na poça e o eco contou!"], "shhHim": ["O ladrão tossiu e o eco respondeu \"saúde\"!"], "escada": ["Escada molhada do aqueduto! Um pé de cada vez!"], "derruba": ["Lá se foi um frasco! O degrau ficou lindo!"], "caioSegura": ["O Caio salvou o frasco! E ficou com a mão azul!", "Azul salvo! O Caio parece um azulejo feliz!"]} },
+    133: { de: "Escada da estação", fim: "Última plataforma", volta: "Voltando pela plataforma com a bolsa!", solto: "O {c} foi entregue à fiscal de bagagem", pegou: "Agora é voltar antes que a esteira ligue...", retry: "volta pro começo (Escada da estação)",
+      alert: ["\"Minha bolsa!\" Trocaram por uma mala igualzinha às outras!", "O meliante sumiu no meio das malas com a bolsa dela!"], escape: ["A fiscal colou uma etiqueta no ladrão e despachou!", "Bolsa recuperada! Conferida, pesada e carimbada!"],
+      porteiros: "Os carregadores aplaudiram com as rodinhas!", caught: "Sumiu na esteira! Ela tenta de novo!", forkLeft: "Esquerda? Era o depósito de malas! Perdeu uns metros!",
+      ev: {"granizo": ["A esteira enlouqueceu! Chove mala lá de cima!"], "pedradaHer": ["Uma mala macia caiu na Rosângela! Era só pijama!"], "pedradaHim": ["O ladrão foi despachado sem querer!"]} },
+    134: { de: "Entrada azul", fim: "Tanque grande", volta: "Voltando pelos corredores com a bolsa!", solto: "O {c} foi entregue à mergulhadora", pegou: "Agora é voltar sem acordar o tubarão...", retry: "volta pro começo (Entrada azul)",
+      alert: ["\"Minha bolsa!\" Levaram na frente de trezentos peixes!", "O meliante correu entre os tanques com a bolsa dela!"], escape: ["O polvo segurou o ladrão com quatro braços e acenou com os outros!", "Bolsa recuperada! O peixe soltou uma bolha de alegria!"],
+      porteiros: "Os visitantes aplaudiram e os peixes bateram a cauda!", caught: "Sumiu atrás de um tanque! Ela tenta de novo!", forkLeft: "Esquerda? Era a sala dos pinguins! Perdeu uns metros!",
+      ev: {"shhHer": ["O sapato molhado da Rosângela fez \"chlep\"! O peixe se calou!"], "shhHim": ["O ladrão bateu a testa no vidro! O tubarão riu!"]} },
+    135: { de: "Começo da ponte", fim: "Outra margem", volta: "Voltando contra o vento com a bolsa!", solto: "O {c} foi entregue ao pessoal da ponte", pegou: "Agora é voltar. São só dezessete quilômetros...", retry: "volta pro começo (Começo da ponte)",
+      alert: ["\"Minha bolsa!\" O vento levou o grito e o ladrão levou a bolsa!", "O meliante pegou vento a favor com a bolsa dela!"], escape: ["A operária esticou a faixa e o ladrão ficou embrulhado!", "Bolsa recuperada! Os barcos lá embaixo buzinaram!"],
+      porteiros: "O pessoal da ponte aplaudiu de capacete!", caught: "Sumiu numa rajada! Ela tenta de novo!", forkLeft: "Esquerda? Era o recuo das gaivotas! Perdeu uns metros!",
+      ev: {"onda": ["Rajada na ponte! Segura o que der!"], "balHer": ["O vento fez a Rosângela correr de ré!"], "balHim": ["O ladrão virou pipa por três segundos!"], "bike": ["Bicicleta sem freio! E com vento a favor!"], "bikeHer": ["A Rosângela pegou uma bicicleta do passeio! Com vento a favor, é um foguete!"], "bikeHim": ["O ladrão subiu na bicicleta e o vento desceu ele!"]} },
+    136: { de: "Porta do armazém", fim: "Mezanino", volta: "Descendo do mezanino com a bolsa!", solto: "O {c} foi entregue à chefe do armazém", pegou: "Agora é descer sem coçar a cabeça...", retry: "volta pro começo (Porta do armazém)",
+      alert: ["\"Minha bolsa!\" Venderam em dou-lhe duas!", "O meliante arrematou a corrida com a bolsa dela!"], escape: ["A chefe do armazém baixou a rede e pescou o ladrão!", "Bolsa recuperada! Arrematada por zero grana!"],
+      porteiros: "Os compradores levantaram as plaquinhas!", caught: "Sumiu entre os caixotes! Ela tenta de novo!", forkLeft: "Esquerda? Era o lote dos tapetes! Perdeu uns metros!",
+      ev: {"granizo": ["Caiu a prateleira do mezanino! Chove pacote!"], "pedradaHer": ["Um pacote fofo acertou a Rosângela! Era travesseiro!"], "pedradaHim": ["O ladrão foi embrulhado para presente!"], "escada": ["Escada de ferro! Sobe rápido que ela range!"]} },
+    137: { de: "Cais de embarque", fim: "Proa do barco", volta: "Voltando no balanço com a bolsa!", solto: "O {c} foi entregue à mestra do barco", pegou: "Agora é voltar sem perder o balanço...", retry: "volta pro começo (Cais de embarque)",
+      alert: ["\"Minha bolsa!\" Levaram na virada da música!", "O meliante atravessou o convés com a bolsa dela!"], escape: ["O barco balançou e o ladrão voltou sozinho!", "Bolsa recuperada! O barco inteiro pediu bis!"],
+      porteiros: "Os passageiros aplaudiram no ritmo!", caught: "Sumiu na casa de máquinas! Ela tenta de novo!", forkLeft: "Esquerda? Era a fila da marmita! Perdeu uns metros!",
+      ev: {"compasso": ["Entrou no balanço! O barco bate palma junto!"], "atravessou": ["Uma onda trocou o passo dela! Recomeça!"]} },
+    138: { de: "Entrada das salinas", fim: "Ninho dos flamingos", volta: "Voltando pela passarela com a bolsa!", solto: "O {c} foi entregue à salineira", pegou: "Agora é voltar sem assustar ninguém cor-de-rosa...", retry: "volta pro começo (Entrada das salinas)",
+      alert: ["\"Minha bolsa!\" Levaram no meio da revoada!", "O meliante correu pelo sal com a bolsa dela!"], escape: ["Um flamingo esticou a perna e o ladrão voou!", "Bolsa recuperada! Os flamingos trocaram de perna em sinal de respeito!"],
+      porteiros: "As salineiras aplaudiram com os rodos!", caught: "Sumiu atrás do monte de sal! Ela tenta de novo!", forkLeft: "Esquerda? Era a poça funda! Perdeu uns metros!",
+      ev: {"onda": ["Os flamingos levantaram voo! É pena para todo lado!"], "balHer": ["A revoada fez a Rosângela dançar balé!"], "balHim": ["O ladrão ganhou um topete cor-de-rosa!"], "derruba": ["Lá se foi um bolinho! Um flamingo olhou e não disse nada!"], "caioSegura": ["O Caio pegou o bolinho no ar! Com sal extra!", "Bolinho salvo! O Caio dividiu com um flamingo!"]} },
+    139: { de: "Saguão", fim: "Plataforma do trem", volta: "Voltando pela plataforma com a bolsa!", solto: "O {c} foi entregue à chefe da estação", pegou: "Agora é voltar. E achar o Caio...", retry: "volta pro começo (Saguão)",
+      alert: ["\"Minha bolsa!\" E ninguém respondeu \"eu ajudo\"!", "O meliante aproveitou a despedida e levou a bolsa dela!"], escape: ["A chefe da estação baixou a bandeira e o ladrão parou!", "Bolsa recuperada! Faltou o Caio para tropeçar na comemoração!"],
+      porteiros: "Os passageiros acenaram com os lenços!", caught: "Sumiu na fumaça! Ela tenta de novo!", forkLeft: "Esquerda? Era o vagão da carga! Perdeu uns metros!",
+      ev: {"onda": ["O trem apitou! E a multidão inteira foi se despedir!"], "balHer": ["Três desconhecidos abraçaram a Rosângela e choraram!"], "balHim": ["O ladrão ganhou um abraço e um sanduíche!"], "escada": ["Escadaria da estação! O trem não espera!"]} },
+    140: { de: "Porta giratória", fim: "Arquivo do alto", volta: "Descendo do arquivo com a bolsa!", solto: "O {c} foi entregue à arquivista", pegou: "Agora é descer sem perder a senha...", retry: "volta pro começo (Porta giratória)",
+      alert: ["\"Minha bolsa!\" \"Pegue uma senha\", respondeu o balcão!", "O meliante furou a fila com a bolsa dela!"], escape: ["A arquivista fechou a gaveta e prendeu o casaco do ladrão!", "Bolsa recuperada! Carimbada: \"achada\"!"],
+      porteiros: "A fila inteira aplaudiu, sem sair do lugar!", caught: "Sumiu no arquivo morto! Ela tenta de novo!", forkLeft: "Esquerda? Era outro guichê! Perdeu uns metros!",
+      ev: {"shhHer": ["A Rosângela suspirou o nome do Caio! Todo mundo ouviu!"], "shhHim": ["O ladrão gritou \"bingo!\" na chamada da senha!"], "escada": ["Escada do arquivo! O que ela procura está sempre em cima!"]} },
+    141: { de: "Raio X", fim: "Portão 90", volta: "Voltando pela esteira com a bolsa!", solto: "O {c} foi entregue à fiscal do raio X", pegou: "Agora é voltar antes que mudem o portão...", retry: "volta pro começo (Raio X)",
+      alert: ["\"Minha bolsa!\" Entrou no raio X e não saiu!", "O meliante correu para o portão com a bolsa dela!"], escape: ["O Caio abriu os braços, tropeçou e derrubou o ladrão!", "Bolsa recuperada! Pode tirar o cinto e comemorar!"],
+      porteiros: "Os passageiros aplaudiram, como em todo pouso!", caught: "Sumiu no portão errado! Ela tenta de novo!", forkLeft: "Esquerda? Era o embarque de ontem! Perdeu uns metros!",
+      ev: {"onda": ["\"MUDANÇA DE PORTÃO!\" E o aeroporto inteiro correu!"], "balHer": ["A multidão levou a Rosângela até a loja de perfume!"], "balHim": ["O ladrão foi parar na fila de outro voo!"], "derruba": ["Lá se foi um croissant! O Caio fez um minuto de silêncio!"], "caioSegura": ["O Caio salvou o croissant! Ele treinou para isso!", "Croissant salvo! O Caio só cheirou!"]} },
+    142: { de: "Portão da pista", fim: "Escada do avião", volta: "Voltando pela pista com a bolsa!", solto: "O {c} foi entregue à controladora da torre", pegou: "Agora é voltar antes da próxima decolagem...", retry: "volta pro começo (Portão da pista)",
+      alert: ["\"Minha bolsa!\" A hélice engoliu o grito!", "O meliante correu pela pista com a bolsa dela!"], escape: ["A controladora acendeu a luz vermelha e o ladrão obedeceu!", "Bolsa recuperada! Tripulação, preparar para comemorar!"],
+      porteiros: "O pessoal da pista aplaudiu com as raquetes de luz!", caught: "Sumiu atrás do avião! Ela tenta de novo!", forkLeft: "Esquerda? Era o hangar vazio! Perdeu uns metros!",
+      ev: {"shhHer": ["A Rosângela atendeu o celular e a torre ouviu tudo!"], "shhHim": ["O ladrão respondeu \"câmbio\" sem ninguém perguntar!"], "onda": ["A hélice girou! Segura o chapéu, a bandeja e o Caio!"], "balHer": ["O vento da hélice levou a Rosângela de volta!"], "balHim": ["O ladrão deu meia-volta no ar!"], "derruba": ["Lá se foi um croissant! Decolou sozinho!"], "caioSegura": ["O Caio salvou o croissant na pista! Pouso perfeito!", "Croissant salvo! O Caio bateu continência!"]} },
   };
   var SCENE_AUTO = {};
   function scene(id) {
