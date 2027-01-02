@@ -288,9 +288,28 @@ function corFechado(k, u, v) {
   const a = alt(u, v), b = alt(u + 1, v), c = alt(u + 1, v + 1), d = alt(u, v + 1), luz = Math.max(.6, Math.min(1.3, 1 + ((c + b - a - d) * .0065) - ((c + d - a - b) * .0022)));
   const t = T.tipo[k]; return t === '3' ? cor(74, 104, 96, luz) : t === '2' ? cor(176, 172, 150, luz) : t === '4' ? cor(112, 110, 112, luz) : cor(128, 150, 128, luz);
 }
+// Mapa Nomes: a divisa entre os bairros, por cima de tudo.
+function divisas() {
+  const g = T.regiao; ctx.beginPath(); const risca = (a, b) => { if (Math.max(a[0], b[0]) < 0 || Math.min(a[0], b[0]) > W || Math.max(a[1], b[1]) < 0 || Math.min(a[1], b[1]) > H) return; ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); };
+  for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) {
+    const k = casa(u, v); if (T.agua[k]) continue; const a = u < n - 1 ? casa(u + 1, v) : k, b = v < n - 1 ? casa(u, v + 1) : k, x = !T.agua[a] && g[a] !== g[k], y = !T.agua[b] && g[b] !== g[k];
+    if (x || y) { const p = quad(u, v); if (x) risca(p[1], p[2]); if (y) risca(p[3], p[2]); }
+  }
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#12312f'; ctx.lineWidth = Math.max(3, 5 * Z()); ctx.stroke(); ctx.strokeStyle = '#ffd23c'; ctx.lineWidth = Math.max(1.5, 2.5 * Z()); ctx.stroke(); ctx.lineWidth = 1; ctx.lineCap = 'butt';
+}
+// O nome de todos os bairros. Se dois se encostam, o menor procura lugar perto. Bem de perto, o do meio da tela fica no alto.
+function nomes() {
+  actx.textAlign = 'center'; actx.textBaseline = 'middle'; actx.font = '700 13px "Segoe UI",sans-serif'; const postos = []; D.nomes = [];
+  const poeNome = (r, x, y) => { const nome = Sim.BAIRROS[r].nome, l = actx.measureText(nome).width + 16, aberto = Sim.temBairro(cidade, r); for (const dy of [0, -24, 24, -48, 48]) {
+    if (postos.some(q => Math.abs(q[0] - x) < (q[2] + l) / 2 + 2 && Math.abs(q[1] - y - dy) < 24)) continue; postos.push([x, y + dy, l]); D.nomes.push(r);
+    actx.beginPath(); actx.roundRect(x - l / 2, y + dy - 11, l, 22, 8); actx.fillStyle = aberto ? '#fffdf6' : '#c9cfc8e0'; actx.fill(); actx.strokeStyle = aberto ? '#12312f' : '#12312f55'; actx.lineWidth = aberto ? 1.5 : 1; actx.stroke(); actx.fillStyle = '#12312f'; actx.fillText(nome, x, y + dy); return; } };
+  const meio = D.achar(W / 2, H / 2), eu = meio >= 0 && !T.agua[meio] ? T.regiao[meio] : -1, l = Sim.BAIRROS.map((_, r) => [r, ...D.centro(T.meio[r])]).filter(([, x, y]) => x > 0 && y > 0 && x < W && y < H).sort((a, b) => T.planas[b[0]] - T.planas[a[0]]);
+  const solto = eu >= 0 && !l.some(([r, x, y]) => r === eu && x > W * .4 && x < W - 300 && y > 90 && y < H - 90);   // fora da tela ou atrás de um painel
+  if (solto) poeNome(eu, W / 2, H * .3); for (const q of l) if (!solto || q[0] !== eu) poeNome(...q); actx.lineWidth = 1; actx.textBaseline = 'alphabetic';
+}
 // Nome e preço em cima de cada bairro fechado.
 function placas() {
-  if (!cidade) return; actx.textAlign = 'center'; actx.textBaseline = 'middle';
+  if (!cidade) return; if (D.camada === 'nomes') return nomes(); actx.textAlign = 'center'; actx.textBaseline = 'middle';
   for (let r = 1; r < Sim.BAIRROS.length; r++) {
     if (Sim.temBairro(cidade, r)) continue; const [x, y] = D.centro(T.meio[r]); if (x < -120 || y < -40 || x > W + 120 || y > H + 40) continue;
     const q = Sim.podeAbrir(cidade, r), nome = Sim.BAIRROS[r].nome, preco = q.longe ? 'longe ainda' : q.preco.toLocaleString('pt-BR'); actx.font = '700 13px "Segoe UI",sans-serif'; const larg = Math.max(actx.measureText(nome).width, 70) + 22;
@@ -349,7 +368,7 @@ D.quadro = function () {
   ctx.lineWidth = 1; ctx.lineJoin = 'round'; let q = 0;
   const F = D.zi <= 1 ? fazFundo(e) : null; if (F) ctx.drawImage(F.tela, F.x0 * z - D.cx + W / 2, F.y0 * z - D.cy + H / 2, F.larg * z, F.alta * z);
   const frente = frentesDasObras(e), minhaObra = D.sel >= 0 ? Sim.obraEm(e, D.sel) : null;
-  const pontes = Sim.casasPontes(e), pv = D.previa, plano = D.camada !== '', [su, sv] = D.sel >= 0 ? gira(D.sel % n, D.sel / n | 0, n - 1) : [999, 999];
+  const pontes = Sim.casasPontes(e), pv = D.previa, plano = D.camada !== '' && D.camada !== 'nomes', [su, sv] = D.sel >= 0 ? gira(D.sel % n, D.sel / n | 0, n - 1) : [999, 999];
   for (let s = 0; s <= 2 * n - 2; s++) {
     // só a faixa visível de cada diagonal
     const dMin = (D.cx - W / 2) / (TW / 2 * z) - 4, dMax = (D.cx + W / 2) / (TW / 2 * z) + 4;
@@ -392,7 +411,7 @@ D.quadro = function () {
       if (k === D.sel) { ctx.lineWidth = 3; pinta(p, null, '#fff'); ctx.lineWidth = 1; }
     }
   }
-  if (!plano) estaiadas(e); barcas(e);
+  if (!plano) estaiadas(e); barcas(e); if (D.camada === 'nomes') divisas();
   if (D.camada === 'transito') for (const l of e.info.transito.linhas) {       // linhas de transporte por cima de tudo
     const c = l.casas.map(D.centro); ctx.lineCap = ctx.lineJoin = 'round';
     for (const [g, cor1] of [[7, '#fffdf6'], [4, PLACA[l.tipo][0]]]) { ctx.lineWidth = Math.max(g * .7, g * z); ctx.strokeStyle = cor1; ctx.beginPath(); c.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke(); } ctx.lineCap = 'butt'; ctx.lineWidth = 1;
@@ -470,6 +489,7 @@ D.mini = function (c) {
     let q = T.agua[k] ? [38, 132, 180] : T.tipo[k] === '2' ? [240, 220, 170] : T.tipo[k] === '4' ? [140, 126, 120] : e.mata[k] ? [52, 118, 66] : [158, 196, 112];
     if (e.rua[k]) { q = [70, 74, 78]; if (D.camada === 'transito') { const v = e.info.transito.lot[k]; q = v > Transito.PARADA ? [230, 50, 40] : v > Transito.CHEIA ? [250, 200, 60] : [110, 230, 130]; } } else if (e.serv[k]) q = [190, 60, 160]; else if (e.zona[k]) { q = [[0, 0, 0], [84, 205, 106], [70, 170, 240], [250, 190, 60]][e.zona[k]]; if (!e.nivel[k]) q = q.map(x => x * .75); }
     if (!T.agua[k] && !Sim.aberto(e, k)) q = q.map(x => x * .55 + 50);
+    if (D.camada === 'nomes' && !T.agua[k] && [k + 1, k + n].some(x => x < n * n && !T.agua[x] && T.regiao[x] !== T.regiao[k])) q = [255, 210, 60];
     if (pontes.has(k)) q = [70, 74, 78]; if (D.tuneis && D.tuneis.has(k)) q = [255, 210, 60];
     im.data.set([...q, 255], k * 4);
   }
