@@ -134,12 +134,18 @@ function rua(e, k, u, v, p) {
     const ns = N || S, lo = L || O; if (ns && !lo) { T1(.5, .1, .5, .38); T1(.5, .62, .5, .9); } else if (lo && !ns) { T1(.1, .5, .38, .5); T1(.62, .5, .9, .5); }
     ctx.stroke(); ctx.lineWidth = 1;
   }
-  if (e.tuneis.length && e.tuneis.some(t => !t.p && (t.a === k || t.b === k))) {
+  const boca = e.tuneis.length && e.tuneis.find(t => !t.p && (t.a === k || t.b === k));
+  if (boca) {
+    if (boca.c >= GRANDE_TUNEL) {                    // túnel grande: portal de pedra ou, depois de 1960, de concreto. Só quando a boca olha para a frente da tela
+      const [ou, ov] = gira((boca.a === k ? boca.b : boca.a) % n, (boca.a === k ? boca.b : boca.a) / n | 0, n - 1), s = (ou < u || ov < v) && sprite(Sim.ano(e) < 1960 ? 'portal-0' : 'portal-1', 1.5, ou < u);
+      if (s) { const f = ponto(p, 1.25, 1.25); poe(s, f[0], f[1]); return; }
+    }
     const c = ponto(p, .5, .5), z = Z(), w = 17 * z, h = 25 * z;
     ctx.fillStyle = '#e9dfca'; ctx.strokeStyle = '#7f745f'; ctx.beginPath(); ctx.moveTo(c[0] - w, c[1] + 3 * z); ctx.lineTo(c[0] - w, c[1] - h * .55); ctx.arc(c[0], c[1] - h * .55, w, Math.PI, 0); ctx.lineTo(c[0] + w, c[1] + 3 * z); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#23262b'; ctx.beginPath(); ctx.moveTo(c[0] - w * .66, c[1] + 3 * z); ctx.lineTo(c[0] - w * .66, c[1] - h * .45); ctx.arc(c[0], c[1] - h * .45, w * .66, Math.PI, 0); ctx.lineTo(c[0] + w * .66, c[1] + 3 * z); ctx.closePath(); ctx.fill();
   }
 }
+const GRANDE_TUNEL = 15, GRANDE_PONTE = 20;
 // Um vão da ponte, por cima da água: sobe no meio, com pilar, guarda-corpo e a pista. Desenhado casa a casa para o prédio da frente tapar o de trás.
 function vao(e, q, u, v, p, tinta) {
   const [au, av] = gira(q.u.a % n, q.u.a / n | 0, n - 1), [bu, bv] = gira(q.u.b % n, q.u.b / n | 0, n - 1), lado = bu !== au, vai = Math.sign(lado ? bu - au : bv - av), z = Z();
@@ -151,6 +157,21 @@ function vao(e, q, u, v, p, tinta) {
   pinta([em(-.02, .2), em(1.02, .2), em(1.02, .8), em(-.02, .8)], '#cfcbc0', '#cfcbc0'); pinta([em(-.02, .28), em(1.02, .28), em(1.02, .72), em(-.02, .72)], tinta || (Sim.ano(e) < 1930 ? '#97816a' : '#4f5558'));
   ctx.lineWidth = Math.max(1, 1.8 * z); ctx.strokeStyle = gr ? '#dfe7ea' : '#d8452f'; for (const w of gr ? [.2, .5, .8] : [.2, .8]) { ctx.beginPath(); ctx.moveTo(...em(-.02, w, 3)); ctx.lineTo(...em(1.02, w, 3)); ctx.stroke(); }
   if (z >= .75 && !tinta) { ctx.strokeStyle = '#f2e6b8'; ctx.lineWidth = Math.max(1, z); ctx.beginPath(); ctx.moveTo(...em(.25, .5)); ctx.lineTo(...em(.75, .5)); ctx.stroke(); } ctx.lineWidth = 1;
+}
+// Ponte grande depois de 1980: duas torres com cabos, por cima dos vãos.
+function estaiadas(e) {
+  if (Sim.ano(e) < 1980) return; const z = Z();
+  for (const u of e.tuneis) if (u.p === 1 && u.c >= GRANDE_PONTE) {
+    const L = Sim.casasTunel(e, u.a, u.b), m = L.length - 1, alto = i => { const t = i / m; return ((T.alt[u.a] * (1 - t) + T.alt[u.b] * t) + 3 + Math.min(46, 8 + 3 * m) * Math.sin(Math.PI * t) ** .7) * KZ * z; }, P = L.map(D.centro), pista = i => [P[i][0], P[i][1] - (T.agua[L[i]] ? alto(i) : 0)];
+    const torres = [Math.round(m * .3), Math.round(m * .7)].sort((a, b) => P[a][1] - P[b][1]), vao1 = Math.round(m * .2);
+    for (const i of torres) {
+      const [x, y] = P[i]; if (x < -400 * z || x > W + 400 * z || y < -100 * z || y > H + 400 * z) continue; const s = sprite('pilone', 1.5); if (!s) continue;
+      const pe = y + 10 * z, topo = pe - s.h * .93;
+      ctx.strokeStyle = '#f7f4ea'; ctx.lineWidth = Math.max(.8, 1.3 * z);
+      for (let d = 1; d <= vao1; d++) for (const j of [i - d, i + d]) if (j > 0 && j < m) { const q = pista(j); ctx.beginPath(); ctx.moveTo(x, topo + (vao1 - d) * 3 * z); ctx.lineTo(...q); ctx.stroke(); }
+      poe(s, x, pe); ctx.lineWidth = 1;
+    }
+  }
 }
 // Linha de barca: rastro pontilhado, estação nas duas pontas e o barco, que anda um pouco a cada mês.
 function barcas(e) {
@@ -173,10 +194,10 @@ function carros(e, k, p, ns, lo, larga) {
   }
 }
 // Parada: abrigo com a placa da linha; ligada a outra, mostra o veículo.
-const PLACA = [0, ['#c9821a', 'b'], ['#2b6ca3', 'o'], ['#1f7a53', 'M']];
+const PLACA = [0, ['#c9821a', 'b'], ['#2b6ca3', 'o'], ['#1f7a53', 'M'], ['#b5382c', 'r']];
 function parada(e, k, p) {
   const t = e.ponto[k], z = Z(), c = ponto(p, .5, .5), [cor1, letra] = PLACA[t], ligada = e.info.transito.paradas.get(k) > 1, g = (a, b, x, y) => ({ topo: [ponto(p, a, b), ponto(p, x, b), ponto(p, x, y), ponto(p, a, y)] });
-  if (z >= .75) { if (t === 3) caixa(g(.12, .12, .5, .5), 11, '#e9e4d8', '#c9c2b2', cor1); else if (ligada) caixa(g(.2, .36, .8, .62), t === 1 ? 13 : 15, t === 1 ? '#e8b93a' : '#3f86c4', t === 1 ? '#b98a1c' : '#2b6ca3', t === 1 ? '#6d4a2c' : '#f4f0e4'); }
+  if (z >= .75) { if (t === 3) caixa(g(.12, .12, .5, .5), 11, '#e9e4d8', '#c9c2b2', cor1); else if (ligada) caixa(g(.2, .36, .8, .62), t === 1 ? 13 : 15, t === 1 ? '#e8b93a' : t === 4 ? '#e0584a' : '#3f86c4', t === 1 ? '#b98a1c' : t === 4 ? '#b5382c' : '#2b6ca3', t === 1 ? '#6d4a2c' : '#f4f0e4'); }
   const r = Math.max(6, 9 * z), y = c[1] - 30 * z - 6; ctx.strokeStyle = '#3b3f45'; ctx.lineWidth = Math.max(1, 2 * z); ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(c[0], y); ctx.stroke();
   ctx.beginPath(); ctx.arc(c[0], y, r, 0, 7); ctx.fillStyle = ligada ? cor1 : '#8b8f93'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.lineWidth = 1; ctx.fillStyle = '#fff'; ctx.font = `800 ${r * 1.35}px "Segoe UI",sans-serif`; ctx.textAlign = 'center'; ctx.fillText(letra.toUpperCase(), c[0], y + r * .48);
 }
@@ -215,7 +236,7 @@ function faixaObra(e, { o, u, v, i }, tu, tv) {
   const h = o.id === 'eolica' ? 1 : o.id === 'mirante' ? hs.reduce((s, q) => s + q, 0) / 16 : Math.max(2, ...hs), z = Z(), B = (a, b, q) => [PX(a, b), PY(a, b, q)], c = o.id === 'mirante' ? ['#8d8a72', '#6f6c58'] : ['#d9cdb4', '#b3a58b'];
   if (o.id === 'eolica'); else if (i <= 2) pinta([B(tu, tv + 1, h), B(tu + 1, tv + 1, h), B(tu + 1, tv + 1, Math.min(h, alt(tu + 1, tv + 1))), B(tu, tv + 1, Math.min(h, alt(tu, tv + 1)))], c[0], c[0]);
   if (o.id !== 'eolica' && i >= 2) pinta([B(tu + 1, tv, h), B(tu + 1, tv + 1, h), B(tu + 1, tv + 1, Math.min(h, alt(tu + 1, tv + 1))), B(tu + 1, tv, Math.min(h, alt(tu + 1, tv)))], c[1], c[1]);
-  const [x, y] = B(u + 2, v + 2, h), s = sprite('obra-' + o.id, 2.98), m = q => Math.round((x + q * TW / 2 * z) * dpr);
+  const [x, y] = B(u + 2, v + 2, h), s = sprite('obra-' + o.id + (o.id === 'terminal' ? Sim.ano(e) < 1940 ? '-0' : Sim.ano(e) < 1990 ? '-1' : '-2' : ''), 2.98), m = q => Math.round((x + q * TW / 2 * z) * dpr);
   if (!s) { pinta([B(tu, tv, h), B(tu + 1, tv, h), B(tu + 1, tv + 1, h), B(tu, tv + 1, h)], '#c9b8a0'); return; }
   const esq = Math.round((x - s.ax) * dpr), de = i ? Math.max(0, m([-3, -2, -1, 1, 2][i]) - esq) : 0, ate = i < 4 ? m([-2, -1, 1, 2, 3][i]) - esq : s.c.width, l = Math.min(s.c.width, ate) - de;
   if (l > 0) ctx.drawImage(s.c, de, 0, l, s.c.height, (esq + de) / dpr, Math.round((y - s.ay) * dpr) / dpr, l / dpr, s.c.height / dpr);
@@ -350,7 +371,7 @@ D.quadro = function () {
       if (k === D.sel) { ctx.lineWidth = 3; pinta(p, null, '#fff'); ctx.lineWidth = 1; }
     }
   }
-  barcas(e);
+  if (!plano) estaiadas(e); barcas(e);
   if (D.camada === 'transito') for (const l of e.info.transito.linhas) {       // linhas de transporte por cima de tudo
     const c = l.casas.map(D.centro); ctx.lineCap = ctx.lineJoin = 'round';
     for (const [g, cor1] of [[7, '#fffdf6'], [4, PLACA[l.tipo][0]]]) { ctx.lineWidth = Math.max(g * .7, g * z); ctx.strokeStyle = cor1; ctx.beginPath(); c.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke(); } ctx.lineCap = 'butt'; ctx.lineWidth = 1;

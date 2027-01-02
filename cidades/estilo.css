@@ -58,7 +58,7 @@ dialog form{margin-top:16px;text-align:right}
 .toque canvas#cena,.toque canvas#ar{height:100dvh}
 .toque #topo{top:8px;left:8px;right:8px;gap:8px 12px;flex-wrap:wrap;padding:6px 12px}.toque #topo .bt{min-height:44px}.toque .tempo button{min-width:38px;height:40px}.toque .dem button{min-height:44px}
 .toque #dock{left:8px;top:calc(var(--topo,66px) + 16px);grid-template-columns:repeat(2,66px);gap:3px;max-height:calc(100dvh - var(--topo,66px) - 26px);touch-action:pan-y}.toque #dock hr{display:none}
-.toque #dock button{width:66px;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 1px;font-size:11.5px;text-align:center}.toque #dock button[hidden]{display:none}.toque #dock em{display:none}.toque #dock svg{width:25px;height:25px}
+.toque #dock button{width:66px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 1px;font-size:11.5px;text-align:center}.toque #dock button[hidden]{display:none}.toque #dock em{display:none}.toque #dock svg{width:25px;height:25px}
 .toque #passos,.toque #metas{left:166px;top:calc(var(--topo,66px) + 16px);width:260px}.toque #info{left:166px;width:270px;bottom:10px}
 .toque #metas{max-height:45dvh}.toque #fechaMetas,.toque #fechaPassos{width:44px;height:40px;margin:-8px -10px -6px 0}
 .toque #direita{right:8px;bottom:10px;width:226px;gap:6px}.toque .camadas button{min-height:38px;padding:6px 9px}.toque .escolha button{min-height:38px}.toque .visao button{min-height:36px}.toque #mini{width:150px;height:150px}.toque #povo button{min-height:34px;align-items:center}.toque #recolhe{justify-self:end;min-height:40px;background:var(--creme)}
@@ -83,5 +83,6 @@ dialog form{margin-top:16px;text-align:right}
 @media(min-width:821px) and (max-width:1150px){#topo .q{display:none}}#topo .q{pointer-events:none}
 #listaBairros .item.ok,#listaBairros .item.ok>*{opacity:1}#listaBairros .item em{white-space:normal;flex:0 0 172px}#listaBairros .item em .bt{white-space:nowrap}
 /* ---------- lista da esquerda com todos os botões à vista e painel de serviços compacto ---------- */
-@media(max-height:1160px){#dock{gap:1px}#dock button{height:30px}#dock hr{margin:0}}@media(max-height:925px){#dock button{height:26px}}@media(max-height:830px){#dock button{height:23px}#dock svg{width:21px;height:21px}}@media(max-height:755px){#dock button{height:20px;font-size:13px}#dock svg{width:19px;height:19px}}
+@media(max-height:1270px){#dock{gap:1px}#dock button{height:30px}#dock hr{margin:0}}@media(max-height:970px){#dock button{height:26px}}@media(max-height:865px){#dock button{height:22px}#dock svg{width:21px;height:21px}}@media(max-height:765px){#dock button{height:20px;font-size:13px}#dock svg{width:19px;height:19px}}
 #servicos .escolha{grid-template-columns:repeat(3,1fr)}#servicos .escolha button{padding:5px 1px;font-size:12px}#legServicos{grid-template-columns:1fr 1fr}#legServicos span{gap:5px;font-size:12px}
+@media(max-height:805px){.toque #dock button{height:43px}.toque #dock svg{width:22px;height:22px}}

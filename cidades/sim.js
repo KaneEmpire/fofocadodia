@@ -4,7 +4,7 @@
 if (typeof require === 'function' && !globalThis.Metas) require('./metas.js');
 if (typeof require === 'function' && !globalThis.Transito) require('./transito.js');
 const Metas = globalThis.Metas, Transito = globalThis.Transito, Tec = globalThis.Tec, LINHAS = Transito.LINHAS;
-const PONTOS = { bonde: 1, onibus: 2, metro: 3 };
+const PONTOS = { bonde: 1, onibus: 2, metro: 3, brt: 4 };
 const R = 1, C = 2, I = 3;
 const USINA = 1, REPRESA = 2, PRACA = 3, ESCOLA = 4, SAUDE = 5, BOMBEIRO = 6, OBRA = 7, POLICIA = 8, LIVROS = 9, ESPORTE = 10;
 const POSTOS = { escola: ESCOLA, saude: SAUDE, bombeiro: BOMBEIRO, policia: POLICIA, biblioteca: LIVROS, quadra: ESPORTE }, EXTRAS = ['policia', 'biblioteca', 'quadra'], ALCANCE = 18;   // alcance em casas de rua
@@ -30,7 +30,7 @@ const TIPOS = {
 const ERAS = [
   { ano: 1900, nome: 'Belle Époque' }, { ano: 1930, nome: 'Art déco' },
   { ano: 1950, nome: 'Modernismo' }, { ano: 1980, nome: 'Contemporâneo' }];
-const CUSTO = { rua: 10, avenida: 40, bonde: LINHAS[1].custo, onibus: LINHAS[2].custo, metro: LINHAS[3].custo, zona: 5, usina: 3000, represa: 1500, praca: 120, mata: 8, demolir: 2, reflorestar: 20, tunel: 180, ponte: 400, barca: 6000, barcaCasa: 50, contencao: 80, escola: 900, saude: 1100, bombeiro: 1000, policia: 1200, biblioteca: 1000, quadra: 700 };
+const CUSTO = { rua: 10, avenida: 40, bonde: LINHAS[1].custo, onibus: LINHAS[2].custo, metro: LINHAS[3].custo, brt: LINHAS[4].custo, zona: 5, usina: 3000, represa: 1500, praca: 120, mata: 8, demolir: 2, reflorestar: 20, tunel: 180, ponte: 400, barca: 6000, barcaCasa: 50, contencao: 80, escola: 900, saude: 1100, bombeiro: 1000, policia: 1200, biblioteca: 1000, quadra: 700 };
 // Usina e represa: parte fixa + parte conforme o uso. Morador: custa pouco na vila e mais na cidade grande.
 const MANUT = { rua: 0.35, avenida: 0.9, usina: 20, usinaUso: 40, represa: 10, represaUso: 15, praca: 3, tunel: 2, ponte: 4, barca: 60, muro: 1, escola: 8, saude: 9, bombeiro: 8, policia: 10, biblioteca: 8, quadra: 5, morador: 0.03, moradorGrande: 0.06 };
 const EMPREGO_CENTRO = 200;                       // empregos no Centro e no porto, fora do mapa
@@ -91,10 +91,11 @@ const PROGRAMAS = [
   { id: 'escola', nome: 'Escola integral', fixo: 20, porMorador: 0.006, bom: 'Cada escola atende ruas 50% mais longe', ruim: '' },
   { id: 'saude', nome: 'Saúde em casa', fixo: 20, porMorador: 0.006, bom: 'Cada posto de saúde atende ruas 50% mais longe', ruim: '' },
   { id: 'banho', nome: 'Banho curto', fixo: 10, porMorador: 0.002, bom: 'A cidade gasta 25% menos água', ruim: 'A nota do povo cai 4 pontos' },
-  { id: 'festa', nome: 'Festa de rua', fixo: 30, porMorador: 0.006, bom: 'Comércio paga 15% mais imposto e a nota sobe 3 pontos', ruim: 'Moradia colada no comércio perde valor pelo barulho' }];
+  { id: 'festa', nome: 'Festa de rua', fixo: 30, porMorador: 0.006, bom: 'Comércio paga 15% mais imposto e a nota sobe 3 pontos', ruim: 'Moradia colada no comércio perde valor pelo barulho' },
+  { id: 'viagens', nome: 'Mais viagens', fixo: 0, porMorador: 0, porLinha: Transito.FREQ.custo, bom: 'Bonde, ônibus, BRT e metrô passam mais vezes: cabe 50% mais gente e mais gente deixa a rua', ruim: 'Manter as linhas custa 50% mais' }];
 const ligado = (e, id) => (e.programas >> PROGRAMAS.findIndex(p => p.id === id)) & 1;
 function programa(e, i, liga) { if (!PROGRAMAS[i]) return; e.programas = liga ? e.programas | 1 << i : e.programas & ~(1 << i); recalcular(e); }
-const custoPrograma = (e, i) => NIVEIS[e.dif || 0].gasto * (Tec.tem(e, 'computador') ? 0.8 : 1) * (PROGRAMAS[i].fixo + PROGRAMAS[i].porMorador * (e.info ? e.info.pop : 0));
+const custoPrograma = (e, i) => NIVEIS[e.dif || 0].gasto * (Tec.tem(e, 'computador') ? 0.8 : 1) * (PROGRAMAS[i].fixo + PROGRAMAS[i].porMorador * (e.info ? e.info.pop : 0) + (PROGRAMAS[i].porLinha || 0) * (e.info ? e.info.linhasMes : 0));
 // Grandes obras: uma de cada, 3 x 3 casas; as marcadas com varias podem se repetir. rua: precisa encostar numa rua; agua: fica sobre a água rasa; alto: altura mínima em metros.
 const OBRAS = [
   { id: 'mirante', nome: 'Mirante', ano: 1910, pop: 1500, custo: 50000, manut: 30, alto: 60, efeito: 'Hotéis pagam o dobro de imposto e a nota do povo sobe 2 pontos', onde: 'No alto de um morro. Não precisa de rua: o povo sobe de bondinho' },
@@ -106,6 +107,7 @@ const OBRAS = [
   { id: 'convencoes', nome: 'Centro de convenções', ano: 1980, pop: 10000, custo: 300000, manut: 120, rua: 1, efeito: 'Comércio paga 20% mais imposto e a cidade passa a pedir mais comércio', onde: 'Terreno plano encostado numa rua' }];
 OBRAS.push(
   { id: 'hospital', varias: 1, nome: 'Hospital geral', ano: 1940, pop: 8000, custo: 200000, manut: 90, rua: 1, efeito: 'Vale como posto de saúde para quem mora a até 40 casas de rua. O primeiro também sobe a nota do povo 3 pontos', onde: 'Terreno plano encostado numa rua' },
+  { id: 'terminal', varias: 1, nome: 'Centro de transporte', ano: 1910, pop: 3000, custo: 60000, manut: 45, rua: 1, efeito: 'Une bonde, ônibus, BRT, metrô e barca a até 8 casas de rua: ninguém desiste por ter de trocar de linha, a rede leva 25% mais gente e as quadras em volta valorizam', onde: 'Terreno plano encostado numa rua, perto das paradas' },
   { id: 'marina', nome: 'Marina', ano: 1960, pop: 10000, custo: 250000, manut: 70, agua: 5, efeito: 'Atrai muito turista e valoriza muito tudo a até 12 casas', onde: 'Aterro: em cima da água, encostado na terra' },
   { id: 'museu', nome: 'Museu da baía', ano: 1950, pop: 12000, custo: 350000, manut: 90, rua: 1, efeito: 'A maior atração da cidade para turista, e a nota do povo sobe 2 pontos', onde: 'Terreno plano encostado numa rua' },
   { id: 'aeroporto', nome: 'Aeroporto', ano: 1936, pop: 15000, custo: 500000, manut: 200, rua: 1, efeito: 'Metade a mais de turistas quer vir, e a indústria da cidade inteira paga 10% mais imposto', onde: 'Terreno plano encostado numa rua' },
@@ -248,7 +250,7 @@ function agir(e, acao, k, aplicar) {
   } else if (PONTOS[acao]) {
     const L = LINHAS[PONTOS[acao]];
     if (ano(e) < L.ano) return nao(`${L.nome} só a partir de ${L.ano}`);
-    if (!e.rua[k]) return nao('A parada fica em cima de uma rua');
+    if (!e.rua[k]) return nao('A parada fica em cima de uma rua'); if (acao === 'brt' && e.rua[k] !== 2) return nao('O BRT só passa em avenida: passe Avenida por cima desta rua antes');
     if (e.ponto[k] === PONTOS[acao]) return nao('Já tem parada aqui');
     custo = L.custo; fazer = () => { e.ponto[k] = PONTOS[acao]; };
   } else if (acao === 'res' || acao === 'com' || acao === 'ind') {
@@ -330,16 +332,23 @@ function obra(e, id, k, aplicar) {
   } else if (o.alto ? T.alt[k] < o.alto : alto - baixo > 20) return nao(o.alto ? 'Precisa de um ponto mais alto' : 'Terreno íngreme demais');
   if (o.alto && T.alt[k] < alto - 12) return nao('Precisa ser no topo do morro');
   if (o.rua && ruaDaObra(e, k) < 0) return nao('Encoste a obra numa rua');
+  const une = id === 'terminal' ? paradasPerto(e, ruaDaObra(e, k)) : null; if (une && !une.total) return nao('Precisa de uma parada ou barca a até 8 casas de rua');
   if (custo > e.caixa) return nao('Falta dinheiro', custo);
   if (aplicar) { for (const q of c) { e.serv[q] = OBRA; e.zona[q] = e.nivel[q] = e.mata[q] = e.muro[q] = e.trinca[q] = 0; } e.caixa -= custo; e.obras.push({ id, k }); noticia(e, `Inaugurada a grande obra: ${o.nome}. ${o.efeito}.`, k, 'meta'); recalcular(e); }
-  return { ok: true, custo, predios };
+  return { ok: true, custo, predios, une };
+}
+// O que um centro de transporte encostado na rua k uniria.
+function paradasPerto(e, k) {
+  const r = { tipos: [0, 0, 0, 0, 0], barcas: 0, total: 0 }; for (const q of Transito.aPe(e, k, Transito.TERMINAL.anda).keys()) { if (e.ponto[q]) { r.tipos[e.ponto[q]]++; r.total++; } for (const u of e.tuneis) if (u.p === 2 && (u.a === q || u.b === q)) { r.barcas++; r.total++; } }
+  r.modos = r.tipos.filter(Boolean).length + (r.barcas ? 1 : 0); return r;
 }
 // Aterro: alguma terra aberta a até 2 casas do centro.
 function perto1(e, k) { let r = false; perto(e.n, k % e.n, k / e.n | 0, 2, q => { if (!e.ter.agua[q] && aberto(e, q)) r = true; }); return r; }
 function demolirObra(e, k) { const o = obraEm(e, k); if (!o) return false; for (const q of quadra(e.n, o.k)) e.serv[q] = 0; e.obras = e.obras.filter(q => q !== o); noticia(e, `${OBRAS.find(q => q.id === o.id).nome}: obra demolida.`, o.k); recalcular(e); return true; }
 // Lugares onde a obra cabe, os mais vazios primeiro e sem um encostar no outro.
 function lugaresObra(e, id, max = 60) {
-  const l = []; for (let k = 0; k < e.n * e.n; k++) { if (!OBRAS.find(o => o.id === id).agua !== !e.ter.agua[k]) continue; const r = obra(e, id, k, false); if (r.ok || r.custo) l.push({ k, c: r.custo }); }
+  const pts = []; if (id === 'terminal') { for (let q = 0; q < e.n * e.n; q++) if (e.ponto[q]) pts.push(q); for (const u of e.tuneis) if (u.p === 2) pts.push(u.a, u.b); } const paradaNoRaio = k => pts.some(q => Math.abs(q % e.n - k % e.n) + Math.abs((q / e.n | 0) - (k / e.n | 0)) <= 12);
+  const l = []; for (let k = 0; k < e.n * e.n; k++) { if (!OBRAS.find(o => o.id === id).agua !== !e.ter.agua[k]) continue; if (id === 'terminal' && !paradaNoRaio(k)) continue; const r = obra(e, id, k, false); if (r.ok || r.custo) l.push({ k, c: r.custo - (r.une ? 20000 * r.une.modos + 500 * r.une.total : 0) }); }   // terminal: primeiro onde une mais
   l.sort((a, b) => a.c - b.c || a.k - b.k); const r = [], usado = new Set(); for (const { k } of l) { if (r.length >= max) break; if (usado.has(k)) continue; r.push(k); perto(e.n, k % e.n, k / e.n | 0, 2, q => usado.add(q)); } return r;
 }
 // ---------- reforma de bairro ----------
@@ -576,7 +585,7 @@ function recalcular(e) {
     for (let i = 0; i < fila.length; i++) { const a = fila[i]; for (const k of porRua.get(a) || []) r[k] = 1; if (dist[a] < longe) for (const q of viz4(n, a).concat(liga.get(a) || [])) if (e.rua[q] && dist[q] < 0) { dist[q] = dist[a] + 1; fila.push(q); } }
     for (const a of fila) dist[a] = -1; return r;
   };
-  e.greve = vale(e, 'greve') ? 1 : 0; const tr = Transito.calcular(e, acesso, usa, t, vivo);
+  e.greve = vale(e, 'greve') ? 1 : 0; const terminais = e.obras.filter(o => o.id === 'terminal').map(o => ruaDaObra(e, o.k)).filter(k => k >= 0), tr = Transito.calcular(e, acesso, usa, t, vivo, { terminais, freq: ligado(e, 'viagens') }), noTerminal = new Set(); for (const k of terminais) for (const q of Transito.aPe(e, k, 10).keys()) noTerminal.add(q);
   const economia = ligado(e, 'banho'), tec = new Set(e.tec), arLimpo = (ligado(e, 'ar') ? 0.6 : 1) * (tec.has('filtro') ? 0.75 : 1), semFumaca = tec.has('limpa'), festa = ligado(e, 'festa');
   const escola = alcance(ESCOLA, alcanceDe(e, ESCOLA)), saude = alcance(SAUDE, alcanceDe(e, SAUDE)), bombeiro = alcance(BOMBEIRO, alcanceDe(e, BOMBEIRO)), policia = alcance(POLICIA, ALCANCE), biblioteca = alcance(LIVROS, ALCANCE), quadra = alcance(ESPORTE, ALCANCE), extra = { policia, biblioteca, quadra }, carece = {};
   if (ativa('universidade')) alcance(0, 40, centros('universidade')).forEach((v, k) => { if (v) escola[k] = 1; });
@@ -601,7 +610,7 @@ function recalcular(e) {
     v += Math.min(0.12, velho * 0.03) + pr + Math.min(0.15, verde * 0.01) + Math.min(0.15, com * 0.03) + Math.min(0.2, bom) - Math.min(0.4, fab * arLimpo * 0.08);
     if (e.zona[k] === R && festa && com) v -= 0.05; if (noParque(k)) v += 0.2; if (e.zona[k] === R && tec.has('verde')) v += 0.08; if (e.zona[k] === R) v += (quadra[k] ? 0.06 : 0) + (biblioteca[k] ? 0.03 : 0);
     if (acesso[k] >= 0) v += (tr.perto[acesso[k]] ? LINHAS[tr.perto[acesso[k]]].valor : 0) - Math.max(0, Math.min(0.15, (tr.lot[acesso[k]] - Transito.CHEIA) * 0.2));
-    valor[k] = Math.max(0, Math.min(1, v));
+    if (noTerminal.has(acesso[k])) v += 0.08; valor[k] = Math.max(0, Math.min(1, v));
     if (e.nivel[k]) { const q = perfil[T.regiao[k]]; q.total++; q[['', 'res', 'com', 'ind'][e.zona[k]]]++; if (e.zona[k] === R) q.valor += valor[k]; else if (e.zona[k] === C) { if (e.tipo[k] === 2) q.hotel++; if (e.tipo[k] === 3) q.teatro++; } }
     if (e.zona[k] === R && e.nivel[k]) {
       const p = usa(k); if (!luz[k]) sofre('luz', k, p); if (!agua[k]) sofre('agua', k, p); if (!escola[k]) sofre('escola', k, p); if (!saude[k]) sofre('saude', k, p); if (!bombeiro[k]) sofre('bombeiro', k, p); for (const c of EXTRAS) if (!extra[c][k]) sofre(c, k, p, carece);
@@ -623,6 +632,7 @@ function recalcular(e) {
   let tunelC = 0, ponteC = 0, barcas = 0; for (const u of e.tuneis) if (u.p === 2) barcas++; else if (u.p === 1) ponteC += u.c; else if (!u.p) tunelC += u.c;   // a Rio-Niterói (p = 3) tem preço fechado
   const uso = r => r.cap ? Math.min(1, r.uso / r.cap) : 0;
   const nv = NIVEIS[e.dif || 0], g = nv.gasto;
+  const linhasMes = (tec.has('trem') ? 0.75 : 1) * tr.nPontos.reduce((s, q, i) => s + (i ? q * LINHAS[i].manut : 0), 0);
   const contas = {
     impostos: ((pop + popElegante * 0.3) * 0.11 + baseC * (festa ? 0.23 : 0.2) * (vale(e, 'festa') ? 1.5 : 1) * (1 + (ativa('estadio') ? 0.1 : 0) + (ativa('convencoes') ? 0.2 : 0) + (ativa('olimpico') ? 0.15 : 0)) * (tec.has('vitrine') ? 1.1 : 1) * (tec.has('digital') ? 1.15 : 1) + baseI * 0.15 * (vale(e, 'empresa') ? 1.25 : 1) * (1 + (ativa('universidade') ? 0.2 : 0) + (ativa('aeroporto') ? 0.1 : 0) + (ativa('tecnologico') ? 0.15 : 0)) * (tec.has('montagem') ? 1.1 : 1) * (tec.has('digital') ? 1.15 : 1)) * e.imposto / 9,
     verba: pop && e.mes < Metas.FIM_VERBA ? Math.max(0, VERBA * nv.verba * (1 - pop / VERBA_ATE)) : 0,
@@ -639,14 +649,14 @@ function recalcular(e) {
     postos: g * (tec.has('computador') ? 0.8 : 1) * (nServ[ESCOLA] * MANUT.escola + nServ[SAUDE] * MANUT.saude + nServ[BOMBEIRO] * MANUT.bombeiro + EXTRAS.reduce((s, c) => s + nServ[POSTOS[c]] * MANUT[c], 0)),
     obras: g * e.obras.reduce((s, o) => s + OBRAS.find(q => q.id === o.id).manut, 0),
     reformas: g * perfil.reduce((s, q, r) => s + q.total * MANUT_REFORMA[+e.reforma[r]], 0),
-    programas: PROGRAMAS.reduce((s, p, i) => (e.programas >> i) & 1 ? s + g * (tec.has('computador') ? 0.8 : 1) * (p.fixo + p.porMorador * pop) : s, 0),
+    programas: PROGRAMAS.reduce((s, p, i) => (e.programas >> i) & 1 ? s + g * (tec.has('computador') ? 0.8 : 1) * (p.fixo + p.porMorador * pop + (p.porLinha || 0) * linhasMes) : s, 0),
     moradores: g * pop * (MANUT.morador + MANUT.moradorGrande * Math.min(1, pop / 8000)),
     parcela: e.divida ? e.parcela : 0
   };
   const receita = contas.impostos + contas.verba + contas.passagens + contas.turismo + contas.vendas;
   const despesa = contas.patrimonio + contas.transporte + contas.ruas + contas.usinas + contas.represas + contas.pracas + contas.postos + contas.obras + contas.reformas + contas.programas + contas.muros + contas.moradores + contas.parcela + contas.compras;
   const unis = e.obras.filter(o => o.id === 'universidade' && acesso[o.k] >= 0).length;
-  e.info = { comEscola, unis, longeDe, saberMes: Tec.ganho(e, comEscola + 0.5 * pop * (1 - longeDe.biblioteca.parte), unis, pop + empC + empI > 0) + (ativa('tecnologico') ? 15 : 0), vivo, turismo, perfil, ativa, transito: tr, avenidas, escola, saude, bombeiro, policia, biblioteca, quadra, povo, nServ, contas, luz, agua, acesso, valor, pop, empC, empI, dem, receita, despesa, eLuz, eAgua, ruas, semLuz, semAgua };
+  e.info = { comEscola, unis, longeDe, saberMes: Tec.ganho(e, comEscola + 0.5 * pop * (1 - longeDe.biblioteca.parte), unis, pop + empC + empI > 0) + (ativa('tecnologico') ? 15 : 0), vivo, turismo, perfil, ativa, transito: tr, linhasMes, avenidas, escola, saude, bombeiro, policia, biblioteca, quadra, povo, nServ, contas, luz, agua, acesso, valor, pop, empC, empI, dem, receita, despesa, eLuz, eAgua, ruas, semLuz, semAgua };
   return e.info;
 }
 
@@ -898,7 +908,7 @@ function carregar(texto) {
   if (s.evento !== null && (!s.evento || !Object.hasOwn(ACONTECE, s.evento.id) || !inteiro(s.evento.custo))) ruim();
   for (const id in s.efeitos) if (!['ressaca', 'seca', 'secaLeve', 'festa', 'greve', 'empresa'].includes(id) || !inteiro(s.efeitos[id])) ruim();
   for (const c of CAMPOS) {
-    if (typeof s[c] !== 'string' || s[c].length !== n * n || !(c === 'serv' ? /^[0-9a]*$/ : c === 'tipo' ? /^[0-5]*$/ : c === 'nivel' ? /^[0-4]*$/ : /^[0-3]*$/).test(s[c])) throw new Error('Arquivo de cidade danificado');
+    if (typeof s[c] !== 'string' || s[c].length !== n * n || !(c === 'serv' ? /^[0-9a]*$/ : c === 'tipo' ? /^[0-5]*$/ : c === 'nivel' || c === 'ponto' ? /^[0-4]*$/ : /^[0-3]*$/).test(s[c])) throw new Error('Arquivo de cidade danificado');
     s[c] = Uint8Array.from(s[c], q => q === 'a' ? 10 : +q);
   }
   const casasObra = new Set(); for (const o of s.obras) { if (!o || !OBRAS.some(q => q.id === o.id) || !inteiro(o.k) || !OBRAS.find(q => q.id === o.id).varias && s.obras.filter(q => q.id === o.id).length > 1) ruim(); const c = quadra(n, o.k); if (!c.length) ruim(); for (const q of c) { if (s.serv[q] !== OBRA || casasObra.has(q)) ruim(); casasObra.add(q); } }
@@ -919,7 +929,7 @@ function carregar(texto) {
   return s;
 }
 const contaPontos = (e, tipo) => e.ponto.reduce((s, q) => s + (q === tipo), 0);
-globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, PONTE_MAX, TUNEL_MAX, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, recalcular, salvar, carregar, emprestimo, conselho, PROGRAMAS, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, ano, eraAtual, terreno, viz4,
+globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, paradasPerto, ruaDaObra, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, PONTE_MAX, TUNEL_MAX, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, recalcular, salvar, carregar, emprestimo, conselho, PROGRAMAS, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, ano, eraAtual, terreno, viz4,
   ERAS, CUSTO, POP, EMP, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
 if (typeof module !== 'undefined') module.exports = globalThis.Sim;
 })();
