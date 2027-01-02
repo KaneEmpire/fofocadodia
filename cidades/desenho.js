@@ -106,16 +106,26 @@ function pinta(p, estilo, borda) {
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const ponto = (p, s, t) => mix(mix(p[0], p[1], s), mix(p[3], p[2], s), t);
 
+// Rua de bairro reformado: 1 calçada clara e postes, 2 árvores na calçada, 3 ciclovia.
+function enfeite(ref, u, v, p, a, ns, lo) {
+  const z = Z(), m = a / 2, b = 1 - a, faixa = (...q) => pinta(q.map(([s, t]) => ponto(p, s, t)), '#c8553d');
+  if (ref === 3) { if (ns && !lo) faixa([b - .1, 0], [b, 0], [b, 1], [b - .1, 1]); else if (lo && !ns) faixa([0, b - .1], [1, b - .1], [1, b], [0, b]); }
+  if (ns && lo) return; const [x, y] = ponto(p, m, m);
+  if (ref > 1 && (u + v) % 2) {
+    ctx.fillStyle = '#7a5a3c'; ctx.fillRect(x - z, y - 9 * z, 2 * z, 9 * z); ctx.fillStyle = '#3f8f3a'; ctx.beginPath(); ctx.arc(x, y - 13 * z, 6.5 * z, 0, 7); ctx.fill(); ctx.fillStyle = '#6cb64c'; ctx.beginPath(); ctx.arc(x - 2 * z, y - 15 * z, 3.5 * z, 0, 7); ctx.fill();
+  } else if ((u + v) % 4 === 0) { ctx.fillStyle = '#2d4f4c'; ctx.fillRect(x - .7 * z, y - 17 * z, 1.5 * z, 17 * z); ctx.fillStyle = '#ffd873'; ctx.beginPath(); ctx.arc(x, y - 18 * z, 2.6 * z, 0, 7); ctx.fill(); }
+}
 function rua(e, k, u, v, p) {
   const velha = Sim.ano(e) < 1930, viz = (a, b) => a >= 0 && b >= 0 && a < n && b < n && e.rua[casa(a, b)];
   const larga = e.rua[k] === 2, N = viz(u, v - 1), S = viz(u, v + 1), L = viz(u + 1, v), O = viz(u - 1, v), a = larga ? .07 : .2, b = 1 - a;
-  pinta(p, velha ? '#d8c9a8' : '#cfcbc0', velha ? '#d8c9a8' : '#cfcbc0');
+  const ref = +e.reforma[T.regiao[k]], calcada = ref ? '#f3eee2' : velha ? '#d8c9a8' : '#cfcbc0'; pinta(p, calcada, calcada);
   const pista = velha ? '#97816a' : '#4f5558', R = (s0, t0, s1, t1) => pinta([ponto(p, s0, t0), ponto(p, s1, t0), ponto(p, s1, t1), ponto(p, s0, t1)], pista);
   R(a, a, b, b); if (N) R(a, -.02, b, a + .02); if (S) R(a, b - .02, b, 1.02); if (O) R(-.02, a, a + .02, b); if (L) R(b - .02, a, 1.02, b);
   if (larga) {                                         // canteiro verde no meio da avenida
     const ns = (N || S) && !(L || O), lo = (L || O) && !(N || S); if (ns) pinta([ponto(p, .46, 0), ponto(p, .54, 0), ponto(p, .54, 1), ponto(p, .46, 1)], '#5fa655'); else if (lo) pinta([ponto(p, 0, .46), ponto(p, 1, .46), ponto(p, 1, .54), ponto(p, 0, .54)], '#5fa655');
     else pinta([ponto(p, .42, .42), ponto(p, .58, .42), ponto(p, .58, .58), ponto(p, .42, .58)], '#5fa655');
   }
+  if (ref && Z() >= .5) enfeite(ref, u, v, p, a, N || S, L || O);
   if (Z() >= .75 && D.camada === '') carros(e, k, p, N || S, L || O, larga);
   if (!velha && !larga && Z() >= .75) {
     ctx.strokeStyle = '#f2e6b8'; ctx.lineWidth = Math.max(1, Z()); ctx.beginPath();
