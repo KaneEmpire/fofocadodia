@@ -123,11 +123,22 @@ function rua(e, k, u, v, p) {
     const ns = N || S, lo = L || O; if (ns && !lo) { T1(.5, .1, .5, .38); T1(.5, .62, .5, .9); } else if (lo && !ns) { T1(.1, .5, .38, .5); T1(.62, .5, .9, .5); }
     ctx.stroke(); ctx.lineWidth = 1;
   }
-  if (e.tuneis.length && e.tuneis.some(t => t.a === k || t.b === k)) {
+  if (e.tuneis.length && e.tuneis.some(t => !t.p && (t.a === k || t.b === k))) {
     const c = ponto(p, .5, .5), z = Z(), w = 17 * z, h = 25 * z;
     ctx.fillStyle = '#e9dfca'; ctx.strokeStyle = '#7f745f'; ctx.beginPath(); ctx.moveTo(c[0] - w, c[1] + 3 * z); ctx.lineTo(c[0] - w, c[1] - h * .55); ctx.arc(c[0], c[1] - h * .55, w, Math.PI, 0); ctx.lineTo(c[0] + w, c[1] + 3 * z); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#23262b'; ctx.beginPath(); ctx.moveTo(c[0] - w * .66, c[1] + 3 * z); ctx.lineTo(c[0] - w * .66, c[1] - h * .45); ctx.arc(c[0], c[1] - h * .45, w * .66, Math.PI, 0); ctx.lineTo(c[0] + w * .66, c[1] + 3 * z); ctx.closePath(); ctx.fill();
   }
+}
+// Um vão da ponte, por cima da água: sobe no meio, com pilar, guarda-corpo e a pista. Desenhado casa a casa para o prédio da frente tapar o de trás.
+function vao(e, q, u, v, p, tinta) {
+  const [au, av] = gira(q.u.a % n, q.u.a / n | 0, n - 1), [bu, bv] = gira(q.u.b % n, q.u.b / n | 0, n - 1), lado = bu !== au, vai = Math.sign(lado ? bu - au : bv - av), z = Z();
+  const h = t => ((T.alt[q.u.a] * (1 - t) + T.alt[q.u.b] * t) + 3 + Math.min(46, 8 + 3 * q.de) * Math.sin(Math.PI * t) ** .7) * KZ * z, t0 = q.i / q.de, t1 = (q.i + 1) / q.de, [h0, h1] = vai > 0 ? [h(t0), h(t1)] : [h(t1), h(t0)];
+  const em = (ao, larg, sobe = 0) => { const c = lado ? ponto(p, ao, larg) : ponto(p, larg, ao); return [c[0], c[1] - h0 * (1 - ao) - h1 * ao - sobe * z]; };
+  if (q.i % 2 === 0 || q.de < 4) { const c = lado ? ponto(p, .5, .74) : ponto(p, .74, .5), g = 4.5 * z, topo = (h0 + h1) / 2; if (topo > 3 * z) pinta([[c[0] - g, c[1] - topo + 4 * z], [c[0] + g, c[1] - topo + 4 * z], [c[0] + g, c[1] + 2 * z], [c[0] - g, c[1] + 2 * z]], '#a79c86', '#85795f'); }
+  pinta([em(-.02, .8), em(1.02, .8), em(1.02, .8, -6), em(-.02, .8, -6)], '#b9ae97', '#b9ae97');
+  pinta([em(-.02, .2), em(1.02, .2), em(1.02, .8), em(-.02, .8)], '#cfcbc0', '#cfcbc0'); pinta([em(-.02, .28), em(1.02, .28), em(1.02, .72), em(-.02, .72)], tinta || (Sim.ano(e) < 1930 ? '#97816a' : '#4f5558'));
+  ctx.lineWidth = Math.max(1, 1.8 * z); ctx.strokeStyle = '#d8452f'; for (const w of [.2, .8]) { ctx.beginPath(); ctx.moveTo(...em(-.02, w, 3)); ctx.lineTo(...em(1.02, w, 3)); ctx.stroke(); }
+  if (z >= .75 && !tinta) { ctx.strokeStyle = '#f2e6b8'; ctx.lineWidth = Math.max(1, z); ctx.beginPath(); ctx.moveTo(...em(.25, .5)); ctx.lineTo(...em(.75, .5)); ctx.stroke(); } ctx.lineWidth = 1;
 }
 // Carros parados no desenho: quanto mais cheia a rua, mais carros. Antes de 1930, quase só carroças.
 const CARRO = ['#d8452f', '#f4f0e4', '#2b6ca3', '#e8b93a', '#3b3f45'];
@@ -274,7 +285,7 @@ D.quadro = function () {
   ctx.lineWidth = 1; ctx.lineJoin = 'round'; let q = 0;
   const F = D.zi <= 1 ? fazFundo(e) : null; if (F) ctx.drawImage(F.tela, F.x0 * z - D.cx + W / 2, F.y0 * z - D.cy + H / 2, F.larg * z, F.alta * z);
   const frente = frentesDasObras(e), minhaObra = D.sel >= 0 ? Sim.obraEm(e, D.sel) : null;
-  const pv = D.previa, plano = D.camada !== '', [su, sv] = D.sel >= 0 ? gira(D.sel % n, D.sel / n | 0, n - 1) : [999, 999];
+  const pontes = Sim.casasPontes(e), pv = D.previa, plano = D.camada !== '', [su, sv] = D.sel >= 0 ? gira(D.sel % n, D.sel / n | 0, n - 1) : [999, 999];
   for (let s = 0; s <= 2 * n - 2; s++) {
     // só a faixa visível de cada diagonal
     const dMin = (D.cx - W / 2) / (TW / 2 * z) - 4, dMax = (D.cx + W / 2) / (TW / 2 * z) + 4;
@@ -282,7 +293,7 @@ D.quadro = function () {
     const yb = (s * TH / 2) * z - D.cy + H / 2; if (yb < -80 * z) continue; if (yb - 360 * z > H) break;
     for (let u = u0; u <= u1; u++) {
       const v = s - u, k = casa(u, v); const livre = T.agua[k] || Sim.aberto(e, k), pronto = F && !F.repinta[k] && (!livre || F.mata[k] === e.mata[k]), marca = k === D.sel || pv && pv.set.has(k);
-      if (pronto && !marca && (!livre || T.agua[k] && !plano && !e.serv[k])) continue;
+      if (pronto && !marca && (!livre || T.agua[k] && !plano && !e.serv[k] && !pontes.has(k))) continue;
       const p = quad(u, v);
       if (Math.min(p[0][1], p[1][1], p[3][1], p[2][1]) - 200 * z > H || p[2][1] < -TH * z && p[0][1] < -TH * z) continue;
       q++;
@@ -292,7 +303,7 @@ D.quadro = function () {
         continue;
       }
       if (!pronto) { const c = corChao(k, u, v); pinta(p, c, c); bordas(u, v, p, k); if (T.agua[k] && prof[k] === 1) espuma(u, v, p); }
-      if (e.rua[k]) rua(e, k, u, v, p);
+      if (e.rua[k]) rua(e, k, u, v, p); const vp = pontes.size && pontes.get(k); if (vp) vao(e, vp, u, v, p, plano ? D.camada === 'transito' ? corCamada(e, e.info.transito.lot[vp.u.a] > e.info.transito.lot[vp.u.b] ? vp.u.a : vp.u.b) : '#7b8287' : '');
       const cc = plano ? corCamada(e, k) : null;
       if (e.zona[k] && !e.nivel[k]) { ctx.globalAlpha = .55; pinta([ponto(p, .06, .06), ponto(p, .94, .06), ponto(p, .94, .94), ponto(p, .06, .94)], ZCOR[e.zona[k]]); ctx.globalAlpha = 1; }
       // o que fica na frente da casa escolhida vira transparente, para ela aparecer
@@ -388,12 +399,12 @@ D.arQuadro = function (t, chovendo) {
 };
 
 D.mini = function (c) {
-  const g = c.getContext('2d'), im = g.createImageData(n, n), e = cidade;
+  const g = c.getContext('2d'), im = g.createImageData(n, n), e = cidade, pontes = Sim.casasPontes(e);
   for (let k = 0; k < n * n; k++) {
     let q = T.agua[k] ? [38, 132, 180] : T.tipo[k] === '2' ? [240, 220, 170] : T.tipo[k] === '4' ? [140, 126, 120] : e.mata[k] ? [52, 118, 66] : [158, 196, 112];
     if (e.rua[k]) { q = [70, 74, 78]; if (D.camada === 'transito') { const v = e.info.transito.lot[k]; q = v > Transito.PARADA ? [230, 50, 40] : v > Transito.CHEIA ? [250, 200, 60] : [110, 230, 130]; } } else if (e.serv[k]) q = [190, 60, 160]; else if (e.zona[k]) { q = [[0, 0, 0], [84, 205, 106], [70, 170, 240], [250, 190, 60]][e.zona[k]]; if (!e.nivel[k]) q = q.map(x => x * .75); }
     if (!T.agua[k] && !Sim.aberto(e, k)) q = q.map(x => x * .55 + 50);
-    if (D.tuneis && D.tuneis.has(k)) q = [255, 210, 60];
+    if (pontes.has(k)) q = [70, 74, 78]; if (D.tuneis && D.tuneis.has(k)) q = [255, 210, 60];
     im.data.set([...q, 255], k * 4);
   }
   const o = document.createElement('canvas'); o.width = o.height = n; o.getContext('2d').putImageData(im, 0, 0);

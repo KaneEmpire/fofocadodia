@@ -25,9 +25,9 @@ const TIPOS = {
 const ERAS = [
   { ano: 1900, nome: 'Belle Époque' }, { ano: 1930, nome: 'Art déco' },
   { ano: 1950, nome: 'Modernismo' }, { ano: 1980, nome: 'Contemporâneo' }];
-const CUSTO = { rua: 10, avenida: 40, bonde: LINHAS[1].custo, onibus: LINHAS[2].custo, metro: LINHAS[3].custo, zona: 5, usina: 3000, represa: 1500, praca: 120, mata: 8, demolir: 2, reflorestar: 20, tunel: 180, contencao: 80, escola: 900, saude: 1100, bombeiro: 1000 };
+const CUSTO = { rua: 10, avenida: 40, bonde: LINHAS[1].custo, onibus: LINHAS[2].custo, metro: LINHAS[3].custo, zona: 5, usina: 3000, represa: 1500, praca: 120, mata: 8, demolir: 2, reflorestar: 20, tunel: 180, ponte: 400, contencao: 80, escola: 900, saude: 1100, bombeiro: 1000 };
 // Usina e represa: parte fixa + parte conforme o uso. Morador: custa pouco na vila e mais na cidade grande.
-const MANUT = { rua: 0.35, avenida: 0.9, usina: 20, usinaUso: 40, represa: 10, represaUso: 15, praca: 3, tunel: 2, muro: 1, escola: 8, saude: 9, bombeiro: 8, morador: 0.03, moradorGrande: 0.06 };
+const MANUT = { rua: 0.35, avenida: 0.9, usina: 20, usinaUso: 40, represa: 10, represaUso: 15, praca: 3, tunel: 2, ponte: 4, muro: 1, escola: 8, saude: 9, bombeiro: 8, morador: 0.03, moradorGrande: 0.06 };
 const EMPREGO_CENTRO = 200;                       // empregos no Centro e no porto, fora do mapa
 const VERBA = 60, VERBA_ATE = 3000;               // o Rio era a capital federal: ajuda enquanto a cidade é pequena
 const EMPRESTIMO = { valor: 5000, juros: 0.01, meses: 120 };   // parcela fixa com juros de 1% ao mês
@@ -63,7 +63,7 @@ const BAIRROS = [
   { nome: 'Irajá', preco: 50000, com: 1.15, bonus: 'Comércio paga 15% mais imposto' },
   { nome: 'Madureira', preco: 45000, com: 1.4, bonus: 'Comércio paga 40% mais imposto' },
   { nome: 'Serra dos Pretos Forros', preco: 10000, agua: 1.15, bonus: 'Todas as represas dão 15% mais água' },
-  { nome: 'Ilha do Governador', preco: 50000, valor: 0.1, bonus: 'Terreno 10 pontos mais valorizado. Sem ponte: precisa de usina e represa próprias' },
+  { nome: 'Ilha do Governador', preco: 50000, valor: 0.1, bonus: 'Terreno 10 pontos mais valorizado. Ligue com uma Ponte, pela Penha ou por Ramos' },
   { nome: 'Pavuna e Anchieta', preco: 70000, ind: 1.3, bonus: 'O bairro mais plano do mapa; indústria paga 30% mais imposto' },
   { nome: 'Baixada', preco: 60000, ind: 1.4, bonus: 'Indústria paga 40% mais imposto' },
   { nome: 'Deodoro e Realengo', preco: 50000, ind: 1.15, bonus: 'Indústria paga 15% mais imposto' },
@@ -285,6 +285,7 @@ function podeObra(e, id) {
 function obra(e, id, k, aplicar) {
   const o = OBRAS.find(q => q.id === id), nao = (motivo, custo = 0) => ({ ok: false, custo, motivo }), p = podeObra(e, id), T = e.ter, c = quadra(e.n, k);
   if (!p.ok && p.motivo !== 'Falta dinheiro') return nao(p.motivo); if (!c.length) return nao('Fora do mapa');
+  if (o.agua && e.tuneis.some(u => u.p)) { const p = casasPontes(e); if (c.some(q => p.has(q))) return nao('Tem uma ponte no caminho'); }
   let molhadas = 0, baixo = 1e9, alto = -1e9, custo = o.custo, predios = 0;
   for (const q of c) {
     if (T.agua[q]) { molhadas++; if (!o.agua) return nao('É água'); }
@@ -364,6 +365,44 @@ function tunel(e, a, b, aplicar) {
     for (const k of [a, b]) { e.rua[k] = e.rua[k] || 1; e.zona[k] = 0; e.mata[k] = 0; }
   }
   return { ok: true, custo };
+}
+// Ponte: reta, de terra a terra, só água no meio. Fica na mesma lista dos túneis, com p = 1, e por isso leva rua, luz e água.
+const PONTE_MAX = 26;
+const casasPontes = e => { const r = new Map(); for (const u of e.tuneis) if (u.p) casasTunel(e, u.a, u.b).forEach((k, i, L) => { if (i && i < L.length - 1) r.set(k, { u, i: i - 1, de: L.length - 2 }); }); return r; };
+function ponte(e, a, b, aplicar) {
+  const nao = motivo => ({ ok: false, custo: 0, motivo }), L = casasTunel(e, a, b), T = e.ter;
+  if (e.fim) return nao('A cidade faliu');
+  if (!L || L.length < 3) return nao('Arraste em linha reta, de uma margem à outra');
+  for (const k of [a, b]) {
+    if (T.agua[k]) return nao('A ponte começa e termina em terra');
+    if (!aberto(e, k)) return nao(fechado(e, k));
+    if (e.serv[k] || e.nivel[k]) return nao('Cabeça da ponte ocupada: demola o que está ali');
+    if (T.incl[k] > INCL_RUA) return nao('Margem íngreme demais');
+  }
+  const meio = L.slice(1, -1), pontes = casasPontes(e);
+  if (meio.some(k => !T.agua[k])) return nao('A ponte só passa por cima da água');
+  if (meio.length > PONTE_MAX) return nao(`Longe demais: a ponte vai até ${PONTE_MAX} casas de água`);
+  if (meio.some(k => pontes.has(k))) return nao('Já tem uma ponte no caminho');
+  if (meio.some(k => e.serv[k])) return nao('Tem uma obra no caminho');
+  const custo = CUSTO.ponte * L.length;
+  if (custo > e.caixa) return { ok: false, custo, motivo: 'Falta dinheiro' };
+  if (aplicar) {
+    e.caixa -= custo; e.tuneis.push({ a, b, c: L.length, p: 1 });
+    for (const k of [a, b]) { e.rua[k] = e.rua[k] || 1; e.zona[k] = 0; e.mata[k] = 0; }
+  }
+  return { ok: true, custo };
+}
+// Onde dá para fazer ponte: uma margem -> a outra. Longe das ruas aparece um ponto a cada três, para não encher a tela.
+function lugaresPonte(e) {
+  const n = e.n, T = e.ter, r = new Map(), serve = k => !T.agua[k] && T.incl[k] <= INCL_SERVICO && aberto(e, k);
+  const rua = k => { let p = false; perto(n, k % n, k / n | 0, 3, q => { if (e.rua[q]) p = true; }); return p; };
+  for (let a = 0; a < n * n; a++) if (serve(a)) for (const p of [1, n]) {
+    let b = a + p; const fica = () => b < n * n && (p === n || (b / n | 0) === (a / n | 0)); if (!fica() || !T.agua[b]) continue;
+    while (fica() && T.agua[b]) b += p; if (!fica() || !serve(b) || (b - a) / p < 3) continue;
+    const q = ponte(e, a, b, false), d = (b - a) / p, ja = rua(a) || rua(b); if (!q.ok && q.motivo !== 'Falta dinheiro' || !ja && (p === 1 ? a / n | 0 : a % n) % 3) continue;
+    for (const [x, y] of [[a, b], [b, a]]) { const o = r.get(x); if (!o || d < o.d) r.set(x, { b: y, d, perto: ja }); }
+  }
+  return r;
 }
 // Onde dá para furar: boca -> outra ponta do túnel mais curto. Só bocas em terreno quase plano, onde cabe um bairro.
 function lugaresTunel(e) {
@@ -484,7 +523,7 @@ function recalcular(e) {
   };
   for (const o of e.obras) if (ativa(o.id)) atracao += ATRACAO[o.id] || 0; for (const j of e.jeito) if ((JEITOS[+j] || {}).id === 'turistico') atracao += 15;
   const quer = Math.round(atracao * POR_ATRACAO * ESTACAO[e.mes % 12] * (vale(e, 'festa') ? 1.5 : 1) * (tr.nPontos.some(Boolean) ? 1.15 : 1)), turismo = { atracao: Math.round(atracao), quer, leitos, turistas: Math.min(quer, leitos), tombados };
-  let tunelC = 0; for (const u of e.tuneis) tunelC += u.c;
+  let tunelC = 0, ponteC = 0; for (const u of e.tuneis) if (u.p) ponteC += u.c; else tunelC += u.c;
   const uso = r => r.cap ? Math.min(1, r.uso / r.cap) : 0;
   const nv = NIVEIS[e.dif || 0], g = nv.gasto;
   const contas = {
@@ -493,7 +532,7 @@ function recalcular(e) {
     turismo: turismo.turistas * GASTO_TURISTA, patrimonio: g * tombados * TOMBO.manut,
     passagens: tr.passageiros * Transito.TARIFA,
     transporte: g * tr.nPontos.reduce((s, q, i) => s + (i ? q * LINHAS[i].manut : 0), 0),
-    ruas: g * (ruas * MANUT.rua + avenidas * (MANUT.avenida - MANUT.rua) + tunelC * MANUT.tunel),
+    ruas: g * (ruas * MANUT.rua + avenidas * (MANUT.avenida - MANUT.rua) + tunelC * MANUT.tunel + ponteC * MANUT.ponte),
     usinas: g * nServ[USINA] * (MANUT.usina + MANUT.usinaUso * uso(eLuz)),
     represas: g * nServ[REPRESA] * (MANUT.represa + MANUT.represaUso * uso(eAgua)),
     muros: g * muros * MANUT.muro,
@@ -739,6 +778,7 @@ function carregar(texto) {
   if (s.serv.reduce((t, q) => t + (q === OBRA), 0) !== casasObra.size) ruim();
   for (const c of ['mes', 'caixa', 'imposto', 'rng']) if (!Number.isFinite(s[c])) throw new Error('Arquivo de cidade danificado');
   if (!Array.isArray(s.tuneis) || !Array.isArray(s.noticias)) throw new Error('Arquivo de cidade danificado');
+  for (const u of s.tuneis) if (!u || ![u.a, u.b].every(k => Number.isInteger(k) && k >= 0 && k < n * n) || !casasTunel({ n }, u.a, u.b)) throw new Error('Arquivo de cidade danificado');
   s.divida = Number.isInteger(s.divida) && s.divida > 0 ? Math.min(s.divida, EMPRESTIMO.meses) : 0;   // cidades salvas antes do empréstimo
   if (!Number.isFinite(s.parcela) || s.parcela < 0) s.parcela = s.divida ? 50 : 0;   // empréstimo antigo mantém a parcela combinada
   if (semTipo) { Object.defineProperty(s, 'ter', { value: terreno(s.mapa), enumerable: false, configurable: true }); for (let k = 0; k < n * n; k++) if (s.nivel[k]) s.tipo[k] = escolherTipo(s, k, 0); }
@@ -749,7 +789,7 @@ function carregar(texto) {
   return s;
 }
 const contaPontos = (e, tipo) => e.ponto.reduce((s, q) => s + (q === tipo), 0);
-globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, obraEm, temObra, demolirObra, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, passar, recalcular, salvar, carregar, emprestimo, conselho, PROGRAMAS, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, ano, eraAtual, terreno, viz4,
+globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, obraEm, temObra, demolirObra, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, ponte, casasPontes, lugaresPonte, PONTE_MAX, MANUT, passar, recalcular, salvar, carregar, emprestimo, conselho, PROGRAMAS, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, ano, eraAtual, terreno, viz4,
   ERAS, CUSTO, POP, EMP, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
 if (typeof module !== 'undefined') module.exports = globalThis.Sim;
 })();

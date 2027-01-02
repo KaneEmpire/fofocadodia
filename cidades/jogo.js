@@ -13,6 +13,7 @@ const F = [
   ['rua', 'Rua', Sim.CUSTO.rua, 'Arraste para abrir uma rua. Ladeira custa mais', '<path d="M8 23L11 3h4l3 20z" fill="#5a6165"/><path d="M13 5v4m0 4v3m0 3v3" stroke="#ffe9a8" stroke-width="1.6"/>'],
   ['avenida', 'Avenida', Sim.CUSTO.avenida, 'Arraste por cima de uma rua para alargar. Cabe três vezes mais gente', '<path d="M3 23L8 3h10l5 20z" fill="#5a6165"/><path d="M12 3h2l1 20h-4z" fill="#5fa655"/>'],
   ['tunel', 'Túnel', Sim.CUSTO.tunel, 'Clique num ponto amarelo: o jogo fura até o outro lado do morro. Preço por casa', '<path d="M2 22C4 8 9 3 13 3s9 5 11 19z" fill="#5fa36c"/><path d="M8 22v-6a5 5 0 0110 0v6z" fill="#23262b"/>'],
+  ['ponte', 'Ponte', Sim.CUSTO.ponte, 'Clique num ponto amarelo: a ponte vai até a outra margem. Preço por casa', '<path d="M1 20h24v4H1z" fill="#3b95c9"/><path d="M4 20V9m18 11V9" stroke="#8a7f6a" stroke-width="2.4"/><path d="M1 14h24" stroke="#4f5558" stroke-width="3"/><path d="M1 12Q4 11 4 7q9 9 18 0 0 4 3 5" fill="none" stroke="#d8452f" stroke-width="1.8"/>'],
   0,
   ...Sim.LINHAS.slice(1).map((L, i) => [L.id, L.nome, L.custo, [`Clique numa rua para pôr a parada. Paradas a até ${L.passo} casas de rua se ligam sozinhas`, `Clique numa rua para pôr a parada. Leva o dobro do bonde. Paradas a até ${L.passo} casas de rua se ligam`, `Estação em cima de uma rua. Passa por baixo de tudo, até de morro: estações a até ${L.passo} casas se ligam`][i], ['<path d="M4 8h18v10H4z" fill="#e8b93a"/><path d="M3 6h20v3H3z" fill="#6d4a2c"/><path d="M7 10h3v4H7zM12 10h3v4h-3zM17 10h3v4h-3z" fill="#fff7e6"/><circle cx="8" cy="20" r="2.2" fill="#3b3f45"/><circle cx="18" cy="20" r="2.2" fill="#3b3f45"/>', '<rect x="3" y="5" width="20" height="14" rx="3" fill="#3f86c4"/><path d="M5 8h16v5H5z" fill="#fff7e6"/><circle cx="8" cy="20" r="2.5" fill="#3b3f45"/><circle cx="18" cy="20" r="2.5" fill="#3b3f45"/>', '<circle cx="13" cy="13" r="10" fill="#1f7a53"/><path d="M8 18V8l5 6 5-6v10" fill="none" stroke="#fff" stroke-width="2.6"/>'][i]]),
   0,
@@ -36,21 +37,22 @@ $('dock').innerHTML = F.map(f => f ? `<button data-f="${f[0]}" title="${f[3]}"><
 $('dock').onclick = ev => { const b = ev.target.closest('button'); if (b) b.dataset.f === 'obra' ? listaObras() : escolher(b.dataset.f); };
 // ---------- toque ----------
 // Com ferramenta: um dedo constrói (obra de uma casa só pede confirmação). Dois dedos movem e dão zoom.
-let toque = false, pendente = null, pinca = null; const dedos = new Map(), UMA = ['usina', 'represa', 'praca', 'escola', 'saude', 'bombeiro', 'bonde', 'onibus', 'metro', 'tunel', 'obra'];
+let toque = false, pendente = null, pinca = null; const dedos = new Map(), UMA = ['usina', 'represa', 'praca', 'escola', 'saude', 'bombeiro', 'bonde', 'onibus', 'metro', 'tunel', 'ponte', 'obra'];
 function modoToque() { if (toque) return; toque = true; document.documentElement.classList.add('toque'); if (innerWidth < 1100) metasFechadas = true; D.medir(); if (e) painel(); }
 function largarPendente() { if (!pendente) return; pendente = null; $('confirma').hidden = true; D.previa = null; D.par = null; D.area = null; D.sujo = true; }
 function pedirConfirma(a, b) { pendente = [a, b]; const ok = D.previa && D.previa.ok.size; $('confirma').firstElementChild.textContent = `${DESC[ferramenta][1]}: ${$('dica').textContent}`; $('confirma').hidden = false; $('confirmar').disabled = !ok; $('dica').hidden = true; }
 $('confirmar').onclick = () => { const p = pendente; largarPendente(); if (p) construir(...p); };
 $('desiste').onclick = largarPendente;
 const medePinca = () => { const [a, b] = [...dedos.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
+const passagem = () => ferramenta === 'tunel' || ferramenta === 'ponte';   // liga duas ruas de uma vez
 const viaria = f => f === 'avenida' || !!Sim.PONTOS[f];      // ferramentas que mostram o trânsito enquanto estão na mão
 function escolher(f) {
-  largarPendente(); ferramenta = f; arrasto = null; if (f === 'tombar') { if (D.camada !== 'historia') { veio = D.camada; camada('historia'); } D.area = null; } else if (viaria(f)) { if (D.camada !== 'transito') { veio = D.camada; camada('transito'); } D.area = null; } else if (Sim.POSTOS[f]) { if (D.camada !== 'povo') veio = D.camada; camada('povo'); servico(f); } else if (veio !== null) { const c = veio; veio = null; camada(c); } D.previa = null; D.par = null; if (f !== 'mata' && f !== 'contencao') plantio(-1); lugares(f === 'tunel' || f === 'obra'); D.sujo = true; if (f !== 'ver') { D.sel = -1; $('info').hidden = true; }
+  largarPendente(); ferramenta = f; arrasto = null; if (f === 'tombar') { if (D.camada !== 'historia') { veio = D.camada; camada('historia'); } D.area = null; } else if (viaria(f)) { if (D.camada !== 'transito') { veio = D.camada; camada('transito'); } D.area = null; } else if (Sim.POSTOS[f]) { if (D.camada !== 'povo') veio = D.camada; camada('povo'); servico(f); } else if (veio !== null) { const c = veio; veio = null; camada(c); } D.previa = null; D.par = null; if (f !== 'mata' && f !== 'contencao') plantio(-1); lugares(passagem() || f === 'obra'); D.sujo = true; if (f !== 'ver') { D.sel = -1; $('info').hidden = true; }
   document.querySelectorAll('#dock button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
 }
 // Acende no mapa os lugares onde dá para furar; se nenhum está na tela, leva a câmera ao mais próximo.
 function lugares(liga, mover = true) {
-  D.tuneis = !liga ? null : ferramenta === 'obra' ? new Map(Sim.lugaresObra(e, qualObra).map(k => [k, { perto: true }])) : Sim.lugaresTunel(e); D.sujo = true; D.mini($('mini')); if (!liga || !mover) return;
+  D.tuneis = !liga ? null : ferramenta === 'obra' ? new Map(Sim.lugaresObra(e, qualObra).map(k => [k, { perto: true }])) : ferramenta === 'ponte' ? Sim.lugaresPonte(e) : Sim.lugaresTunel(e); D.sujo = true; D.mini($('mini')); if (!liga || !mover) return;
   let melhor = -1, dist = 1e9;
   for (const [k, t] of D.tuneis) { const [x, y] = D.centro(k), d = Math.hypot(x - innerWidth / 2, y - innerHeight / 2) * (t.perto ? .5 : 1); if (d < dist) { dist = d; melhor = k; } }
   if (melhor >= 0) { const [x, y] = D.centro(melhor); if (x < 220 || y < 90 || x > innerWidth - 260 || y > innerHeight - 40) { D.focar(melhor); D.mini($('mini')); } }
@@ -60,7 +62,7 @@ function bocaPerto(k) {
   let m = -1, dist = ferramenta === 'obra' ? 3.2 : 2; for (const q of D.tuneis.keys()) { const d = Math.hypot(q % n - k % n, (q / n | 0) - (k / n | 0)); if (d < dist) { dist = d; m = q; } } return m;
 }
 // Sem arrastar, o túnel sai do ponto amarelo mais perto do mouse até a outra ponta.
-function pontas(a, b) { if (ferramenta === 'obra') { const q = Sim.obra(e, qualObra, b, false).ok ? b : bocaPerto(b); return q < 0 ? [b, b] : [q, q]; } if (ferramenta !== 'tunel' || a !== b) return [a, b]; const q = bocaPerto(a); return q < 0 ? [a, b] : [q, D.tuneis.get(q).b]; }
+function pontas(a, b) { if (ferramenta === 'obra') { const q = Sim.obra(e, qualObra, b, false).ok ? b : bocaPerto(b); return q < 0 ? [b, b] : [q, q]; } if (!passagem() || a !== b) return [a, b]; const q = bocaPerto(a); return q < 0 ? [a, b] : [q, D.tuneis.get(q).b]; }
 document.querySelectorAll('.dem button').forEach(b => { b.onclick = () => escolher(b.dataset.z); });
 function velocidade(v) { vel = v; if (v) { velAntes = v; try { localStorage.setItem(CHAVE + ':vel', v); } catch (x) { /* sem memória no navegador: vale só agora */ } } document.querySelectorAll('[data-vel]').forEach(b => b.classList.toggle('on', +b.dataset.vel === v)); }
 document.querySelectorAll('[data-vel]').forEach(b => { b.onclick = () => velocidade(+b.dataset.vel); });
@@ -95,7 +97,7 @@ document.querySelectorAll('[data-cam]').forEach(b => { b.onclick = () => { veio 
 // ---------- seleção e construção ----------
 function casasDe(a, b) {
   const ax = a % n, ay = a / n | 0, bx = b % n, by = b / n | 0, r = [];
-  if (ferramenta === 'tunel') return Sim.casasTunel(e, a, b) || [a, b];
+  if (passagem()) return Sim.casasTunel(e, a, b) || [a, b];
   if (ferramenta === 'obra') return Sim.quadra(n, b);
   if (['usina', 'represa', 'praca', 'escola', 'saude', 'bombeiro', 'bonde', 'onibus', 'metro'].includes(ferramenta)) return [b];
   if (ferramenta === 'rua' || ferramenta === 'avenida') {
@@ -108,15 +110,15 @@ function casasDe(a, b) {
   return r;
 }
 function prever(a, b) {
-  [a, b] = pontas(a, b); D.par = ferramenta === 'tunel' && a !== b ? [a, b] : null;
-  if (ferramenta === 'tunel' && a === b) { D.previa = null; D.sujo = true; return dica(D.tuneis.size ? 'Clique num ponto amarelo' : 'Não achei lugar para túnel'); }
+  [a, b] = pontas(a, b); D.par = passagem() && a !== b ? [a, b] : null;
+  if (passagem() && a === b) { D.previa = null; D.sujo = true; return dica(D.tuneis.size ? 'Clique num ponto amarelo' : ferramenta === 'ponte' ? 'Nenhuma travessia entre bairros abertos: abra um bairro do outro lado da água' : 'Não achei lugar para túnel'); }
   const L = casasDe(a, b), ok = new Set(); let custo = 0, motivo = '';
-  if (ferramenta === 'tunel') { const r = Sim.tunel(e, a, b, false); custo = r.custo; motivo = r.motivo; if (r.ok) L.forEach(k => ok.add(k)); }
+  if (passagem()) { const r = Sim[ferramenta](e, a, b, false); custo = r.custo; motivo = r.motivo; if (r.ok) L.forEach(k => ok.add(k)); }
   else if (ferramenta === 'obra') { const r = Sim.obra(e, qualObra, b, false), o = obraDe(qualObra); D.previa = { set: new Set(L), ok: new Set(r.ok ? L : []) }; D.sujo = true; return dica(r.ok ? `${o.nome}: ${fmt(r.custo)}${r.predios ? `, já com ${r.predios} ${r.predios > 1 ? 'prédios desapropriados' : 'prédio desapropriado'}` : ''}` : !D.tuneis.size ? semLugar(o) : r.custo ? `Falta dinheiro: aqui custa ${fmt(r.custo)}` : `${r.motivo}. Clique perto de um ponto amarelo`, !r.ok); }
   else for (const k of L) { const r = Sim.agir(e, ferramenta, k, false); if (r.ok) { ok.add(k); custo += r.custo; } else motivo = motivo || r.motivo; }
   D.previa = { set: new Set(L), ok }; D.sujo = true; if (Sim.POSTOS[ferramenta]) D.area = ok.size ? Sim.area(e, Sim.POSTOS[ferramenta], b) : null;
   let txt = ok.size ? `${fmt(custo)}` : motivo || '';
-  if (ferramenta === 'tunel') { if (ok.size) txt = `Túnel de ${L.length} casas: ${fmt(custo)}. Clique para furar`; else if (motivo === 'Falta dinheiro') txt = `Falta dinheiro: este túnel custa ${fmt(custo)}`; }
+  if (passagem()) { if (ok.size) txt = ferramenta === 'ponte' ? `Ponte de ${L.length} casas: ${fmt(custo)}. Clique para construir` : `Túnel de ${L.length} casas: ${fmt(custo)}. Clique para furar`; else if (motivo === 'Falta dinheiro') txt = `Falta dinheiro: ${ferramenta === 'ponte' ? 'esta ponte' : 'este túnel'} custa ${fmt(custo)}`; }
   if (ferramenta === 'represa' && ok.size) txt += ` · água para ${fmt(Sim.matasPerto(e, b) * Sim.AGUA_POR_MATA)}`;
   if (Sim.POSTOS[ferramenta] && ok.size) txt += temRua(b) ? ` · atende ${fmt([...D.area].reduce((s, k) => s + (e.zona[k] === 1 ? Sim.POP[e.nivel[k]] : 0), 0))} moradores (em azul)` : ' · sem rua a até 2 casas: não vai atender ninguém';
   if (Sim.PONTOS[ferramenta]) {
@@ -130,12 +132,12 @@ function prever(a, b) {
 function aPe(k, longe) { const d = new Map([[k, 0]]), r = new Set(); for (const [q, v] of d) if (v < longe) for (const i of Sim.viz4(n, q)) if (e.rua[i] && !d.has(i)) d.set(i, v + 1); for (let q = 0; q < n * n; q++) if (e.zona[q] && d.has(e.info.acesso[q])) r.add(q); return r; }
 function temRua(k) { for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) { const X = k % n + x, Y = (k / n | 0) + y; if (Math.abs(x) + Math.abs(y) <= 2 && X >= 0 && Y >= 0 && X < n && Y < n && e.rua[Y * n + X]) return true; } return false; }
 function construir(a, b) {
-  [a, b] = pontas(a, b); if (ferramenta === 'tunel' && a === b) return 0;
+  [a, b] = pontas(a, b); if (passagem() && a === b) return 0;
   let feitas = 0, motivo = '';
-  if (ferramenta === 'tunel') { const r = Sim.tunel(e, a, b, true); feitas = r.ok ? 1 : 0; motivo = r.motivo; }
+  if (passagem()) { const r = Sim[ferramenta](e, a, b, true); feitas = r.ok ? 1 : 0; motivo = r.motivo; }
   else if (ferramenta === 'obra') { const r = Sim.obra(e, qualObra, b, true); feitas = r.ok ? 1 : 0; motivo = r.motivo; }
   else for (const k of casasDe(a, b)) { const r = Sim.agir(e, ferramenta, k, true); if (r.ok) feitas++; else motivo = r.motivo; }
-  Sim.recalcular(e); D.sujo = true; if (ferramenta === 'obra' && feitas) { escolher('ver'); D.focar(b); dica(''); inspecionar(b); guardar(true); } if (ferramenta === 'tunel') { D.par = null; lugares(true, false); if (feitas) dica('Túnel pronto! Agora ligue uma rua em cada boca'); }
+  Sim.recalcular(e); D.sujo = true; if (ferramenta === 'obra' && feitas) { escolher('ver'); D.focar(b); dica(''); inspecionar(b); guardar(true); } if (passagem()) { D.par = null; lugares(true, false); if (feitas) dica(ferramenta === 'ponte' ? 'Ponte pronta! Agora ligue uma rua em cada margem' : 'Túnel pronto! Agora ligue uma rua em cada boca'); }
   if (origemPlantio >= 0) plantio(origemPlantio);
   Som.tocar(!feitas ? 'nao' : ferramenta === 'demolir' ? 'demolir' : 'construir'); painel(); if (!feitas && motivo) dica(motivo, true); return feitas;
 }
@@ -270,8 +272,8 @@ function mostrarInfo() {
   }
   const obra = Sim.obraEm(e, k);
   if (obra) { const o = obraDe(obra.id); t = o.nome; L.push(o.efeito, `Custa ${fmt(o.manut * Sim.NIVEIS[e.dif].gasto)} por mês`); if (o.rua && f.acesso[obra.k] < 0) L.push('<span class="falta">Sem rua encostada: não funciona</span>'); }
-  else if (T.agua[k]) t = 'Água';
-  else if (e.rua[k]) t = e.tuneis.some(u => u.a === k || u.b === k) ? 'Boca de túnel' : e.rua[k] === 2 ? 'Avenida' : 'Rua';
+  else if (T.agua[k]) { const p = Sim.casasPontes(e).get(k); t = p ? 'Ponte' : 'Água'; if (p) L.push(`Liga as duas margens: passa rua, energia e água. Custa ${fmt(p.u.c * Sim.MANUT.ponte * Sim.NIVEIS[e.dif].gasto)} por mês`, `Passa gente: ${fmt(Math.max(f.transito.lot[p.u.a], f.transito.lot[p.u.b]) * Transito.CAP[1])} por dia`, 'Para tirar: Demolir numa das pontas'); }
+  else if (e.rua[k]) t = e.tuneis.some(u => u.a === k || u.b === k) ? e.tuneis.some(u => u.p && (u.a === k || u.b === k)) ? 'Cabeça da ponte' : 'Boca de túnel' : e.rua[k] === 2 ? 'Avenida' : 'Rua';
   if (obra || T.agua[k]); else if (e.rua[k]) {
     const q = f.transito, v = q.lot[k], p = e.ponto[k] && Sim.LINHAS[e.ponto[k]]; L.push(`${v > Transito.PARADA ? '<span class="falta">Parada</span>' : v > Transito.CHEIA ? 'Cheia' : 'Livre'}: passa gente: ${fmt(v * Transito.CAP[e.rua[k]])} por dia, cabem ${fmt(Transito.CAP[e.rua[k]])}`);
     if (v > Transito.CHEIA) L.push(e.rua[k] === 1 ? 'Passe Avenida por cima, abra outro caminho ou faça transporte' : 'Abra outro caminho ou faça transporte');
@@ -367,7 +369,7 @@ $('fechaPassos').onclick = () => { passosFechados = true; painel(); };
 function contas() {
   const f = e.info, c = f.contas, E = Sim.EMPRESTIMO; $('emprestimo').disabled = !!e.divida;
   $('emprestimo').textContent = e.divida ? `Empréstimo: faltam ${e.divida} parcelas` : `Pedir empréstimo: +${fmt(E.valor)} agora, ${E.parcela}/mês por ${E.meses / 12} anos (juros de ${E.juros * 100}% ao mês, total ${fmt(E.parcela * E.meses)})`; $('impV').textContent = e.imposto + '%'; $('imposto').value = e.imposto;
-  $('contas').innerHTML = [['Impostos por mês', '+' + fmt(c.impostos)], ['Verba federal (até 3.000 moradores)', '+' + fmt(c.verba)], ['Passagens', '+' + fmt(c.passagens)], ['Turismo', `+${fmt(c.turismo)} (${fmt(f.turismo.turistas)} turistas)`], ['Ruas, avenidas e túneis', '−' + fmt(c.ruas)], ['Bonde, ônibus e metrô', '−' + fmt(c.transporte)], ['Usinas', '−' + fmt(c.usinas)], ['Represas', '−' + fmt(c.represas)], ['Praças', '−' + fmt(c.pracas)], ['Contenções', '−' + fmt(c.muros)], ['Escolas, saúde e bombeiros', '−' + fmt(c.postos)], ['Prédios tombados', '−' + fmt(c.patrimonio)], ['Grandes obras', '−' + fmt(c.obras)], ['Programas', '−' + fmt(c.programas)], ['Serviços aos moradores', '−' + fmt(c.moradores)], ['Parcela do empréstimo', e.divida ? `−${fmt(c.parcela)} (faltam ${e.divida})` : '0'], ['Energia usada', `${fmt(f.eLuz.uso)} de ${fmt(f.eLuz.cap)}`], ['Água usada', `${fmt(f.eAgua.uso)} de ${fmt(f.eAgua.cap)}`], ['Quadras sem energia ou sem água', `${f.semLuz} e ${f.semAgua}`], ['Empregos', fmt(f.empC + f.empI)], ['Saldo do mês', fmt(f.receita - f.despesa)]].map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('');
+  $('contas').innerHTML = [['Impostos por mês', '+' + fmt(c.impostos)], ['Verba federal (até 3.000 moradores)', '+' + fmt(c.verba)], ['Passagens', '+' + fmt(c.passagens)], ['Turismo', `+${fmt(c.turismo)} (${fmt(f.turismo.turistas)} turistas)`], ['Ruas, túneis e pontes', '−' + fmt(c.ruas)], ['Bonde, ônibus e metrô', '−' + fmt(c.transporte)], ['Usinas', '−' + fmt(c.usinas)], ['Represas', '−' + fmt(c.represas)], ['Praças', '−' + fmt(c.pracas)], ['Contenções', '−' + fmt(c.muros)], ['Escolas, saúde e bombeiros', '−' + fmt(c.postos)], ['Prédios tombados', '−' + fmt(c.patrimonio)], ['Grandes obras', '−' + fmt(c.obras)], ['Programas', '−' + fmt(c.programas)], ['Serviços aos moradores', '−' + fmt(c.moradores)], ['Parcela do empréstimo', e.divida ? `−${fmt(c.parcela)} (faltam ${e.divida})` : '0'], ['Energia usada', `${fmt(f.eLuz.uso)} de ${fmt(f.eLuz.cap)}`], ['Água usada', `${fmt(f.eAgua.uso)} de ${fmt(f.eAgua.cap)}`], ['Quadras sem energia ou sem água', `${f.semLuz} e ${f.semAgua}`], ['Empregos', fmt(f.empC + f.empI)], ['Saldo do mês', fmt(f.receita - f.despesa)]].map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('');
 }
 $('bPref').onclick = () => { $('msgSalvo').textContent = ''; contas(); programas(); $('pref').showModal(); $('pref').scrollTop = 0; };
 $('emprestimo').onclick = () => { const r = Sim.emprestimo(e); if (r.ok) avisou = ''; msg(r.ok ? 'Empréstimo no caixa.' : r.motivo); contas(); painel(); };
@@ -376,7 +378,7 @@ $('imposto').oninput = ev => { e.imposto = +ev.target.value; Sim.recalcular(e); 
 // ---------- salvar ----------
 const msg = t => { $('msgSalvo').textContent = t; };
 function guardar(quieto) { try { localStorage.setItem(CHAVE, Sim.salvar(e)); if (!quieto) msg(`Cidade salva neste navegador (${dataDe(e.mes)}).`); return true; } catch (x) { msg('Não consegui salvar neste navegador. Use "Baixar arquivo".'); return false; } }
-function abrir(texto) { const nova = Sim.carregar(texto); e = nova; D.sel = -1; noticiaAntes = null; plantio(-1); avisou = ''; D.cidade(e); if (ferramenta === 'obra') escolher('ver'); if (ferramenta === 'tunel') lugares(true, false); if ($('evento').open) $('evento').close(); painel(); }
+function abrir(texto) { const nova = Sim.carregar(texto); e = nova; D.sel = -1; noticiaAntes = null; plantio(-1); avisou = ''; D.cidade(e); if (ferramenta === 'obra') escolher('ver'); if (passagem()) lugares(true, false); if ($('evento').open) $('evento').close(); painel(); }
 $('salvar').onclick = () => guardar();
 $('carregar').onclick = () => { const s = localStorage.getItem(CHAVE); if (!s) return msg('Não há cidade salva neste aparelho. Para trazer a do outro, use Abrir arquivo.'); try { abrir(s); msg(`Cidade carregada (${dataDe(e.mes)}).`); contas(); } catch (x) { msg(x.message); } };
 $('exportar').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Sim.salvar(e)], { type: 'application/json' })); a.download = `cidade-rio-${Sim.ano(e)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); msg('Arquivo baixado.'); };
@@ -392,7 +394,7 @@ $('arquivo').onchange = async ev => { const f = ev.target.files[0]; if (!f) retu
 let certeza = 0;
 $('nova').onclick = () => { if (Date.now() - certeza > 4000) { certeza = Date.now(); $('nova').textContent = 'Clique de novo para confirmar'; setTimeout(() => { $('nova').textContent = 'Começar de novo'; }, 4000); return msg('Clique de novo para confirmar. A cidade atual será substituída.'); } certeza = 0; comecar(); guardar(true); $('pref').close(); };
 $('dif').innerHTML = Sim.NIVEIS.map((q, i) => `<option value="${i}">${q.nome} (caixa de ${fmt(q.caixa)}${i ? `, gastos ${Math.round((q.gasto - 1) * 100)}% maiores` : ''})</option>`).join('');
-function comecar() { e = Sim.nova('rio', Date.now() >>> 0, +$('dif').value || 0); D.sel = -1; plantio(-1); passosFechados = false; D.cidade(e); if (ferramenta === 'tunel') lugares(true, false); painel(); }
+function comecar() { e = Sim.nova('rio', Date.now() >>> 0, +$('dif').value || 0); D.sel = -1; plantio(-1); passosFechados = false; D.cidade(e); if (passagem()) lugares(true, false); painel(); }
 
 // ---------- laço ----------
 function quadro(t) {

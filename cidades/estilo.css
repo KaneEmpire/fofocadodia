@@ -47,7 +47,7 @@ dialog form{margin-top:16px;text-align:right}
 @media(max-height:720px){#dock button{height:33px}#mini{width:130px;height:130px}}
 #topo .dado{white-space:nowrap}@media(max-width:1500px){#topo{gap:12px}#topo .bt{padding:8px 10px}.dem button{min-width:86px}}@media(max-width:1280px){#titulo,.marca span{display:none}#topo{gap:6px}#topo .bt{padding:8px 6px;font-size:13px}.tempo button{min-width:24px}#data{min-width:0}.dem button{min-width:0;padding:3px 5px}}@media(max-width:1080px){#topo{gap:12px}#passos,#metas,#info{width:240px}}
 
-#dock button[hidden]{display:none}@media(max-height:850px){#dock{gap:1px}#dock button{height:31px}}@media(max-height:790px){#dock button{height:28px}#dock hr{margin:1px 0}}
+#dock button[hidden]{display:none}@media(max-height:850px){#dock{gap:1px}#dock button{height:31px}}@media(max-height:790px){#dock button{height:27px}#dock hr{margin:0}}
 #evTitulo:focus{outline:0}
 
 /* ---------- toque (tablet) ---------- */
