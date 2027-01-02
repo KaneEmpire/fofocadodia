@@ -541,17 +541,17 @@ function ponte(e, a, b, aplicar) {
   }
   return { ok: true, custo };
 }
-// Ponte Rio-Niterói: uma só, de uma margem da baía à outra, com preço fechado. Nas contas de ruas, luz e água é uma ponte; fica na mesma lista, com p = 3.
-const TRAVESSIA = { id: 'rioniteroi', nome: 'Ponte Rio-Niterói', ano: 1974, pop: 12000, custo: 600000, manut: 220, max: 130, efeito: 'Liga os dois lados da baía com rua, energia e água, e atrai muito turista', onde: 'Em linha reta, de um bairro aberto do Rio a um de Niterói' };
-const temTravessia = e => e.tuneis.some(u => u.p === 3), doLeste = (e, k) => e.ter.regiao[k] >= LESTE;
+// Ponte Rio-Niterói: de uma margem da baía à outra, com preço fechado. Pode repetir, e cada nova custa o dobro da anterior. Leva tanta gente quanto 4 avenidas. Nas contas de ruas, luz e água é uma ponte; fica na mesma lista, com p = 3.
+const TRAVESSIA = { id: 'rioniteroi', nome: 'Ponte Rio-Niterói', ano: 1974, pop: 12000, custo: 600000, manut: 220, max: 130, vale: 4, efeito: 'Liga os dois lados da baía com rua, energia e água. Via rápida de 8 faixas: leva tanta gente quanto 4 avenidas. A primeira também atrai muito turista', onde: 'Em linha reta, de um bairro aberto do Rio a um de Niterói' };
+const temTravessia = e => e.tuneis.some(u => u.p === 3), travessias = e => e.tuneis.filter(u => u.p === 3), precoTravessia = e => TRAVESSIA.custo * 2 ** travessias(e).length, doLeste = (e, k) => e.ter.regiao[k] >= LESTE;
 function podeTravessia(e) {
-  const nao = motivo => ({ ok: false, motivo }), o = TRAVESSIA; if (e.fim) return nao('A cidade faliu'); if (temTravessia(e)) return nao('Já está pronta');
+  const nao = motivo => ({ ok: false, motivo }), o = TRAVESSIA; if (e.fim) return nao('A cidade faliu');
   if (ano(e) < o.ano) return nao(`Só a partir de ${o.ano}`); if (e.info.pop < o.pop) return nao(`Precisa de ${o.pop.toLocaleString('pt-BR')} moradores`);
   if (!BAIRROS.some((_, r) => r >= LESTE && temBairro(e, r))) return nao('Abra antes o bairro de Niterói, pelo Centro, pelo Porto ou pelo Caju');
-  return e.caixa < o.custo ? nao('Falta dinheiro') : { ok: true, motivo: '' };
+  return e.caixa < precoTravessia(e) ? nao('Falta dinheiro') : { ok: true, motivo: '' };
 }
 function rioniteroi(e, a, b, aplicar) {
-  const nao = motivo => ({ ok: false, custo: 0, motivo }), q = podeTravessia(e), L = casasTunel(e, a, b), T = e.ter, custo = TRAVESSIA.custo;
+  const nao = motivo => ({ ok: false, custo: 0, motivo }), q = podeTravessia(e), L = casasTunel(e, a, b), T = e.ter, custo = precoTravessia(e);
   if (!q.ok && q.motivo !== 'Falta dinheiro') return nao(q.motivo); if (!L || L.length < 3) return nao('Arraste em linha reta, de uma margem à outra');
   if (doLeste(e, a) === doLeste(e, b)) return nao('Ela vai do Rio até Niterói');
   for (const k of [a, b]) {
@@ -562,7 +562,7 @@ function rioniteroi(e, a, b, aplicar) {
   const meio = L.slice(1, -1), pontes = casasPontes(e); if (meio.some(k => !T.agua[k])) return nao('A ponte só passa por cima da água');
   if (meio.length > TRAVESSIA.max) return nao('Longe demais'); if (meio.some(k => pontes.has(k))) return nao('Já tem uma ponte no caminho'); if (meio.some(k => e.serv[k])) return nao('Tem uma obra no caminho');
   if (!q.ok) return { ok: false, custo, motivo: q.motivo };
-  if (aplicar) { e.caixa -= custo; e.tuneis.push({ a, b, c: L.length, p: 3 }); for (const k of [a, b]) { e.rua[k] = 2; e.zona[k] = 0; e.mata[k] = 0; } noticia(e, 'Inaugurada a Ponte Rio-Niterói: os dois lados da baía estão ligados.', b, 'meta'); }
+  if (aplicar) { e.caixa -= custo; e.tuneis.push({ a, b, c: L.length, p: 3 }); for (const k of [a, b]) { e.rua[k] = 2; e.zona[k] = 0; e.mata[k] = 0; } const t = travessias(e).length; noticia(e, t > 1 ? `Inaugurada a ${t}ª Ponte Rio-Niterói.` : 'Inaugurada a Ponte Rio-Niterói: os dois lados da baía estão ligados.', b, 'meta'); }
   return { ok: true, custo };
 }
 // Acordos com as cidades vizinhas, para quem já chegou à borda do mapa. Vender rende menos que o custo de uma usina nova; comprar sai o dobro de produzir.
@@ -740,7 +740,7 @@ function recalcular(e) {
     turismo: turismo.turistas * GASTO_TURISTA * (tec.has('viagem') ? 1.25 : 1), patrimonio: g * tombados * TOMBO.manut,
     passagens: tr.passageiros * Transito.TARIFA * (tec.has('bilhete') ? 1.3 : 1),
     transporte: g * (tec.has('trem') ? 0.75 : 1) * (barcas * MANUT.barca + tr.nPontos.reduce((s, q, i) => s + (i ? q * LINHAS[i].manut : 0), 0)),
-    ruas: g * (ruas * MANUT.rua + avenidas * (MANUT.avenida - MANUT.rua) + tunelC * MANUT.tunel + ponteC * MANUT.ponte + (temTravessia(e) ? TRAVESSIA.manut : 0)),
+    ruas: g * (ruas * MANUT.rua + avenidas * (MANUT.avenida - MANUT.rua) + tunelC * MANUT.tunel + ponteC * MANUT.ponte + TRAVESSIA.manut * travessias(e).length),
     usinas: g * (tec.has('medidor') ? 0.7 : 1) * nServ[USINA] * (MANUT.usina + MANUT.usinaUso * uso(eLuz)),
     represas: g * nServ[REPRESA] * (MANUT.represa + MANUT.represaUso * uso(eAgua)),
     sobraLuz: Math.min(limpa, sobrou) * ACORDOS[0].limpa + Math.max(0, sobrou - limpa) * ACORDOS[0].preco, sobraAgua: Math.max(0, eAgua.cap - eAgua.uso) * ACORDOS[1].preco, compraLuz: g * eLuz.comprado * ACORDOS[2].preco, compraAgua: g * eAgua.comprado * ACORDOS[3].preco,   // sobra: o que a venda rende, ligada ou não
@@ -926,7 +926,7 @@ function conselho(e) {
   const gastar = reserva => {
     if (e.caixa < 50000 + reserva) return null;
     for (const o of OBRAS) if (!temObra(e, o.id) && saldo > folga + 100 + 1.5 * o.manut && e.caixa > o.custo + 15000 + reserva && podeObra(e, o.id).ok && lugaresObra(e, o.id, 1).length) return diga(`Sobra dinheiro para uma grande obra. Em Obras, na esquerda, faça: ${o.nome}.`);
-    if (saldo > folga + 100 + 1.5 * TRAVESSIA.manut && e.caixa > TRAVESSIA.custo + 15000 + reserva && podeTravessia(e).ok && lugaresPonte(e, 'rioniteroi').size) return diga('Sobra dinheiro para ligar os dois lados da baía. Em Obras, na esquerda, faça: Ponte Rio-Niterói.');
+    if (!temTravessia(e) && saldo > folga + 100 + 1.5 * TRAVESSIA.manut && e.caixa > TRAVESSIA.custo + 15000 + reserva && podeTravessia(e).ok && lugaresPonte(e, 'rioniteroi').size) return diga('Sobra dinheiro para ligar os dois lados da baía. Em Obras, na esquerda, faça: Ponte Rio-Niterói.');
     let m = -1, preco = Infinity; for (let r = 0; r < BAIRROS.length; r++) { const p = podeReformar(e, r); if (p.ok && p.custo < preco && e.caixa > p.custo + 15000 + reserva && saldo > folga + 80 + perfilBairro(e, r).total * 0.15 * NIVEIS[e.dif].gasto) { m = r; preco = p.custo; } }
     return m < 0 ? null : diga(`Sobra dinheiro para reformar um bairro. Em Bairros, no alto, reforme: ${BAIRROS[m].nome}.`);
   };
@@ -1049,6 +1049,6 @@ function carregar(texto) {
   return s;
 }
 const contaPontos = (e, tipo) => e.ponto.reduce((s, q) => s + (q === tipo), 0);
-globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, oQueMove, mover, MUDANCA, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, UNIR, ganhaUnida, unidas, paralelas, pontePor, unir, univeis, GRANDES, areaToda, areaDaObra, cobertura, refazTerreno, aplainar, TERRA, casasDoCanto, PONTE_MAX, TUNEL_MAX, Tec, PROGRAMAS, POP, EMP, CUSTO, ano, recalcular, paradasPerto, ruaDaObra, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, salvar, carregar, emprestimo, ofertaEmprestimo, pedirImposto, impostoPedido, conselho, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, eraAtual, terreno, viz4, ERAS, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
+globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, oQueMove, mover, MUDANCA, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, UNIR, ganhaUnida, unidas, paralelas, pontePor, unir, univeis, GRANDES, areaToda, areaDaObra, cobertura, refazTerreno, aplainar, TERRA, casasDoCanto, PONTE_MAX, TUNEL_MAX, Tec, PROGRAMAS, POP, EMP, CUSTO, ano, recalcular, paradasPerto, ruaDaObra, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, travessias, precoTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, salvar, carregar, emprestimo, ofertaEmprestimo, pedirImposto, impostoPedido, conselho, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, eraAtual, terreno, viz4, ERAS, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
 if (typeof module !== 'undefined') module.exports = globalThis.Sim;
 })();

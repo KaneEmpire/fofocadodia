@@ -27,7 +27,7 @@ function calcular(e, acesso, usa, t, vivo, mais = {}) {
   // vizinhos de cada rua, com túneis
   const ini = new Int32Array(m + 1), viz = [], peso = [], pesoCarro = [], mar = [], extra = new Map();
   const pertoTerminal = new Set(); for (const k of mais.terminais || []) for (const q of aPe(e, k, TERMINAL.anda).keys()) pertoTerminal.add(q);
-  for (const u of e.tuneis) for (const [a, b] of [[u.a, u.b], [u.b, u.a]]) { if (!extra.has(a)) extra.set(a, []); extra.get(a).push([b, u.p === 2 ? u.c + (pertoTerminal.has(u.a) || pertoTerminal.has(u.b) ? TERMINAL.espera : 15) : u.c, u.p === 2, u.g !== undefined && globalThis.Sim.unidas(e, u).length > 1 ? Math.ceil(u.c * 2 / 3) : 0]); }   // ponte unida é via rápida e puxa mais carros; barca: conta a espera
+  for (const u of e.tuneis) for (const [a, b] of [[u.a, u.b], [u.b, u.a]]) { if (!extra.has(a)) extra.set(a, []); extra.get(a).push([b, u.p === 2 ? u.c + (pertoTerminal.has(u.a) || pertoTerminal.has(u.b) ? TERMINAL.espera : 15) : u.c, u.p === 2, u.p === 3 || u.g !== undefined && globalThis.Sim.unidas(e, u).length > 1 ? Math.ceil(u.c * 2 / 3) : 0]); }   // ponte unida e a Rio-Niterói são via rápida e puxa mais carros; barca: conta a espera
   for (let i = 0; i < m; i++) {
     const k = ruas[i], x = k % n, liga = (q, c, barca, carro) => { if (id[q] >= 0) { viz.push(id[q]); peso.push(c); pesoCarro.push(carro || c); mar.push(!!barca); } };
     if (x > 0) liga(k - 1, 0); if (x < n - 1) liga(k + 1, 0); if (k >= n) liga(k - n, 0); if (k < t - n) liga(k + n, 0);
@@ -144,11 +144,12 @@ function calcular(e, acesso, usa, t, vivo, mais = {}) {
   }
   return r;
 }
-// Pontes unidas: quanto a mais cabe nas cabeças e nas avenidas de acesso, a até 8 casas. margem recebe as cabeças de cada lado.
+// Pontes unidas e Rio-Niterói: quanto a mais cabe nas cabeças e nas avenidas de acesso, a até 8 casas. margem recebe as cabeças de cada lado.
 function pontesLargas(e, larga, margem) {
-  const S = globalThis.Sim, visto = new Set(); for (const u of e.tuneis) if (u.p === 1 && u.g !== undefined && !visto.has(u.g)) {
+  const S = globalThis.Sim, visto = new Set(), alarga = (ks, f) => { const d = new Map(ks.map(k => [k, 0])); for (const [k, v] of d) { larga.set(k, Math.max(f, larga.get(k) || 1)); if (v < S.UNIR.acesso) for (const q of S.viz4(e.n, k)) if (e.rua[q] === 2 && !d.has(q)) d.set(q, v + 1); } };
+  for (const u of e.tuneis) if (u.p === 3) { alarga([u.a], S.TRAVESSIA.vale); alarga([u.b], S.TRAVESSIA.vale); } else if (u.p === 1 && u.g !== undefined && !visto.has(u.g)) {
     visto.add(u.g); const l = S.unidas(e, u); if (l.length < 2) continue; const f = S.ganhaUnida(l.length), lados = [l.map(q => Math.min(q.a, q.b)), l.map(q => Math.max(q.a, q.b))];
-    for (const ks of lados) { margem([...new Set(ks)]); const d = new Map(ks.map(k => [k, 0])); for (const [k, v] of d) { larga.set(k, Math.max(f, larga.get(k) || 1)); if (v < S.UNIR.acesso) for (const q of S.viz4(e.n, k)) if (e.rua[q] === 2 && !d.has(q)) d.set(q, v + 1); } }
+    for (const ks of lados) { margem([...new Set(ks)]); alarga(ks, f); }
   }
 }
 // Ruas a até longe casas da rua k, a pé: não atravessa de barca.

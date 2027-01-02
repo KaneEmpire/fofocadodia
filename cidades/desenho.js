@@ -156,11 +156,24 @@ function vao(e, q, u, v, p, tinta) {
   const h = t => ((fim[0] * (1 - t) + fim[1] * t) + 3 + arco(t)) * KZ * z, t0 = q.i / q.de, t1 = (q.i + 1) / q.de, desce = (v, x) => q.desce ? Math.min(v, (T.alt[q.u.a] + 3 + 9 * (q.desce[0] + x)) * KZ * z, (T.alt[q.u.b] + 3 + 9 * (q.desce[1] + 1 - x)) * KZ * z) : v;   // cada pista da ponte larga desce até a sua própria margem
   const [h0, h1] = vai > 0 ? [desce(h(t0), 0), desce(h(t1), 1)] : [desce(h(t1), 1), desce(h(t0), 0)];
   const em = (ao, larg, sobe = 0) => { const c = lado ? ponto(p, ao, larg) : ponto(p, larg, ao); return [c[0], c[1] - h0 * (1 - ao) - h1 * ao - sobe * z]; };
+  if (gr) return vaoGrande(q, z, em, lado, p, (h0 + h1) / 2, tinta);
   if (q.i % 2 === 0 || q.de < 4) { const c = lado ? ponto(p, .5, .74) : ponto(p, .74, .5), g = 4.5 * z, topo = (h0 + h1) / 2; if (topo > 3 * z) pinta([[c[0] - g, c[1] - topo + 4 * z], [c[0] + g, c[1] - topo + 4 * z], [c[0] + g, c[1] + 2 * z], [c[0] - g, c[1] + 2 * z]], '#a79c86', '#85795f'); }
   if (!aberto[1]) pinta([em(-.02, .8), em(1.02, .8), em(1.02, .8, -6), em(-.02, .8, -6)], gr ? '#7d98a8' : '#b9ae97', gr ? '#7d98a8' : '#b9ae97');
   const piso = tinta || (Sim.ano(e) < 1930 ? '#97816a' : '#4f5558'); for (const [x, y] of q.lados ? [[.2, .28], [.72, .8]].filter((_, i) => !aberto[i]) : [[.2, .8]]) pinta([em(-.02, x), em(1.02, x), em(1.02, y), em(-.02, y)], '#cfcbc0', '#cfcbc0'); pinta([em(-.02, A(.28)), em(1.02, A(.28)), em(1.02, B(.72)), em(-.02, B(.72))], piso, q.lados && piso);
   ctx.lineWidth = Math.max(1, 1.8 * z); ctx.strokeStyle = gr ? '#dfe7ea' : '#d8452f'; for (const w of gr ? [.2, .5, .8] : [.2, .8].filter((_, i) => !aberto[i])) { ctx.beginPath(); ctx.moveTo(...em(-.02, w, 3)); ctx.lineTo(...em(1.02, w, 3)); ctx.stroke(); }
   if (z >= .75 && !tinta) { ctx.strokeStyle = '#f2e6b8'; ctx.lineWidth = Math.max(1, z); ctx.beginPath(); ctx.moveTo(...em(.25, .5)); ctx.lineTo(...em(.75, .5)); ctx.stroke(); } ctx.lineWidth = 1;
+}
+// Rio-Niterói: duas pistas de quatro faixas, pilares em par, postes de luz e o vão central de aço.
+function vaoGrande(q, z, em, lado, p, alto, tinta) {
+  const central = Math.abs((q.i + .5) / q.de - .5) < .1, faixa = (x, y, c) => pinta([em(-.02, x), em(1.02, x), em(1.02, y), em(-.02, y)], c, c), risca = (x, sobe, de = -.02, ate = 1.02) => { ctx.beginPath(); ctx.moveTo(...em(de, x, sobe)); ctx.lineTo(...em(ate, x, sobe)); ctx.stroke(); };
+  if (q.i % 3 === 1 && alto > 3 * z) for (const w of [.24, .82]) { const c = lado ? ponto(p, .5, w) : ponto(p, w, .5), g = 4 * z; pinta([[c[0] - g, c[1] - alto + 3 * z], [c[0] + g, c[1] - alto + 3 * z], [c[0] + g, c[1] + 2 * z], [c[0] - g, c[1] + 2 * z]], '#b9b6ac', '#8f8b80'); }
+  const viga = central ? '#4f7f9e' : '#a9a69b', grossa = central ? -13 : -8; pinta([em(-.02, .99), em(1.02, .99), em(1.02, .99, grossa), em(-.02, .99, grossa)], viga, viga);
+  faixa(.01, .99, '#d6d3c8'); faixa(.07, .46, tinta || '#4a5054'); faixa(.54, .93, tinta || '#4a5054');
+  ctx.lineWidth = Math.max(1, 1.8 * z); ctx.strokeStyle = '#eef2f2'; risca(.03, 3); risca(.97, 3); ctx.strokeStyle = '#8f9a9c'; risca(.5, 2);
+  if (z >= .75) {
+    if (!tinta) { ctx.strokeStyle = '#f2f0e4'; ctx.lineWidth = Math.max(1, .8 * z); for (const w of [.2, .33, .67, .8]) risca(w, 0, .2, .7); }
+    if (q.i % 3 === 0) { const [x, y] = em(.5, .5), h = 20 * z; ctx.strokeStyle = '#5d646a'; ctx.lineWidth = Math.max(1, 1.2 * z); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - h); ctx.moveTo(x - 6 * z, y - h); ctx.lineTo(x + 6 * z, y - h); ctx.stroke(); ctx.fillStyle = '#ffe9a3'; for (const d of [-6, 6]) { ctx.beginPath(); ctx.arc(x + d * z, y - h + z, 1.8 * z, 0, 7); ctx.fill(); } }
+  } ctx.lineWidth = 1;
 }
 // Ponte grande depois de 1980: duas torres com cabos, por cima dos vãos.
 function estaiadas(e) {
