@@ -120,6 +120,9 @@ function casasDe(a, b) {
   return r;
 }
 const uniao = (tipos, barcas) => { const l = Sim.LINHAS.slice(1).map((L, i) => [L.nome, tipos[i + 1]]).concat([['Barca', barcas]]).filter(q => q[1]).map(q => `${q[0]} (${q[1]})`); return l.length ? l.join(' + ') : 'nenhuma parada'; };
+// Demolir uma ponta derruba a Ponte Rio-Niterói inteira: só com dois cliques.
+let certaNit = 0; const pontaNit = l => ferramenta === 'demolir' && l.some(k => !e.ponto[k] && e.tuneis.some(u => u.p === 3 && (u.a === k || u.b === k)));
+const avisoNit = () => Date.now() - certaNit < 6000 ? `Clique de novo para demolir a Ponte Rio-Niterói. Os ${fmt(Sim.TRAVESSIA.custo)} não voltam` : 'Aqui começa a Ponte Rio-Niterói: demolir derruba a ponte inteira';
 function prever(a, b) {
   [a, b] = pontas(a, b); D.par = passagem() && a !== b ? [a, b] : null;
   if (passagem() && a === b) { D.previa = null; D.sujo = true; return dica(ferramenta === 'tunel' ? 'Clique num ponto amarelo ou arraste da entrada até a saída' : D.tuneis.size ? 'Clique num ponto amarelo' : ferramenta !== 'tunel' ? 'Nenhuma travessia entre bairros abertos: abra um bairro do outro lado da água' : 'Não achei lugar para túnel'); }
@@ -137,6 +140,7 @@ function prever(a, b) {
     if (ok.size) { const d = Transito.vizinha(e, tipo, b); txt += ` · ${fmt([...D.area].reduce((s, k) => s + (e.zona[k] === 1 ? Sim.POP[e.nivel[k]] : 0), 0))} moradores a pé (em azul) · ` + (d >= 0 ? `liga com a parada a ${d} casas` : Sim.contaPontos(e, tipo) ? `longe das outras: faça a até ${L.passo} casas` : `primeira parada: faça outra a até ${L.passo} casas`); }
   }
   if (ok.size && custo > e.caixa) txt += ' · o dinheiro não dá para tudo';
+  if (ok.size && pontaNit(L)) return dica(avisoNit(), true);
   dica(txt, !ok.size);
 }
 // Quadras a até `longe` casas de rua da parada.
@@ -144,6 +148,7 @@ function aPe(k, longe) { const d = new Map([[k, 0]]), r = new Set(); for (const 
 function temRua(k) { for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) { const X = k % n + x, Y = (k / n | 0) + y; if (Math.abs(x) + Math.abs(y) <= 2 && X >= 0 && Y >= 0 && X < n && Y < n && e.rua[Y * n + X]) return true; } return false; }
 function construir(a, b) {
   [a, b] = pontas(a, b); if (passagem() && a === b) return 0;
+  if (pontaNit(casasDe(a, b))) { if (duplo()) return 0; if (Date.now() - certaNit >= 6000) { certaNit = Date.now(); Som.tocar('aviso'); dica(avisoNit(), true); return 0; } certaNit = 0; }
   let feitas = 0, motivo = '';
   if (passagem()) { const r = Sim[ferramenta](e, a, b, true); feitas = r.ok ? 1 : 0; motivo = r.motivo; }
   else if (ferramenta === 'obra') { const r = Sim.obra(e, qualObra, b, true); feitas = r.ok ? 1 : 0; motivo = r.motivo; }
@@ -400,13 +405,13 @@ $('oferta').addEventListener('cancel', ev => { ev.preventDefault(); responder(fa
 
 $('fechaPassos').onclick = () => { passosFechados = true; painel(); };
 function contas() {
-  const f = e.info, c = f.contas, E = Sim.EMPRESTIMO; $('emprestimo').disabled = !!e.divida;
-  $('emprestimo').textContent = e.divida ? `Empréstimo: faltam ${e.divida} parcelas` : `Pedir empréstimo: +${fmt(E.valor)} agora, ${E.parcela}/mês por ${E.meses / 12} anos (juros de ${E.juros * 100}% ao mês, total ${fmt(E.parcela * E.meses)})`; $('impV').textContent = e.imposto + '%'; $('imposto').value = e.imposto;
+  const f = e.info, c = f.contas, E = Sim.ofertaEmprestimo(e), pedido = Sim.impostoPedido(e); $('emprestimo').disabled = !!e.divida;
+  $('emprestimo').textContent = e.divida ? `Empréstimo: faltam ${e.divida} parcelas` : `Pedir empréstimo: +${fmt(E.valor)} agora, ${E.parcela}/mês por ${E.meses / 12} anos (juros de ${(E.juros * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ao mês, total ${fmt(E.parcela * E.meses)})`; $('impV').textContent = e.imposto + '%' + (pedido !== e.imposto ? ` → ${pedido}%` : ''); $('imposto').value = pedido;
   $('contas').innerHTML = [['Impostos por mês', '+' + fmt(c.impostos)], ['Verba federal (até 3.000 moradores)', '+' + fmt(c.verba)], ['Passagens', '+' + fmt(c.passagens)], ['Turismo', `+${fmt(c.turismo)} (${fmt(f.turismo.turistas)} turistas)`], ['Venda de energia e água', '+' + fmt(c.vendas)], ['Compra de energia e água', '−' + fmt(c.compras)], ['Ruas, túneis e pontes', '−' + fmt(c.ruas)], ['Bonde, ônibus, BRT e metrô', '−' + fmt(c.transporte)], ['Usinas', '−' + fmt(c.usinas)], ['Represas', '−' + fmt(c.represas)], ['Praças', '−' + fmt(c.pracas)], ['Contenções', '−' + fmt(c.muros)], ['Escolas, saúde e bombeiros', '−' + fmt(c.postos)], ['Prédios tombados', '−' + fmt(c.patrimonio)], ['Grandes obras', '−' + fmt(c.obras)], ['Reformas de bairro', '−' + fmt(c.reformas)], ['Programas', '−' + fmt(c.programas)], ['Serviços aos moradores', '−' + fmt(c.moradores)], ['Parcela do empréstimo', e.divida ? `−${fmt(c.parcela)} (faltam ${e.divida})` : '0'], ['Energia usada', `${fmt(f.eLuz.uso)} de ${fmt(f.eLuz.cap)}`], ['Água usada', `${fmt(f.eAgua.uso)} de ${fmt(f.eAgua.cap)}`], ['Quadras sem energia ou sem água', `${f.semLuz} e ${f.semAgua}`], ['Empregos', fmt(f.empC + f.empI)], ['Saldo do mês', fmt(f.receita - f.despesa)]].map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('');
 }
 $('bPref').onclick = () => { $('msgSalvo').textContent = ''; contas(); programas(); acordos(); $('pref').showModal(); $('pref').scrollTop = 0; };
 $('emprestimo').onclick = () => { const r = Sim.emprestimo(e); if (r.ok) avisou = ''; msg(r.ok ? 'Empréstimo no caixa.' : r.motivo); contas(); painel(); };
-$('imposto').oninput = ev => { e.imposto = +ev.target.value; Sim.recalcular(e); contas(); painel(); };
+$('imposto').oninput = ev => { Sim.pedirImposto(e, +ev.target.value); contas(); painel(); };
 
 // ---------- salvar ----------
 const msg = t => { $('msgSalvo').textContent = t; };

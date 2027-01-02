@@ -40,7 +40,15 @@ EMPRESTIMO.parcela = Math.round(EMPRESTIMO.valor * EMPRESTIMO.juros / (1 - Math.
 const CAP_USINA = 6000, AGUA_POR_MATA = 70, RAIO_AGUA = 4;
 const RISCO = 0.15, PERIGO = 0.3, INCL_RISCO = 12;   // acima de RISCO a encosta pode rachar; acima de PERIGO é urgente
 const INCL_RUA = 30, INCL_ZONA = 24, INCL_SERVICO = 14;
+// O empréstimo cresce com a cidade, e os juros também: até 5.000 moradores é o básico; depois, 1 por morador, com 0,1 ponto a mais de juros a cada 5.000, até 2% ao mês.
+function ofertaEmprestimo(e) {
+  const pop = e.info.pop, valor = Math.max(EMPRESTIMO.valor, Math.floor(pop / 1000) * 1000), juros = Math.min(20, 10 + Math.max(0, Math.floor(pop / 5000) - 1)) / 1000;
+  return { valor, juros, meses: EMPRESTIMO.meses, parcela: Math.round(valor * juros / (1 - Math.pow(1 + juros, -EMPRESTIMO.meses))) };
+}
 const LIMITE_DIVIDA = -5000;
+const RITMO_IMPOSTO = 2;       // o imposto anda 1 ponto a cada 2 meses até o valor pedido
+function pedirImposto(e, v) { e.alvo = v === e.imposto ? null : v; }
+const impostoPedido = e => e.alvo ?? e.imposto;
 
 // Bairros à venda, na ordem do mapa. com/ind: multiplica o imposto de lá; valor: soma ao terreno; agua: multiplica todas as represas.
 const BAIRROS = [
@@ -151,7 +159,7 @@ const NIVEIS = [{ nome: 'Tranquila', caixa: 20000, verba: 1, gasto: 1 }, { nome:
 function nova(mapaId, semente, dif = 0) {
   const mapa = globalThis.MAPAS[mapaId], n = mapa.n, t = n * n;
   const e = {
-    reforma: '0'.repeat(BAIRROS.length), tec: [], saber: 0, avisoTec: 0, obras: [], jeito: '0'.repeat(BAIRROS.length), evento: null, efeitos: {}, resolvidos: 0, proxEvento: 0, abertos: 1, acordos: 0, programas: 0, avisoServ: 0, fogos: 0, salvos: 0, v: 1, mapa: mapaId, n, dif, mes: 0, caixa: NIVEIS[dif].caixa, imposto: 9, divida: 0, parcela: 0, rng: (semente ?? 1) >>> 0, fim: false,
+    reforma: '0'.repeat(BAIRROS.length), tec: [], saber: 0, avisoTec: 0, obras: [], jeito: '0'.repeat(BAIRROS.length), evento: null, efeitos: {}, resolvidos: 0, proxEvento: 0, abertos: 1, acordos: 0, programas: 0, avisoServ: 0, fogos: 0, salvos: 0, v: 1, mapa: mapaId, n, dif, mes: 0, caixa: NIVEIS[dif].caixa, imposto: 9, alvo: null, divida: 0, parcela: 0, rng: (semente ?? 1) >>> 0, fim: false,
     rua: new Uint8Array(t), ponto: new Uint8Array(t), zona: new Uint8Array(t), nivel: new Uint8Array(t), era: new Uint8Array(t),
     vari: new Uint8Array(t), tipo: new Uint8Array(t), muro: new Uint8Array(t), trinca: new Uint8Array(t), tombo: new Uint8Array(t), perdidas: 0, serv: new Uint8Array(t), mata: new Uint8Array(t), tuneis: [], noticias: []
   };
@@ -729,6 +737,7 @@ function riscos(e) {
 function passar(e) {
   if (e.fim) return;
   if (e.evento) decidir(e, false);                     // ninguém respondeu: passa
+  if (e.alvo != null && e.mes % RITMO_IMPOSTO === 0) { e.imposto += Math.sign(e.alvo - e.imposto); if (e.imposto === e.alvo) e.alvo = null; }
   const f = recalcular(e), t = e.n * e.n, eraAntes = eraAtual(e);
   e.saber += f.saberMes; const ritmo = Tec.tem(e, 'concreto') ? 1.2 : 1, alto = Tec.tem(e, 'elevador') ? 1.5 : 1;
   e.caixa += f.receita - f.despesa; if (e.divida) e.divida--;
@@ -771,7 +780,7 @@ function pesquisar(e, id) { const r = Tec.pesquisar(e, id); if (r.ok) { e.avisoT
 // Um empréstimo por vez. Também salva a prefeitura que acabou de falir.
 function emprestimo(e) {
   if (e.divida) return { ok: false, motivo: `Termine de pagar o atual: faltam ${e.divida} parcelas` };
-  e.caixa += EMPRESTIMO.valor; e.divida = EMPRESTIMO.meses; e.parcela = EMPRESTIMO.parcela;
+  const o = ofertaEmprestimo(e); e.caixa += o.valor; e.divida = o.meses; e.parcela = o.parcela;
   if (e.caixa >= LIMITE_DIVIDA) e.fim = false;
   recalcular(e); return { ok: true };
 }
@@ -787,14 +796,14 @@ function conselho(e) {
     if (f.acesso[k] < 0) { semRua[z]++; if (primeira < 0) primeira = k; continue; }
     if (!e.nivel[k]) vaga[z]++; if (!f.luz[k]) { escuras++; escura = k; } if (!f.agua[k]) { secas++; seca = k; }
   }
-  const saldo = f.receita - f.despesa, d = f.dem, diga = (texto, k) => ({ texto, k: k ?? -1 });
+  const imposto = impostoPedido(e), saldo = f.receita - f.despesa, d = f.dem, diga = (texto, k) => ({ texto, k: k ?? -1 });
   const folga = f.pop * 0.01 + (e.mes < Metas.FIM_VERBA ? f.contas.verba : 0);       // a verba federal acaba em 1960: não conta como sobra
   if (e.caixa < 600 && saldo < 20 && !e.divida) return diga('O caixa está no fim. Em Prefeitura, peça um empréstimo e use em moradia, comércio e indústria.');
-  if (e.caixa < 600 && saldo < 0) return diga(e.imposto < 9 ? `O imposto de ${e.imposto}% não paga as contas. Em Prefeitura, suba para 9%.` : 'O caixa está no fim e a cidade perde dinheiro. Demola ruas sem nada em volta e usinas ou represas sobrando.');
+  if (e.caixa < 600 && saldo < 0) return diga(imposto < 9 ? `O imposto de ${imposto}% não paga as contas. Em Prefeitura, suba para 9%.` : e.caixa < CUSTO.demolir ? (imposto < 11 ? 'O caixa acabou e já há um empréstimo. Em Prefeitura, suba o imposto para 11%.' : 'O caixa acabou e já há um empréstimo. Em Prefeitura, desligue os programas até sobrar dinheiro.') : 'O caixa está no fim e a cidade perde dinheiro. Demola ruas sem nada em volta e usinas ou represas sobrando.');
   if (!vaga[R] && !f.pop) return diga(semRua[R] ? 'A moradia marcada está longe da rua. As casas só crescem a até 2 casas de uma rua.' : 'Marque moradia ao lado das ruas para os primeiros moradores chegarem.', semRua[R] ? primeira : -1);
   const perigo = riscos(e), rachadas = perigo.filter(q => q.trinca).length;
   if (rachadas) return diga(`${rachadas} ${rachadas > 1 ? 'quadras rachadas podem' : 'quadra rachada pode'} cair no próximo temporal. Clique para ver; plante Mata em volta ou use Contenção.`, perigo[0].k);
-  if (saldo < 0 && e.imposto < 11 && f.pop) return diga('A cidade gasta mais do que arrecada. Em Prefeitura, suba o imposto para 11%.');
+  if (saldo < 0 && imposto < 11 && f.pop) return diga('A cidade gasta mais do que arrecada. Em Prefeitura, suba o imposto para 11%.');
   // energia ou água, a que fizer mais falta; trecho pequeno e isolado não atrapalha os outros avisos
   const rede = minimo => {
     if (Math.max(escuras, secas) <= minimo) return null;
@@ -816,7 +825,7 @@ function conselho(e) {
   if (d.r < 0.15 && f.pop) {
     const abre = (d.c > 0.1 && !vaga[C] ? ['comércio'] : []).concat(d.i > 0.1 && !vaga[I] ? ['indústria'] : []);
     if (abre.length) return diga(`Falta emprego, por isso não chega morador. Marque ${abre.join(' e ')} ao lado das ruas.`);
-    if (e.imposto > 11 || (e.imposto > 9 && saldo > 150)) return diga(`O imposto de ${e.imposto}% está espantando gente. Em Prefeitura, baixe para ${saldo > 150 ? 9 : 11}%.`);
+    if (imposto > 11 || (imposto > 9 && saldo > 150)) return diga(`O imposto de ${imposto}% está espantando gente. Em Prefeitura, baixe para ${saldo > 150 ? 9 : 11}%.`);
   }
   if (f.pop >= 2500 && ano(e) % 4 === 0) for (const id of ['policia', 'quadra', 'biblioteca']) {
     const q = f.longeDe[id]; if (q.parte < 0.5 || e.caixa < CUSTO[id] + 4000 || saldo < folga + 60 + 2 * MANUT[id] * NIVEIS[e.dif].gasto || f.povo.queixas.some(c => POSTOS[c.id] && c.parte >= 0.35)) continue;
@@ -914,7 +923,8 @@ function carregar(texto) {
   const casasObra = new Set(); for (const o of s.obras) { if (!o || !OBRAS.some(q => q.id === o.id) || !inteiro(o.k) || !OBRAS.find(q => q.id === o.id).varias && s.obras.filter(q => q.id === o.id).length > 1) ruim(); const c = quadra(n, o.k); if (!c.length) ruim(); for (const q of c) { if (s.serv[q] !== OBRA || casasObra.has(q)) ruim(); casasObra.add(q); } }
   if (s.serv.reduce((t, q) => t + (q === OBRA), 0) !== casasObra.size) ruim();
   for (const c of ['mes', 'caixa', 'imposto', 'rng']) if (!Number.isFinite(s[c])) throw new Error('Arquivo de cidade danificado');
-  if (!inteiro(s.mes) || !inteiro(s.imposto) || s.imposto > 20) ruim();
+  s.alvo ??= null;                                     // cidades salvas antes do imposto aos poucos
+  if (!inteiro(s.mes) || !inteiro(s.imposto) || s.imposto > 20 || (s.alvo !== null && (!inteiro(s.alvo) || s.alvo > 20))) ruim();
   if (!Array.isArray(s.tuneis) || !Array.isArray(s.noticias)) throw new Error('Arquivo de cidade danificado');
   for (const u of s.tuneis) if (!u || ![u.a, u.b].every(k => Number.isInteger(k) && k >= 0 && k < n * n) || !casasTunel({ n }, u.a, u.b) || ![undefined, 1, 2, 3].includes(u.p)) throw new Error('Arquivo de cidade danificado');
   for (const u of s.tuneis) u.c = casasTunel({ n }, u.a, u.b).length;
@@ -929,7 +939,7 @@ function carregar(texto) {
   return s;
 }
 const contaPontos = (e, tipo) => e.ponto.reduce((s, q) => s + (q === tipo), 0);
-globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, paradasPerto, ruaDaObra, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, PONTE_MAX, TUNEL_MAX, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, recalcular, salvar, carregar, emprestimo, conselho, PROGRAMAS, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, ano, eraAtual, terreno, viz4,
+globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, paradasPerto, ruaDaObra, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, PONTE_MAX, TUNEL_MAX, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, recalcular, salvar, carregar, emprestimo, ofertaEmprestimo, pedirImposto, impostoPedido, conselho, PROGRAMAS, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, ano, eraAtual, terreno, viz4,
   ERAS, CUSTO, POP, EMP, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
 if (typeof module !== 'undefined') module.exports = globalThis.Sim;
 })();
