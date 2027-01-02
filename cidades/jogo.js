@@ -14,6 +14,7 @@ const F = [
   ['avenida', 'Avenida', Sim.CUSTO.avenida, 'Arraste por cima de uma rua para alargar. Cabe três vezes mais gente', '<path d="M3 23L8 3h10l5 20z" fill="#5a6165"/><path d="M12 3h2l1 20h-4z" fill="#5fa655"/>'],
   ['tunel', 'Túnel', Sim.CUSTO.tunel, 'Clique num ponto amarelo: o jogo fura até o outro lado do morro. Preço por casa', '<path d="M2 22C4 8 9 3 13 3s9 5 11 19z" fill="#5fa36c"/><path d="M8 22v-6a5 5 0 0110 0v6z" fill="#23262b"/>'],
   ['ponte', 'Ponte', Sim.CUSTO.ponte, 'Clique num ponto amarelo: a ponte vai até a outra margem. Preço por casa', '<path d="M1 20h24v4H1z" fill="#3b95c9"/><path d="M4 20V9m18 11V9" stroke="#8a7f6a" stroke-width="2.4"/><path d="M1 14h24" stroke="#4f5558" stroke-width="3"/><path d="M1 12Q4 11 4 7q9 9 18 0 0 4 3 5" fill="none" stroke="#d8452f" stroke-width="1.8"/>'],
+  ['barca', 'Barca', Sim.CUSTO.barca, 'Clique num ponto amarelo: a barca leva gente até a outra margem, mais longe que a ponte', '<path d="M1 19q3-2 6 0t6 0 6 0 6 0v5H1z" fill="#3b95c9"/><path d="M3 14h20l-3 5H6z" fill="#1f8f8a"/><path d="M7 9h11v5H7z" fill="#fffdf6" stroke="#12312f"/><path d="M6 7h13v2H6z" fill="#ee7a3b"/>'],
   0,
   ...Sim.LINHAS.slice(1).map((L, i) => [L.id, L.nome, L.custo, [`Clique numa rua para pôr a parada. Paradas a até ${L.passo} casas de rua se ligam sozinhas`, `Clique numa rua para pôr a parada. Leva o dobro do bonde. Paradas a até ${L.passo} casas de rua se ligam`, `Estação em cima de uma rua. Passa por baixo de tudo, até de morro: estações a até ${L.passo} casas se ligam`][i], ['<path d="M4 8h18v10H4z" fill="#e8b93a"/><path d="M3 6h20v3H3z" fill="#6d4a2c"/><path d="M7 10h3v4H7zM12 10h3v4h-3zM17 10h3v4h-3z" fill="#fff7e6"/><circle cx="8" cy="20" r="2.2" fill="#3b3f45"/><circle cx="18" cy="20" r="2.2" fill="#3b3f45"/>', '<rect x="3" y="5" width="20" height="14" rx="3" fill="#3f86c4"/><path d="M5 8h16v5H5z" fill="#fff7e6"/><circle cx="8" cy="20" r="2.5" fill="#3b3f45"/><circle cx="18" cy="20" r="2.5" fill="#3b3f45"/>', '<circle cx="13" cy="13" r="10" fill="#1f7a53"/><path d="M8 18V8l5 6 5-6v10" fill="none" stroke="#fff" stroke-width="2.6"/>'][i]]),
   0,
@@ -37,14 +38,14 @@ $('dock').innerHTML = F.map(f => f ? `<button data-f="${f[0]}" title="${f[3]}"><
 $('dock').onclick = ev => { const b = ev.target.closest('button'); if (b) b.dataset.f === 'obra' ? listaObras() : escolher(b.dataset.f); };
 // ---------- toque ----------
 // Com ferramenta: um dedo constrói (obra de uma casa só pede confirmação). Dois dedos movem e dão zoom.
-let toque = false, pendente = null, pinca = null; const dedos = new Map(), UMA = ['usina', 'represa', 'praca', 'escola', 'saude', 'bombeiro', 'bonde', 'onibus', 'metro', 'tunel', 'ponte', 'obra'];
+let toque = false, pendente = null, pinca = null; const dedos = new Map(), UMA = ['usina', 'represa', 'praca', 'escola', 'saude', 'bombeiro', 'bonde', 'onibus', 'metro', 'tunel', 'ponte', 'barca', 'obra'];
 function modoToque() { if (toque) return; toque = true; document.documentElement.classList.add('toque'); if (innerWidth < 1100) metasFechadas = true; D.medir(); if (e) painel(); }
 function largarPendente() { if (!pendente) return; pendente = null; $('confirma').hidden = true; D.previa = null; D.par = null; D.area = null; D.sujo = true; }
 function pedirConfirma(a, b) { pendente = [a, b]; const ok = D.previa && D.previa.ok.size; $('confirma').firstElementChild.textContent = `${DESC[ferramenta][1]}: ${$('dica').textContent}`; $('confirma').hidden = false; $('confirmar').disabled = !ok; $('dica').hidden = true; }
 $('confirmar').onclick = () => { const p = pendente; largarPendente(); if (p) construir(...p); };
 $('desiste').onclick = largarPendente;
 const medePinca = () => { const [a, b] = [...dedos.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
-const passagem = () => ferramenta === 'tunel' || ferramenta === 'ponte';   // liga duas ruas de uma vez
+const passagem = () => ['tunel', 'ponte', 'barca'].includes(ferramenta), naAgua = (ponte, barca, tunel) => ferramenta === 'ponte' ? ponte : ferramenta === 'barca' ? barca : tunel;   // liga duas ruas de uma vez
 const viaria = f => f === 'avenida' || !!Sim.PONTOS[f];      // ferramentas que mostram o trânsito enquanto estão na mão
 function escolher(f) {
   largarPendente(); ferramenta = f; arrasto = null; if (f === 'tombar') { if (D.camada !== 'historia') { veio = D.camada; camada('historia'); } D.area = null; } else if (viaria(f)) { if (D.camada !== 'transito') { veio = D.camada; camada('transito'); } D.area = null; } else if (Sim.POSTOS[f]) { if (D.camada !== 'povo') veio = D.camada; camada('povo'); servico(f); } else if (veio !== null) { const c = veio; veio = null; camada(c); } D.previa = null; D.par = null; if (f !== 'mata' && f !== 'contencao') plantio(-1); lugares(passagem() || f === 'obra'); D.sujo = true; if (f !== 'ver') { D.sel = -1; $('info').hidden = true; }
@@ -52,7 +53,7 @@ function escolher(f) {
 }
 // Acende no mapa os lugares onde dá para furar; se nenhum está na tela, leva a câmera ao mais próximo.
 function lugares(liga, mover = true) {
-  D.tuneis = !liga ? null : ferramenta === 'obra' ? new Map(Sim.lugaresObra(e, qualObra).map(k => [k, { perto: true }])) : ferramenta === 'ponte' ? Sim.lugaresPonte(e) : Sim.lugaresTunel(e); D.sujo = true; D.mini($('mini')); if (!liga || !mover) return;
+  D.tuneis = !liga ? null : ferramenta === 'obra' ? new Map(Sim.lugaresObra(e, qualObra).map(k => [k, { perto: true }])) : ferramenta === 'ponte' || ferramenta === 'barca' ? Sim.lugaresPonte(e, ferramenta === 'barca') : Sim.lugaresTunel(e); D.sujo = true; D.mini($('mini')); if (!liga || !mover) return;
   let melhor = -1, dist = 1e9;
   for (const [k, t] of D.tuneis) { const [x, y] = D.centro(k), d = Math.hypot(x - innerWidth / 2, y - innerHeight / 2) * (t.perto ? .5 : 1); if (d < dist) { dist = d; melhor = k; } }
   if (melhor >= 0) { const [x, y] = D.centro(melhor); if (x < 220 || y < 90 || x > innerWidth - 260 || y > innerHeight - 40) { D.focar(melhor); D.mini($('mini')); } }
@@ -111,14 +112,14 @@ function casasDe(a, b) {
 }
 function prever(a, b) {
   [a, b] = pontas(a, b); D.par = passagem() && a !== b ? [a, b] : null;
-  if (passagem() && a === b) { D.previa = null; D.sujo = true; return dica(D.tuneis.size ? 'Clique num ponto amarelo' : ferramenta === 'ponte' ? 'Nenhuma travessia entre bairros abertos: abra um bairro do outro lado da água' : 'Não achei lugar para túnel'); }
+  if (passagem() && a === b) { D.previa = null; D.sujo = true; return dica(D.tuneis.size ? 'Clique num ponto amarelo' : ferramenta !== 'tunel' ? 'Nenhuma travessia entre bairros abertos: abra um bairro do outro lado da água' : 'Não achei lugar para túnel'); }
   const L = casasDe(a, b), ok = new Set(); let custo = 0, motivo = '';
   if (passagem()) { const r = Sim[ferramenta](e, a, b, false); custo = r.custo; motivo = r.motivo; if (r.ok) L.forEach(k => ok.add(k)); }
   else if (ferramenta === 'obra') { const r = Sim.obra(e, qualObra, b, false), o = obraDe(qualObra); D.previa = { set: new Set(L), ok: new Set(r.ok ? L : []) }; D.sujo = true; return dica(r.ok ? `${o.nome}: ${fmt(r.custo)}${r.predios ? `, já com ${r.predios} ${r.predios > 1 ? 'prédios desapropriados' : 'prédio desapropriado'}` : ''}` : !D.tuneis.size ? semLugar(o) : r.custo ? `Falta dinheiro: aqui custa ${fmt(r.custo)}` : `${r.motivo}. Clique perto de um ponto amarelo`, !r.ok); }
   else for (const k of L) { const r = Sim.agir(e, ferramenta, k, false); if (r.ok) { ok.add(k); custo += r.custo; } else motivo = motivo || r.motivo; }
   D.previa = { set: new Set(L), ok }; D.sujo = true; if (Sim.POSTOS[ferramenta]) D.area = ok.size ? Sim.area(e, Sim.POSTOS[ferramenta], b) : null;
   let txt = ok.size ? `${fmt(custo)}` : motivo || '';
-  if (passagem()) { if (ok.size) txt = ferramenta === 'ponte' ? `Ponte de ${L.length} casas: ${fmt(custo)}. Clique para construir` : `Túnel de ${L.length} casas: ${fmt(custo)}. Clique para furar`; else if (motivo === 'Falta dinheiro') txt = `Falta dinheiro: ${ferramenta === 'ponte' ? 'esta ponte' : 'este túnel'} custa ${fmt(custo)}`; }
+  if (passagem()) { if (ok.size) txt = `${naAgua('Ponte', 'Barca', 'Túnel')} de ${L.length} casas: ${fmt(custo)}. Clique para ${naAgua('construir', 'criar a linha', 'furar')}`; else if (motivo === 'Falta dinheiro') txt = `Falta dinheiro: ${naAgua('esta ponte', 'esta barca', 'este túnel')} custa ${fmt(custo)}`; }
   if (ferramenta === 'represa' && ok.size) txt += ` · água para ${fmt(Sim.matasPerto(e, b) * Sim.aguaPorMata(e))}`;
   if (Sim.POSTOS[ferramenta] && ok.size) txt += temRua(b) ? ` · atende ${fmt([...D.area].reduce((s, k) => s + (e.zona[k] === 1 ? Sim.POP[e.nivel[k]] : 0), 0))} moradores (em azul)` : ' · sem rua a até 2 casas: não vai atender ninguém';
   if (Sim.PONTOS[ferramenta]) {
@@ -137,7 +138,7 @@ function construir(a, b) {
   if (passagem()) { const r = Sim[ferramenta](e, a, b, true); feitas = r.ok ? 1 : 0; motivo = r.motivo; }
   else if (ferramenta === 'obra') { const r = Sim.obra(e, qualObra, b, true); feitas = r.ok ? 1 : 0; motivo = r.motivo; }
   else for (const k of casasDe(a, b)) { const r = Sim.agir(e, ferramenta, k, true); if (r.ok) feitas++; else motivo = r.motivo; }
-  Sim.recalcular(e); D.sujo = true; if (ferramenta === 'obra' && feitas) { escolher('ver'); D.focar(b); dica(''); inspecionar(b); guardar(true); } if (passagem()) { D.par = null; lugares(true, false); if (feitas) dica(ferramenta === 'ponte' ? 'Ponte pronta! Agora ligue uma rua em cada margem' : 'Túnel pronto! Agora ligue uma rua em cada boca'); }
+  Sim.recalcular(e); D.sujo = true; if (ferramenta === 'obra' && feitas) { escolher('ver'); D.focar(b); dica(''); inspecionar(b); guardar(true); } if (passagem()) { D.par = null; lugares(true, false); if (feitas) dica(naAgua('Ponte pronta! Agora ligue uma rua em cada margem', 'Barca pronta! Agora ligue uma rua em cada estação', 'Túnel pronto! Agora ligue uma rua em cada boca')); }
   if (origemPlantio >= 0) plantio(origemPlantio);
   Som.tocar(!feitas ? 'nao' : ferramenta === 'demolir' ? 'demolir' : 'construir'); painel(); if (!feitas && motivo) dica(motivo, true); return feitas;
 }
@@ -227,7 +228,7 @@ $('listaObras').onclick = ev => {
 };
 // ---------- acontecimentos ----------
 function acontecimento() {
-  if ($('pref').open || $('oferta').open || $('obras').open || $('bairros').open) return; const q = e.evento, a = Sim.ACONTECE[q.id], pobre = e.caixa < q.custo; escolher('ver'); dica('');
+  if ($('pref').open || $('oferta').open || $('obras').open || $('bairros').open || $('ciencia').open) return; const q = e.evento, a = Sim.ACONTECE[q.id], pobre = e.caixa < q.custo; escolher('ver'); dica('');
   $('evTitulo').textContent = a.nome; $('evTexto').textContent = a.texto;
   $('evContas').innerHTML = [[a.agir, `${a.bom}`], ['Deixar passar', a.ruim], ['Custo para agir', fmt(q.custo)], ['Você tem', fmt(e.caixa)]].map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('');
   Som.tocar('aviso'); $('agir').textContent = pobre ? 'Falta dinheiro para agir' : `${a.agir}: ${fmt(q.custo)}`; $('agir').disabled = pobre; teclas.clear(); $('evento').showModal();
@@ -280,8 +281,8 @@ function mostrarInfo() {
   }
   const obra = Sim.obraEm(e, k);
   if (obra) { const o = obraDe(obra.id); t = o.nome; L.push(o.efeito, `Custa ${fmt(o.manut * Sim.NIVEIS[e.dif].gasto)} por mês`); if (o.rua && f.acesso[obra.k] < 0) L.push('<span class="falta">Sem rua encostada: não funciona</span>'); }
-  else if (T.agua[k]) { const p = Sim.casasPontes(e).get(k); t = p ? 'Ponte' : 'Água'; if (p) L.push(`Liga as duas margens: passa rua, energia e água. Custa ${fmt(p.u.c * Sim.MANUT.ponte * Sim.NIVEIS[e.dif].gasto)} por mês`, `Passa gente: ${fmt(Math.max(f.transito.lot[p.u.a], f.transito.lot[p.u.b]) * Transito.capRua(e, 1))} por dia`, 'Para tirar: Demolir numa das pontas'); }
-  else if (e.rua[k]) t = e.tuneis.some(u => u.a === k || u.b === k) ? e.tuneis.some(u => u.p && (u.a === k || u.b === k)) ? 'Cabeça da ponte' : 'Boca de túnel' : e.rua[k] === 2 ? 'Avenida' : 'Rua';
+  else if (T.agua[k]) { const p = Sim.casasPontes(e).get(k), m = p ? null : Sim.casasPontes(e, true).get(k); t = p ? 'Ponte' : m ? 'Linha de barca' : 'Água'; if (m) L.push(`Leva gente entre as duas margens, mas não leva energia, água nem serviço. Custa ${fmt(Sim.MANUT.barca * Sim.NIVEIS[e.dif].gasto)} por mês`, 'Para tirar: Demolir numa das estações'); if (p) L.push(`Liga as duas margens: passa rua, energia e água. Custa ${fmt(p.u.c * Sim.MANUT.ponte * Sim.NIVEIS[e.dif].gasto)} por mês`, `Passa gente: ${fmt(Math.max(f.transito.lot[p.u.a], f.transito.lot[p.u.b]) * Transito.capRua(e, 1))} por dia`, 'Para tirar: Demolir numa das pontas'); }
+  else if (e.rua[k]) t = e.tuneis.some(u => u.a === k || u.b === k) ? e.tuneis.some(u => u.p && (u.a === k || u.b === k)) ? e.tuneis.some(u => u.p === 2 && (u.a === k || u.b === k)) ? 'Estação da barca' : 'Cabeça da ponte' : 'Boca de túnel' : e.rua[k] === 2 ? 'Avenida' : 'Rua';
   if (obra || T.agua[k]); else if (e.rua[k]) {
     const q = f.transito, v = q.lot[k], p = e.ponto[k] && Sim.LINHAS[e.ponto[k]]; L.push(`${v > Transito.PARADA ? '<span class="falta">Parada</span>' : v > Transito.CHEIA ? 'Cheia' : 'Livre'}: passa gente: ${fmt(v * Transito.capRua(e, e.rua[k]))} por dia, cabem ${fmt(Transito.capRua(e, e.rua[k]))}`);
     if (v > Transito.CHEIA) L.push(e.rua[k] === 1 ? 'Passe Avenida por cima, abra outro caminho ou faça transporte' : 'Abra outro caminho ou faça transporte');
@@ -329,7 +330,7 @@ function painel() {
   const ef = Object.entries(e.efeitos); $('efeitos').hidden = !ef.length; $('efeitos').innerHTML = ef.map(([id, m]) => `<span>${EFEITOS[id]} ${dataDe(m)}</span>`).join('');
   if (e.evento && !$('evento').open) acontecimento(); metas(); if (!e.evento && e.oferta && !$('oferta').open) ofertar();
   $('lista').innerHTML = PASSOS.map((p, i) => `<li class="${i < e.passo || feito[i] ? 'feito' : i === e.passo ? 'agora' : ''}">${p[0]}</li>`).join('');
-  document.querySelectorAll('#dock [data-f]').forEach(b => { const q = Sim.LINHAS[Sim.PONTOS[b.dataset.f]]; b.hidden = b.dataset.f === 'tombar' ? Sim.ano(e) < Sim.TOMBO.ano : !!q && Sim.ano(e) < q.ano; });
+  document.querySelectorAll('#dock [data-f]').forEach(b => { const q = Sim.LINHAS[Sim.PONTOS[b.dataset.f]]; b.hidden = b.dataset.f === 'barca' ? !Tec.tem(e, 'bilhete') : b.dataset.f === 'tombar' ? Sim.ano(e) < Sim.TOMBO.ano : !!q && Sim.ano(e) < q.ano; });
   sons();
   encostas(); servicos(); viagens(); historia(); povo(); if (D.sel >= 0) mostrarInfo(); D.mini($('mini')); if ($('pref').open) contas();
 }

@@ -22,7 +22,7 @@ function calcular(e, acesso, usa, t, vivo) {
   if (!m) return r;
   // vizinhos de cada rua, com túneis
   const ini = new Int32Array(m + 1), viz = [], peso = [], extra = new Map();
-  for (const u of e.tuneis) for (const [a, b] of [[u.a, u.b], [u.b, u.a]]) { if (!extra.has(a)) extra.set(a, []); extra.get(a).push([b, u.c]); }
+  for (const u of e.tuneis) for (const [a, b] of [[u.a, u.b], [u.b, u.a]]) { if (!extra.has(a)) extra.set(a, []); extra.get(a).push([b, u.p === 2 ? u.c + 15 : u.c]); }   // barca: conta a espera
   for (let i = 0; i < m; i++) {
     const k = ruas[i], x = k % n, liga = (q, c) => { if (id[q] >= 0) { viz.push(id[q]); peso.push(c); } };
     if (x > 0) liga(k - 1, 0); if (x < n - 1) liga(k + 1, 0); if (k >= n) liga(k - n, 0); if (k < t - n) liga(k + n, 0);
@@ -123,7 +123,7 @@ function vizinha(e, tipo, k) {
   const n = e.n, L = LINHAS[tipo];
   if (tipo === 3) { let m = -1; for (let q = 0; q < n * n; q++) if (e.ponto[q] === 3 && q !== k) { const d = Math.hypot(q % n - k % n, (q / n | 0) - (k / n | 0)); if (d <= L.passo && (m < 0 || d < m)) m = d; } return Math.round(m); }
   const d = new Map([[k, 0]]);
-  for (const [i, v] of d) { if (i !== k && e.ponto[i] === tipo) return v; if (v < L.passo) for (const q of globalThis.Sim.viz4(n, i).concat(e.tuneis.flatMap(u => u.a === i ? u.b : u.b === i ? u.a : []))) if (e.rua[q] && !d.has(q)) d.set(q, v + 1); }
+  for (const [i, v] of d) { if (i !== k && e.ponto[i] === tipo) return v; if (v < L.passo) for (const q of globalThis.Sim.viz4(n, i).concat(e.tuneis.flatMap(u => u.p === 2 ? [] : u.a === i ? u.b : u.b === i ? u.a : []))) if (e.rua[q] && !d.has(q)) d.set(q, v + 1); }
   return -1;
 }
 globalThis.Transito = { LINHAS, CAP, capRua, capLinha, TARIFA, CHEIA, PARADA, calcular, vizinha };

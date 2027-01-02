@@ -7,19 +7,19 @@ const RAMOS = [
     ['rede', 'Rede elétrica', 1905, 'Cada usina dá 15% mais energia'],
     ['agua', 'Água tratada', 1912, 'As represas dão 15% mais água'],
     ['filtro', 'Filtro de chaminé', 1935, 'Fábricas e usinas incomodam 25% menos'],
-    ['medidor', 'Rede inteligente', 1985, 'As usinas custam 30% menos por mês'],
+    ['medidor', 'Rede inteligente', 1985, 'Libera o Parque eólico, em Obras, e as usinas custam 30% menos por mês'],
     ['limpa', 'Energia limpa', 2000, 'Parque solar dá 40% mais energia, e as usinas param de incomodar os vizinhos']] },
   { nome: 'Transporte', lista: [
     ['trilho', 'Trilho elétrico', 1905, 'O bonde leva 50% mais gente'],
     ['asfalto', 'Asfalto', 1925, 'Cabe 25% mais gente nas ruas comuns'],
-    ['bilhete', 'Bilhete único', 1965, 'As passagens rendem 30% mais'],
+    ['bilhete', 'Bilhete único', 1965, 'Libera as Barcas, e as passagens rendem 30% mais'],
     ['sinal', 'Sinal inteligente', 1985, 'Cabe 20% mais gente em ruas e avenidas'],
     ['trem', 'Trem automático', 2000, 'O metrô leva 40% mais gente, e todo o transporte custa 25% menos por mês']] },
   { nome: 'Construção', lista: [
     ['concreto', 'Concreto armado', 1915, 'Os prédios crescem 20% mais depressa'],
     ['elevador', 'Elevador', 1928, 'Os prédios chegam ao porte 3 50% mais depressa'],
     ['tatuzao', 'Máquina de túnel', 1955, 'Túnel e ponte custam 30% menos para fazer'],
-    ['geotecnia', 'Estudo do solo', 1966, 'O risco de deslizamento cai 30%'],
+    ['geotecnia', 'Estudo do solo', 1966, 'Libera as torres (porte 4) em terreno plano e valorizado, e o risco de deslizamento cai 30%'],
     ['verde', 'Prédio verde', 2005, 'Toda moradia fica 8 pontos mais valorizada']] },
   { nome: 'Economia', lista: [
     ['montagem', 'Linha de montagem', 1915, 'A indústria paga 10% mais imposto'],

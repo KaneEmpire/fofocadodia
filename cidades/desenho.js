@@ -78,7 +78,7 @@ function sprite(nome, larg, espelho) {                 // devolve o desenho já 
 }
 // Nome do desenho de um prédio: tipo + época + nível.
 function nomePredio(e, k) {
-  const z = 'xrci'[e.zona[k]], v = e.nivel[k], era = e.era[k];
+  const z = 'xrci'[e.zona[k]], v = e.nivel[k], era = e.era[k]; if (v === 4) return `torre-${z}${era < 3 ? 2 : 3}`;
   if (e.tipo && e.tipo[k] && Sim.tipoDe(e, k)) { const q = Sim.tipoDe(e, k).id + '-' + era; if (globalThis.ARTE && ARTE[q]) return q; }
   if (z === 'r' && T.incl[k] > 14) return 'r-encosta';
   if (z === 'i') return 'i' + Math.min(2, era) + '-' + Math.min(2, v);
@@ -140,6 +140,16 @@ function vao(e, q, u, v, p, tinta) {
   ctx.lineWidth = Math.max(1, 1.8 * z); ctx.strokeStyle = '#d8452f'; for (const w of [.2, .8]) { ctx.beginPath(); ctx.moveTo(...em(-.02, w, 3)); ctx.lineTo(...em(1.02, w, 3)); ctx.stroke(); }
   if (z >= .75 && !tinta) { ctx.strokeStyle = '#f2e6b8'; ctx.lineWidth = Math.max(1, z); ctx.beginPath(); ctx.moveTo(...em(.25, .5)); ctx.lineTo(...em(.75, .5)); ctx.stroke(); } ctx.lineWidth = 1;
 }
+// Linha de barca: rastro pontilhado, estação nas duas pontas e o barco, que anda um pouco a cada mês.
+function barcas(e) {
+  const z = Z(); for (const u of e.tuneis) if (u.p === 2) {
+    const L = Sim.casasTunel(e, u.a, u.b), P = L.map(D.centro), m = L.length - 1, a = P[0], b = P[m]; if (Math.max(a[0], b[0]) < -60 || Math.min(a[0], b[0]) > W + 60 || Math.max(a[1], b[1]) < -60 || Math.min(a[1], b[1]) > H + 60) continue;
+    ctx.setLineDash([7 * z + 2, 7 * z + 2]); ctx.lineWidth = Math.max(1.5, 2.5 * z); ctx.strokeStyle = D.camada === 'transito' ? '#1fae57' : '#ffffffb0'; ctx.beginPath(); ctx.moveTo(...P[1]); ctx.lineTo(...P[m - 1]); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+    for (const [x, y] of [a, b]) { const r = Math.max(5, 9 * z); ctx.fillStyle = '#1f8f8a'; ctx.beginPath(); ctx.moveTo(x - r * 1.6, y - r); ctx.lineTo(x, y - r * 2.1); ctx.lineTo(x + r * 1.6, y - r); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fffdf6'; ctx.fillRect(x - r, y - r, r * 2, r * 1.1); ctx.strokeStyle = '#12312f'; ctx.strokeRect(x - r, y - r, r * 2, r * 1.1); }
+    const vai = m - 4, t = (e.mes * 2 + (u.a % 17)) % (2 * vai), [x, y] = P[2 + (t < vai ? t : 2 * vai - t)], [ux, uy] = gira(u.a % n, u.a / n | 0, n - 1), [vx, vy] = gira(u.b % n, u.b / n | 0, n - 1), s = sprite('barca', 1.9, ux === vx);
+    if (s) poe(s, x - s.w / 2 + s.ax, y + 5 * z - s.h * .5 + s.ay - s.h * .25); else { ctx.fillStyle = '#ee7a3b'; ctx.beginPath(); ctx.ellipse(x, y, 16 * z, 6 * z, 0, 0, 7); ctx.fill(); }
+  }
+}
 // Carros parados no desenho: quanto mais cheia a rua, mais carros. Antes de 1930, quase só carroças.
 const CARRO = ['#d8452f', '#f4f0e4', '#2b6ca3', '#e8b93a', '#3b3f45'];
 function carros(e, k, p, ns, lo, larga) {
@@ -190,9 +200,9 @@ function frentesDasObras(e) {
 }
 function faixaObra(e, { o, u, v, i }, tu, tv) {
   const hs = []; for (let b = -1; b <= 2; b++) for (let a = -1; a <= 2; a++) hs.push(alt(u + a, v + b));
-  const h = o.id === 'mirante' ? hs.reduce((s, q) => s + q, 0) / 16 : Math.max(2, ...hs), z = Z(), B = (a, b, q) => [PX(a, b), PY(a, b, q)], c = o.id === 'mirante' ? ['#8d8a72', '#6f6c58'] : ['#d9cdb4', '#b3a58b'];
-  if (i <= 2) pinta([B(tu, tv + 1, h), B(tu + 1, tv + 1, h), B(tu + 1, tv + 1, Math.min(h, alt(tu + 1, tv + 1))), B(tu, tv + 1, Math.min(h, alt(tu, tv + 1)))], c[0], c[0]);
-  if (i >= 2) pinta([B(tu + 1, tv, h), B(tu + 1, tv + 1, h), B(tu + 1, tv + 1, Math.min(h, alt(tu + 1, tv + 1))), B(tu + 1, tv, Math.min(h, alt(tu + 1, tv)))], c[1], c[1]);
+  const h = o.id === 'eolica' ? 1 : o.id === 'mirante' ? hs.reduce((s, q) => s + q, 0) / 16 : Math.max(2, ...hs), z = Z(), B = (a, b, q) => [PX(a, b), PY(a, b, q)], c = o.id === 'mirante' ? ['#8d8a72', '#6f6c58'] : ['#d9cdb4', '#b3a58b'];
+  if (o.id === 'eolica'); else if (i <= 2) pinta([B(tu, tv + 1, h), B(tu + 1, tv + 1, h), B(tu + 1, tv + 1, Math.min(h, alt(tu + 1, tv + 1))), B(tu, tv + 1, Math.min(h, alt(tu, tv + 1)))], c[0], c[0]);
+  if (o.id !== 'eolica' && i >= 2) pinta([B(tu + 1, tv, h), B(tu + 1, tv + 1, h), B(tu + 1, tv + 1, Math.min(h, alt(tu + 1, tv + 1))), B(tu + 1, tv, Math.min(h, alt(tu + 1, tv)))], c[1], c[1]);
   const [x, y] = B(u + 2, v + 2, h), s = sprite('obra-' + o.id, 2.98), m = q => Math.round((x + q * TW / 2 * z) * dpr);
   if (!s) { pinta([B(tu, tv, h), B(tu + 1, tv, h), B(tu + 1, tv + 1, h), B(tu, tv + 1, h)], '#c9b8a0'); return; }
   const esq = Math.round((x - s.ax) * dpr), de = i ? Math.max(0, m([-3, -2, -1, 1, 2][i]) - esq) : 0, ate = i < 4 ? m([-2, -1, 1, 2, 3][i]) - esq : s.c.width, l = Math.min(s.c.width, ate) - de;
@@ -327,6 +337,7 @@ D.quadro = function () {
       if (k === D.sel) { ctx.lineWidth = 3; pinta(p, null, '#fff'); ctx.lineWidth = 1; }
     }
   }
+  barcas(e);
   if (D.camada === 'transito') for (const l of e.info.transito.linhas) {       // linhas de transporte por cima de tudo
     const c = l.casas.map(D.centro); ctx.lineCap = ctx.lineJoin = 'round';
     for (const [g, cor1] of [[7, '#fffdf6'], [4, PLACA[l.tipo][0]]]) { ctx.lineWidth = Math.max(g * .7, g * z); ctx.strokeStyle = cor1; ctx.beginPath(); c.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke(); } ctx.lineCap = 'butt'; ctx.lineWidth = 1;

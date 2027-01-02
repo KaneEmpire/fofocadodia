@@ -7,7 +7,7 @@ const titulo = pop => TITULOS.reduce((r, t) => pop >= t[0] ? t[1] : r, '');
 // Números da cidade usados por metas e desafios.
 function contar(e) {
   const f = e.info, T = e.ter, n = e.n, q = { pop: f.pop, emp: f.empC + f.empI, empI: f.empI, saldo: Math.round(f.receita - f.despesa), impostos: Math.round(f.contas.impostos), caixa: Math.round(e.caixa), popBarata: e.imposto <= 7 ? f.pop : 0,
-    tecs: e.tec.length, tombados: f.turismo.tombados, turistas: f.turismo.turistas, obrasG: new Set(e.obras.map(o => o.id)).size, solares: e.obras.filter(o => o.id === 'solar').length, unis: e.obras.filter(o => o.id === 'universidade').length, resolvidos: e.resolvidos, jeitos: [...e.jeito].filter(j => j > 0).length, jeitosDif: new Set([...e.jeito].filter(j => j > 0)).size, tuneis: e.tuneis.filter(u => !u.p).length, pontes: e.tuneis.filter(u => u.p).length, ilha: e.tuneis.some(u => u.p && (T.regiao[u.a] === 24) !== (T.regiao[u.b] === 24)) ? 1 : 0, passa: Math.floor(f.transito.passageiros), avenidas: f.avenidas, metros: f.transito.nPontos[3] > 1 ? f.transito.nPontos[3] : 0, fluiu: f.pop >= 10000 ? Math.floor(100 * (1 - ((f.povo.queixas.find(c => c.id === 'transito') || { parte: 0 }).parte))) : 0, bairros: globalThis.Sim.quantosAbertos(e), povo: f.pop >= 1000 ? f.povo.nota : 0, povoG: f.pop >= 5000 ? f.povo.nota : 0, escolas: f.nServ[4], atende: f.pop >= 2000 ? Math.floor(100 * (1 - Math.max(0, ...f.povo.queixas.filter(c => ['escola', 'saude', 'bombeiro'].includes(c.id)).map(c => c.parte)))) : 0, programas: [0, 1, 2, 3, 4, 5].filter(i => (e.programas >> i) & 1).length, desafios: e.vencidos ? e.vencidos.length : 0, anos: f.pop ? Math.floor(e.mes / 12) : 0, luz: 0, agua: 0, pracas: 0, quiosques: 0, represas: 0, mata: 0, mataNova: 0, mar: 0, altos: 0, valor: 0, casas: 0, morro: 0, firme: 0, tipos: 0, eras: [0, 0, 0, 0] };
+    tecs: e.tec.length, tombados: f.turismo.tombados, turistas: f.turismo.turistas, obrasG: new Set(e.obras.map(o => o.id)).size, solares: e.obras.filter(o => o.id === 'solar').length, unis: e.obras.filter(o => o.id === 'universidade').length, resolvidos: e.resolvidos, jeitos: [...e.jeito].filter(j => j > 0).length, jeitosDif: new Set([...e.jeito].filter(j => j > 0)).size, tuneis: e.tuneis.filter(u => !u.p).length, pontes: e.tuneis.filter(u => u.p === 1).length, torres: 0, barcas: e.tuneis.filter(u => u.p === 2).length, eolicas: e.obras.filter(o => o.id === 'eolica').length, ilha: e.tuneis.some(u => u.p === 1 && (T.regiao[u.a] === 24) !== (T.regiao[u.b] === 24)) ? 1 : 0, passa: Math.floor(f.transito.passageiros), avenidas: f.avenidas, metros: f.transito.nPontos[3] > 1 ? f.transito.nPontos[3] : 0, fluiu: f.pop >= 10000 ? Math.floor(100 * (1 - ((f.povo.queixas.find(c => c.id === 'transito') || { parte: 0 }).parte))) : 0, bairros: globalThis.Sim.quantosAbertos(e), povo: f.pop >= 1000 ? f.povo.nota : 0, povoG: f.pop >= 5000 ? f.povo.nota : 0, escolas: f.nServ[4], atende: f.pop >= 2000 ? Math.floor(100 * (1 - Math.max(0, ...f.povo.queixas.filter(c => ['escola', 'saude', 'bombeiro'].includes(c.id)).map(c => c.parte)))) : 0, programas: [0, 1, 2, 3, 4, 5].filter(i => (e.programas >> i) & 1).length, desafios: e.vencidos ? e.vencidos.length : 0, anos: f.pop ? Math.floor(e.mes / 12) : 0, luz: 0, agua: 0, pracas: 0, quiosques: 0, represas: 0, mata: 0, mataNova: 0, mar: 0, altos: 0, valor: 0, casas: 0, morro: 0, firme: 0, tipos: 0, eras: [0, 0, 0, 0] };
   const tem = {}; let obras = 0;
   for (let k = 0; k < n * n; k++) {
     if (e.mata[k]) { q.mata++; if (T.tipo[k] !== '3') q.mataNova++; }
@@ -15,7 +15,7 @@ function contar(e) {
     if (!e.nivel[k]) continue;
     obras++; q.luz += f.luz[k]; q.agua += f.agua[k]; q.eras[e.era[k]]++;
     if (e.tipo[k]) { const t = e.zona[k] * 10 + e.tipo[k]; tem[t] = (tem[t] || 0) + 1; }
-    if (T.distOrla[k] <= 2) q.mar++; if (e.nivel[k] === 3) q.altos++;
+    if (T.distOrla[k] <= 2) q.mar++; if (e.nivel[k] >= 3) q.altos++; if (e.nivel[k] === 4) q.torres++;
     if (e.zona[k] === 1) { q.casas++; if (f.valor[k] >= 0.6) q.valor++; if (T.incl[k] > 14) q.morro++; }
     if (T.incl[k] > 12 && globalThis.Sim.encostaRisco(e, k) <= 0.15) q.firme++;
   }
@@ -76,6 +76,9 @@ const GRUPOS = {
     ['tec5', 'Cidade curiosa', 'Tenha 5 tecnologias', 'tecs', 5, 3000],
     ['tec15', 'Capital da ciência', 'Tenha 15 tecnologias', 'tecs', 15, 15000],
     ['tec25', 'Cidade do futuro', 'Complete as 25 tecnologias', 'tecs', 25, 50000],
+    ['torre10', 'Arranha-céu', 'Tenha 10 torres de porte 4: pesquise Estudo do solo, em Ciência', 'torres', 10, 10000],
+    ['barca1', 'Hora da barca', 'Faça uma linha de barca: pesquise Bilhete único, em Ciência', 'barcas', 1, 4000],
+    ['eolica1', 'Vento a favor', 'Faça um Parque eólico: pesquise Rede inteligente, em Ciência', 'eolicas', 1, 10000],
     ['ponte1', 'Por cima da água', 'Faça uma ponte: escolha Ponte e clique num ponto amarelo', 'pontes', 1, 2000],
     ['ilha', 'A Ilha chegou mais perto', 'Ligue a Ilha do Governador ao continente por uma ponte', 'ilha', 1, 10000],
     ['ponte5', 'Cidade das pontes', 'Tenha 5 pontes', 'pontes', 5, 8000],
@@ -98,7 +101,7 @@ const GRUPOS = {
     ['metro5', 'Cidade por baixo', 'Tenha 5 estações de Metrô (a partir de 1980)', 'metros', 5, 5000],
     ['obra1', 'Placa de inauguração', 'Faça 1 grande obra: botão Obras, na esquerda', 'obrasG', 1, 5000],
     ['obra3', 'Prefeito das obras', 'Faça 3 grandes obras diferentes', 'obrasG', 3, 15000],
-    ['obra6', 'Marcas na cidade', 'Faça as 6 grandes obras diferentes', 'obrasG', 6, 50000],
+    ['obra6', 'Marcas na cidade', 'Faça 6 grandes obras diferentes', 'obrasG', 6, 50000],
     ['solar3', 'Cidade do sol', 'Tenha 3 parques solares', 'solares', 3, 30000],
     ['uni3', 'Terra de estudante', 'Tenha 3 universidades', 'unis', 3, 25000],
     ['jeito1', 'Bairro com cara própria', 'Faça um bairro ganhar jeito: veja como no botão Bairros, no alto', 'jeitos', 1, 2000],
@@ -164,7 +167,7 @@ const RODIZIO = [
 for (let ano = 1995, i = 0; ano <= 2095; ano += 4, i++) { const [nome, texto, fazer, mede, mais, premio, multa] = RODIZIO[i % RODIZIO.length]; DESAFIOS.push({ id: 'convite' + ano, ini: mesDe(ano), fim: mesDe(ano + 2, 12), nome, texto, fazer, mede, mais, premio, multa }); }
 const D = Object.fromEntries(DESAFIOS.map(d => [d.id, d]));
 const medir = (q, m) => m === 'deco' ? q.eras[1] : m.startsWith('era') ? q.eras[+m[3]] : q[m];
-const VERSAO = 12;                                 // sobe quando entram metas novas
+const VERSAO = 13;                                 // sobe quando entram metas novas
 const FIM_VERBA = mesDe(1960, 4), TEMPORAL = mesDe(1966);
 
 function iniciar(e) { e.metas = []; e.versaoMetas = VERSAO; e.desafio = null; e.oferta = ''; e.vencidos = []; }
