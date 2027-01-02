@@ -26,7 +26,7 @@ const F = [
   ['escola', 'Escola', Sim.CUSTO.escola, 'Atende quem mora perto pelas ruas. Sem escola, a moradia não chega ao porte 3', '<path d="M3 11L13 5l10 6v12H3z" fill="#f0b53a"/><path d="M11 23v-6h4v6z" fill="#fff7e6"/><path d="M13 5V1l5 1.5-5 1.5" fill="#ee5f3b"/>'],
   ['saude', 'Saúde', Sim.CUSTO.saude, 'Posto de saúde: atende quem mora perto pelas ruas', '<path d="M3 7h20v16H3z" fill="#4fa88a"/><path d="M13 20c-5-3-6-5-6-7a3 3 0 016-1 3 3 0 016 1c0 2-1 4-6 7z" fill="#fff7e6"/>'],
   ['bombeiro', 'Bombeiros', Sim.CUSTO.bombeiro, 'Perto deles, incêndio não destrói nada', '<path d="M13 2c1 5 7 7 7 13a7 7 0 01-14 0c0-3 2-4 3-7 1 2 2 2 2 2 0-3 0-5 2-8z" fill="#d8452f"/><path d="M13 13c1 2 3 3 3 5a3 3 0 01-6 0c0-2 2-3 3-5z" fill="#ffd23c"/>'],
-  ['obra', 'Obras', '', 'Grandes obras: uma de cada, com efeito na cidade inteira', '<path d="M3 20c0-7 4-11 10-11s10 4 10 11z" fill="#fffdf6" stroke="#12312f" stroke-width="1.5"/><path d="M7 20c0-4 2-7 6-7s6 3 6 7z" fill="#3f9b57"/><path d="M13 2l1.7 3.4 3.8.5-2.8 2.6.7 3.7-3.4-1.8-3.4 1.8.7-3.7-2.8-2.6 3.8-.5z" fill="#f4b230"/>'],
+  ['obra', 'Obras', '', 'Grandes obras, com efeito na cidade inteira', '<path d="M3 20c0-7 4-11 10-11s10 4 10 11z" fill="#fffdf6" stroke="#12312f" stroke-width="1.5"/><path d="M7 20c0-4 2-7 6-7s6 3 6 7z" fill="#3f9b57"/><path d="M13 2l1.7 3.4 3.8.5-2.8 2.6.7 3.7-3.4-1.8-3.4 1.8.7-3.7-2.8-2.6 3.8-.5z" fill="#f4b230"/>'],
   ['mata', 'Mata', Sim.CUSTO.reflorestar, 'Replantar segura a encosta e devolve a água', '<path d="M8 3l6 10H2zM17 7l7 12H10z" fill="#2f7a45"/><path d="M7 13h2v10H7zM16 19h2v4h-2z" fill="#8a5a33"/>'],
   ['contencao', 'Contenção', Sim.CUSTO.contencao, 'Muro que segura a encosta onde não cabe mata. Custa 1 por mês cada', '<path d="M2 24L24 24L24 6Z" fill="#5fa36c"/><path d="M2 24V14h11v10z" fill="#9aa0a5" stroke="#5d646a"/><path d="M2 19h11M7.5 14v5M5 19v5M10 19v5" stroke="#5d646a"/>'],
   ['tombar', 'Tombar', Sim.TOMBO.custo, 'Protege prédio de época passada: não muda mais, valoriza a vizinhança e atrai turista', '<circle cx="13" cy="13" r="10" fill="#f4b230" stroke="#7a4d05" stroke-width="2"/><path d="M13 6l2 4.6 5 .5-3.8 3.3 1.2 4.9L13 16.7l-4.4 2.6 1.2-4.9L6 11.1l5-.5z" fill="#7a4d05"/>'],
@@ -215,12 +215,12 @@ $('programas').onchange = ev => { if (ev.target.dataset.p === undefined) return;
 let qualObra = '';
 const obraDe = id => Sim.OBRAS.find(o => o.id === id), semLugar = o => `Nenhum lugar livre para ${o.nome}. ${o.rua ? 'Precisa de 3 x 3 casas planas ao lado de uma rua: abra uma rua num terreno livre ou compre outro bairro' : o.onde}`;
 function listaObras() {
-  escolher('ver'); $('listaObras').innerHTML = Sim.OBRAS.map(o => { const p = Sim.podeObra(e, o.id), feita = Sim.temObra(e, o.id);
-    return `<div class="obra ${feita ? 'ok' : ''}"><img src="arte/obra-${o.id}.webp" alt="" loading="lazy"><div><b>${o.nome}</b><p>${o.efeito}.</p><p class="nota">${o.onde}. Custa ${fmt(o.manut * Sim.NIVEIS[e.dif].gasto)} por mês.</p>${feita ? '<button class="bt" data-ver="' + o.id + '">Ver no mapa</button>' : `<button class="bt ${p.ok ? 'forte' : ''}" data-obra="${o.id}" ${p.ok ? '' : 'disabled'}>Escolher o lugar: ${fmt(o.custo)}</button>${p.ok ? '' : `<span class="nota">${p.motivo}</span>`}`}</div></div>`; }).join('');
+  escolher('ver'); $('listaObras').innerHTML = Sim.OBRAS.map(o => { const p = Sim.podeObra(e, o.id), q = e.obras.filter(x => x.id === o.id).length, feita = q > 0;
+    return `<div class="obra ${feita ? 'ok' : ''}"><img src="arte/obra-${o.id}.webp" alt="" loading="lazy"><div><b>${o.nome}${q > 1 || q && o.varias ? ` (${q} na cidade)` : ''}</b><p>${o.efeito}.</p><p class="nota">${o.onde}. Custa ${fmt(o.manut * Sim.NIVEIS[e.dif].gasto)} por mês.</p>${feita ? `<button class="bt" data-ver="${o.id}">${q > 1 ? 'Ver a próxima no mapa' : 'Ver no mapa'}</button> ` : ''}${feita && !o.varias ? '' : `<button class="bt ${p.ok ? 'forte' : ''}" data-obra="${o.id}" ${p.ok ? '' : 'disabled'}>${feita ? 'Fazer mais uma' : 'Escolher o lugar'}: ${fmt(o.custo)}</button>${p.ok ? '' : `<span class="nota">${p.motivo}</span>`}`}</div></div>`; }).join('');
   teclas.clear(); $('obras').showModal(); $('obras').scrollTop = 0;
 }
 $('listaObras').onclick = ev => {
-  const d = ev.target.dataset; if (d.ver) { const k = e.obras.find(o => o.id === d.ver).k; $('obras').close(); D.focar(k); inspecionar(k); }
+  const d = ev.target.dataset; if (d.ver) { const l = e.obras.filter(o => o.id === d.ver), k = l[(l.findIndex(o => o.k === D.sel) + 1) % l.length].k; $('obras').close(); D.focar(k); inspecionar(k); }
   if (d.obra) { $('obras').close(); qualObra = d.obra; escolher('obra'); mouse = [innerWidth / 2 - 150, innerHeight / 2]; dica(D.tuneis.size ? `${obraDe(qualObra).nome}: clique num ponto amarelo` : semLugar(obraDe(qualObra)), !D.tuneis.size); }
 };
 // ---------- acontecimentos ----------
@@ -409,7 +409,7 @@ function quadro(t) {
 }
 D.iniciar(cena, $('ar'), 'rio');
 comecar(); { const s = localStorage.getItem(CHAVE); if (s) try { abrir(s); } catch (x) { /* arquivo antigo: fica a cidade nova */ } }
-D.focar((38 + MAPAS.rio.margem) * n + 50 + MAPAS.rio.margem); escolher('ver'); camada(''); velocidade(Math.min(5, Math.max(1, +localStorage.getItem(CHAVE + ':vel') || 2)));
+D.focar((38 + MAPAS.rio.norte) * n + 50 + MAPAS.rio.oeste); escolher('ver'); camada(''); velocidade(Math.min(5, Math.max(1, +localStorage.getItem(CHAVE + ':vel') || 2)));
 $('recolhe').onclick = () => { const f = $('direita').classList.toggle('fechado'); $('recolhe').textContent = f ? 'Mostrar painel' : 'Esconder painel'; $('recolhe').setAttribute('aria-expanded', !f); };
 document.addEventListener('gesturestart', ev => ev.preventDefault());
 new ResizeObserver(() => document.documentElement.style.setProperty('--topo', $('topo').offsetHeight + 'px')).observe($('topo'));

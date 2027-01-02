@@ -8,9 +8,9 @@ const LINHAS = [null,
   { id: 'metro', nome: 'Metrô', ano: 1980, custo: 4000, manut: 30, cap: 4000, passo: 35, anda: 10, parte: 0.65, valor: 0.1 }];
 const CAP = [0, 500, 1600], TARIFA = 0.008, PE = 10, BLOCO = 12, POLOS = 16, CHEIA = 0.8, PARADA = 1.1;   // PE: viagem curta assim é feita a pé
 
-function calcular(e, acesso, usa, t) {
+function calcular(e, acesso, usa, t, vivo) {
   const n = e.n, id = new Int32Array(t).fill(-1), ruas = [];
-  for (let k = 0; k < t; k++) if (e.rua[k]) { id[k] = ruas.length; ruas.push(k); }
+  for (const k of vivo) if (e.rua[k]) { id[k] = ruas.length; ruas.push(k); }
   const m = ruas.length, lot = new Float32Array(t), preso = new Float32Array(t), semRota = new Uint8Array(t), perto = new Uint8Array(t);
   const r = { lot, preso, semRota, perto, linhas: [], paradas: new Map(), passageiros: 0, lugares: 0, nPontos: [0, 0, 0, 0], viagens: 0, cheias: 0, paradasRua: 0, pior: -1 };
   if (!m) return r;
@@ -24,7 +24,7 @@ function calcular(e, acesso, usa, t) {
     ini[i + 1] = viz.length;
   }
   const W = new Float64Array(m), J = new Float64Array(m);
-  for (let k = 0; k < t; k++) if (e.nivel[k] && acesso[k] >= 0) { const i = id[acesso[k]]; if (e.zona[k] === 1) W[i] += usa(k) * 0.5; else J[i] += usa(k); }
+  for (const k of vivo) if (e.nivel[k] && acesso[k] >= 0) { const i = id[acesso[k]]; if (e.zona[k] === 1) W[i] += usa(k) * 0.5; else J[i] += usa(k); }
   const comp = new Int32Array(m).fill(-1), cW = [], cJ = [];
   for (let s = 0; s < m; s++) if (comp[s] < 0) {
     const c = cW.length, f = [s]; comp[s] = c; cW.push(0); cJ.push(0);

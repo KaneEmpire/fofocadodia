@@ -254,14 +254,15 @@ function fazFundo(e) {
     const v = s - u, c = u - v + n, y = s * TH / 2 - alt(u, v) * KZ; topo = Math.min(topo, y); if (y < baixo[c]) dobra[v * m + u] = 1; else baixo[c] = y;
   }
   for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) { const q = v * m + u; if (dobra[q] || dobra[q + 1] || dobra[q + m] || dobra[q + m + 1]) repinta[casa(u, v)] = 1; }
-  const x0 = -n * TW / 2 - 4, y0 = topo - 4, larg = n * TW + 8, alta = n * TH + 60 * KZ - y0, teto = matchMedia('(any-pointer: coarse)').matches ? Math.sqrt(15e6 / (larg * alta * ZF * ZF)) : 9, esc = Math.min(1.5, dpr, teto);   // tablet recusa imagem com mais de 16 milhões de pontos
+  const x0 = -n * TW / 2 - 4, y0 = topo - 4, larg = n * TW + 8, alta = n * TH + 60 * KZ - y0, teto = matchMedia('(any-pointer: coarse)').matches ? Math.sqrt(15e6 / (larg * alta * ZF * ZF)) : Math.sqrt(36e6 / (larg * alta * ZF * ZF)), esc = Math.min(1.5, dpr, teto);   // tablet recusa imagem com mais de 16 milhões de pontos
   const tela = fundo ? fundo.tela : document.createElement('canvas'); tela.width = larg * ZF * esc; tela.height = alta * ZF * esc;
-  const guarda = [ctx, D.zi, D.cx, D.cy]; ctx = tela.getContext('2d'); ctx.setTransform(esc, 0, 0, esc, 0, 0); ctx.lineJoin = 'round';
+  const guarda = [ctx, D.zi, D.cx, D.cy], rasc = document.createElement('canvas'); rasc.width = tela.width; rasc.height = tela.height; ctx = rasc.getContext('2d', { willReadFrequently: true }); ctx.setTransform(esc, 0, 0, esc, 0, 0); ctx.lineJoin = 'round';
   D.zi = 1; D.cx = x0 * ZF + W / 2; D.cy = y0 * ZF + H / 2;
   for (let s = 0; s <= 2 * n - 2; s++) for (let u = Math.max(0, s - n + 1); u <= Math.min(n - 1, s); u++) {
     const v = s - u, k = casa(u, v), p = quad(u, v), c = T.agua[k] || Sim.aberto(e, k) ? corChao(k, u, v) : corFechado(k, u, v);
     pinta(p, c, c); bordas(u, v, p, k); if (T.agua[k] && prof[k] === 1) espuma(u, v, p);
   }
+  tela.getContext('2d').drawImage(rasc, 0, 0); rasc.width = rasc.height = 0;   // pintado na memória comum (dez vezes mais rápido para tanta casa pequena) e copiado uma vez só
   [ctx, D.zi, D.cx, D.cy] = guarda; return (fundo = { chave, tela, repinta, mata: e.mata.slice(), x0, y0, larg, alta });
 }
 
