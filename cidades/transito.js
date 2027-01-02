@@ -21,12 +21,12 @@ function calcular(e, acesso, usa, t, vivo) {
   const r = { lot, preso, semRota, perto, linhas: [], paradas: new Map(), passageiros: 0, lugares: 0, nPontos: [0, 0, 0, 0], viagens: 0, cheias: 0, paradasRua: 0, pior: -1 };
   if (!m) return r;
   // vizinhos de cada rua, com túneis
-  const ini = new Int32Array(m + 1), viz = [], peso = [], extra = new Map();
-  for (const u of e.tuneis) for (const [a, b] of [[u.a, u.b], [u.b, u.a]]) { if (!extra.has(a)) extra.set(a, []); extra.get(a).push([b, u.p === 2 ? u.c + 15 : u.c]); }   // barca: conta a espera
+  const ini = new Int32Array(m + 1), viz = [], peso = [], mar = [], extra = new Map();
+  for (const u of e.tuneis) for (const [a, b] of [[u.a, u.b], [u.b, u.a]]) { if (!extra.has(a)) extra.set(a, []); extra.get(a).push([b, u.p === 2 ? u.c + 15 : u.c, u.p === 2]); }   // barca: conta a espera
   for (let i = 0; i < m; i++) {
-    const k = ruas[i], x = k % n, liga = (q, c) => { if (id[q] >= 0) { viz.push(id[q]); peso.push(c); } };
+    const k = ruas[i], x = k % n, liga = (q, c, barca) => { if (id[q] >= 0) { viz.push(id[q]); peso.push(c); mar.push(!!barca); } };
     if (x > 0) liga(k - 1, 0); if (x < n - 1) liga(k + 1, 0); if (k >= n) liga(k - n, 0); if (k < t - n) liga(k + n, 0);
-    for (const [q, c] of extra.get(k) || []) liga(q, c);
+    for (const [q, c, barca] of extra.get(k) || []) liga(q, c, barca);
     ini[i + 1] = viz.length;
   }
   const W = new Float64Array(m), J = new Float64Array(m);
@@ -49,7 +49,7 @@ function calcular(e, acesso, usa, t, vivo) {
     for (const i of f) {
       if (d[i] <= L.anda) c[i] = dono[i];
       for (let q = ini[i]; q < ini[i + 1]; q++) {
-        const v = viz[q];
+        const v = viz[q]; if (mar[q]) continue;          // bonde, ônibus e quem anda a pé não atravessam de barca
         if (dono[v] < 0) { if (d[i] < Math.max(L.anda, tipo === 3 ? 0 : L.passo)) { dono[v] = dono[i]; d[v] = d[i] + 1; veio[v] = i; f.push(v); } }
         else if (dono[v] !== dono[i] && tipo < 3) { const a = Math.min(dono[i], dono[v]), b = Math.max(dono[i], dono[v]), s = d[i] + d[v] + 1, h = a * P.length + b, x = elos.get(h); if (s <= L.passo && (!x || s < x.s)) elos.set(h, { a, b, s, i, v }); }
       }

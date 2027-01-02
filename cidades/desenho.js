@@ -18,7 +18,8 @@ D.iniciar = function (c1, c2, id) {
 };
 D.cidade = e => { cidade = e; D.sujo = true; };
 D.medir = function () {
-  dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  const d = Math.min(2, window.devicePixelRatio || 1); if (d !== dpr) { dpr = d; cache.clear(); fundo = null; }   // outro monitor ou zoom do navegador: os desenhos guardados são de outro tamanho
+  W = innerWidth; H = innerHeight;
   for (const c of [cena, ar]) { c.width = W * dpr; c.height = H * dpr; } D.sujo = true;
 };
 

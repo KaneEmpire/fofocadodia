@@ -620,7 +620,7 @@ function recalcular(e) {
   };
   for (const o of e.obras) if (ativa(o.id)) atracao += ATRACAO[o.id] || 0; for (const j of e.jeito) if ((JEITOS[+j] || {}).id === 'turistico') atracao += 15; if (temTravessia(e)) atracao += 40;
   const quer = Math.round(atracao * POR_ATRACAO * ESTACAO[e.mes % 12] * (vale(e, 'festa') ? 1.5 : 1) * (ativa('aeroporto') ? 1.5 : 1) * (tr.nPontos.some(Boolean) ? 1.15 : 1)), turismo = { atracao: Math.round(atracao), quer, leitos, turistas: Math.min(quer, leitos), tombados };
-  let tunelC = 0, ponteC = 0, barcas = 0; for (const u of e.tuneis) if (u.p === 2) barcas++; else if (u.p === 1) ponteC += u.c; else tunelC += u.c;
+  let tunelC = 0, ponteC = 0, barcas = 0; for (const u of e.tuneis) if (u.p === 2) barcas++; else if (u.p === 1) ponteC += u.c; else if (!u.p) tunelC += u.c;   // a Rio-Niterói (p = 3) tem preço fechado
   const uso = r => r.cap ? Math.min(1, r.uso / r.cap) : 0;
   const nv = NIVEIS[e.dif || 0], g = nv.gasto;
   const contas = {
@@ -869,6 +869,8 @@ function carregar(texto) {
   if (s.v !== 1 || !globalThis.MAPAS[s.mapa]) throw new Error('Arquivo de cidade não reconhecido');
   const mapa = globalThis.MAPAS[s.mapa], n = mapa.n, MY = s.n === 350 ? 0 : mapa.norte + 96 - s.n, MX = s.n === 350 ? 0 : mapa.oeste + 96 - s.n;   // onde cai o canto de um mapa antigo
   for (const c of CAMPOS) if (typeof s[c] === 'string' && s[c][0] === '~') s[c] = esticar(s[c]);
+  // Arquivo pode vir de outra pessoa: as notícias vão para a tela, então só entra texto simples.
+  if (Array.isArray(s.noticias)) s.noticias = s.noticias.filter(q => q && Number.isInteger(q.mes) && typeof q.texto === 'string').slice(0, 30).map(q => ({ mes: q.mes, texto: q.texto.replace(/[<>]/g, ''), k: Number.isInteger(q.k) && q.k >= 0 && q.k < s.n * s.n ? q.k : -1, tipo: ['info', 'ruim', 'chuva', 'era', 'meta'].includes(q.tipo) ? q.tipo : 'info' }));
   if ([96, 144, 192, 350].includes(s.n)) {                // cidade de um mapa antigo: entra no lugar dela no mapa maior
     const a = s.n, nova = k => ((k / a | 0) + MY) * n + k % a + MX;
     for (const c of CAMPOS) {
@@ -902,8 +904,10 @@ function carregar(texto) {
   const casasObra = new Set(); for (const o of s.obras) { if (!o || !OBRAS.some(q => q.id === o.id) || !inteiro(o.k) || !OBRAS.find(q => q.id === o.id).varias && s.obras.filter(q => q.id === o.id).length > 1) ruim(); const c = quadra(n, o.k); if (!c.length) ruim(); for (const q of c) { if (s.serv[q] !== OBRA || casasObra.has(q)) ruim(); casasObra.add(q); } }
   if (s.serv.reduce((t, q) => t + (q === OBRA), 0) !== casasObra.size) ruim();
   for (const c of ['mes', 'caixa', 'imposto', 'rng']) if (!Number.isFinite(s[c])) throw new Error('Arquivo de cidade danificado');
+  if (!inteiro(s.mes) || !inteiro(s.imposto) || s.imposto > 20) ruim();
   if (!Array.isArray(s.tuneis) || !Array.isArray(s.noticias)) throw new Error('Arquivo de cidade danificado');
   for (const u of s.tuneis) if (!u || ![u.a, u.b].every(k => Number.isInteger(k) && k >= 0 && k < n * n) || !casasTunel({ n }, u.a, u.b) || ![undefined, 1, 2, 3].includes(u.p)) throw new Error('Arquivo de cidade danificado');
+  for (const u of s.tuneis) u.c = casasTunel({ n }, u.a, u.b).length;
   s.divida = Number.isInteger(s.divida) && s.divida > 0 ? Math.min(s.divida, EMPRESTIMO.meses) : 0;   // cidades salvas antes do empréstimo
   if (!Number.isFinite(s.parcela) || s.parcela < 0) s.parcela = s.divida ? 50 : 0;   // empréstimo antigo mantém a parcela combinada
   if (s.nivel.some((q, k) => q === 4 && s.zona[k] === I)) ruim();

@@ -74,7 +74,7 @@ function saida(a, b) {
 // Sem arrastar, o túnel sai do ponto amarelo mais perto do mouse até a outra ponta.
 function pontas(a, b) { if (ferramenta === 'obra') { const q = Sim.obra(e, qualObra, b, false).ok ? b : bocaPerto(b); return q < 0 ? [b, b] : [q, q]; } if (!passagem()) return [a, b]; const s = saida(a, b); if (s >= 0) return [a, s]; const q = bocaPerto(a); return q < 0 ? [a, b] : [q, D.tuneis.get(q).b]; }
 document.querySelectorAll('.dem button').forEach(b => { b.onclick = () => escolher(b.dataset.z); });
-function velocidade(v) { vel = v; if (v) { velAntes = v; try { localStorage.setItem(CHAVE + ':vel', v); } catch (x) { /* sem memória no navegador: vale só agora */ } } document.querySelectorAll('[data-vel]').forEach(b => b.classList.toggle('on', +b.dataset.vel === v)); }
+function velocidade(v) { if (v) acum *= DUR[v] / DUR[velAntes]; vel = v; if (v) { velAntes = v; try { localStorage.setItem(CHAVE + ':vel', v); } catch (x) { /* sem memória no navegador: vale só agora */ } } document.querySelectorAll('[data-vel]').forEach(b => b.classList.toggle('on', +b.dataset.vel === v)); }
 document.querySelectorAll('[data-vel]').forEach(b => { b.onclick = () => velocidade(+b.dataset.vel); });
 // Serviços: mostra um de cada vez e a área do posto escolhido ou ainda na ponta do mouse. veio: camada de antes de pegar a ferramenta.
 let veio = null;
@@ -190,9 +190,10 @@ let roda = 0;
 cena.addEventListener('wheel', ev => { ev.preventDefault(); roda += ev.deltaY; if (Math.abs(roda) >= 60) { D.zoom(roda < 0 ? 1 : -1, ev.clientX, ev.clientY); roda = 0; } }, { passive: false });
 $('mais').onclick = () => D.zoom(1); $('menos').onclick = () => D.zoom(-1); $('giraE').onclick = () => D.girar(-1); $('giraD').onclick = () => D.girar(1);
 $('mini').onclick = ev => { const r = ev.target.getBoundingClientRect(); D.focar(Math.min(n - 1, (ev.clientY - r.top) / r.height * n | 0) * n + Math.min(n - 1, (ev.clientX - r.left) / r.width * n | 0)); };
-const teclas = new Set();
+let ultimoCaro = 0; const duplo = () => { const t = Date.now(), r = t - ultimoCaro < 500; ultimoCaro = t; return r; };      // clique duplo não vale por dois nas decisões caras
+const teclas = new Set(), janela = () => !!document.querySelector('dialog[open]');      // qualquer janela aberta para o tempo e as teclas
 addEventListener('keydown', ev => {
-  if ($('pref').open || $('oferta').open || $('todas').open || $('bairros').open || $('obras').open || $('evento').open || ev.target.tagName === 'INPUT') return; const k = ev.key.toLowerCase();
+  if (janela() || ev.target.tagName === 'INPUT') return; const k = ev.key.toLowerCase();
   if (k === ' ') { ev.preventDefault(); velocidade(vel ? 0 : velAntes); } else if (k >= '1' && k <= '5') velocidade(+k); else if (k === 'escape') { escolher('ver'); dica(''); } else if (k === 'm') { Som.ligar(!Som.ligado); botaoSom(); dica(Som.ligado ? 'Som ligado' : 'Som desligado'); setTimeout(() => dica(''), 1200); } else if (k === 'q') D.girar(-1); else if (k === 'e') D.girar(1);
   else if (k === '+' || k === '=') D.zoom(1); else if (k === '-') D.zoom(-1); else if (ev.key.startsWith('Arrow') || 'wasd'.includes(k)) teclas.add(k);
 });
@@ -209,7 +210,7 @@ function encostas() {
 }
 $('proxima').onclick = () => { const l = Sim.riscos(e); if (!l.length) return; vez = (vez + 1) % l.length; escolher('ver'); D.focar(l[vez].k); inspecionar(l[vez].k); };
 $('protegerTodas').onclick = () => { let falta = 0; for (const q of Sim.riscos(e)) if (!Sim.agir(e, 'contencao', q.k, true).ok) falta++; Sim.recalcular(e); D.sujo = true; if (origemPlantio >= 0) plantio(origemPlantio); painel(); if (falta) dica(`O dinheiro não deu para ${falta}`, true); };
-$('info').onclick = ev => { if (ev.target.id === 'demoleObra') { if (ev.target.dataset.certo) { Sim.demolirObra(e, D.sel); D.sel = -1; D.sujo = true; painel(); mostrarInfo(); } else { ev.target.dataset.certo = 1; ev.target.textContent = 'Clique de novo: o dinheiro não volta'; } return; } if (ev.target.dataset.abrir) return abrirBairro(+ev.target.dataset.abrir); if (ev.target.id === 'tombaAqui') { const r = e.tombo[D.sel] ? { ok: Sim.destombar(e, D.sel) } : Sim.agir(e, 'tombar', D.sel, true); if (!r.ok) return dica(r.motivo, true); Sim.recalcular(e); D.sujo = true; Som.tocar('construir'); return painel(); } if (ev.target.id !== 'muroAqui') return; const r = Sim.agir(e, 'contencao', D.sel, true); if (!r.ok) return dica(r.motivo, true); Sim.recalcular(e); plantio(D.sel); painel(); };
+$('info').onclick = ev => { if (ev.target.id === 'demoleObra') { if (duplo()) return; if (ev.target.dataset.certo) { Sim.demolirObra(e, D.sel); D.sel = -1; D.sujo = true; painel(); mostrarInfo(); } else { ev.target.dataset.certo = 1; ev.target.textContent = 'Clique de novo: o dinheiro não volta'; } return; } if (ev.target.dataset.abrir) return abrirBairro(+ev.target.dataset.abrir); if (ev.target.id === 'tombaAqui') { const r = e.tombo[D.sel] ? { ok: Sim.destombar(e, D.sel) } : Sim.agir(e, 'tombar', D.sel, true); if (!r.ok) return dica(r.motivo, true); Sim.recalcular(e); D.sujo = true; Som.tocar('construir'); return painel(); } if (ev.target.id !== 'muroAqui') return; const r = Sim.agir(e, 'contencao', D.sel, true); if (!r.ok) return dica(r.motivo, true); Sim.recalcular(e); plantio(D.sel); painel(); };
 
 // ---------- voz do povo ----------
 function povo() {
@@ -243,7 +244,7 @@ $('listaObras').onclick = ev => {
 };
 // ---------- acontecimentos ----------
 function acontecimento() {
-  if ($('pref').open || $('oferta').open || $('obras').open || $('bairros').open || $('ciencia').open) return; const q = e.evento, a = Sim.ACONTECE[q.id], pobre = e.caixa < q.custo; escolher('ver'); dica('');
+  if (janela()) return; const q = e.evento, a = Sim.ACONTECE[q.id], pobre = e.caixa < q.custo; escolher('ver'); dica('');
   $('evTitulo').textContent = a.nome; $('evTexto').textContent = a.texto;
   $('evContas').innerHTML = [[a.agir, `${a.bom}`], ['Deixar passar', a.ruim], ['Custo para agir', fmt(q.custo)], ['Você tem', fmt(e.caixa)]].map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('');
   Som.tocar('aviso'); $('agir').textContent = pobre ? 'Falta dinheiro para agir' : `${a.agir}: ${fmt(q.custo)}`; $('agir').disabled = pobre; teclas.clear(); $('evento').showModal();
@@ -280,7 +281,7 @@ function arvore() {
 $('bCiencia').onclick = () => { arvore(); teclas.clear(); $('ciencia').showModal(); $('ciencia').scrollTop = 0; };
 $('arvore').onclick = ev => { const id = ev.target.dataset.tec; if (!id) return; if (Sim.pesquisar(e, id).ok) { D.sujo = true; guardar(true); painel(); Som.tocar('obra'); } arvore(); };
 $('bBairros').onclick = () => { listaBairros(); teclas.clear(); $('bairros').showModal(); $('bairros').scrollTop = 0; };
-$('listaBairros').onclick = ev => { if (ev.target.dataset.reforma) { if (Sim.reformar(e, +ev.target.dataset.reforma).ok) { D.sujo = true; guardar(true); painel(); Som.tocar('obra'); } return listaBairros(); } if (ev.target.dataset.abrir) abrirBairro(+ev.target.dataset.abrir); };
+$('listaBairros').onclick = ev => { if (ev.target.dataset.reforma) { if (duplo()) return; if (Sim.reformar(e, +ev.target.dataset.reforma).ok) { D.sujo = true; guardar(true); painel(); Som.tocar('obra'); } return listaBairros(); } if (ev.target.dataset.abrir) abrirBairro(+ev.target.dataset.abrir); };
 
 // ---------- painéis ----------
 // Pontos verdes: casas vazias em volta de uma encosta em risco, onde a mata segura a terra.
@@ -302,7 +303,7 @@ function mostrarInfo() {
   }
   const obra = Sim.obraEm(e, k);
   if (obra) { const o = obraDe(obra.id); t = o.nome; L.push(o.efeito, `Custa ${fmt(o.manut * Sim.NIVEIS[e.dif].gasto)} por mês`); if (o.rua && f.acesso[obra.k] < 0) L.push('<span class="falta">Sem rua encostada: não funciona</span>'); }
-  else if (T.agua[k]) { const p = Sim.casasPontes(e).get(k), m = p ? null : Sim.casasPontes(e, true).get(k); t = p ? 'Ponte' : m ? 'Linha de barca' : 'Água'; if (m) L.push(`Leva gente entre as duas margens, mas não leva energia, água nem serviço. Custa ${fmt(Sim.MANUT.barca * Sim.NIVEIS[e.dif].gasto)} por mês`, 'Para tirar: Demolir numa das estações'); if (p) L.push(`Liga as duas margens: passa rua, energia e água. Custa ${fmt(p.u.c * Sim.MANUT.ponte * Sim.NIVEIS[e.dif].gasto)} por mês`, `Passa gente: ${fmt(Math.max(f.transito.lot[p.u.a], f.transito.lot[p.u.b]) * Transito.capRua(e, 1))} por dia`, 'Para tirar: Demolir numa das pontas'); }
+  else if (T.agua[k]) { const p = Sim.casasPontes(e).get(k), m = p ? null : Sim.casasPontes(e, true).get(k); t = p ? 'Ponte' : m ? 'Linha de barca' : 'Água'; if (m) L.push(`Leva gente entre as duas margens, mas não leva energia, água nem serviço. Custa ${fmt(Sim.MANUT.barca * Sim.NIVEIS[e.dif].gasto)} por mês`, 'Para tirar: Demolir numa das estações'); if (p) L.push(`Liga as duas margens: passa rua, energia e água. Custa ${fmt((p.u.p === 3 ? Sim.TRAVESSIA.manut : p.u.c * Sim.MANUT.ponte) * Sim.NIVEIS[e.dif].gasto)} por mês`, `Passa gente: ${fmt(Math.max(...[p.u.a, p.u.b].map(q => f.transito.lot[q] * Transito.capRua(e, e.rua[q] || 1))))} por dia`, 'Para tirar: Demolir numa das pontas'); }
   else if (e.rua[k]) t = e.tuneis.some(u => u.a === k || u.b === k) ? e.tuneis.some(u => u.p && (u.a === k || u.b === k)) ? e.tuneis.some(u => u.p === 2 && (u.a === k || u.b === k)) ? 'Estação da barca' : e.tuneis.some(u => u.p === 3 && (u.a === k || u.b === k)) ? 'Ponte Rio-Niterói' : 'Cabeça da ponte' : 'Boca de túnel' : e.rua[k] === 2 ? 'Avenida' : 'Rua';
   if (obra || T.agua[k]); else if (e.rua[k]) {
     const q = f.transito, v = q.lot[k], p = e.ponto[k] && Sim.LINHAS[e.ponto[k]]; L.push(`${v > Transito.PARADA ? '<span class="falta">Parada</span>' : v > Transito.CHEIA ? 'Cheia' : 'Livre'}: passa gente: ${fmt(v * Transito.capRua(e, e.rua[k]))} por dia, cabem ${fmt(Transito.capRua(e, e.rua[k]))}`);
@@ -386,7 +387,7 @@ $('listaMetas').onclick = ev => {
 $('fechaMetas').onclick = () => { metasFechadas = true; painel(); };
 $('bMetas').onclick = () => { if ($('metas').hidden) { metasFechadas = false; passosFechados = true; } else metasFechadas = true; painel(); };
 function ofertar() {
-  if ($('pref').open) return; const d = Metas.detalhe(e, e.oferta);
+  if (janela()) return; const d = Metas.detalhe(e, e.oferta);
   $('ofTitulo').textContent = d.nome; $('ofTexto').textContent = d.texto;
   $('ofContas').innerHTML = [['Você precisa de', d.pedido], ['Prazo', `${dataDe(d.fim)} (${d.faltam} meses)`], ['Se vencer', '+' + fmt(d.premio)], ['Se perder o prazo', '−' + fmt(d.multa)]].map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('');
   teclas.clear(); $('oferta').showModal();
@@ -407,10 +408,15 @@ $('imposto').oninput = ev => { e.imposto = +ev.target.value; Sim.recalcular(e); 
 
 // ---------- salvar ----------
 const msg = t => { $('msgSalvo').textContent = t; };
-function guardar(quieto) { try { localStorage.setItem(CHAVE, Sim.salvar(e)); if (!quieto) msg(`Cidade salva neste navegador (${dataDe(e.mes)}).`); return true; } catch (x) { msg('Não consegui salvar neste navegador. Use "Baixar arquivo".'); return false; } }
+const ler = c => { try { return localStorage.getItem(c); } catch (x) { return null; } };   // navegador pode proibir a memória
+// trancada: cidade salva que este jogo não soube abrir. Enquanto ela estiver lá, nada é gravado sozinho; quando o jogador manda gravar, ela vai para outra gaveta.
+let trancada = null;
+function guardar(quieto, mandou = !quieto) {
+  if (!mandou && (trancada !== null || e.fim)) return false;     // prefeitura falida também não passa por cima da última cidade boa
+  try { if (trancada !== null) { localStorage.setItem(CHAVE + ':nao-abriu', trancada); trancada = null; } localStorage.setItem(CHAVE, Sim.salvar(e)); if (!quieto) msg(`Cidade salva neste navegador (${dataDe(e.mes)}).`); return true; } catch (x) { msg('Não consegui salvar neste navegador. Use "Baixar arquivo".'); return false; } }
 function abrir(texto) { const nova = Sim.carregar(texto); e = nova; D.sel = -1; noticiaAntes = null; plantio(-1); avisou = ''; D.cidade(e); if (ferramenta === 'obra') escolher('ver'); if (passagem()) lugares(true, false); if ($('evento').open) $('evento').close(); painel(); }
 $('salvar').onclick = () => guardar();
-$('carregar').onclick = () => { const s = localStorage.getItem(CHAVE); if (!s) return msg('Não há cidade salva neste aparelho. Para trazer a do outro, use Abrir arquivo.'); try { abrir(s); msg(`Cidade carregada (${dataDe(e.mes)}).`); contas(); } catch (x) { msg(x.message); } };
+$('carregar').onclick = () => { const s = ler(CHAVE); if (!s) return msg('Não há cidade salva neste aparelho. Para trazer a do outro, use Abrir arquivo.'); try { abrir(s); msg(`Cidade carregada (${dataDe(e.mes)}).`); contas(); } catch (x) { msg(x.message); } };
 $('exportar').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Sim.salvar(e)], { type: 'application/json' })); a.download = `cidade-rio-${Sim.ano(e)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); msg('Arquivo baixado.'); };
 // Dentro de outra página (link privado) o navegador não deixa baixar arquivo: copia e cola o texto da cidade.
 if (self !== top) { $('exportar').hidden = true; $('outroJeito').open = true; }
@@ -418,34 +424,36 @@ $('copiar').onclick = () => navigator.clipboard.writeText(Sim.salvar(e)).then(()
 $('colar').oninput = ev => { const t = ev.target.value; ev.target.value = ''; try { receber(t); } catch (x) { msg('Não abri: o texto não é uma cidade, ou foi cortado no caminho.'); } };
 addEventListener('pagehide', () => guardar(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) guardar(true); });
 // Cidade vinda de fora: abre e já guarda neste aparelho. O iPad pode fechar a página sem avisar.
-function receber(t) { const s = t.replace(/^\uFEFF/, '').trim(); if (!s) throw Error('está vazio.'); abrir(s); const ok = guardar(true); msg(`Cidade aberta (${dataDe(e.mes)}, ${fmt(e.info.pop)} moradores)${ok ? ' e salva neste aparelho.' : ', mas este navegador não deixou salvar.'}`); contas(); }
+function receber(t) { const s = t.replace(/^\uFEFF/, '').trim(); if (!s) throw Error('está vazio.'); abrir(s); const ok = guardar(true, true); msg(`Cidade aberta (${dataDe(e.mes)}, ${fmt(e.info.pop)} moradores)${ok ? ' e salva neste aparelho.' : ', mas este navegador não deixou salvar.'}`); contas(); }
 const lerTexto = f => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => erro(Error('o aparelho não deixou ler o arquivo. Salve-o primeiro no app Arquivos.')); r.readAsText(f); });
 $('arquivo').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; msg('Abrindo…'); try { receber(await lerTexto(f)); } catch (x) { msg('Não abri: ' + (x instanceof SyntaxError ? 'o arquivo não é uma cidade.' : x.message)); } ev.target.value = ''; };
 let certeza = 0;
-$('nova').onclick = () => { if (Date.now() - certeza > 4000) { certeza = Date.now(); $('nova').textContent = 'Clique de novo para confirmar'; setTimeout(() => { $('nova').textContent = 'Começar de novo'; }, 4000); return msg('Clique de novo para confirmar. A cidade atual será substituída.'); } certeza = 0; comecar(); guardar(true); $('pref').close(); };
+$('nova').onclick = () => { if (duplo()) return; if (Date.now() - certeza > 4000) { certeza = Date.now(); $('nova').textContent = 'Clique de novo para confirmar'; setTimeout(() => { $('nova').textContent = 'Começar de novo'; }, 4000); return msg('Clique de novo para confirmar. A cidade atual será substituída.'); } certeza = 0; comecar(); guardar(true, true); $('pref').close(); };
 $('dif').innerHTML = Sim.NIVEIS.map((q, i) => `<option value="${i}">${q.nome} (caixa de ${fmt(q.caixa)}${i ? `, gastos ${Math.round((q.gasto - 1) * 100)}% maiores` : ''})</option>`).join('');
-function comecar() { e = Sim.nova('rio', Date.now() >>> 0, +$('dif').value || 0); D.sel = -1; plantio(-1); passosFechados = false; D.cidade(e); if (passagem()) lugares(true, false); painel(); }
+function comecar() { e = Sim.nova('rio', Date.now() >>> 0, +$('dif').value || 0); D.sel = -1; avisou = ''; noticiaAntes = null; acum = 0; plantio(-1); passosFechados = false; D.cidade(e); if (ferramenta === 'obra') escolher('ver'); if (passagem()) lugares(true, false); painel(); }
 
 // ---------- laço ----------
 function quadro(t) {
   const dt = Math.min(100, t - antes); antes = t;
-  const parado = document.hidden || $('pref').open || $('oferta').open || $('todas').open || $('bairros').open || $('obras').open || $('evento').open;
+  if ((e.evento || e.oferta) && !e.fim && !janela()) painel();   // pergunta que ficou esperando outra janela fechar
+  const parado = document.hidden || janela();
   if (vel && !parado && !e.fim && (e.mes || e.info.ruas)) {   // o relógio começa com a primeira rua
     acum += dt; let mudou = false;
     while (acum >= DUR[vel] && !e.oferta && !e.evento) { acum -= DUR[vel]; const u = e.ultimaChuva; Sim.passar(e); mudou = true; if (e.ultimaChuva !== u) chuvaAte = t + 3500; if (e.mes % 12 === 0) guardar(true); }
     if (mudou) { D.sujo = true; painel(); }
   }
-  if (e.fim && avisou !== 'fim') { avisou = 'fim'; dica(''); $('pref').showModal(); contas(); msg('A prefeitura faliu. Peça um empréstimo para continuar, carregue a última cidade salva ou comece de novo.'); }
+  if (e.fim && avisou !== 'fim') { avisou = 'fim'; dica(''); if (!$('pref').open) $('pref').showModal(); contas(); msg('A prefeitura faliu. Peça um empréstimo para continuar, carregue a última cidade salva ou comece de novo.'); }
   if (teclas.size) { const p = dt * .9; if (teclas.has('arrowleft') || teclas.has('a')) D.cx -= p; if (teclas.has('arrowright') || teclas.has('d')) D.cx += p; if (teclas.has('arrowup') || teclas.has('w')) D.cy -= p; if (teclas.has('arrowdown') || teclas.has('s')) D.cy += p; D.sujo = true; }
   D.quadro(); D.arQuadro(t, t < chuvaAte); requestAnimationFrame(quadro);
 }
 D.iniciar(cena, $('ar'), 'rio');
-comecar(); { const s = localStorage.getItem(CHAVE); if (s) try { abrir(s); } catch (x) { /* arquivo antigo: fica a cidade nova */ } }
-D.focar((38 + MAPAS.rio.norte) * n + 50 + MAPAS.rio.oeste); escolher('ver'); camada(''); velocidade(Math.min(5, Math.max(1, +localStorage.getItem(CHAVE + ':vel') || 2)));
+comecar(); { const s = ler(CHAVE); if (s) try { abrir(s); } catch (x) { trancada = s; } }
+D.focar((38 + MAPAS.rio.norte) * n + 50 + MAPAS.rio.oeste); escolher('ver'); camada(''); velocidade(Math.min(5, Math.max(1, +ler(CHAVE + ':vel') || 2)));
 $('recolhe').onclick = () => { const f = $('direita').classList.toggle('fechado'); $('recolhe').textContent = f ? 'Mostrar painel' : 'Esconder painel'; $('recolhe').setAttribute('aria-expanded', !f); };
 document.addEventListener('gesturestart', ev => ev.preventDefault());
 new ResizeObserver(() => document.documentElement.style.setProperty('--topo', $('topo').offsetHeight + 'px')).observe($('topo'));
 if (matchMedia('(pointer: coarse)').matches) modoToque();
+if (trancada !== null) { $('bPref').click(); msg('Não consegui abrir a cidade salva neste aparelho. Ela continua guardada e não foi apagada. Esta é uma cidade nova, que só será salva quando você tocar em Salvar.'); }
 globalThis.Jogo = { get e() { return e; }, abrir, painel, velocidade, escolher, camada };
 requestAnimationFrame(quadro);
 })();
