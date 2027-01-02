@@ -1,12 +1,18 @@
 // Viagens casa-trabalho, lotação das ruas e linhas de transporte. Sem tela; chamado pela simulação a cada conta.
 (function () {
 'use strict';
+if (typeof require === 'function' && !globalThis.Tec) require('./tecnologia.js');
+const Tec = globalThis.Tec;
 // passo: distância máxima entre paradas da mesma linha; anda: quanto o povo caminha até a parada; parte: quem troca a rua pela linha.
 const LINHAS = [null,
   { id: 'bonde', nome: 'Bonde', ano: 1900, custo: 250, manut: 3, cap: 350, passo: 20, anda: 6, parte: 0.35, valor: 0.03 },
   { id: 'onibus', nome: 'Ônibus', ano: 1930, custo: 350, manut: 5, cap: 700, passo: 25, anda: 7, parte: 0.45, valor: 0.03 },
   { id: 'metro', nome: 'Metrô', ano: 1980, custo: 4000, manut: 30, cap: 4000, passo: 35, anda: 10, parte: 0.65, valor: 0.1 }];
 const CAP = [0, 500, 1600], TARIFA = 0.008, PE = 10, BLOCO = 12, POLOS = 16, CHEIA = 0.8, PARADA = 1.1;   // PE: viagem curta assim é feita a pé
+
+// Quanto cabe, já com as tecnologias da cidade.
+const capRua = (e, tipo) => CAP[tipo] * (tipo === 1 && Tec.tem(e, 'asfalto') ? 1.25 : 1) * (Tec.tem(e, 'sinal') ? 1.2 : 1);
+const capLinha = (e, tipo) => LINHAS[tipo].cap * (tipo === 1 && Tec.tem(e, 'trilho') ? 1.5 : tipo === 3 && Tec.tem(e, 'trem') ? 1.4 : 1);
 
 function calcular(e, acesso, usa, t, vivo) {
   const n = e.n, id = new Int32Array(t).fill(-1), ruas = [];
@@ -59,9 +65,9 @@ function calcular(e, acesso, usa, t, vivo) {
   }
   // baldeação: parada de um tipo dentro da área a pé de outro
   P.forEach((p, j) => { for (let tipo = 1; tipo <= 3; tipo++) if (tipo !== p.tipo && cob[tipo][p.i] >= 0) junta(j, cob[tipo][p.i]); });
-  const G = new Map(); P.forEach((p, j) => { const g = raiz(j); if (!G.has(g)) G.set(g, { n: 0, cap: 0, quer: 0, J: 0, usa: 1 }); const q = G.get(g); q.n++; q.cap += LINHAS[p.tipo].cap; });
+  const G = new Map(); P.forEach((p, j) => { const g = raiz(j); if (!G.has(g)) G.set(g, { n: 0, cap: 0, quer: 0, J: 0, usa: 1 }); const q = G.get(g); q.n++; q.cap += capLinha(e, p.tipo); });
   const grupo = (i, tipo) => { const j = cob[tipo][i]; if (j < 0) return -1; const g = raiz(j); return G.get(g).n > 1 ? g : -1; };
-  P.forEach((p, j) => { const q = G.get(raiz(j)); r.paradas.set(p.k, q.n); if (q.n > 1) r.lugares += LINHAS[p.tipo].cap; });
+  P.forEach((p, j) => { const q = G.get(raiz(j)); r.paradas.set(p.k, q.n); if (q.n > 1) r.lugares += capLinha(e, p.tipo); });
   const meu = new Int32Array(m).fill(-1), parte = new Float32Array(m);
   if (P.length) for (let i = 0; i < m; i++) for (let tipo = 1; tipo <= 3; tipo++) { const g = grupo(i, tipo); if (g >= 0) { meu[i] = g; parte[i] = LINHAS[tipo].parte; perto[ruas[i]] = tipo; } }
   if (P.length) for (let i = 0; i < m; i++) if (J[i]) for (const g of new Set([1, 2, 3].map(q => grupo(i, q)))) if (g >= 0) G.get(g).J += J[i];
@@ -70,7 +76,7 @@ function calcular(e, acesso, usa, t, vivo) {
   const H = new Map();
   for (let i = 0; i < m; i++) if (J[i]) { const k = ruas[i], h = comp[i] * 1024 + (k / n / BLOCO | 0) * 32 + (k % n / BLOCO | 0); if (!H.has(h)) H.set(h, { h, j: 0, l: [], c: comp[i], g: new Map() }); const q = H.get(h); q.j += J[i]; q.l.push(i); if (P.length) for (const g of new Set([1, 2, 3].map(z => grupo(i, z)))) if (g >= 0) q.g.set(g, (q.g.get(g) || 0) + J[i]); }
   const polos = [...H.values()].sort((a, b) => b.j - a.j || a.h - b.h).slice(0, POLOS), K = polos.length;
-  const fluxo = new Float64Array(m), cap = Float64Array.from(ruas, k => CAP[e.rua[k]]), rapida = Uint8Array.from(ruas, k => e.rua[k] === 2 ? 1 : 2);
+  const fluxo = new Float64Array(m), cabe = [0, capRua(e, 1), capRua(e, 2)], cap = Float64Array.from(ruas, k => cabe[e.rua[k]]), rapida = Uint8Array.from(ruas, k => e.rua[k] === 2 ? 1 : 2);
   // caminho mais rápido de todas as ruas até um polo; rua cheia conta como mais longa
   const caminho = (polo, pais, dist, aPasso) => {
     dist.fill(1e9); pais.fill(-1); const baldes = [polo.l.slice()], ordem = []; for (const i of polo.l) dist[i] = 0;
@@ -120,6 +126,6 @@ function vizinha(e, tipo, k) {
   for (const [i, v] of d) { if (i !== k && e.ponto[i] === tipo) return v; if (v < L.passo) for (const q of globalThis.Sim.viz4(n, i).concat(e.tuneis.flatMap(u => u.a === i ? u.b : u.b === i ? u.a : []))) if (e.rua[q] && !d.has(q)) d.set(q, v + 1); }
   return -1;
 }
-globalThis.Transito = { LINHAS, CAP, TARIFA, CHEIA, PARADA, calcular, vizinha };
+globalThis.Transito = { LINHAS, CAP, capRua, capLinha, TARIFA, CHEIA, PARADA, calcular, vizinha };
 if (typeof module !== 'undefined') module.exports = globalThis.Transito;
 })();

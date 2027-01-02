@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Jogo de construir cidade no Rio de Janeiro, em português, com vista isométrica. O jogador abre ruas, marca moradia, comércio e indústria, cuida de água, energia, encostas, serviços, trânsito e bairros, de 1900 em diante. Funciona com mouse ou toque, no computador e no tablet.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="estilo.css?v=2b3ab990">
+<link rel="stylesheet" href="estilo.css?v=07369315">
 </head>
 <body>
 <canvas id="cena"></canvas><canvas id="ar"></canvas>
@@ -24,6 +24,7 @@
     <button data-vel="0" title="Pausar (espaço)">❚❚</button><button data-vel="1" title="Velocidade 1: bem devagar, um mês a cada 12 segundos (tecla 1)">1</button><button data-vel="2" title="Velocidade 2: devagar, um mês a cada 6 segundos (tecla 2)">2</button><button data-vel="3" title="Velocidade 3: normal, um mês a cada 3 segundos (tecla 3)">3</button><button data-vel="4" title="Velocidade 4: rápida (tecla 4)">4</button><button data-vel="5" title="Velocidade 5: muito rápida (tecla 5)">5</button>
   </div>
   <button id="bBairros" class="bt" title="Abrir bairros novos">Bairros</button>
+  <button id="bCiencia" class="bt" title="Árvore de tecnologia">Ciência</button>
   <button id="bMetas" class="bt" title="Mostrar ou esconder as metas">Metas</button>
   <button id="bPref" class="bt">Prefeitura</button>
 </header>
@@ -97,6 +98,13 @@
   <form method="dialog"><button class="bt">Voltar à cidade</button></form>
 </dialog>
 
+<dialog id="ciencia">
+  <h2>Árvore de tecnologia</h2>
+  <p id="saberAgora"></p>
+  <div id="arvore"></div>
+  <form method="dialog"><button class="bt">Voltar à cidade</button></form>
+</dialog>
+
 <dialog id="obras">
   <h2>Grandes obras</h2>
   <p class="nota">Parque solar e Universidade podem se repetir; as outras, uma de cada. Cada obra ocupa 3 x 3 casas.</p>
@@ -127,12 +135,13 @@
 </dialog>
 
 <script src="mapa-rio.js?v=3a5a95f3"></script>
-<script src="metas.js?v=607bc46a"></script>
-<script src="transito.js?v=7559810e"></script>
-<script src="sim.js?v=3f30c5ea"></script>
+<script src="metas.js?v=2aac2d07"></script>
+<script src="tecnologia.js?v=ea9895d9"></script>
+<script src="transito.js?v=b6265d71"></script>
+<script src="sim.js?v=52f5a648"></script>
 <script src="arte/arte.js?v=84bc4c8a"></script>
 <script src="desenho.js?v=77adf160"></script>
 <script src="som.js?v=166d470d"></script>
-<script src="jogo.js?v=37e2c2ba"></script>
+<script src="jogo.js?v=067a8b53"></script>
 </body>
 </html>
