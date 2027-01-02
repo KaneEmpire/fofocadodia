@@ -44,7 +44,7 @@ function pode(e, id) {
 function pesquisar(e, id) { const r = pode(e, id); if (r.ok) { e.saber -= de(id).preco; e.tec.push(id); } return r; }
 const prontas = e => TECS.filter(t => pode(e, t.id).ok);
 // Conhecimento por mês: um pouco da própria cidade, mais os moradores com escola por perto e as universidades.
-const ganho = (e, comEscola, unis) => (comEscola || unis || e.nivel.some(Boolean) ? 1 + comEscola / 500 + unis * 5 * (tem(e, 'laboratorio') ? 2 : 1) : 0) * (tem(e, 'ensino') ? 1.25 : 1);
+const ganho = (e, comEscola, unis, viva = e.nivel && e.nivel.some(Boolean)) => (comEscola || unis || viva ? 1 + comEscola / 500 + unis * 5 * (tem(e, 'laboratorio') ? 2 : 1) : 0) * (tem(e, 'ensino') ? 1.25 : 1);
 const TETO = 5000;                                   // cidade salva antes da árvore entra com uma parte do que teria juntado
 const herdar = e => { e.saber = Math.round(Math.min(TETO, e.info.saberMes * e.mes * 0.25)); };
 const valido = s => Array.isArray(s.tec) && new Set(s.tec).size === s.tec.length && s.tec.every(id => de(id) && (!de(id).antes || s.tec.includes(de(id).antes))) && Number.isFinite(s.saber) && s.saber >= 0;

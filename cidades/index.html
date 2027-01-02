@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Jogo de construir cidade no Rio de Janeiro, em português, com vista isométrica. O jogador abre ruas, marca moradia, comércio e indústria, cuida de água, energia, encostas, serviços, trânsito e bairros, de 1900 em diante. Funciona com mouse ou toque, no computador e no tablet.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="estilo.css?v=f7caaca4">
+<link rel="stylesheet" href="estilo.css?v=7585f8e0">
 </head>
 <body>
 <canvas id="cena"></canvas><canvas id="ar"></canvas>
@@ -56,7 +56,7 @@
     <div class="visao"><button id="giraE" title="Girar (Q)">⟲</button><button id="menos" title="Afastar (-)">−</button><button id="mais" title="Aproximar (+)">+</button><button id="giraD" title="Girar (E)">⟳</button></div>
   </div>
   <div id="servicos" hidden>
-    <div class="escolha" role="group" aria-label="Qual serviço mostrar"><button data-s="">Todos</button><button data-s="escola">Escola</button><button data-s="saude">Saúde</button><button data-s="bombeiro">Bombeiros</button></div>
+    <div class="escolha" role="group" aria-label="Qual serviço mostrar"><button data-s="" title="Escola, saúde e bombeiros">Básicos</button><button data-s="escola">Escola</button><button data-s="saude">Saúde</button><button data-s="bombeiro">Bombeiros</button><button data-s="policia">Polícia</button><button data-s="biblioteca">Biblioteca</button><button data-s="quadra">Esporte</button></div>
     <div id="legServicos"></div>
   </div>
   <div id="viagens" hidden><div id="resumoViagens"></div><button id="piorRua" class="bt">Ver a rua mais cheia</button></div>
@@ -78,6 +78,8 @@
   <div class="linha"><button id="emprestimo" class="bt"></button></div>
   <h3>Programas</h3>
   <div id="programas"></div>
+  <h3>Acordos com cidades vizinhas</h3>
+  <div id="acordos"></div>
   <h3>Sua cidade</h3>
   <div class="linha"><button id="salvar" class="bt forte">Salvar</button><button id="carregar" class="bt">Voltar ao último salvo</button><button id="exportar" class="bt">Baixar arquivo</button><label class="bt arq">Abrir arquivo<input id="arquivo" type="file" aria-label="Abrir arquivo"></label></div>
   <p id="msgSalvo" class="aviso" role="status"></p>
@@ -134,14 +136,14 @@
   <div class="linha fim"><button id="recusar" class="bt">Agora não</button><button id="aceitar" class="bt forte">Aceitar</button></div>
 </dialog>
 
-<script src="mapa-rio.js?v=3a5a95f3"></script>
-<script src="metas.js?v=0c0fbbb1"></script>
-<script src="tecnologia.js?v=f6ac081f"></script>
-<script src="transito.js?v=ff1907cd"></script>
-<script src="sim.js?v=f1f0e7ca"></script>
-<script src="arte/arte.js?v=700d6419"></script>
-<script src="desenho.js?v=02623175"></script>
+<script src="mapa-rio.js?v=a484e01c"></script>
+<script src="metas.js?v=f18bf71f"></script>
+<script src="tecnologia.js?v=e1f6fb54"></script>
+<script src="transito.js?v=f44d8e55"></script>
+<script src="sim.js?v=6e8a9709"></script>
+<script src="arte/arte.js?v=71b85167"></script>
+<script src="desenho.js?v=e6656efe"></script>
 <script src="som.js?v=166d470d"></script>
-<script src="jogo.js?v=05dfb339"></script>
+<script src="jogo.js?v=c176bfb3"></script>
 </body>
 </html>

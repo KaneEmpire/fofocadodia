@@ -7,10 +7,10 @@ const titulo = pop => TITULOS.reduce((r, t) => pop >= t[0] ? t[1] : r, '');
 // Números da cidade usados por metas e desafios.
 function contar(e) {
   const f = e.info, T = e.ter, n = e.n, q = { pop: f.pop, emp: f.empC + f.empI, empI: f.empI, saldo: Math.round(f.receita - f.despesa), impostos: Math.round(f.contas.impostos), caixa: Math.round(e.caixa), popBarata: e.imposto <= 7 ? f.pop : 0,
-    tecs: e.tec.length, tombados: f.turismo.tombados, turistas: f.turismo.turistas, obrasG: new Set(e.obras.map(o => o.id)).size, solares: e.obras.filter(o => o.id === 'solar').length, unis: e.obras.filter(o => o.id === 'universidade').length, resolvidos: e.resolvidos, jeitos: [...e.jeito].filter(j => j > 0).length, jeitosDif: new Set([...e.jeito].filter(j => j > 0)).size, tuneis: e.tuneis.filter(u => !u.p).length, pontes: e.tuneis.filter(u => u.p === 1).length, torres: 0, reformas: [...e.reforma].reduce((s, q) => s + +q, 0), modelos: [...e.reforma].filter(q => q === '3').length, barcas: e.tuneis.filter(u => u.p === 2).length, eolicas: e.obras.filter(o => o.id === 'eolica').length, ilha: e.tuneis.some(u => u.p === 1 && (T.regiao[u.a] === 24) !== (T.regiao[u.b] === 24)) ? 1 : 0, passa: Math.floor(f.transito.passageiros), avenidas: f.avenidas, metros: f.transito.nPontos[3] > 1 ? f.transito.nPontos[3] : 0, fluiu: f.pop >= 10000 ? Math.floor(100 * (1 - ((f.povo.queixas.find(c => c.id === 'transito') || { parte: 0 }).parte))) : 0, bairros: globalThis.Sim.quantosAbertos(e), povo: f.pop >= 1000 ? f.povo.nota : 0, povoG: f.pop >= 5000 ? f.povo.nota : 0, escolas: f.nServ[4], atende: f.pop >= 2000 ? Math.floor(100 * (1 - Math.max(0, ...f.povo.queixas.filter(c => ['escola', 'saude', 'bombeiro'].includes(c.id)).map(c => c.parte)))) : 0, programas: [0, 1, 2, 3, 4, 5].filter(i => (e.programas >> i) & 1).length, desafios: e.vencidos ? e.vencidos.length : 0, anos: f.pop ? Math.floor(e.mes / 12) : 0, luz: 0, agua: 0, pracas: 0, quiosques: 0, represas: 0, mata: 0, mataNova: 0, mar: 0, altos: 0, valor: 0, casas: 0, morro: 0, firme: 0, tipos: 0, eras: [0, 0, 0, 0] };
+    tecs: e.tec.length, tombados: f.turismo.tombados, turistas: f.turismo.turistas, obrasG: new Set(e.obras.map(o => o.id)).size, solares: e.obras.filter(o => o.id === 'solar').length, unis: e.obras.filter(o => o.id === 'universidade').length, resolvidos: e.resolvidos, jeitos: [...e.jeito].filter(j => j > 0).length, jeitosDif: new Set([...e.jeito].filter(j => j > 0)).size, tuneis: e.tuneis.filter(u => !u.p).length, pontes: e.tuneis.filter(u => u.p === 1).length, torres: 0, policia: f.pop >= 1000 ? Math.floor(100 * (1 - f.longeDe.policia.parte)) : 0, livros: f.pop >= 1000 ? Math.floor(100 * (1 - f.longeDe.biblioteca.parte)) : 0, esporte: f.pop >= 1000 ? Math.floor(100 * (1 - f.longeDe.quadra.parte)) : 0, riont: e.tuneis.some(u => u.p === 3) ? 1 : 0, leste: [31, 32, 33, 34, 35].filter(r => globalThis.Sim.temBairro(e, r)).length, vendas: Math.round(f.contas.vendas), reformas: [...e.reforma].reduce((s, q) => s + +q, 0), modelos: [...e.reforma].filter(q => q === '3').length, barcas: e.tuneis.filter(u => u.p === 2).length, eolicas: e.obras.filter(o => o.id === 'eolica').length, ilha: e.tuneis.some(u => u.p === 1 && (T.regiao[u.a] === 24) !== (T.regiao[u.b] === 24)) ? 1 : 0, passa: Math.floor(f.transito.passageiros), avenidas: f.avenidas, metros: f.transito.nPontos[3] > 1 ? f.transito.nPontos[3] : 0, fluiu: f.pop >= 10000 ? Math.floor(100 * (1 - ((f.povo.queixas.find(c => c.id === 'transito') || { parte: 0 }).parte))) : 0, bairros: globalThis.Sim.quantosAbertos(e), povo: f.pop >= 1000 ? f.povo.nota : 0, povoG: f.pop >= 5000 ? f.povo.nota : 0, escolas: f.nServ[4], atende: f.pop >= 2000 ? Math.floor(100 * (1 - Math.max(0, ...f.povo.queixas.filter(c => ['escola', 'saude', 'bombeiro'].includes(c.id)).map(c => c.parte)))) : 0, programas: [0, 1, 2, 3, 4, 5].filter(i => (e.programas >> i) & 1).length, desafios: e.vencidos ? e.vencidos.length : 0, anos: f.pop ? Math.floor(e.mes / 12) : 0, luz: 0, agua: 0, pracas: 0, quiosques: 0, represas: 0, mata: 0, mataNova: 0, mar: 0, altos: 0, valor: 0, casas: 0, morro: 0, firme: 0, tipos: 0, eras: [0, 0, 0, 0] };
   const tem = {}; let obras = 0;
-  for (let k = 0; k < n * n; k++) {
-    if (e.mata[k]) { q.mata++; if (T.tipo[k] !== '3') q.mataNova++; }
+  for (let k = 0; k < n * n; k++) if (e.mata[k]) { q.mata++; if (T.tipo[k] !== '3') q.mataNova++; }
+  for (const k of f.vivo) {
     if (e.serv[k] === 3) { q.pracas++; if (T.tipo[k] === '2') q.quiosques++; } else if (e.serv[k] === 2) q.represas++;
     if (!e.nivel[k]) continue;
     obras++; q.luz += f.luz[k]; q.agua += f.agua[k]; q.eras[e.era[k]]++;
@@ -25,7 +25,7 @@ function contar(e) {
   q.antigos = q.anos >= 80 ? q.eras[0] : 0; q.estilos = q.eras.filter(v => v >= 8).length; return q;
 }
 // Onde nasce cada tipo especial: zona * 10 + tipo
-const ONDE = { 21: 'mercado (marque Comércio em qualquer lugar)', 22: 'hotel (marque Comércio a até 2 casas da areia ou da água)', 23: 'teatro (faça uma Praça e marque Comércio a até 3 casas dela)', 31: 'fábrica de alimentos (marque Indústria em qualquer lugar)', 32: 'estaleiro (marque Indústria a até 3 casas da água, no plano)', 33: 'oficina (marque Indústria em qualquer lugar)' };
+const ONDE = { 21: 'mercado (marque Comércio em qualquer lugar)', 22: 'hotel (marque Comércio a até 2 casas da areia ou da água)', 23: 'teatro (faça uma Praça e marque Comércio a até 3 casas dela)', 31: 'fábrica de alimentos (marque Indústria em qualquer lugar)', 32: 'estaleiro (marque Indústria a até 3 casas da água, no plano)', 33: 'oficina (marque Indústria em qualquer lugar)', 34: 'metalúrgica (marque Indústria longe da água)', 35: 'laboratório (faça Saúde e marque Indústria a até 4 casas dela)' };
 // id, nome, o que fazer, número medido, alvo, prêmio. Cada grupo vai do fácil ao difícil.
 const GRUPOS = {
   'Crescer': [
@@ -49,7 +49,11 @@ const GRUPOS = {
     ['pop50', 'Meio Rio', 'Chegue a 50.000 moradores', 'pop', 50000, 15000],
     ['novo10', 'Meio Rio', 'Abra 10 bairros', 'bairros', 10, 20000],
     ['novo18', 'Quase o Rio inteiro', 'Abra 18 bairros', 'bairros', 18, 60000],
-    ['novo30', 'Da baía à Barra', 'Abra os 30 bairros', 'bairros', 30, 120000],
+    ['leste1', 'Do outro lado', 'Abra Niterói: fica depois do Centro, do Porto e do Caju', 'leste', 1, 8000],
+    ['leste5', 'Cidade Sorriso', 'Abra os 5 bairros do lado de lá da baía', 'leste', 5, 50000],
+    ['riont', 'Ponte Rio-Niterói', 'Faça a Ponte Rio-Niterói: botão Obras, na esquerda', 'riont', 1, 100000],
+    ['vende50', 'Boa vizinhança', 'Ganhe 50 por mês vendendo energia e água: em Prefeitura, Acordos', 'vendas', 50, 10000],
+    ['novo30', 'Da baía à Barra', 'Abra 30 bairros', 'bairros', 30, 120000],
     ['pop80', 'Mar de gente', 'Chegue a 80.000 moradores', 'pop', 80000, 25000]],
   'Dinheiro': [
     ['azul', 'Contas em dia', 'Tenha saldo de 150 por mês', 'saldo', 150, 1000],
@@ -90,6 +94,9 @@ const GRUPOS = {
     ['tunel6', 'Cidade sem barreiras', 'Tenha 6 túneis', 'tuneis', 6, 4000],
     ['povo70', 'Prefeito querido', 'Chegue à nota 70 na Voz do povo, com pelo menos 1.000 moradores', 'povo', 70, 1000],
     ['escolas3', 'Sala de aula', 'Faça 3 escolas', 'escolas', 3, 1000],
+    ['policia60', 'Ronda no bairro', 'Tenha delegacia perto de 60% do povo, com pelo menos 1.000 moradores', 'policia', 60, 1500],
+    ['livros60', 'Cidade que lê', 'Tenha biblioteca perto de 60% do povo, com pelo menos 1.000 moradores', 'livros', 60, 1500],
+    ['esporte60', 'Todo mundo em quadra', 'Tenha quadra de esportes perto de 60% do povo, com pelo menos 1.000 moradores', 'esporte', 60, 1500],
     ['atende90', 'Ninguém para trás', 'Tenha escola, saúde e bombeiros perto de 90% do povo, com pelo menos 2.000 moradores', 'atende', 90, 3000],
     ['programas3', 'Gabinete ativo', 'Mantenha 3 programas da prefeitura ligados', 'programas', 3, 1500],
     ['povo85', 'Aclamado', 'Chegue à nota 85 na Voz do povo, com pelo menos 5.000 moradores', 'povoG', 85, 4000]],
@@ -119,7 +126,9 @@ const GRUPOS = {
     ['alimentos', 'Panela cheia', 'Tenha 8 fábricas de alimentos: marque Indústria em qualquer lugar', 't31', 8, 1000],
     ['teatros', 'Cortina aberta', 'Tenha 4 teatros: marque Comércio a até 3 casas de uma Praça', 't23', 4, 1200],
     ['estaleiros', 'Ao mar', 'Tenha 4 estaleiros: marque Indústria a até 3 casas da água', 't32', 4, 1200],
-    ['variada', 'De tudo um pouco', 'Tenha os seis tipos de comércio e indústria', 'tipos', 6, 2000],
+    ['metal', 'Cidade do aço', 'Tenha 4 metalúrgicas: marque Indústria longe da água', 't34', 4, 1500],
+    ['remedios', 'Remédio feito aqui', 'Tenha 3 laboratórios: marque Indústria a até 4 casas de um posto de Saúde', 't35', 3, 1500],
+    ['variada', 'De tudo um pouco', 'Tenha os oito tipos de comércio e indústria', 'tipos', 8, 2000],
     ['morro', 'Casas no morro', 'Tenha 10 quadras de moradia em encosta', 'morro', 10, 1000],
     ['valor', 'Endereço nobre', 'Tenha 20 quadras de moradia com valor 60 ou mais', 'valor', 20, 2000],
     ['altos', 'Horizonte de prédios', 'Tenha 10 prédios de porte 3 (a partir de 1930)', 'altos', 10, 3000],
@@ -171,7 +180,7 @@ const RODIZIO = [
 for (let ano = 1995, i = 0; ano <= 2095; ano += 4, i++) { const [nome, texto, fazer, mede, mais, premio, multa] = RODIZIO[i % RODIZIO.length]; DESAFIOS.push({ id: 'convite' + ano, ini: mesDe(ano), fim: mesDe(ano + 2, 12), nome, texto, fazer, mede, mais, premio, multa }); }
 const D = Object.fromEntries(DESAFIOS.map(d => [d.id, d]));
 const medir = (q, m) => m === 'deco' ? q.eras[1] : m.startsWith('era') ? q.eras[+m[3]] : q[m];
-const VERSAO = 14;                                 // sobe quando entram metas novas
+const VERSAO = 15;                                 // sobe quando entram metas novas
 const FIM_VERBA = mesDe(1960, 4), TEMPORAL = mesDe(1966);
 
 function iniciar(e) { e.metas = []; e.versaoMetas = VERSAO; e.desafio = null; e.oferta = ''; e.vencidos = []; }

@@ -74,7 +74,7 @@ function calcular(e, acesso, usa, t, vivo) {
 
   // ---- polos de emprego: quadrados de 12 x 12 casas em cada malha de ruas ----
   const H = new Map();
-  for (let i = 0; i < m; i++) if (J[i]) { const k = ruas[i], h = comp[i] * 1024 + (k / n / BLOCO | 0) * 32 + (k % n / BLOCO | 0); if (!H.has(h)) H.set(h, { h, j: 0, l: [], c: comp[i], g: new Map() }); const q = H.get(h); q.j += J[i]; q.l.push(i); if (P.length) for (const g of new Set([1, 2, 3].map(z => grupo(i, z)))) if (g >= 0) q.g.set(g, (q.g.get(g) || 0) + J[i]); }
+  for (let i = 0; i < m; i++) if (J[i]) { const k = ruas[i], h = comp[i] * 4096 + (k / n / BLOCO | 0) * 64 + (k % n / BLOCO | 0); if (!H.has(h)) H.set(h, { h, j: 0, l: [], c: comp[i], g: new Map() }); const q = H.get(h); q.j += J[i]; q.l.push(i); if (P.length) for (const g of new Set([1, 2, 3].map(z => grupo(i, z)))) if (g >= 0) q.g.set(g, (q.g.get(g) || 0) + J[i]); }
   const polos = [...H.values()].sort((a, b) => b.j - a.j || a.h - b.h).slice(0, POLOS), K = polos.length;
   const fluxo = new Float64Array(m), cabe = [0, capRua(e, 1), capRua(e, 2)], cap = Float64Array.from(ruas, k => cabe[e.rua[k]]), rapida = Uint8Array.from(ruas, k => e.rua[k] === 2 ? 1 : 2);
   // caminho mais rápido de todas as ruas até um polo; rua cheia conta como mais longa

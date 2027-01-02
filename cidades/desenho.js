@@ -79,7 +79,7 @@ function sprite(nome, larg, espelho) {                 // devolve o desenho já 
 // Nome do desenho de um prédio: tipo + época + nível.
 function nomePredio(e, k) {
   const z = 'xrci'[e.zona[k]], v = e.nivel[k], era = e.era[k]; if (v === 4) return `torre-${z}${era < 3 ? 2 : 3}`;
-  if (e.tipo && e.tipo[k] && Sim.tipoDe(e, k)) { const q = Sim.tipoDe(e, k).id + '-' + era; if (globalThis.ARTE && ARTE[q]) return q; }
+  if (e.tipo && e.tipo[k] && Sim.tipoDe(e, k)) { const id = Sim.tipoDe(e, k).id; for (const q of [id + '-' + era, id + '-' + (era - 1)]) if (globalThis.ARTE && ARTE[q]) return q; }
   if (z === 'r' && T.incl[k] > 14) return 'r-encosta';
   if (z === 'i') return 'i' + Math.min(2, era) + '-' + Math.min(2, v);
   return z + era + '-' + (era === 0 ? Math.min(2, v) : v);
@@ -142,12 +142,13 @@ function rua(e, k, u, v, p) {
 // Um vão da ponte, por cima da água: sobe no meio, com pilar, guarda-corpo e a pista. Desenhado casa a casa para o prédio da frente tapar o de trás.
 function vao(e, q, u, v, p, tinta) {
   const [au, av] = gira(q.u.a % n, q.u.a / n | 0, n - 1), [bu, bv] = gira(q.u.b % n, q.u.b / n | 0, n - 1), lado = bu !== au, vai = Math.sign(lado ? bu - au : bv - av), z = Z();
-  const h = t => ((T.alt[q.u.a] * (1 - t) + T.alt[q.u.b] * t) + 3 + Math.min(46, 8 + 3 * q.de) * Math.sin(Math.PI * t) ** .7) * KZ * z, t0 = q.i / q.de, t1 = (q.i + 1) / q.de, [h0, h1] = vai > 0 ? [h(t0), h(t1)] : [h(t1), h(t0)];
+  const gr = q.u.p === 3, arco = t => gr ? 14 * Math.min(1, t * 9, (1 - t) * 9) + 78 * Math.exp(-(((t - .5) / .085) ** 2)) : Math.min(46, 8 + 3 * q.de) * Math.sin(Math.PI * t) ** .7;   // a grande sobe só no vão central
+  const h = t => ((T.alt[q.u.a] * (1 - t) + T.alt[q.u.b] * t) + 3 + arco(t)) * KZ * z, t0 = q.i / q.de, t1 = (q.i + 1) / q.de, [h0, h1] = vai > 0 ? [h(t0), h(t1)] : [h(t1), h(t0)];
   const em = (ao, larg, sobe = 0) => { const c = lado ? ponto(p, ao, larg) : ponto(p, larg, ao); return [c[0], c[1] - h0 * (1 - ao) - h1 * ao - sobe * z]; };
   if (q.i % 2 === 0 || q.de < 4) { const c = lado ? ponto(p, .5, .74) : ponto(p, .74, .5), g = 4.5 * z, topo = (h0 + h1) / 2; if (topo > 3 * z) pinta([[c[0] - g, c[1] - topo + 4 * z], [c[0] + g, c[1] - topo + 4 * z], [c[0] + g, c[1] + 2 * z], [c[0] - g, c[1] + 2 * z]], '#a79c86', '#85795f'); }
-  pinta([em(-.02, .8), em(1.02, .8), em(1.02, .8, -6), em(-.02, .8, -6)], '#b9ae97', '#b9ae97');
+  pinta([em(-.02, .8), em(1.02, .8), em(1.02, .8, -6), em(-.02, .8, -6)], gr ? '#7d98a8' : '#b9ae97', gr ? '#7d98a8' : '#b9ae97');
   pinta([em(-.02, .2), em(1.02, .2), em(1.02, .8), em(-.02, .8)], '#cfcbc0', '#cfcbc0'); pinta([em(-.02, .28), em(1.02, .28), em(1.02, .72), em(-.02, .72)], tinta || (Sim.ano(e) < 1930 ? '#97816a' : '#4f5558'));
-  ctx.lineWidth = Math.max(1, 1.8 * z); ctx.strokeStyle = '#d8452f'; for (const w of [.2, .8]) { ctx.beginPath(); ctx.moveTo(...em(-.02, w, 3)); ctx.lineTo(...em(1.02, w, 3)); ctx.stroke(); }
+  ctx.lineWidth = Math.max(1, 1.8 * z); ctx.strokeStyle = gr ? '#dfe7ea' : '#d8452f'; for (const w of gr ? [.2, .5, .8] : [.2, .8]) { ctx.beginPath(); ctx.moveTo(...em(-.02, w, 3)); ctx.lineTo(...em(1.02, w, 3)); ctx.stroke(); }
   if (z >= .75 && !tinta) { ctx.strokeStyle = '#f2e6b8'; ctx.lineWidth = Math.max(1, z); ctx.beginPath(); ctx.moveTo(...em(.25, .5)); ctx.lineTo(...em(.75, .5)); ctx.stroke(); } ctx.lineWidth = 1;
 }
 // Linha de barca: rastro pontilhado, estação nas duas pontas e o barco, que anda um pouco a cada mês.
@@ -196,7 +197,7 @@ function caixa(b, altura, c1, c2, c3) {                 // reserva simples enqua
 }
 // Escola, saúde e bombeiros desenhados em código: pátio, prédio e telhado da cor do serviço, com a placa em cima.
 function posto(b, tipo) {
-  const [cor, esc, letra] = { 4: ['#f0b53a', '#c98d1c', 'E'], 5: ['#4fa88a', '#35806a', 'S'], 6: ['#d8452f', '#a22b13', 'B'] }[tipo], z = Z(), c = b.topo;
+  const [cor, esc, letra] = { 4: ['#f0b53a', '#c98d1c', 'E'], 5: ['#4fa88a', '#35806a', 'S'], 6: ['#d8452f', '#a22b13', 'B'], 8: ['#3b6fb0', '#27497a', 'P'], 9: ['#8a6bb0', '#5d4580', 'L'], 10: ['#e07b2e', '#a5561a', 'Q'] }[tipo], z = Z(), c = b.topo;
   const em = (a, d) => { const x = (c[0][0] * (1 - a) + c[1][0] * a) * (1 - d) + (c[3][0] * (1 - a) + c[2][0] * a) * d, y = (c[0][1] * (1 - a) + c[1][1] * a) * (1 - d) + (c[3][1] * (1 - a) + c[2][1] * a) * d; return [x, y]; };
   const bloco = (a0, d0, a1, d1, h, c1, c2, c3) => caixa({ topo: [em(a0, d0), em(a1, d0), em(a1, d1), em(a0, d1)] }, h, c1, c2, c3);
   pinta(c, '#d9d2c0', '#b9b09a'); pinta([em(.56, .56), em(.94, .56), em(.94, .94), em(.56, .94)], '#a9c98a');
@@ -244,7 +245,7 @@ function corCamada(e, k) {
     if (e.serv[k] === Sim.POSTOS[D.servico]) return '#fffdf6'; if (!e.zona[k] || e.zona[k] !== 1 && !(D.area && D.area.has(k))) return null;
     return D.area && D.area.has(k) ? '#2b8fd6' : e.zona[k] !== 1 ? null : f[D.servico][k] ? '#4fa866' : '#c8322b';
   }
-  if (c === 'povo') { if (e.serv[k] > 3 && e.serv[k] < 7) return '#fffdf6'; if (e.zona[k] !== 1) return null; return ['#c8322b', '#ee8a3a', '#e9cf4a', '#4fa866'][f.escola[k] + f.saude[k] + f.bombeiro[k]]; }
+  if (c === 'povo') { if (e.serv[k] > 3 && e.serv[k] !== Sim.OBRA) return '#fffdf6'; if (e.zona[k] !== 1) return null; return ['#c8322b', '#ee8a3a', '#e9cf4a', '#4fa866'][f.escola[k] + f.saude[k] + f.bombeiro[k]]; }
   if (c === 'transito') return e.rua[k] ? corLotacao(f.transito.lot[k]) : D.area && D.area.has(k) ? '#2b8fd6' : e.zona[k] === 1 && f.acesso[k] >= 0 && f.transito.perto[f.acesso[k]] ? '#9cc4e6' : null;
   if (!e.zona[k] && !e.serv[k]) return null;
   if (c === 'luz') return f.luz[k] ? 'rgba(255,206,64,.72)' : 'rgba(170,30,40,.7)';
@@ -265,7 +266,7 @@ function corFechado(k, u, v) {
 function placas() {
   if (!cidade) return; actx.textAlign = 'center'; actx.textBaseline = 'middle';
   for (let r = 1; r < Sim.BAIRROS.length; r++) {
-    if ((cidade.abertos >> r) & 1) continue; const [x, y] = D.centro(T.meio[r]); if (x < -120 || y < -40 || x > W + 120 || y > H + 40) continue;
+    if (Sim.temBairro(cidade, r)) continue; const [x, y] = D.centro(T.meio[r]); if (x < -120 || y < -40 || x > W + 120 || y > H + 40) continue;
     const q = Sim.podeAbrir(cidade, r), nome = Sim.BAIRROS[r].nome, preco = q.longe ? 'longe ainda' : q.preco.toLocaleString('pt-BR'); actx.font = '700 13px "Segoe UI",sans-serif'; const larg = Math.max(actx.measureText(nome).width, 70) + 22;
     actx.beginPath(); actx.roundRect(x - larg / 2, y - 20, larg, 40, 10); actx.fillStyle = q.ok ? '#fffdf6' : 'rgba(255,253,246,.78)'; actx.fill(); actx.lineWidth = q.ok ? 3 : 1; actx.strokeStyle = q.ok ? '#ee5f3b' : '#12312f55'; actx.stroke();
     actx.fillStyle = '#12312f'; actx.fillText(nome, x, y - 7); actx.font = '12px "Segoe UI",sans-serif'; actx.fillText(preco, x, y + 9);
@@ -333,7 +334,7 @@ D.quadro = function () {
         const b = base(u, v);
         if (plano) { pinta(b.topo, cc || 'rgba(120,120,120,.5)', '#ffffff88'); if (e.nivel[k]) caixa(b, 8 * e.nivel[k], '#e9e4d8', '#c9c2b2', cc || '#ddd'); }
         else {
-          const nome = e.serv[k] ? ['', 'usina', 'represa', T.tipo[k] === '2' ? 'quiosque' : 'praca', 'escola-', 'saude-', 'bombeiro-'][e.serv[k]] + (e.serv[k] > 3 ? e.era[k] < 2 ? 0 : 2 : '') : nomePredio(e, k), sp = sprite(nome, e.nivel[k] === 1 && e.tipo[k] && nome.includes(Sim.tipoDe(e, k)?.id) ? .8 : .98);
+          const nome = e.serv[k] ? ['', 'usina', 'represa', T.tipo[k] === '2' ? 'quiosque' : 'praca', 'escola-', 'saude-', 'bombeiro-', '', 'policia-', 'biblioteca-', 'quadra-'][e.serv[k]] + (e.serv[k] > 3 ? e.era[k] < 2 ? 0 : 2 : '') : nomePredio(e, k), sp = sprite(nome, e.nivel[k] === 1 && e.tipo[k] && nome.includes(Sim.tipoDe(e, k)?.id) ? .8 : .98);
           if (sp) poe(sp, b.frente[0], b.frente[1]);
           else if (e.serv[k] > 3) posto(b, e.serv[k]);
           else { pinta(b.topo, '#ddd3bf'); caixa(b, e.serv[k] ? 14 : 12 + 22 * (e.nivel[k] - 1), '#f3e3c8', '#cfae86', ZCOR[e.zona[k]] || '#8f8f8f'); }
