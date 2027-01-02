@@ -211,22 +211,30 @@ function moldar(T, n, cantos) {
   const mexe = new Set(); for (const [q, h] of cantos) { T.cantos[q] = h; for (const k of casasDoCanto(n, q)) mexe.add(k); }
   for (const k of mexe) { const era = T.incl[k] <= INCL_RISCO; [T.incl[k], T.alt[k]] = medeCasa(T.cantos, n, k); if (!T.agua[k] && T.tipo[k] === '0') T.planas[T.regiao[k]] += (T.incl[k] <= INCL_RISCO) - era; } return T;
 }
-// Aplainar: toda a área fica na altura da primeira casa. Caro: paga por casa e por metro de terra tirado ou posto em cada canto.
-const TERRA = { casa: 1000, metro: 100, max: 400 };
+// Aplainar: a área fica na altura da primeira casa. Desvia de água, pedra, prédio, serviço e bairro fechado. Paga por casa mexida e por metro de terra tirado ou posto em cada canto.
+const TERRA = { casa: 1000, metro: 100, max: 2000 };
 function aplainar(e, a, b, aplicar) {
-  const n = e.n, T = e.ter, nao = (motivo, custo = 0) => ({ ok: false, custo, motivo }), x0 = Math.min(a % n, b % n), x1 = Math.max(a % n, b % n), y0 = Math.min(a / n | 0, b / n | 0), y1 = Math.max(a / n | 0, b / n | 0), casas = (x1 - x0 + 1) * (y1 - y0 + 1), nivel = Math.max(1, Math.round(T.alt[a]));
-  if (e.fim) return nao('A cidade faliu'); if (casas > TERRA.max) return nao(`Área grande demais: até ${TERRA.max} casas por vez`);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = y * n + x; if (T.agua[k]) return nao('Não dá para aplainar a água'); if (!aberto(e, k)) return nao(fechado(e, k)); if (T.tipo[k] === '4') return nao('Pedra não dá para aplainar'); if (e.nivel[k] || e.serv[k]) return nao('Demola antes o que está em cima'); }
-  const muda = []; let terra = 0; for (let y = y0; y <= y1 + 1; y++) for (let x = x0; x <= x1 + 1; x++) { const q = y * (n + 1) + x; if (T.cantos[q] === nivel || casasDoCanto(n, q).some(k => T.agua[k])) continue; muda.push([q, nivel]); terra += Math.abs(T.cantos[q] - nivel); }   // a beira da água não muda
-  if (terra < 1) return nao('Aqui já é plano');
-  const novo = new Map(muda);
-  for (let y = Math.max(0, y0 - 1); y <= Math.min(n - 1, y1 + 1); y++) for (let x = Math.max(0, x0 - 1); x <= Math.min(n - 1, x1 + 1); x++) { const k = y * n + x; if (x >= x0 && x <= x1 && y >= y0 && y <= y1 || !(e.rua[k] || e.nivel[k] || e.serv[k])) continue; const h = [0, 1, n + 1, n + 2].map(d => { const q = y * (n + 1) + x + d; return novo.get(q) ?? T.cantos[q]; }), i = Math.max(...h) - Math.min(...h); if (i > T.incl[k] && i > (e.rua[k] ? INCL_RUA : e.nivel[k] ? INCL_ZONA : INCL_SERVICO)) return nao('A construção vizinha ficaria na beira de um barranco: deixe uma folga'); }
-  const custo = Math.round((casas * TERRA.casa + terra * TERRA.metro) / 100) * 100; if (custo > e.caixa) return { ...nao('Falta dinheiro', custo), nivel, casas };
-  if (aplicar) {
-    if (!T.proprio) Object.defineProperty(e, 'ter', { value: proprio(T), enumerable: false, configurable: true }); for (const [q, h] of muda) e.relevo[q] = h; moldar(e.ter, n, muda);
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = y * n + x; e.mata[k] = e.muro[k] = e.trinca[k] = 0; } e.caixa -= custo;
+  const n = e.n, T = e.ter, nao = (motivo, custo = 0) => ({ ok: false, custo, motivo }), x0 = Math.min(a % n, b % n), x1 = Math.max(a % n, b % n), y0 = Math.min(a / n | 0, b / n | 0), y1 = Math.max(a / n | 0, b / n | 0), total = (x1 - x0 + 1) * (y1 - y0 + 1), nivel = Math.max(1, Math.round(T.alt[a]));
+  if (e.fim) return nao('A cidade faliu'); if (total > TERRA.max) return nao(`Área grande demais: ${total.toLocaleString('pt-BR')} casas. O limite é ${TERRA.max.toLocaleString('pt-BR')} por vez`);
+  const impede = k => T.agua[k] ? 'Não dá para aplainar a água' : !aberto(e, k) ? fechado(e, k) : T.tipo[k] === '4' ? 'Pedra não dá para aplainar' : e.nivel[k] || e.serv[k] ? 'Demola antes o que está em cima' : '';
+  if (impede(a)) return nao(impede(a)); const livres = [], presos = new Set(), novo = new Map(), prende = k => { const q = k + (k / n | 0); for (const d of [0, 1, n + 1, n + 2]) presos.add(q + d); };
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = y * n + x; if (impede(k)) prende(k); else livres.push(k); }
+  for (const k of livres) { const o = k + (k / n | 0); for (const d of [0, 1, n + 1, n + 2]) { const q = o + d; if (!presos.has(q) && T.cantos[q] !== nivel && !casasDoCanto(n, q).some(v => T.agua[v])) novo.set(q, nivel); } }   // a beira da água não muda
+  const antes = novo.size; for (let mudou = true; mudou;) {       // rua e construção não ficam na beira de um barranco: ali o terreno continua como era
+    mudou = false; for (let y = Math.max(0, y0 - 1); y <= Math.min(n - 1, y1 + 1); y++) for (let x = Math.max(0, x0 - 1); x <= Math.min(n - 1, x1 + 1); x++) {
+      const k = y * n + x; if (!(e.rua[k] || e.nivel[k] || e.serv[k])) continue; const qs = [0, 1, n + 1, n + 2].map(d => k + y + d); if (!qs.some(q => novo.has(q))) continue; const h = qs.map(q => novo.get(q) ?? T.cantos[q]), i = Math.max(...h) - Math.min(...h);
+      if (i > T.incl[k] && i > (e.rua[k] ? INCL_RUA : e.nivel[k] ? INCL_ZONA : INCL_SERVICO)) { for (const q of qs) novo.delete(q); mudou = true; }
+    }
   }
-  return { ok: true, custo, nivel, casas };
+  let terra = 0; for (const q of novo.keys()) terra += Math.abs(T.cantos[q] - nivel);
+  if (terra < 1) return nao(antes ? 'A construção vizinha ficaria na beira de um barranco: deixe uma folga' : 'Aqui já é plano');
+  const lista = livres.filter(k => [0, 1, n + 1, n + 2].some(d => novo.has(k + (k / n | 0) + d))), casas = lista.length, fora = total - livres.length;
+  const custo = Math.round((casas * TERRA.casa + terra * TERRA.metro) / 100) * 100; if (custo > e.caixa) return { ...nao('Falta dinheiro', custo), nivel, casas, fora };
+  if (aplicar) {
+    if (!T.proprio) Object.defineProperty(e, 'ter', { value: proprio(T), enumerable: false, configurable: true }); for (const [q, h] of novo) e.relevo[q] = h; moldar(e.ter, n, novo);
+    for (const k of lista) e.mata[k] = e.muro[k] = e.trinca[k] = 0; e.caixa -= custo;
+  }
+  return { ok: true, custo, nivel, casas, fora, lista };
 }
 function preparar(e) {
   Object.defineProperty(e, 'ter', { value: terrenoDe(e), enumerable: false, configurable: true });
