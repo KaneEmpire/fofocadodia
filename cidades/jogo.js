@@ -246,7 +246,11 @@ function retrato(r) {
   return `${b ? b + '. ' : ''}${j ? `Pelo jeito: ${j.bonus}. ` : ''}Moradia ${p(q.res)}, comércio ${p(q.com)}, indústria ${p(q.ind)}. Praças: ${q.praca}. Hotéis: ${q.hotel}. Teatros: ${q.teatro}. Valor médio da moradia: ${Math.round(q.valor * 100)}`;
 }
 function textoReforma(r) { const a = +e.reforma[r], q = Sim.REFORMAS[a + 1]; return (a ? ` <i class="feita">Reforma: etapa ${a} de 3.</i>` : '') + (q && Sim.perfilBairro(e, r).total >= Sim.MIN_JEITO ? ` <i>Próxima reforma, ${q.nome.toLowerCase()}: ${q.efeito.toLowerCase()}.</i>` : ''); }
-function botaoReforma(r) { const p = Sim.podeReformar(e, r); return p.custo ? `<br><button class="bt ${p.ok ? 'forte' : ''}" data-reforma="${r}" ${p.ok ? '' : 'disabled'}>Reformar: ${fmt(p.custo)}</button>` : ''; }
+function botaoReforma(r) {       // sempre diz o que falta para reformar
+  const p = Sim.podeReformar(e, r), t = Sim.perfilBairro(e, r).total; if (+e.reforma[r] === 3) return '<br>Reforma completa';
+  const falta = p.ok ? '' : t < Sim.MIN_JEITO ? `Para reformar: construa mais ${Sim.MIN_JEITO - t} quadras aqui` : p.custo ? `Para reformar: faltam ${fmt(Math.ceil(p.custo - e.caixa))} no caixa` : p.motivo;
+  return (p.custo ? `<br><button class="bt ${p.ok ? 'forte' : ''}" data-reforma="${r}" ${p.ok ? '' : 'disabled'}>Reformar: ${fmt(p.custo)}</button>` : '') + (falta ? `<br>${falta}` : '');
+}
 function listaBairros() {
   $('listaJeitos').innerHTML = Sim.JEITOS.filter(Boolean).map(j => `<p><b>${j.nome}:</b> ${j.regra}. <i>${j.bonus.replace(/^./, c => c.toUpperCase())}.</i></p>`).join('');
   $('listaBairros').innerHTML = Sim.BAIRROS.map((b, r) => ({ b, r, q: Sim.podeAbrir(e, r), ja: (e.abertos >> r) & 1 })).sort((x, y) => y.ja - x.ja || !!x.q.longe - !!y.q.longe || x.q.preco - y.q.preco)
