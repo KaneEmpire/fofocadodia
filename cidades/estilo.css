@@ -106,3 +106,4 @@ dialog form{margin-top:16px;text-align:right}
 @media(max-height:735px){.toque #dock button{height:36px}}
 #comprando{position:fixed;top:84px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:min(560px,calc(100vw - 24px));z-index:4}#comprando[hidden]{display:none}#comprando button{display:grid;gap:1px;text-align:left;padding:7px 12px;border-radius:12px;background:#ffd9bd;border-left:5px solid #ee701e;color:#5a2405;font-size:13px;min-height:36px;box-shadow:0 3px 0 #12312f30}
 .toque #comprando{top:calc(var(--topo,66px) + 16px)}@media(min-width:1101px){#comprando{left:calc(50% + 120px)}.toque #comprando{left:calc(50% + 96px);max-width:490px}}
+@media(max-height:900px){#direita:has(#viagens:not([hidden])) #jornal{display:none}}body:has(#confirma:not([hidden])) #info{display:none}

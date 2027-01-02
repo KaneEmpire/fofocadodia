@@ -276,6 +276,21 @@ function abrirBairro(e, r) {
 }
 const fechado = (e, k) => `Bairro fechado: ${BAIRROS[e.ter.regiao[k]].nome}`;
 
+// ---------- transformar rua em avenida ----------
+// A rua inteira que passa por k: segue reto nos cruzamentos, acompanha a curva quando só há um caminho e para na ponta ou na bifurcação.
+function viaInteira(e, k) {
+  if (!e.rua[k]) return []; const n = e.n, vista = new Set([k]), passo = (c, d) => { const q = c + d; return viz4(n, c).includes(q) && e.rua[q] ? q : -1; };
+  const anda = d0 => { const l = []; let c = k, d = d0; for (;;) { let q = passo(c, d); if (q < 0) { const lados = (Math.abs(d) === 1 ? [n, -n] : [1, -1]).filter(x => passo(c, x) >= 0); if (lados.length !== 1) break; d = lados[0]; q = passo(c, d); } if (vista.has(q)) break; vista.add(q); l.push(q); c = q; } return l; };
+  const tem = ds => ds.filter(d => passo(k, d) >= 0), H = tem([1, -1]), V = tem([n, -n]), segue = ds => { vista.clear(); vista.add(k); return [k, ...ds.flatMap(anda)]; };
+  if (H.length === 1 && V.length === 1) return segue([...H, ...V]);
+  const h = segue(H), v = segue(V); return H.length !== V.length ? H.length > V.length ? h : v : h.length >= v.length ? h : v;   // no cruzamento, a mais comprida
+}
+// Alarga todas as ruas da lista de uma vez. Não recalcula: quem chama recalcula.
+function alargar(e, lista, aplicar) {
+  const casas = [...new Set(lista)].filter(k => e.rua[k] === 1 && agir(e, 'avenida', k, false).custo > 0), custo = casas.reduce((s, k) => s + agir(e, 'avenida', k, false).custo, 0), motivo = e.fim ? 'A cidade faliu' : !casas.length ? 'Não há rua para alargar' : e.caixa < custo ? 'Falta dinheiro' : '', ok = !motivo;
+  if (ok && aplicar) for (const k of casas) agir(e, 'avenida', k, true); return { ok, motivo, custo, casas, mes: casas.length * (MANUT.avenida - MANUT.rua) * NIVEIS[e.dif].gasto };
+}
+
 // ---------- construir ----------
 // Devolve {ok, custo, motivo}. Com aplicar=false só consulta.
 function agir(e, acao, k, aplicar) {
@@ -1049,6 +1064,6 @@ function carregar(texto) {
   return s;
 }
 const contaPontos = (e, tipo) => e.ponto.reduce((s, q) => s + (q === tipo), 0);
-globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, oQueMove, mover, MUDANCA, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, UNIR, ganhaUnida, unidas, paralelas, pontePor, unir, univeis, GRANDES, areaToda, areaDaObra, cobertura, refazTerreno, aplainar, TERRA, casasDoCanto, PONTE_MAX, TUNEL_MAX, Tec, PROGRAMAS, POP, EMP, CUSTO, ano, recalcular, paradasPerto, ruaDaObra, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, travessias, precoTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, salvar, carregar, emprestimo, ofertaEmprestimo, pedirImposto, impostoPedido, conselho, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, eraAtual, terreno, viz4, ERAS, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
+globalThis.Sim = { viaInteira, alargar, encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, oQueMove, mover, MUDANCA, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, UNIR, ganhaUnida, unidas, paralelas, pontePor, unir, univeis, GRANDES, areaToda, areaDaObra, cobertura, refazTerreno, aplainar, TERRA, casasDoCanto, PONTE_MAX, TUNEL_MAX, Tec, PROGRAMAS, POP, EMP, CUSTO, ano, recalcular, paradasPerto, ruaDaObra, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, travessias, precoTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, salvar, carregar, emprestimo, ofertaEmprestimo, pedirImposto, impostoPedido, conselho, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, eraAtual, terreno, viz4, ERAS, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
 if (typeof module !== 'undefined') module.exports = globalThis.Sim;
 })();
