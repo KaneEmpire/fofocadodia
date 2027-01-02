@@ -92,3 +92,15 @@ dialog form{margin-top:16px;text-align:right}
 @media(max-height:900px){#direita:has(#servicos:not([hidden])) #jornal button:nth-child(n+2){display:none}}
 .minimapa{position:relative;display:flex}#ampliar{position:absolute;right:5px;bottom:5px;padding:4px 9px;border-radius:8px;background:var(--creme);color:var(--tinta);font-size:12px;font-weight:700;box-shadow:0 1px 4px #12312f80}.toque #ampliar{min-height:34px}
 #mapao{width:max-content;max-width:98vw;max-height:98vh;padding:10px 12px}#mapao form{float:right;margin:0}#mapao p{margin:7px 0 10px;font-weight:600}#grande{display:block;width:min(94vw,calc(98vh - 90px));aspect-ratio:1;border-radius:10px;cursor:pointer}
+/* menu com o botão Mover: 27 botões cabem em qualquer altura de tela */
+@media(max-height:1370px){html:not(.toque) #dock{gap:1px}html:not(.toque) #dock button{height:30px}html:not(.toque) #dock hr{margin:0}}
+@media(max-height:1012px){html:not(.toque) #dock button{height:26px}}
+@media(max-height:904px){html:not(.toque) #dock button{height:22px}html:not(.toque) #dock svg{width:21px;height:21px}}
+@media(max-height:796px){html:not(.toque) #dock button{height:21px;font-size:13px}html:not(.toque) #dock svg{width:19px;height:19px}}
+@media(max-height:766px){html:not(.toque) #dock button{height:20px}}
+@media(max-height:740px){html:not(.toque) #dock button{height:19px}}
+@media(max-height:864px){.toque #dock button{height:45px}.toque #dock svg{width:22px;height:22px}}
+@media(max-height:819px){.toque #dock button{height:43px}}
+@media(max-height:791px){.toque #dock button{height:41px}}
+@media(max-height:763px){.toque #dock button{height:39px}.toque #dock svg{width:20px;height:20px}}
+@media(max-height:735px){.toque #dock button{height:36px}}

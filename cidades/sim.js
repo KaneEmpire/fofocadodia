@@ -355,6 +355,7 @@ const quadra = (n, k) => { const x = k % n, y = k / n | 0, r = []; if (x < 1 || 
 function ruaDaObra(e, k, id) { const n = e.n, x = k % n, y = k / n | 0; if (id === 'eolica') { let m = -1, d = 9; perto(n, x, y, 6, (q, z) => { if (e.rua[q] && z < d) { d = z; m = q; } }); return m; }   // cabo por baixo da água
   for (const d of [0, -1, 1]) for (const [i, j] of [[d, 2], [d, -2], [2, d], [-2, d]]) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < n && Y < n && e.rua[Y * n + X]) return Y * n + X; } return -1; }
 const obraEm = (e, k) => e.serv[k] === OBRA ? e.obras.find(o => quadra(e.n, o.k).includes(k)) : undefined;
+const igualaObras = (e, m) => { for (const o of e.obras) for (const k of quadra(e.n, o.k)) m[k] = m[o.k]; };   // a obra inteira segue a rua dela, também os cantos do fundo
 const temObra = (e, id) => e.obras.some(o => o.id === id);
 // Pode ter a obra agora? Sem olhar o lugar.
 function podeObra(e, id) {
@@ -364,8 +365,8 @@ function podeObra(e, id) {
   if (ano(e) < o.ano) return nao(`Só a partir de ${o.ano}`); if (e.info.pop < o.pop) return nao(`Precisa de ${o.pop.toLocaleString('pt-BR')} moradores`);
   return e.caixa < o.custo ? nao('Falta dinheiro') : { ok: true, motivo: '' };
 }
-function obra(e, id, k, aplicar) {
-  const o = OBRAS.find(q => q.id === id), nao = (motivo, custo = 0) => ({ ok: false, custo, motivo }), p = podeObra(e, id), T = e.ter, c = quadra(e.n, k);
+function obra(e, id, k, aplicar, movendo) {
+  const o = OBRAS.find(q => q.id === id), nao = (motivo, custo = 0) => ({ ok: false, custo, motivo }), p = movendo ? { ok: true } : podeObra(e, id), T = e.ter, c = quadra(e.n, k);
   if (!p.ok && p.motivo !== 'Falta dinheiro') return nao(p.motivo); if (!c.length) return nao('Fora do mapa');
   if (o.agua && e.tuneis.some(u => u.p)) { const p = casasPontes(e, true); if (c.some(q => p.has(q))) return nao('Tem uma ponte ou barca no caminho'); }
   let molhadas = 0, baixo = 1e9, alto = -1e9, custo = o.custo, predios = 0;
@@ -395,6 +396,24 @@ function paradasPerto(e, k) {
 }
 // Aterro: alguma terra aberta a até 2 casas do centro.
 function perto1(e, k) { let r = false; perto(e.n, k % e.n, k / e.n | 0, 2, q => { if (!e.ter.agua[q] && aberto(e, q)) r = true; }); return r; }
+// Mover: obra, usina, represa, praça ou posto muda de lugar por um quarto do preço, mais o que houver para derrubar no lugar novo.
+const MUDANCA = 0.25, SERVICOS = { usina: USINA, represa: REPRESA, praca: PRACA, ...POSTOS };
+function oQueMove(e, k) {
+  const o = k >= 0 && obraEm(e, k); if (o) { const q = OBRAS.find(x => x.id === o.id); return { obra: o.id, nome: q.nome, k: o.k, base: q.custo, casas: quadra(e.n, o.k) }; }
+  const id = k >= 0 && Object.keys(SERVICOS).find(q => SERVICOS[q] === e.serv[k]); return id ? { id, k, base: CUSTO[id], casas: [k] } : null;
+}
+function mover(e, a, b, aplicar) {
+  const nao = (motivo, custo = 0) => ({ ok: false, custo, motivo }), q = oQueMove(e, a); if (e.fim) return nao('A cidade faliu'); if (!q) return nao('Aqui não há obra nem serviço para mover'); if (q.k === b) return nao('Já está aqui');
+  const caixa = e.caixa, obras = e.obras, serv = q.casas.map(k => e.serv[k]), era = e.era[q.k]; let r;
+  const tira = () => { for (const k of q.casas) e.serv[k] = 0; e.obras = obras.filter(o => !(q.obra && o.k === q.k)); e.caixa = 1e15; }, volta = () => { q.casas.forEach((k, i) => { e.serv[k] = serv[i]; }); e.obras = obras; e.caixa = caixa; };
+  tira(); try { r = q.obra ? obra(e, q.obra, b, false, true) : agir(e, q.id, b, false); } finally { volta(); } if (!r.ok) return nao(r.motivo);
+  const custo = Math.round(q.base * MUDANCA) + r.custo - q.base; if (custo > caixa) return nao('Falta dinheiro', custo);
+  if (aplicar) {
+    tira(); if (q.obra) { for (const k of quadra(e.n, b)) { e.serv[k] = OBRA; e.zona[k] = e.nivel[k] = e.mata[k] = e.muro[k] = e.trinca[k] = 0; } e.obras = obras.map(o => o.k === q.k ? { ...o, k: b } : o); noticia(e, `${q.nome} mudou de lugar.`, b); } else { agir(e, q.id, b, true); e.era[b] = era; }
+    e.caixa = caixa - custo; recalcular(e);
+  }
+  return { ok: true, custo, predios: r.predios || 0 };
+}
 function demolirObra(e, k) { const o = obraEm(e, k); if (!o) return false; for (const q of quadra(e.n, o.k)) e.serv[q] = 0; e.obras = e.obras.filter(q => q !== o); noticia(e, `${OBRAS.find(q => q.id === o.id).nome}: obra demolida.`, o.k); recalcular(e); return true; }
 // Lugares onde a obra cabe, os mais vazios primeiro e sem um encostar no outro.
 function lugaresObra(e, id, max = 60) {
@@ -548,7 +567,7 @@ function rioniteroi(e, a, b, aplicar) {
 }
 // Acordos com as cidades vizinhas, para quem já chegou à borda do mapa. Vender rende menos que o custo de uma usina nova; comprar sai o dobro de produzir.
 const FRONTEIRA = [25, 26, 35], ACORDOS = [
-  { id: 'vendeLuz', nome: 'Vender energia que sobra', bom: 'A sobra das usinas vira dinheiro todo mês', preco: 0.002 }, { id: 'vendeAgua', nome: 'Vender água que sobra', bom: 'A sobra das represas vira dinheiro todo mês', preco: 0.0008 },
+  { id: 'vendeLuz', nome: 'Vender energia que sobra', bom: 'A sobra vira dinheiro todo mês. Energia limpa (Parque solar e eólico) é vendida por 5 vezes mais que a das usinas', preco: 0.003, limpa: 0.015 }, { id: 'vendeAgua', nome: 'Vender água que sobra', bom: 'A sobra das represas vira dinheiro todo mês', preco: 0.002 },
   { id: 'compraLuz', nome: 'Comprar energia', bom: 'Cobre a falta nas ruas que já têm uma usina ligada, até 6.000', ruim: 'Custa o dobro de produzir', preco: 0.02 }, { id: 'compraAgua', nome: 'Comprar água', bom: 'Cobre a falta nas ruas que já têm uma represa ligada, até 6.000', ruim: 'Custa o dobro de produzir', preco: 0.01 }];
 const COMPRA_MAX = 6000, temFronteira = e => FRONTEIRA.some(r => temBairro(e, r)), acordo = (e, id) => temFronteira(e) && (e.acordos >> ACORDOS.findIndex(a => a.id === id)) & 1;
 function fazerAcordo(e, i, liga) { if (!ACORDOS[i] || !temFronteira(e)) return; e.acordos = liga ? e.acordos | 1 << i : e.acordos & ~(1 << i); recalcular(e); }
@@ -675,6 +694,8 @@ function recalcular(e) {
   const queixa = {}, sofre = (id, k, p, queixa_ = queixa) => { const q = queixa_[id] || (queixa_[id] = { n: 0, l: [], g: new Map() }), b = (k / n / 10 | 0) * n + (k % n / 10 | 0); q.n += p; q.l.push(k); q.g.set(b, (q.g.get(b) || 0) + p); };
   const ganhoAgua = BAIRROS.reduce((v, b, r) => b.agua && temBairro(e, r) ? v * b.agua : v, 1);
   const eLuz = rede(USINA, luz, k => solar.has(k) ? capSolar(e) : eolica.has(k) ? CAP_EOLICA : capUsina(e)), falta = vale(e, 'seca') ? 0.6 : vale(e, 'secaLeve') ? 0.9 : 1, eAgua = rede(REPRESA, agua, k => aguaPorMata(e) * matasPerto(e, k) * ganhoAgua * falta);
+  const limpa = [...solar, ...eolica].reduce((s, k) => s + (acesso[k] >= 0 ? solar.has(k) ? capSolar(e) : CAP_EOLICA : 0), 0), sobrou = Math.max(0, eLuz.cap - eLuz.uso);   // a energia limpa é vendida primeiro
+  igualaObras(e, luz); igualaObras(e, agua);
   let leitos = 0, tombados = 0, atracao = 10, popElegante = 0, popAlto = 0, comEscola = 0, muros = 0, pop = 0, empC = 0, empI = 0, baseC = 0, baseI = 0, ruas = 0, avenidas = 0, semLuz = 0, semAgua = 0, nServ = Array(11).fill(0);
   for (const k of vivo) {
     if (e.nivel[k]) { if (e.zona[k] === R) { pop += usa(k); if (escola[k]) comEscola += usa(k); if (jeito(k) === 'elegante') popElegante += usa(k); if (e.nivel[k] >= 3) popAlto += usa(k); } else if (e.zona[k] === C) { empC += usa(k); baseC += (policia[k] ? 1.1 : 1) * modelo(k) * usa(k) * tipoDe(e, k).rende * (BAIRROS[T.regiao[k]].com || 1) * ({ boemio: 1.2, comercial: 1.15 }[jeito(k)] || 1) * (e.tipo[k] === 2 ? hoteis * (jeito(k) === 'turistico' ? 1.3 : 1) : 1); } else { empI += usa(k); baseI += modelo(k) * usa(k) * tipoDe(e, k).rende * (BAIRROS[T.regiao[k]].ind || 1) * (jeito(k) === 'operario' ? 1.2 : 1); } }
@@ -722,8 +743,8 @@ function recalcular(e) {
     ruas: g * (ruas * MANUT.rua + avenidas * (MANUT.avenida - MANUT.rua) + tunelC * MANUT.tunel + ponteC * MANUT.ponte + (temTravessia(e) ? TRAVESSIA.manut : 0)),
     usinas: g * (tec.has('medidor') ? 0.7 : 1) * nServ[USINA] * (MANUT.usina + MANUT.usinaUso * uso(eLuz)),
     represas: g * nServ[REPRESA] * (MANUT.represa + MANUT.represaUso * uso(eAgua)),
-    vendas: (acordo(e, 'vendeLuz') ? Math.max(0, eLuz.cap - eLuz.uso) * ACORDOS[0].preco : 0) + (acordo(e, 'vendeAgua') ? Math.max(0, eAgua.cap - eAgua.uso) * ACORDOS[1].preco : 0),
-    compras: g * (eLuz.comprado * ACORDOS[2].preco + eAgua.comprado * ACORDOS[3].preco),
+    sobraLuz: Math.min(limpa, sobrou) * ACORDOS[0].limpa + Math.max(0, sobrou - limpa) * ACORDOS[0].preco, sobraAgua: Math.max(0, eAgua.cap - eAgua.uso) * ACORDOS[1].preco, compraLuz: g * eLuz.comprado * ACORDOS[2].preco, compraAgua: g * eAgua.comprado * ACORDOS[3].preco,   // sobra: o que a venda rende, ligada ou não
+    vendas: 0, compras: 0,
     muros: g * muros * MANUT.muro,
     pracas: g * nServ[PRACA] * MANUT.praca,
     postos: g * (tec.has('computador') ? 0.8 : 1) * (nServ[ESCOLA] * MANUT.escola + nServ[SAUDE] * MANUT.saude + nServ[BOMBEIRO] * MANUT.bombeiro + EXTRAS.reduce((s, c) => s + nServ[POSTOS[c]] * MANUT[c], 0)),
@@ -733,6 +754,7 @@ function recalcular(e) {
     moradores: g * pop * (MANUT.morador + MANUT.moradorGrande * Math.min(1, pop / 8000)),
     parcela: e.divida ? e.parcela : 0
   };
+  contas.vendeLuz = acordo(e, 'vendeLuz') ? contas.sobraLuz : 0; contas.vendeAgua = acordo(e, 'vendeAgua') ? contas.sobraAgua : 0; contas.vendas = contas.vendeLuz + contas.vendeAgua; contas.compras = contas.compraLuz + contas.compraAgua;
   const receita = contas.impostos + contas.verba + contas.passagens + contas.turismo + contas.vendas;
   const despesa = contas.patrimonio + contas.transporte + contas.ruas + contas.usinas + contas.represas + contas.pracas + contas.postos + contas.obras + contas.reformas + contas.programas + contas.muros + contas.moradores + contas.parcela + contas.compras;
   const unis = e.obras.filter(o => o.id === 'universidade' && acesso[o.k] >= 0).length;
@@ -1027,6 +1049,6 @@ function carregar(texto) {
   return s;
 }
 const contaPontos = (e, tipo) => e.ponto.reduce((s, q) => s + (q === tipo), 0);
-globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, UNIR, ganhaUnida, unidas, paralelas, pontePor, unir, univeis, GRANDES, areaToda, areaDaObra, cobertura, refazTerreno, aplainar, TERRA, casasDoCanto, PONTE_MAX, TUNEL_MAX, Tec, PROGRAMAS, POP, EMP, CUSTO, ano, recalcular, paradasPerto, ruaDaObra, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, salvar, carregar, emprestimo, ofertaEmprestimo, pedirImposto, impostoPedido, conselho, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, eraAtual, terreno, viz4, ERAS, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
+globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, oQueMove, mover, MUDANCA, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, UNIR, ganhaUnida, unidas, paralelas, pontePor, unir, univeis, GRANDES, areaToda, areaDaObra, cobertura, refazTerreno, aplainar, TERRA, casasDoCanto, PONTE_MAX, TUNEL_MAX, Tec, PROGRAMAS, POP, EMP, CUSTO, ano, recalcular, paradasPerto, ruaDaObra, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, salvar, carregar, emprestimo, ofertaEmprestimo, pedirImposto, impostoPedido, conselho, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, eraAtual, terreno, viz4, ERAS, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
 if (typeof module !== 'undefined') module.exports = globalThis.Sim;
 })();

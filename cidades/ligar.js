@@ -49,9 +49,9 @@ function paradasNoCaminho(e, tipo, casas, cabe, volume) {
   const L = Tr.LINHAS[tipo], m = casas.length, n = Math.max(2, Math.min(Math.floor((m - 1) / 3) + 1, Math.max(Math.ceil(volume / cabe), Math.ceil((m - 1) / (L.passo - 5)) + 1))), r = [], usa = new Set();
   for (let i = 0; i < n; i++) { const alvo = Math.round(i * (m - 1) / (n - 1)); for (const d of [0, 1, -1, 2, -2]) { const k = casas[alvo + d]; if (k !== undefined && !usa.has(k) && (!e.ponto[k] || e.ponto[k] === tipo)) { usa.add(k); r.push(k); break; } } } return r;
 }
-// Metrô não precisa de caminho: vai de estação em estação, por baixo de tudo, usando as ruas que já existem.
-function estacoes(e, a, b, w, cabe, volume, r1, r2) {
-  const n = e.n, longe = Tr.LINHAS[3].passo - 1, dist = (p, q) => Math.hypot(p % n - q % n, (p / n | 0) - (q / n | 0)), serve = k => e.rua[k] && (!e.ponto[k] || e.ponto[k] === 3); if (!e.rua[a] || !e.rua[b]) return null;
+// Metrô vai de estação em estação, por baixo de tudo, usando as ruas que já existem. Se faltar rua no meio, usa também as do caminho novo (nova).
+function estacoes(e, a, b, w, cabe, volume, r1, r2, nova) {
+  const n = e.n, longe = Tr.LINHAS[3].passo - 1, dist = (p, q) => Math.hypot(p % n - q % n, (p / n | 0) - (q / n | 0)), temRua = k => e.rua[k] || nova && nova.has(k), serve = k => temRua(k) && (!e.ponto[k] || e.ponto[k] === 3); if (!temRua(a) || !temRua(b)) return null;
   const ruas = []; for (let k = 0; k < n * n; k++) if (serve(k)) ruas.push(k); const perto = k => serve(k) ? k : ruas.filter(q => dist(q, k) <= 3).sort((p, q) => dist(p, k) - dist(q, k))[0]; a = perto(a); b = perto(b); if (a === undefined || b === undefined) return null;
   const r = [a]; let x = a; while (dist(x, b) > longe) { let m = -1, d = dist(x, b) - 1; for (const k of ruas) if (dist(k, x) <= longe && dist(k, b) < d) { d = dist(k, b); m = k; } if (m < 0) return null; r.push(x = m); } if (!r.includes(b)) r.push(b);
   const boas = ruas.filter(k => [r1, r2].includes(e.ter.regiao[k])).map(k => [emVolta(e, w, k), k]).sort((p, q) => q[0] - p[0]); for (const [, k] of boas) { if (r.length * cabe >= volume) break; if (r.every(q => dist(q, k) >= 6) && r.some(q => dist(q, k) <= longe)) r.push(k); } return r;
@@ -63,7 +63,7 @@ function sugestao(e, r1, r2) {
 }
 function planos(e, r1, r2, volume) {
   if (r1 === r2) return { motivo: 'Escolha dois bairros diferentes', lista: [] }; if (e.fim) return { motivo: 'A cidade faliu', lista: [] };
-  const w = movimento(e), a = centro(e, r1, w), b = centro(e, r2, w), rota = a >= 0 && b >= 0 ? caminho(e, a, b) : null, lista = [], freq = e.programas >> S.PROGRAMAS.findIndex(p => p.id === 'viagens') & 1 ? Tr.FREQ.cap : 1, antes = e.info;
+  const w = movimento(e), a = centro(e, r1, w), b = centro(e, r2, w), rota = a >= 0 && b >= 0 ? caminho(e, a, b) : null, lista = []; let semMetro = false; const freq = e.programas >> S.PROGRAMAS.findIndex(p => p.id === 'viagens') & 1 ? Tr.FREQ.cap : 1, antes = e.info;
   const testa = (id, nome, tipo, atos, casas, paradas, cabe) => {
     const c = copia(e); for (const q of atos) if (!faz(c, q).ok) return; const custo = RICO - c.caixa; S.recalcular(c); const f = c.info.transito; if (paradas.length && paradas.some(k => f.paradas.get(k) < paradas.length)) return;
     lista.push({ id, nome, tipo, atos, casas, paradas, cabe, custo, mes: Math.round(c.info.despesa - antes.despesa), usam: paradas.length ? Math.max(0, Math.round(f.passageiros - antes.transito.passageiros)) : 0, serve: cabe >= volume, quedas: atos.filter(q => q[0] === 'demolir').length, ruas: atos.filter(q => q[0] === 'rua').length, avenidas: atos.filter(q => q[0] === 'avenida').length, tuneis: atos.filter(q => q[0] === 'tunel').length, pontes: atos.filter(q => q[0] === 'ponte').length });
@@ -72,12 +72,12 @@ function planos(e, r1, r2, volume) {
   if (rota) { if (rota.atos.length) testa('rua', 'Só a rua', 0, rota.atos, rota.casas, [], Math.round(Tr.capRua(e, 1))); if (larga.length) testa('avenida', 'Avenida', 0, [...rota.atos, ...larga], rota.casas, [], Math.round(Tr.capRua(e, 2))); }
   Tr.LINHAS.forEach((L, tipo) => {
     if (!L || S.ano(e) < L.ano) return; const um = Tr.capLinha(e, tipo) * freq;
-    const P = tipo === 3 ? estacoes(e, a, b, w, um, volume, r1, r2) : rota && rota.casas.length > 3 ? paradasNoCaminho(e, tipo, rota.casas, um, volume) : null; if (!P || P.length < 2) return;
-    testa(L.id, L.nome, tipo, [...(tipo === 3 ? [] : rota.atos), ...(tipo === 4 ? larga : []), ...P.filter(k => e.ponto[k] !== tipo).map(k => [L.id, k])], tipo === 3 ? P : rota.casas, P, Math.round(P.length * um));
+    let abre = tipo !== 3, P = tipo === 3 ? estacoes(e, a, b, w, um, volume, r1, r2) : rota && rota.casas.length > 3 ? paradasNoCaminho(e, tipo, rota.casas, um, volume) : null; if (tipo === 3 && !P && rota) { P = estacoes(e, a, b, w, um, volume, r1, r2, new Set(rota.casas)); abre = true; } if (!P || P.length < 2) { semMetro ||= tipo === 3; return; }
+    testa(L.id, L.nome, tipo, [...(abre ? rota.atos : []), ...(tipo === 4 ? larga : []), ...P.filter(k => e.ponto[k] !== tipo).map(k => [L.id, k])], abre ? rota.casas : P, P, Math.round(P.length * um));
   });
   const linhas = lista.filter(q => q.paradas.length), bons = linhas.filter(q => q.serve); // dez anos de manutenção entram na conta do mais barato
   const melhor = bons.length ? bons.reduce((p, q) => q.custo + q.mes * 120 < p.custo + p.mes * 120 ? q : p) : linhas.length ? linhas.reduce((p, q) => q.cabe > p.cabe ? q : p) : lista.at(-1); if (melhor) melhor.melhor = true;
-  return { lista, motivo: lista.length ? '' : 'Não achei caminho: abra os bairros do meio, ou ligue por Barca ou pela Ponte Rio-Niterói' };
+  return { lista, semMetro, motivo: lista.length ? '' : 'Não achei caminho: abra os bairros do meio, ou ligue por Barca ou pela Ponte Rio-Niterói' };
 }
 function construir(e, p) {
   if (e.caixa < p.custo) return { ok: false, motivo: 'Falta dinheiro' }; const c = copia(e); if (p.atos.some(q => !faz(c, q).ok)) return { ok: false, motivo: 'A cidade mudou: peça outra sugestão' };
