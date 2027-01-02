@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Jogo de construir cidade no Rio de Janeiro, em português, com vista isométrica. O jogador abre ruas, marca moradia, comércio e indústria, cuida de água, energia, encostas, serviços, trânsito e bairros, de 1900 em diante. Funciona com mouse ou toque, no computador e no tablet.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="estilo.css?v=1049fe57">
+<link rel="stylesheet" href="estilo.css?v=91827e18">
 </head>
 <body>
 <canvas id="cena"></canvas><canvas id="ar"></canvas>
@@ -59,7 +59,7 @@
     <div class="escolha" role="group" aria-label="Qual serviço mostrar"><button data-s="" title="Escola, saúde e bombeiros">Básicos</button><button data-s="escola">Escola</button><button data-s="saude">Saúde</button><button data-s="bombeiro">Bombeiros</button><button data-s="policia">Polícia</button><button data-s="biblioteca">Biblioteca</button><button data-s="quadra">Esporte</button></div>
     <div id="legServicos"></div>
   </div>
-  <div id="viagens" hidden><div id="resumoViagens"></div><button id="piorRua" class="bt">Ver a rua mais cheia</button></div>
+  <div id="viagens" hidden><div id="resumoViagens"></div><button id="piorRua" class="bt">Ver a rua mais cheia</button><button class="bt forte" data-ligar="1">Ligar dois bairros</button></div>
   <div id="historia" hidden><div id="resumoHistoria"></div><button id="proximoAntigo" class="bt"></button></div>
   <div id="encostas" hidden>
     <b>Encostas</b><div id="resumoEncostas"></div>
@@ -96,7 +96,18 @@
   <h2>Bairros</h2>
   <p class="nota">Abra um bairro vizinho para construir nele. Cada bairro aberto encarece o próximo em 25% do preço inicial. Bairro com 25 quadras construídas pode ser reformado em três etapas; o preço sobe com o tamanho.</p>
   <details><summary>Como um bairro ganha jeito próprio</summary><div id="listaJeitos"></div><p class="nota">Vale para bairro com 25 quadras construídas ou mais. O jogo confere todo mês de janeiro.</p></details>
+  <div class="linha"><button class="bt forte" data-ligar="1">Ligar dois bairros</button></div>
   <div id="listaBairros"></div>
+  <form method="dialog"><button class="bt">Voltar à cidade</button></form>
+</dialog>
+
+<dialog id="ligar">
+  <h2>Ligar dois bairros</h2>
+  <p class="nota">Escolha os bairros e quantas pessoas a ligação deve aguentar. O jogo acha o caminho mais barato, com rua, túnel ou ponte se precisar, e testa cada transporte na sua cidade.</p>
+  <div class="linha"><label>De <select id="ligaA" class="bt"></select></label><label>Até <select id="ligaB" class="bt"></select></label></div>
+  <label class="imp">Pessoas por dia <input id="ligaV" type="range" min="0" step="1"><b id="ligaN"></b></label>
+  <p id="ligaDica" class="nota"></p>
+  <div id="ligaPlanos"></div>
   <form method="dialog"><button class="bt">Voltar à cidade</button></form>
 </dialog>
 
@@ -109,7 +120,7 @@
 
 <dialog id="obras">
   <h2>Grandes obras</h2>
-  <p class="nota">Universidade, Hospital geral, Parque solar e Parque eólico podem se repetir; as outras, uma de cada. Cada obra ocupa 3 x 3 casas.</p>
+  <p class="nota">Universidade, Hospital geral, Centro de transporte, Parque solar e Parque eólico podem se repetir; as outras, uma de cada. Cada obra ocupa 3 x 3 casas.</p>
   <div id="listaObras"></div>
   <form method="dialog"><button class="bt">Voltar à cidade</button></form>
 </dialog>
@@ -140,10 +151,11 @@
 <script src="metas.js?v=62df9397"></script>
 <script src="tecnologia.js?v=e1f6fb54"></script>
 <script src="transito.js?v=ae474aff"></script>
-<script src="sim.js?v=592bd8a8"></script>
+<script src="sim.js?v=b93881bf"></script>
+<script src="ligar.js?v=2bfe8985"></script>
 <script src="arte/arte.js?v=0541eb7f"></script>
-<script src="desenho.js?v=621e6f38"></script>
+<script src="desenho.js?v=c8d82a8f"></script>
 <script src="som.js?v=166d470d"></script>
-<script src="jogo.js?v=178af740"></script>
+<script src="jogo.js?v=cefbbcf2"></script>
 </body>
 </html>

@@ -83,6 +83,7 @@ dialog form{margin-top:16px;text-align:right}
 @media(min-width:821px) and (max-width:1150px){#topo .q{display:none}}#topo .q{pointer-events:none}
 #listaBairros .item.ok,#listaBairros .item.ok>*{opacity:1}#listaBairros .item em{white-space:normal;flex:0 0 172px}#listaBairros .item em .bt{white-space:nowrap}
 /* ---------- lista da esquerda com todos os botões à vista e painel de serviços compacto ---------- */
-@media(max-height:1270px){#dock{gap:1px}#dock button{height:30px}#dock hr{margin:0}}@media(max-height:970px){#dock button{height:26px}}@media(max-height:865px){#dock button{height:22px}#dock svg{width:21px;height:21px}}@media(max-height:765px){#dock button{height:20px;font-size:13px}#dock svg{width:19px;height:19px}}
+@media(max-height:1330px){#dock{gap:1px}#dock button{height:30px}#dock hr{margin:0}}@media(max-height:1000px){#dock button{height:26px}}@media(max-height:885px){#dock button{height:22px}#dock svg{width:21px;height:21px}}@media(max-height:765px){#dock button{height:20px;font-size:13px}#dock svg{width:19px;height:19px}}@media(max-height:718px){#dock button{height:19px}}
 #servicos .escolha{grid-template-columns:repeat(3,1fr)}#servicos .escolha button{padding:5px 1px;font-size:12px}#legServicos{grid-template-columns:1fr 1fr}#legServicos span{gap:5px;font-size:12px}
-@media(max-height:805px){.toque #dock button{height:43px}.toque #dock svg{width:22px;height:22px}}
+@media(max-height:805px){.toque #dock button{height:43px}.toque #dock svg{width:22px;height:22px}}@media(max-height:742px){.toque #dock button{height:41px}}@media(max-height:715px){.toque #dock button{height:40px}}
+.plano{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin:8px 0;border:1px solid var(--fio);border-radius:12px}.plano.ok{border:2px solid #23703a}.plano p{margin:3px 0}.plano i{font-style:normal;font-weight:600;color:#23703a}.plano .bt{flex:none}#ligar label select{margin-left:6px}#viagens .bt{margin-top:6px}

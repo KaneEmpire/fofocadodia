@@ -159,7 +159,7 @@ const NIVEIS = [{ nome: 'Tranquila', caixa: 20000, verba: 1, gasto: 1 }, { nome:
 function nova(mapaId, semente, dif = 0) {
   const mapa = globalThis.MAPAS[mapaId], n = mapa.n, t = n * n;
   const e = {
-    reforma: '0'.repeat(BAIRROS.length), tec: [], saber: 0, avisoTec: 0, obras: [], jeito: '0'.repeat(BAIRROS.length), evento: null, efeitos: {}, resolvidos: 0, proxEvento: 0, abertos: 1, acordos: 0, programas: 0, avisoServ: 0, fogos: 0, salvos: 0, v: 1, mapa: mapaId, n, dif, mes: 0, caixa: NIVEIS[dif].caixa, imposto: 9, alvo: null, divida: 0, parcela: 0, rng: (semente ?? 1) >>> 0, fim: false,
+    reforma: '0'.repeat(BAIRROS.length), tec: [], saber: 0, avisoTec: 0, obras: [], jeito: '0'.repeat(BAIRROS.length), evento: null, efeitos: {}, resolvidos: 0, proxEvento: 0, abertos: 1, acordos: 0, programas: 0, avisoServ: 0, fogos: 0, salvos: 0, v: 1, mapa: mapaId, n, dif, mes: 0, caixa: NIVEIS[dif].caixa, imposto: 9, alvo: null, relevo: {}, divida: 0, parcela: 0, rng: (semente ?? 1) >>> 0, fim: false,
     rua: new Uint8Array(t), ponto: new Uint8Array(t), zona: new Uint8Array(t), nivel: new Uint8Array(t), era: new Uint8Array(t),
     vari: new Uint8Array(t), tipo: new Uint8Array(t), muro: new Uint8Array(t), trinca: new Uint8Array(t), tombo: new Uint8Array(t), perdidas: 0, serv: new Uint8Array(t), mata: new Uint8Array(t), tuneis: [], noticias: []
   };
@@ -170,14 +170,14 @@ function nova(mapaId, semente, dif = 0) {
 
 // Dados fixos do terreno, derivados do mapa (não vão para o arquivo salvo).
 const terrenos = {};
+// Desnível e altura de uma casa, pelos quatro cantos. cantos: (n + 1) x (n + 1) alturas.
+function medeCasa(cantos, n, k) { const q = (k / n | 0) * (n + 1) + k % n, a = cantos[q], b = cantos[q + 1], c = cantos[q + n + 1], d = cantos[q + n + 2]; return [Math.max(a, b, c, d) - Math.min(a, b, c, d), (a + b + c + d) / 4]; }
 function terreno(id) {
   if (terrenos[id]) return terrenos[id];
   const m = globalThis.MAPAS[id], n = m.n, t = n * n;
   const incl = new Float32Array(t), alt = new Float32Array(t), agua = new Uint8Array(t), distAgua = new Uint8Array(t).fill(99), distOrla = new Uint8Array(t).fill(99);   // orla: areia ou água, o que vier antes
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const a = m.alt[y * (n + 1) + x], b = m.alt[y * (n + 1) + x + 1], c = m.alt[(y + 1) * (n + 1) + x], d = m.alt[(y + 1) * (n + 1) + x + 1];
-    const k = y * n + x;
-    incl[k] = Math.max(a, b, c, d) - Math.min(a, b, c, d); alt[k] = (a + b + c + d) / 4; agua[k] = m.tipo[k] === '1' ? 1 : 0;
+    const k = y * n + x; [incl[k], alt[k]] = medeCasa(m.alt, n, k); agua[k] = m.tipo[k] === '1' ? 1 : 0;
   }
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++)
     perto(n, x, y, 6, (q, d) => { if (agua[q] && d < distAgua[y * n + x]) distAgua[y * n + x] = d; if ((agua[q] || m.tipo[q] === '2') && d < distOrla[y * n + x]) distOrla[y * n + x] = d; });
@@ -191,10 +191,37 @@ function terreno(id) {
   // casa do próprio bairro mais perto do meio dele: onde vai o nome
   const meio = BAIRROS.map(() => -1), dist = BAIRROS.map(() => 1e9);
   for (let k = 0; k < t; k++) { if (agua[k]) continue; const r = regiao[k], [a, b, c] = soma[r], d = (k % n - a / c) ** 2 + ((k / n | 0) - b / c) ** 2; if (d < dist[r]) { dist[r] = d; meio[r] = k; } }
-  return (terrenos[id] = { incl, alt, agua, distAgua, distOrla, tipo: m.tipo, regiao, planas, vizinhos, meio });
+  return (terrenos[id] = { incl, alt, agua, distAgua, distOrla, tipo: m.tipo, regiao, planas, vizinhos, meio, cantos: m.alt });
+}
+// Terreno da cidade: o do mapa, mais o que o jogador aplainou (e.relevo: canto -> altura). Só quem mexeu no relevo carrega uma cópia.
+function terrenoDe(e) {
+  const b = terreno(e.mapa), l = Object.keys(e.relevo || {}); return l.length ? moldar(proprio(b), e.n, l.map(q => [+q, e.relevo[q]])) : b;
+}
+const proprio = b => b.proprio ? b : { ...b, proprio: true, incl: b.incl.slice(), alt: b.alt.slice(), planas: b.planas.slice(), cantos: Float32Array.from(b.cantos) };
+const casasDoCanto = (n, q) => { const x = q % (n + 1), y = q / (n + 1) | 0, r = []; for (const [i, j] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) if (x + i >= 0 && x + i < n && y + j >= 0 && y + j < n) r.push((y + j) * n + x + i); return r; };
+function moldar(T, n, cantos) {
+  const mexe = new Set(); for (const [q, h] of cantos) { T.cantos[q] = h; for (const k of casasDoCanto(n, q)) mexe.add(k); }
+  for (const k of mexe) { const era = T.incl[k] <= INCL_RISCO; [T.incl[k], T.alt[k]] = medeCasa(T.cantos, n, k); if (!T.agua[k] && T.tipo[k] === '0') T.planas[T.regiao[k]] += (T.incl[k] <= INCL_RISCO) - era; } return T;
+}
+// Aplainar: toda a área fica na altura da primeira casa. Caro: paga por casa e por metro de terra tirado ou posto em cada canto.
+const TERRA = { casa: 1000, metro: 100, max: 400 };
+function aplainar(e, a, b, aplicar) {
+  const n = e.n, T = e.ter, nao = (motivo, custo = 0) => ({ ok: false, custo, motivo }), x0 = Math.min(a % n, b % n), x1 = Math.max(a % n, b % n), y0 = Math.min(a / n | 0, b / n | 0), y1 = Math.max(a / n | 0, b / n | 0), casas = (x1 - x0 + 1) * (y1 - y0 + 1), nivel = Math.max(1, Math.round(T.alt[a]));
+  if (e.fim) return nao('A cidade faliu'); if (casas > TERRA.max) return nao(`Área grande demais: até ${TERRA.max} casas por vez`);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = y * n + x; if (T.agua[k]) return nao('Não dá para aplainar a água'); if (!aberto(e, k)) return nao(fechado(e, k)); if (T.tipo[k] === '4') return nao('Pedra não dá para aplainar'); if (e.nivel[k] || e.serv[k]) return nao('Demola antes o que está em cima'); }
+  const muda = []; let terra = 0; for (let y = y0; y <= y1 + 1; y++) for (let x = x0; x <= x1 + 1; x++) { const q = y * (n + 1) + x; if (T.cantos[q] === nivel || casasDoCanto(n, q).some(k => T.agua[k])) continue; muda.push([q, nivel]); terra += Math.abs(T.cantos[q] - nivel); }   // a beira da água não muda
+  if (terra < 1) return nao('Aqui já é plano');
+  const novo = new Map(muda);
+  for (let y = Math.max(0, y0 - 1); y <= Math.min(n - 1, y1 + 1); y++) for (let x = Math.max(0, x0 - 1); x <= Math.min(n - 1, x1 + 1); x++) { const k = y * n + x; if (x >= x0 && x <= x1 && y >= y0 && y <= y1 || !(e.rua[k] || e.nivel[k] || e.serv[k])) continue; const h = [0, 1, n + 1, n + 2].map(d => { const q = y * (n + 1) + x + d; return novo.get(q) ?? T.cantos[q]; }), i = Math.max(...h) - Math.min(...h); if (i > T.incl[k] && i > (e.rua[k] ? INCL_RUA : e.nivel[k] ? INCL_ZONA : INCL_SERVICO)) return nao('A construção vizinha ficaria na beira de um barranco: deixe uma folga'); }
+  const custo = Math.round((casas * TERRA.casa + terra * TERRA.metro) / 100) * 100; if (custo > e.caixa) return { ...nao('Falta dinheiro', custo), nivel, casas };
+  if (aplicar) {
+    if (!T.proprio) Object.defineProperty(e, 'ter', { value: proprio(T), enumerable: false, configurable: true }); for (const [q, h] of muda) e.relevo[q] = h; moldar(e.ter, n, muda);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = y * n + x; e.mata[k] = e.muro[k] = e.trinca[k] = 0; } e.caixa -= custo;
+  }
+  return { ok: true, custo, nivel, casas };
 }
 function preparar(e) {
-  Object.defineProperty(e, 'ter', { value: terreno(e.mapa), enumerable: false, configurable: true });
+  Object.defineProperty(e, 'ter', { value: terrenoDe(e), enumerable: false, configurable: true });
   Object.defineProperty(e, 'info', { value: {}, enumerable: false, writable: true, configurable: true });
 }
 function perto(n, x, y, raio, f) {
@@ -840,7 +867,7 @@ function conselho(e) {
   if (f.pop >= 800 && rota && rota.parte > 0.1) return diga(`${Math.round(rota.parte * 100)}% dos moradores não têm rua até um emprego. Clique para ver onde e ligue essa rua ao resto da cidade.`, rota.k);
   if (f.pop >= 1500 && parado && parado.parte > 0.12 && e.caixa > 3000 && saldo > folga + 30) {
     const L = LINHAS[ano(e) >= 1980 && e.caixa > 20000 && saldo > folga + 150 ? 3 : ano(e) >= 1930 ? 2 : 1];
-    return diga(`Trânsito parado: ${Math.round(parado.parte * 100)}% dos moradores perdem tempo na rua. Clique para ver a rua mais cheia. Passe Avenida por cima dela ou faça paradas de ${L.nome} perto das casas e dos empregos.`, f.transito.pior);
+    return diga(`Trânsito parado: ${Math.round(parado.parte * 100)}% dos moradores perdem tempo na rua. Clique para ver a rua mais cheia. Passe Avenida por cima dela ou faça paradas de ${L.nome} perto das casas e dos empregos. Em Trânsito, embaixo do mapa, use Ligar dois bairros.`, f.transito.pior);
   }
   if (Math.max(d.r, d.c, d.i) > 0.1 || (d.r > -0.3 && f.pop > 2000)) {
     const total = e.ter.planas.reduce((s, v, r) => temBairro(e, r) ? s + v : s, 0);   // avisa quando sobra menos de 30% do plano aberto
@@ -901,6 +928,7 @@ function carregar(texto) {
     if (Array.isArray(s.obras)) for (const o of s.obras) if (o) o.k = nova(o.k);
     s.n = n;
   }
+  s.relevo ??= {}; if (typeof s.relevo !== 'object' || Array.isArray(s.relevo) || Object.entries(s.relevo).some(([q, h]) => !/^\d{1,6}$/.test(q) || +q >= (n + 1) ** 2 || !Number.isInteger(h) || h < 0 || h > 2000)) throw new Error('Arquivo de cidade danificado');   // terreno aplainado
   if (s.abertos === undefined) s.abertos = 1;
   if (!Number.isInteger(s.abertos) || s.abertos < 1 || s.abertos % 2 !== 1 || s.abertos > TODOS) throw new Error('Arquivo de cidade danificado');
   if (s.n !== n) throw new Error('Mapa de tamanho diferente');
@@ -931,7 +959,7 @@ function carregar(texto) {
   s.divida = Number.isInteger(s.divida) && s.divida > 0 ? Math.min(s.divida, EMPRESTIMO.meses) : 0;   // cidades salvas antes do empréstimo
   if (!Number.isFinite(s.parcela) || s.parcela < 0) s.parcela = s.divida ? 50 : 0;   // empréstimo antigo mantém a parcela combinada
   if (s.nivel.some((q, k) => q === 4 && s.zona[k] === I)) ruim();
-  if (semTipo) { Object.defineProperty(s, 'ter', { value: terreno(s.mapa), enumerable: false, configurable: true }); for (let k = 0; k < n * n; k++) if (s.nivel[k]) s.tipo[k] = escolherTipo(s, k, 0); }
+  if (semTipo) { Object.defineProperty(s, 'ter', { value: terrenoDe(s), enumerable: false, configurable: true }); for (let k = 0; k < n * n; k++) if (s.nivel[k]) s.tipo[k] = escolherTipo(s, k, 0); }
   s.dif = NIVEIS[s.dif] ? s.dif : 0;
   preparar(s); recalcular(s); if (semTec) Tec.herdar(s);
   if (s.metas !== undefined && !Metas.valido(s)) throw new Error('Arquivo de cidade danificado');
@@ -939,7 +967,6 @@ function carregar(texto) {
   return s;
 }
 const contaPontos = (e, tipo) => e.ponto.reduce((s, q) => s + (q === tipo), 0);
-globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, paradasPerto, ruaDaObra, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, PONTE_MAX, TUNEL_MAX, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, recalcular, salvar, carregar, emprestimo, ofertaEmprestimo, pedirImposto, impostoPedido, conselho, PROGRAMAS, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, ano, eraAtual, terreno, viz4,
-  ERAS, CUSTO, POP, EMP, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
+globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, aplainar, TERRA, casasDoCanto, PONTE_MAX, TUNEL_MAX, Tec, PROGRAMAS, POP, EMP, CUSTO, ano, recalcular, paradasPerto, ruaDaObra, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, salvar, carregar, emprestimo, ofertaEmprestimo, pedirImposto, impostoPedido, conselho, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, eraAtual, terreno, viz4, ERAS, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
 if (typeof module !== 'undefined') module.exports = globalThis.Sim;
 })();

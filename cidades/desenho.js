@@ -16,7 +16,7 @@ D.iniciar = function (c1, c2, id) {
   ruido = new Float32Array(n * n).map((_, k) => { const s = Math.sin(k * 127.1 + (k % n) * 311.7) * 43758.5453; return s - Math.floor(s); });
   D.medir(); carregarArte();
 };
-D.cidade = e => { cidade = e; D.sujo = true; };
+D.cidade = e => { cidade = e; if (T !== e.ter) { T = e.ter; fundo = null; } D.sujo = true; };
 D.medir = function () {
   const d = Math.min(2, window.devicePixelRatio || 1); if (d !== dpr) { dpr = d; cache.clear(); fundo = null; }   // outro monitor ou zoom do navegador: os desenhos guardados são de outro tamanho
   W = innerWidth; H = innerHeight;
@@ -26,7 +26,7 @@ D.medir = function () {
 // ---------- geometria ----------
 const gira = (x, y, m) => D.rot === 0 ? [x, y] : D.rot === 1 ? [y, m - x] : D.rot === 2 ? [m - x, m - y] : [m - y, x];
 const desgira = (u, v, m) => D.rot === 0 ? [u, v] : D.rot === 1 ? [m - v, u] : D.rot === 2 ? [m - u, m - v] : [v, m - u];
-const alt = (cu, cv) => { const [x, y] = desgira(cu, cv, n); return mapa.alt[y * (n + 1) + x]; };
+const alt = (cu, cv) => { const [x, y] = desgira(cu, cv, n); return T.cantos[y * (n + 1) + x]; };
 const casa = (u, v) => { const [x, y] = desgira(u, v, n - 1); return y * n + x; };
 const PX = (u, v) => (u - v) * TW / 2 * Z() - D.cx + W / 2, PY = (u, v, h) => ((u + v) * TH / 2 - h * KZ) * Z() - D.cy + H / 2;
 D.centro = function (k) {                              // centro da casa k na tela
@@ -301,24 +301,41 @@ function placas() {
 // atrás dele (dobra do relevo: um canto aparece na tela acima de outro que está mais longe) e a mata que mudou.
 let fundo = null;
 const ZF = ZOOMS[1];
-function fazFundo(e) {
-  const chave = D.rot + '|' + e.abertos + '|' + e.mapa; if (fundo && fundo.chave === chave) return fundo;
+// Casas que precisam ser repintadas por cima do fundo: as que tapam algo atrás delas.
+function dobras() {
   const m = n + 1, dobra = new Uint8Array(m * m), baixo = new Float64Array(2 * m).fill(-1e9), repinta = new Uint8Array(n * n); let topo = 0;
   for (let s = 0; s <= 2 * n; s++) for (let u = Math.max(0, s - n); u <= Math.min(n, s); u++) {
     const v = s - u, c = u - v + n, y = s * TH / 2 - alt(u, v) * KZ; topo = Math.min(topo, y); if (y < baixo[c]) dobra[v * m + u] = 1; else baixo[c] = y;
   }
   for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) { const q = v * m + u; if (dobra[q] || dobra[q + 1] || dobra[q + m] || dobra[q + m + 1]) repinta[casa(u, v)] = 1; }
+  return { repinta, topo };
+}
+function fazFundo(e) {
+  const chave = D.rot + '|' + e.abertos + '|' + e.mapa; if (fundo && fundo.chave === chave) return fundo;
+  const { repinta, topo } = dobras();
   const x0 = -n * TW / 2 - 4, y0 = topo - 4, larg = n * TW + 8, alta = n * TH + 60 * KZ - y0, teto = matchMedia('(any-pointer: coarse)').matches ? Math.sqrt(15e6 / (larg * alta * ZF * ZF)) : Math.sqrt(36e6 / (larg * alta * ZF * ZF)), esc = Math.min(1.5, dpr, teto);   // tablet recusa imagem com mais de 16 milhões de pontos
   const tela = fundo ? fundo.tela : document.createElement('canvas'); tela.width = larg * ZF * esc; tela.height = alta * ZF * esc;
   const guarda = [ctx, D.zi, D.cx, D.cy], rasc = document.createElement('canvas'); rasc.width = tela.width; rasc.height = tela.height; ctx = rasc.getContext('2d', { willReadFrequently: true }); ctx.setTransform(esc, 0, 0, esc, 0, 0); ctx.lineJoin = 'round';
   D.zi = 1; D.cx = x0 * ZF + W / 2; D.cy = y0 * ZF + H / 2;
   for (let s = 0; s <= 2 * n - 2; s++) for (let u = Math.max(0, s - n + 1); u <= Math.min(n - 1, s); u++) {
-    const v = s - u, k = casa(u, v), p = quad(u, v), c = T.agua[k] || Sim.aberto(e, k) ? corChao(k, u, v) : corFechado(k, u, v);
-    pinta(p, c, c); bordas(u, v, p, k); if (T.agua[k] && prof[k] === 1) espuma(u, v, p);
+    chaoFundo(e, u, s - u);
   }
   tela.getContext('2d').drawImage(rasc, 0, 0); rasc.width = rasc.height = 0;   // pintado na memória comum (dez vezes mais rápido para tanta casa pequena) e copiado uma vez só
-  [ctx, D.zi, D.cx, D.cy] = guarda; return (fundo = { chave, tela, repinta, mata: e.mata.slice(), x0, y0, larg, alta });
+  [ctx, D.zi, D.cx, D.cy] = guarda; return (fundo = { chave, tela, repinta, mata: e.mata.slice(), x0, y0, larg, alta, esc });
 }
+function chaoFundo(e, u, v) { const k = casa(u, v), p = quad(u, v), c = T.agua[k] || Sim.aberto(e, k) ? corChao(k, u, v) : corFechado(k, u, v); pinta(p, c, c); bordas(u, v, p, k); if (T.agua[k] && prof[k] === 1) espuma(u, v, p); }
+// Terreno aplainado: refaz só o pedaço do fundo em volta da área, em vez da imagem toda. alto: altura máxima de antes e de depois.
+D.relevo = function (e, a, b, alto) {
+  T = e.ter; cidade = e; D.sujo = true; if (!fundo) return; if (fundo.chave !== D.rot + '|' + e.abertos + '|' + e.mapa) { fundo = null; return; }
+  const C = [a, b, (a / n | 0) * n + b % n, (b / n | 0) * n + a % n].map(k => gira(k % n, k / n | 0, n - 1)), u0 = Math.min(...C.map(c => c[0])) - 1, u1 = Math.max(...C.map(c => c[0])) + 2, v0 = Math.min(...C.map(c => c[1])) - 1, v1 = Math.max(...C.map(c => c[1])) + 2, E = fundo.esc * ZF, F = fundo;
+  const px = [(u0 - v1) * TW / 2, (u1 - v0) * TW / 2].map((x, i) => (i ? Math.ceil : Math.floor)((x - F.x0) * E)), py = [(u0 + v0) * TH / 2 - alto * KZ, (u1 + v1) * TH / 2].map((y, i) => (i ? Math.ceil : Math.floor)((y - F.y0) * E));
+  const guarda = [ctx, D.zi, D.cx, D.cy]; ctx = F.tela.getContext('2d'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(px[0], py[0], px[1] - px[0], py[1] - py[0]); ctx.clip(); ctx.clearRect(px[0], py[0], px[1] - px[0], py[1] - py[0]);
+  ctx.setTransform(F.esc, 0, 0, F.esc, 0, 0); ctx.lineJoin = 'round'; ctx.lineWidth = 1; D.zi = 1; D.cx = F.x0 * ZF + W / 2; D.cy = F.y0 * ZF + H / 2;
+  for (let s = Math.max(0, u0 + v0 - Math.ceil(alto * KZ / TH * 2) - 2); s <= 2 * n - 2; s++) {
+    let toca = false; for (let u = Math.max(0, s - n + 1, Math.ceil((s + u0 - v1) / 2) - 1); u <= Math.min(n - 1, s, Math.floor((s + u1 - v0) / 2) + 1); u++) { const p = quad(u, s - u); if (Math.min(p[0][1], p[1][1], p[2][1], p[3][1]) * F.esc <= py[1]) { toca = true; chaoFundo(e, u, s - u); } } if (!toca && s > u1 + v1 + 400 * KZ / TH * 2) break;
+  }
+  ctx.restore(); [ctx, D.zi, D.cx, D.cy] = guarda; F.repinta = dobras().repinta;
+};
 
 // ---------- quadro ----------
 D.quadro = function () {
