@@ -321,6 +321,14 @@ $('listaObras').onclick = ev => {
   const d = ev.target.dataset; if (d.ponte) { $('obras').close(); escolher('rioniteroi'); mouse = [innerWidth / 2 - 150, innerHeight / 2]; return dica(D.tuneis.size ? 'Ponte Rio-Niterói: clique num ponto amarelo na beira da baía' : 'Nenhum lugar livre: a beira da baía está ocupada ou o bairro da outra margem está fechado', !D.tuneis.size); } if (d.verponte) { const l = Sim.travessias(e), k = l[(l.findIndex(u => u.a === D.sel) + 1) % l.length].a; $('obras').close(); D.focar(k); return inspecionar(k); } if (d.ver) { const l = e.obras.filter(o => o.id === d.ver), k = l[(l.findIndex(o => o.k === D.sel) + 1) % l.length].k; $('obras').close(); D.focar(k); inspecionar(k); }
   if (d.obra) { $('obras').close(); qualObra = d.obra; escolher('obra'); mouse = [innerWidth / 2 - 150, innerHeight / 2]; dica(D.tuneis.size ? `${obraDe(qualObra).nome}: clique onde quer fazer. Os pontos amarelos são bons lugares` : semLugar(obraDe(qualObra)), !D.tuneis.size); }
 };
+// ---------- alerta: a cidade está comprando energia ou água ----------
+let compraAntes = '', textoCompra = '';
+function alertaCompra() {
+  const c = e.info.contas, l = [['luz', 'energia', c.compraLuz, 'Faça mais usinas'], ['agua', 'água', c.compraAgua, 'Faça mais represas']].filter(q => q[2] > 0), ids = l.map(q => q[0]).join();
+  const t = l.map(([id, nome, v, faca]) => `<button data-compra="${id}"><b>Comprando ${nome}: ${v < 1 ? 'menos de 1' : fmt(v)} por mês</b>${faca}. Clique para ver onde</button>`).join(''); if (t !== textoCompra) { textoCompra = t; $('comprando').innerHTML = t; $('comprando').hidden = !t; }
+  if (l.some(q => !compraAntes.includes(q[0]))) Som.tocar('aviso'); compraAntes = ids;
+}
+$('comprando').onclick = ev => { const b = ev.target.closest('[data-compra]'); if (!b) return; const q = e.info[b.dataset.compra === 'luz' ? 'eLuz' : 'eAgua'].fora, k = [...q].find(x => e.nivel[x]) ?? [...q][0]; escolher('ver'); camada(b.dataset.compra); if (k !== undefined) { D.focar(k); D.mini($('mini')); } D.sujo = true; };
 // ---------- acontecimentos ----------
 function acontecimento() {
   if (janela()) return; const q = e.evento, a = Sim.ACONTECE[q.id], pobre = e.caixa < q.custo; escolher('ver'); dica('');
@@ -453,7 +461,7 @@ function painel() {
   $('jornal').innerHTML = (c ? `<button class="conselho" data-k="${c.k}"><small>O que fazer agora</small>${c.texto}</button>` : '') + e.noticias.filter(q => e.mes - q.mes < 18).slice(0, c ? 1 : 2).map(q => `<button class="${q.tipo}" data-k="${q.k}"><small>${dataDe(q.mes)}</small>${q.texto}${q.k >= 0 ? ' <b>Clique para ver onde.</b>' : ''}</button>`).join('');
   const feito = PASSOS.map(p => p[1]()), prox = feito.indexOf(false); e.passo = Math.max(e.passo || 0, prox < 0 ? PASSOS.length : prox);
   $('passos').hidden = passosFechados || e.passo >= PASSOS.length;
-  const ef = Object.entries(e.efeitos); $('efeitos').hidden = !ef.length; $('efeitos').innerHTML = ef.map(([id, m]) => `<span>${EFEITOS[id]} ${dataDe(m)}</span>`).join('');
+  alertaCompra(); const ef = Object.entries(e.efeitos); $('efeitos').hidden = !ef.length; $('efeitos').innerHTML = ef.map(([id, m]) => `<span>${EFEITOS[id]} ${dataDe(m)}</span>`).join('');
   if (e.evento && !$('evento').open) acontecimento(); metas(); if (!e.evento && e.oferta && !$('oferta').open) ofertar();
   $('lista').innerHTML = PASSOS.map((p, i) => `<li class="${i < e.passo || feito[i] ? 'feito' : i === e.passo ? 'agora' : ''}">${p[0]}</li>`).join('');
   document.querySelectorAll('#dock [data-f]').forEach(b => { const q = Sim.LINHAS[Sim.PONTOS[b.dataset.f]]; b.hidden = b.dataset.f === 'barca' ? !Tec.tem(e, 'bilhete') : b.dataset.f === 'tombar' ? Sim.ano(e) < Sim.TOMBO.ano : !!q && Sim.ano(e) < q.ano; });

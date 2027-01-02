@@ -660,7 +660,7 @@ function recalcular(e) {
   const solar = centros('solar'), eolica = centros('eolica'), fonte = (k, tipo) => e.serv[k] === tipo || (tipo === USINA && (solar.has(k) || eolica.has(k)));
   const rede = (tipo, saida, capDe) => {
     // Capacidade somada por malha de ruas; quem está mais perto da fonte recebe primeiro.
-    const visto = new Uint8Array(t), compra = acordo(e, tipo === USINA ? 'compraLuz' : 'compraAgua') ? COMPRA_MAX : 0; let capTotal = 0, usoTotal = 0, comprado = 0;
+    const visto = new Uint8Array(t), compra = acordo(e, tipo === USINA ? 'compraLuz' : 'compraAgua') ? COMPRA_MAX : 0; let capTotal = 0, usoTotal = 0, comprado = 0; const fora = new Set();   // fora: quadras atendidas com o que se compra
     for (const f of ligadas) {
       if (!fonte(f, tipo)) continue;
       capTotal += capDe(f);
@@ -673,10 +673,10 @@ function recalcular(e) {
       for (const r of fila) for (const k of porRua.get(r) || []) {
         if (e.serv[k]) { saida[k] = 1; continue; }
         const u = Math.max(usa(k), 1) * (tipo === REPRESA ? (economia ? 0.75 : 1) * (tec.has('sanear') ? 0.9 : 1) : 1);
-        if (cap >= u) { cap -= u; usoTotal += usa(k) ? u : 0; saida[k] = 1; } else if (comprado + u <= compra) { comprado += u; saida[k] = 1; }
+        if (cap >= u) { cap -= u; usoTotal += usa(k) ? u : 0; saida[k] = 1; } else if (comprado + u <= compra) { comprado += u; saida[k] = 1; fora.add(k); }
       }
     }
-    return { cap: capTotal, uso: usoTotal, comprado };
+    return { cap: capTotal, uso: usoTotal, comprado, fora };
   };
   // Quem mora a até ALCANCE casas de rua de um posto é atendido por ele.
   const alcance = (tipo, longe, so = null) => {

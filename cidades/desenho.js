@@ -287,6 +287,7 @@ function corCamada(e, k) {
   if (c === 'povo') { if (e.serv[k] > 3 && e.serv[k] !== Sim.OBRA) return '#fffdf6'; if (e.zona[k] === 1 && e.nivel[k]) return ['#c8322b', '#ee8a3a', '#e9cf4a', '#4fa866'][f.escola[k] + f.saude[k] + f.bombeiro[k]]; return [e.zona[k] === 1 ? 'rgba(200,50,43,.45)' : null, 'rgba(238,138,58,.42)', 'rgba(233,207,74,.45)', 'rgba(52,178,92,.42)'][D.cobre ? D.cobre[k] : 0]; }
   if (c === 'transito') return e.rua[k] ? corLotacao(f.transito.lot[k]) : D.area && D.area.has(k) ? '#2b8fd6' : e.zona[k] === 1 && f.acesso[k] >= 0 && f.transito.perto[f.acesso[k]] ? '#9cc4e6' : null;
   if (!e.zona[k] && !e.serv[k]) return null; if (e.serv[k] === Sim.OBRA) { const o = Sim.OBRAS.find(q => q.id === Sim.obraEm(e, k).id); if (!o.rua && !o.mar) return null; }   // mirante e aterro não usam rua nem rede
+  if (c === 'luz' && f.eLuz.fora.has(k) || c === 'agua' && f.eAgua.fora.has(k)) return 'rgba(238,112,30,.82)';   // comprada de fora
   if (c === 'luz') return f.luz[k] ? 'rgba(255,206,64,.72)' : 'rgba(170,30,40,.7)';
   if (c === 'agua') return f.agua[k] ? 'rgba(48,150,235,.72)' : 'rgba(170,30,40,.7)';
   if (c === 'valor' && e.zona[k]) return `hsla(${f.valor[k] * 130 | 0},70%,48%,.75)`;
