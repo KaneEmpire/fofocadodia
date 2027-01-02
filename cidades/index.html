@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Jogo de construir cidade no Rio de Janeiro, em português, com vista isométrica. O jogador abre ruas, marca moradia, comércio e indústria, cuida de água, energia, encostas, serviços, trânsito e bairros, de 1900 em diante. Funciona com mouse ou toque, no computador e no tablet.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="estilo.css?v=91827e18">
+<link rel="stylesheet" href="estilo.css?v=3e8be6a2">
 </head>
 <body>
 <canvas id="cena"></canvas><canvas id="ar"></canvas>
@@ -34,6 +34,7 @@
 <aside id="info" hidden></aside>
 <div id="dica" hidden></div>
 <div id="confirma" hidden><span></span><button id="desiste" class="bt">Cancelar</button><button id="confirmar" class="bt forte">Construir</button></div>
+<button id="desfaz" class="bt" title="Desfazer a última ação (Ctrl+Z)" hidden></button>
 
 <section id="passos">
   <header><b>Primeiros passos</b><button id="fechaPassos" title="Fechar">✕</button></header>
@@ -59,7 +60,7 @@
     <div class="escolha" role="group" aria-label="Qual serviço mostrar"><button data-s="" title="Escola, saúde e bombeiros">Básicos</button><button data-s="escola">Escola</button><button data-s="saude">Saúde</button><button data-s="bombeiro">Bombeiros</button><button data-s="policia">Polícia</button><button data-s="biblioteca">Biblioteca</button><button data-s="quadra">Esporte</button></div>
     <div id="legServicos"></div>
   </div>
-  <div id="viagens" hidden><div id="resumoViagens"></div><button id="piorRua" class="bt">Ver a rua mais cheia</button><button class="bt forte" data-ligar="1">Ligar dois bairros</button></div>
+  <div id="viagens" hidden><div id="resumoViagens"></div><button id="piorRua" class="bt">Ver a rua mais cheia</button><button class="bt forte" data-ligar="1">Ligar dois bairros</button><button id="verUniao" class="bt" hidden>Unir pontes paralelas</button></div>
   <div id="historia" hidden><div id="resumoHistoria"></div><button id="proximoAntigo" class="bt"></button></div>
   <div id="encostas" hidden>
     <b>Encostas</b><div id="resumoEncostas"></div>
@@ -148,14 +149,15 @@
 </dialog>
 
 <script src="mapa-rio.js?v=a484e01c"></script>
-<script src="metas.js?v=62df9397"></script>
-<script src="tecnologia.js?v=e1f6fb54"></script>
-<script src="transito.js?v=ae474aff"></script>
-<script src="sim.js?v=b93881bf"></script>
+<script src="metas.js?v=9e67e084"></script>
+<script src="tecnologia.js?v=bc91e2b4"></script>
+<script src="transito.js?v=bd1e5d5e"></script>
+<script src="sim.js?v=003f176e"></script>
 <script src="ligar.js?v=2bfe8985"></script>
+<script src="desfazer.js?v=d0d9a519"></script>
 <script src="arte/arte.js?v=0541eb7f"></script>
-<script src="desenho.js?v=c8d82a8f"></script>
+<script src="desenho.js?v=e8dc1635"></script>
 <script src="som.js?v=166d470d"></script>
-<script src="jogo.js?v=cefbbcf2"></script>
+<script src="jogo.js?v=cc8ba1f0"></script>
 </body>
 </html>

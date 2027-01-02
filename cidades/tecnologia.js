@@ -32,8 +32,27 @@ const RAMOS = [
     ['vacina', 'Vacina', 1920, 'Cada posto de saúde atende ruas 25% mais longe'],
     ['motor', 'Bombeiro motorizado', 1935, 'Cada posto de bombeiros atende ruas 25% mais longe'],
     ['laboratorio', 'Laboratório', 1960, 'Cada universidade gera o dobro de conhecimento'],
-    ['esperta', 'Cidade inteligente', 2010, 'A nota do povo sobe 5 pontos']] }];
-const TECS = RAMOS.flatMap((r, ramo) => r.lista.map(([id, nome, ano, efeito], i) => ({ id, nome, ano, efeito, ramo, degrau: i, preco: PRECO[i], antes: i ? r.lista[i - 1][0] : '' })));
+    ['esperta', 'Cidade inteligente', 2010, 'A nota do povo sobe 5 pontos']] },
+  // Ramos tirados de teorias do urbanismo (docs/PESQUISA-URBANISMO.md). O quinto dado diz de quem é a ideia.
+  { nome: 'Vida de bairro', lista: [
+    ['jardim', 'Cidade-jardim', 1905, 'Cada praça valoriza 40% mais as quadras em volta', 'Ebenezer Howard, 1898'],
+    ['vizinhanca', 'Unidade de vizinhança', 1930, 'Escola, Biblioteca e Esporte atendem ruas 25% mais longe', 'Clarence Perry, 1929'],
+    ['misto', 'Uso misto', 1962, 'Comércio perto de casa valoriza a moradia 60% mais', 'Jane Jacobs, 1961'],
+    ['defesa', 'Espaço defensável', 1973, 'Cada posto de Polícia atende ruas 25% mais longe', 'Oscar Newman, 1972'],
+    ['quinze', 'Cidade de 15 minutos', 2016, 'Mais gente resolve a vida a pé: 15% menos carros nas ruas', 'Carlos Moreno, 2016']] },
+  { nome: 'Desenho da cidade', lista: [
+    ['bulevar', 'Bulevares', 1906, 'Moradia e comércio com saída para avenida ficam 6 pontos mais valorizados', 'Reforma Pereira Passos, Rio, 1903'],
+    ['zonas', 'Zoneamento', 1934, 'Comércio e indústria crescem 25% mais depressa', 'Carta de Atenas, 1933'],
+    ['imagem', 'Imagem da cidade', 1961, 'Marcos e belezas da cidade atraem 25% mais turistas', 'Kevin Lynch, 1960'],
+    ['solo', 'Solo criado', 1977, 'Moradia de porte 3 e 4 paga 20% mais imposto', 'Carta do Embu, 1976'],
+    ['pessoas', 'Cidade para pessoas', 2010, 'A nota do povo sobe 4 pontos', 'Jan Gehl, 2010']] },
+  { nome: 'Natureza e participação', lista: [
+    ['sanear', 'Engenharia sanitária', 1907, 'A cidade gasta 10% menos água', 'Saturnino de Brito, Santos, 1905'],
+    ['parques', 'Sistema de parques', 1920, 'A mata em volta valoriza 50% mais as quadras', 'Frederick Law Olmsted, Boston, século 19'],
+    ['natureza', 'Projetar com a natureza', 1969, 'O risco de deslizamento cai 25%', 'Ian McHarg, 1969'],
+    ['participa', 'Orçamento participativo', 1989, 'As reformas de bairro custam 20% menos', 'Porto Alegre, 1989'],
+    ['esponja', 'Cidade-esponja', 2013, 'Os temporais racham e derrubam metade das quadras em risco', 'Kongjian Yu, China']] }];
+const TECS = RAMOS.flatMap((r, ramo) => r.lista.map(([id, nome, ano, efeito, fonte = ''], i) => ({ id, nome, ano, efeito, fonte, ramo, degrau: i, preco: PRECO[i], antes: i ? r.lista[i - 1][0] : '' })));
 const de = id => TECS.find(t => t.id === id), ano = e => 1900 + Math.floor(e.mes / 12), tem = (e, id) => e.tec.includes(id);
 function pode(e, id) {
   const t = de(id), nao = (motivo, espera = '') => ({ ok: false, motivo, espera }); if (!t) return nao('Tecnologia desconhecida'); if (tem(e, id)) return nao('Já pesquisada', 'feita');

@@ -150,18 +150,22 @@ const GRANDE_TUNEL = 15, GRANDE_PONTE = 20;
 function vao(e, q, u, v, p, tinta) {
   const [au, av] = gira(q.u.a % n, q.u.a / n | 0, n - 1), [bu, bv] = gira(q.u.b % n, q.u.b / n | 0, n - 1), lado = bu !== au, vai = Math.sign(lado ? bu - au : bv - av), z = Z();
   const gr = q.u.p === 3, arco = t => gr ? 14 * Math.min(1, t * 9, (1 - t) * 9) + 78 * Math.exp(-(((t - .5) / .085) ** 2)) : Math.min(46, 8 + 3 * q.de) * Math.sin(Math.PI * t) ** .7;   // a grande sobe só no vão central
-  const h = t => ((T.alt[q.u.a] * (1 - t) + T.alt[q.u.b] * t) + 3 + arco(t)) * KZ * z, t0 = q.i / q.de, t1 = (q.i + 1) / q.de, [h0, h1] = vai > 0 ? [h(t0), h(t1)] : [h(t1), h(t0)];
+  const fim = q.h || [T.alt[q.u.a], T.alt[q.u.b]], aberto = [0, 0];
+  if (q.lados) { const eu = gira(0, 0, n - 1), ao = (q.u.a / n | 0) === (q.u.b / n | 0) ? gira(0, 1, n - 1) : gira(1, 0, n - 1), cresce = ao[lado ? 1 : 0] - eu[lado ? 1 : 0] > 0; aberto[cresce ? 0 : 1] = q.lados[0]; aberto[cresce ? 1 : 0] = q.lados[1]; }   // que lado continua na ponte vizinha
+  const A = v => aberto[0] ? -.02 : v, B = v => aberto[1] ? 1.02 : v;
+  const h = t => ((fim[0] * (1 - t) + fim[1] * t) + 3 + arco(t)) * KZ * z, t0 = q.i / q.de, t1 = (q.i + 1) / q.de, desce = (v, x) => q.desce ? Math.min(v, (T.alt[q.u.a] + 3 + 9 * (q.desce[0] + x)) * KZ * z, (T.alt[q.u.b] + 3 + 9 * (q.desce[1] + 1 - x)) * KZ * z) : v;   // cada pista da ponte larga desce até a sua própria margem
+  const [h0, h1] = vai > 0 ? [desce(h(t0), 0), desce(h(t1), 1)] : [desce(h(t1), 1), desce(h(t0), 0)];
   const em = (ao, larg, sobe = 0) => { const c = lado ? ponto(p, ao, larg) : ponto(p, larg, ao); return [c[0], c[1] - h0 * (1 - ao) - h1 * ao - sobe * z]; };
   if (q.i % 2 === 0 || q.de < 4) { const c = lado ? ponto(p, .5, .74) : ponto(p, .74, .5), g = 4.5 * z, topo = (h0 + h1) / 2; if (topo > 3 * z) pinta([[c[0] - g, c[1] - topo + 4 * z], [c[0] + g, c[1] - topo + 4 * z], [c[0] + g, c[1] + 2 * z], [c[0] - g, c[1] + 2 * z]], '#a79c86', '#85795f'); }
-  pinta([em(-.02, .8), em(1.02, .8), em(1.02, .8, -6), em(-.02, .8, -6)], gr ? '#7d98a8' : '#b9ae97', gr ? '#7d98a8' : '#b9ae97');
-  pinta([em(-.02, .2), em(1.02, .2), em(1.02, .8), em(-.02, .8)], '#cfcbc0', '#cfcbc0'); pinta([em(-.02, .28), em(1.02, .28), em(1.02, .72), em(-.02, .72)], tinta || (Sim.ano(e) < 1930 ? '#97816a' : '#4f5558'));
-  ctx.lineWidth = Math.max(1, 1.8 * z); ctx.strokeStyle = gr ? '#dfe7ea' : '#d8452f'; for (const w of gr ? [.2, .5, .8] : [.2, .8]) { ctx.beginPath(); ctx.moveTo(...em(-.02, w, 3)); ctx.lineTo(...em(1.02, w, 3)); ctx.stroke(); }
+  if (!aberto[1]) pinta([em(-.02, .8), em(1.02, .8), em(1.02, .8, -6), em(-.02, .8, -6)], gr ? '#7d98a8' : '#b9ae97', gr ? '#7d98a8' : '#b9ae97');
+  const piso = tinta || (Sim.ano(e) < 1930 ? '#97816a' : '#4f5558'); for (const [x, y] of q.lados ? [[.2, .28], [.72, .8]].filter((_, i) => !aberto[i]) : [[.2, .8]]) pinta([em(-.02, x), em(1.02, x), em(1.02, y), em(-.02, y)], '#cfcbc0', '#cfcbc0'); pinta([em(-.02, A(.28)), em(1.02, A(.28)), em(1.02, B(.72)), em(-.02, B(.72))], piso, q.lados && piso);
+  ctx.lineWidth = Math.max(1, 1.8 * z); ctx.strokeStyle = gr ? '#dfe7ea' : '#d8452f'; for (const w of gr ? [.2, .5, .8] : [.2, .8].filter((_, i) => !aberto[i])) { ctx.beginPath(); ctx.moveTo(...em(-.02, w, 3)); ctx.lineTo(...em(1.02, w, 3)); ctx.stroke(); }
   if (z >= .75 && !tinta) { ctx.strokeStyle = '#f2e6b8'; ctx.lineWidth = Math.max(1, z); ctx.beginPath(); ctx.moveTo(...em(.25, .5)); ctx.lineTo(...em(.75, .5)); ctx.stroke(); } ctx.lineWidth = 1;
 }
 // Ponte grande depois de 1980: duas torres com cabos, por cima dos vãos.
 function estaiadas(e) {
   if (Sim.ano(e) < 1980) return; const z = Z();
-  for (const u of e.tuneis) if (u.p === 1 && u.c >= GRANDE_PONTE) {
+  for (const u of e.tuneis) if (u.p === 1 && u.c >= GRANDE_PONTE && (g => g.length < 2 || g[g.length >> 1] === u)(Sim.unidas(e, u))) {
     const L = Sim.casasTunel(e, u.a, u.b), m = L.length - 1, alto = i => { const t = i / m; return ((T.alt[u.a] * (1 - t) + T.alt[u.b] * t) + 3 + Math.min(46, 8 + 3 * m) * Math.sin(Math.PI * t) ** .7) * KZ * z; }, P = L.map(D.centro), pista = i => [P[i][0], P[i][1] - (T.agua[L[i]] ? alto(i) : 0)];
     const torres = [Math.round(m * .3), Math.round(m * .7)].sort((a, b) => P[a][1] - P[b][1]), vao1 = Math.round(m * .2);
     for (const i of torres) {

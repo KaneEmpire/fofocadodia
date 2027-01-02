@@ -79,7 +79,8 @@ const GRUPOS = {
     ['tec1', 'Ideia nova', 'Pesquise a primeira tecnologia: botão Ciência, no alto', 'tecs', 1, 500],
     ['tec5', 'Cidade curiosa', 'Tenha 5 tecnologias', 'tecs', 5, 3000],
     ['tec15', 'Capital da ciência', 'Tenha 15 tecnologias', 'tecs', 15, 15000],
-    ['tec25', 'Cidade do futuro', 'Complete as 25 tecnologias', 'tecs', 25, 50000],
+    ['tec25', 'Cidade do futuro', 'Tenha 25 tecnologias', 'tecs', 25, 50000],
+    ['tec40', 'Mestre do urbanismo', 'Complete as 40 tecnologias', 'tecs', 40, 100000],
     ['torre10', 'Arranha-céu', 'Tenha 10 torres de porte 4: pesquise Estudo do solo, em Ciência', 'torres', 10, 10000],
     ['barca1', 'Hora da barca', 'Faça uma linha de barca: pesquise Bilhete único, em Ciência', 'barcas', 1, 4000],
     ['eolica1', 'Vento a favor', 'Faça um Parque eólico: pesquise Rede inteligente, em Ciência', 'eolicas', 1, 10000],
@@ -184,7 +185,7 @@ const RODIZIO = [
 for (let ano = 1995, i = 0; ano <= 2095; ano += 4, i++) { const [nome, texto, fazer, mede, mais, premio, multa] = RODIZIO[i % RODIZIO.length]; DESAFIOS.push({ id: 'convite' + ano, ini: mesDe(ano), fim: mesDe(ano + 2, 12), nome, texto, fazer, mede, mais, premio, multa }); }
 const D = Object.fromEntries(DESAFIOS.map(d => [d.id, d]));
 const medir = (q, m) => m === 'deco' ? q.eras[1] : m.startsWith('era') ? q.eras[+m[3]] : q[m];
-const VERSAO = 16;                                 // sobe quando entram metas novas
+const VERSAO = 17;                                 // sobe quando entram metas novas
 const FIM_VERBA = mesDe(1960, 4), TEMPORAL = mesDe(1966);
 
 function iniciar(e) { e.metas = []; e.versaoMetas = VERSAO; e.desafio = null; e.oferta = ''; e.vencidos = []; }

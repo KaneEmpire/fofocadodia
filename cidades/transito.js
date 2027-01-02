@@ -22,16 +22,16 @@ function calcular(e, acesso, usa, t, vivo, mais = {}) {
   const n = e.n, id = new Int32Array(t).fill(-1), ruas = [];
   for (const k of vivo) if (e.rua[k]) { id[k] = ruas.length; ruas.push(k); }
   const m = ruas.length, lot = new Float32Array(t), preso = new Float32Array(t), semRota = new Uint8Array(t), perto = new Uint8Array(t);
-  const r = { lot, preso, semRota, perto, linhas: [], paradas: new Map(), passageiros: 0, lugares: 0, nPontos: [0, 0, 0, 0, 0], terminais: new Map(), carros: 1, viagens: 0, cheias: 0, paradasRua: 0, pior: -1 };
+  const r = { lot, preso, semRota, perto, linhas: [], paradas: new Map(), passageiros: 0, lugares: 0, nPontos: [0, 0, 0, 0, 0], terminais: new Map(), carros: 1, viagens: 0, larga: new Map(), cheias: 0, paradasRua: 0, pior: -1 };
   if (!m) return r;
   // vizinhos de cada rua, com túneis
-  const ini = new Int32Array(m + 1), viz = [], peso = [], mar = [], extra = new Map();
+  const ini = new Int32Array(m + 1), viz = [], peso = [], pesoCarro = [], mar = [], extra = new Map();
   const pertoTerminal = new Set(); for (const k of mais.terminais || []) for (const q of aPe(e, k, TERMINAL.anda).keys()) pertoTerminal.add(q);
-  for (const u of e.tuneis) for (const [a, b] of [[u.a, u.b], [u.b, u.a]]) { if (!extra.has(a)) extra.set(a, []); extra.get(a).push([b, u.p === 2 ? u.c + (pertoTerminal.has(u.a) || pertoTerminal.has(u.b) ? TERMINAL.espera : 15) : u.c, u.p === 2]); }   // barca: conta a espera
+  for (const u of e.tuneis) for (const [a, b] of [[u.a, u.b], [u.b, u.a]]) { if (!extra.has(a)) extra.set(a, []); extra.get(a).push([b, u.p === 2 ? u.c + (pertoTerminal.has(u.a) || pertoTerminal.has(u.b) ? TERMINAL.espera : 15) : u.c, u.p === 2, u.g !== undefined && globalThis.Sim.unidas(e, u).length > 1 ? Math.ceil(u.c * 2 / 3) : 0]); }   // ponte unida é via rápida e puxa mais carros; barca: conta a espera
   for (let i = 0; i < m; i++) {
-    const k = ruas[i], x = k % n, liga = (q, c, barca) => { if (id[q] >= 0) { viz.push(id[q]); peso.push(c); mar.push(!!barca); } };
+    const k = ruas[i], x = k % n, liga = (q, c, barca, carro) => { if (id[q] >= 0) { viz.push(id[q]); peso.push(c); pesoCarro.push(carro || c); mar.push(!!barca); } };
     if (x > 0) liga(k - 1, 0); if (x < n - 1) liga(k + 1, 0); if (k >= n) liga(k - n, 0); if (k < t - n) liga(k + n, 0);
-    for (const [q, c, barca] of extra.get(k) || []) liga(q, c, barca);
+    for (const [q, c, barca, carro] of extra.get(k) || []) liga(q, c, barca, carro);
     ini[i + 1] = viz.length;
   }
   const W = new Float64Array(m), J = new Float64Array(m);
@@ -98,15 +98,16 @@ function calcular(e, acesso, usa, t, vivo, mais = {}) {
   // Parte dos empregos do polo h que a rede alcança para quem mora na rua i: direto conta inteiro; com troca de linha, só se houver terminal.
   const chega = polos.map(() => new Float32Array(m));
   if (P.length) for (let i = 0; i < m; i++) if (W[i] && meu[i] >= 0) { const g = meu[i], f = G.get(g).troca, ls = [...minhas(i)]; polos.forEach((p, h) => { const todo = p.g.get(g) || 0; if (!todo) return; const direto = Math.min(todo, ls.reduce((s, x) => s + (p.l1.get(x) || 0), 0)); chega[h][i] = (direto + (todo - direto) * f) / p.j; }); }
-  let av = 0; for (const k of ruas) if (e.rua[k] === 2) av++; r.carros = 1 + PUXA * av / m;
-  const fluxo = new Float64Array(m), cabe = [0, capRua(e, 1), capRua(e, 2)], cap = Float64Array.from(ruas, k => cabe[e.rua[k]]), rapida = Uint8Array.from(ruas, k => e.rua[k] === 2 ? 1 : 2);
+  let av = 0; for (const k of ruas) if (e.rua[k] === 2) av++; r.carros = (1 + PUXA * av / m) * (Tec.tem(e, 'quinze') ? 0.85 : 1);
+  const margens = []; r.larga = new Map(); pontesLargas(e, r.larga, l => margens.push(l.map(k => id[k])));
+  const fluxo = new Float64Array(m), cabe = [0, capRua(e, 1), capRua(e, 2)], cap = Float64Array.from(ruas, k => cabe[e.rua[k]] * (r.larga.get(k) || 1)), rapida = Uint8Array.from(ruas, k => e.rua[k] === 2 ? 1 : 2);
   // caminho mais rápido de todas as ruas até um polo; rua cheia conta como mais longa
   const caminho = (polo, pais, dist, aPasso) => {
     dist.fill(1e9); pais.fill(-1); const baldes = [polo.l.slice()], ordem = []; for (const i of polo.l) dist[i] = 0;
     for (let d = 0; d < baldes.length; d++) { const b = baldes[d]; if (!b) continue; for (const i of b) {
       if (dist[i] !== d || i < 0 || feito[i] === vez) continue; feito[i] = vez; ordem.push(i);
       const aqui = aPasso ? 2 : rapida[i] + Math.min(8, Math.floor(4 * fluxo[i] / cap[i]));
-      for (let q = ini[i]; q < ini[i + 1]; q++) { const v = viz[q], x = d + aqui + peso[q]; if (x < dist[v]) { dist[v] = x; pais[v] = i; (baldes[x] || (baldes[x] = [])).push(v); } }
+      for (let q = ini[i]; q < ini[i + 1]; q++) { const v = viz[q], x = d + aqui + (aPasso ? peso : pesoCarro)[q]; if (x < dist[v]) { dist[v] = x; pais[v] = i; (baldes[x] || (baldes[x] = [])).push(v); } }
     } }
     return ordem;
   };
@@ -130,6 +131,7 @@ function calcular(e, acesso, usa, t, vivo, mais = {}) {
       soma[i] += a * r.carros; if (pais[i] >= 0) soma[pais[i]] += soma[i];
     }
     for (const i of ordem) fluxo[i] += soma[i];
+    for (const l of margens) { let s = 0, c = 0; for (const i of l) { s += fluxo[i]; c += cap[i]; } for (const i of l) fluxo[i] = s * cap[i] / c; }   // pista contínua: os carros se espalham por todas
     rodadas.push([h, pais, ordem]);
   }
   let maior = 0;
@@ -141,6 +143,13 @@ function calcular(e, acesso, usa, t, vivo, mais = {}) {
     if (conta[i] >= 3 && vai[h][i]) { const g = meu[i]; preso[ruas[i]] += vai[h][i] / 2 / W[i] * (g >= 0 ? 1 - parte[i] * G.get(g).usa * chega[h][i] : 1); }
   }
   return r;
+}
+// Pontes unidas: quanto a mais cabe nas cabeças e nas avenidas de acesso, a até 8 casas. margem recebe as cabeças de cada lado.
+function pontesLargas(e, larga, margem) {
+  const S = globalThis.Sim, visto = new Set(); for (const u of e.tuneis) if (u.p === 1 && u.g !== undefined && !visto.has(u.g)) {
+    visto.add(u.g); const l = S.unidas(e, u); if (l.length < 2) continue; const f = S.ganhaUnida(l.length), lados = [l.map(q => Math.min(q.a, q.b)), l.map(q => Math.max(q.a, q.b))];
+    for (const ks of lados) { margem([...new Set(ks)]); const d = new Map(ks.map(k => [k, 0])); for (const [k, v] of d) { larga.set(k, Math.max(f, larga.get(k) || 1)); if (v < S.UNIR.acesso) for (const q of S.viz4(e.n, k)) if (e.rua[q] === 2 && !d.has(q)) d.set(q, v + 1); } }
+  }
 }
 // Ruas a até longe casas da rua k, a pé: não atravessa de barca.
 function aPe(e, k, longe) {
