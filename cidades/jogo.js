@@ -12,8 +12,8 @@ const F = [
   0,
   ['rua', 'Rua', Sim.CUSTO.rua, 'Arraste para abrir uma rua. Ladeira custa mais', '<path d="M8 23L11 3h4l3 20z" fill="#5a6165"/><path d="M13 5v4m0 4v3m0 3v3" stroke="#ffe9a8" stroke-width="1.6"/>'],
   ['avenida', 'Avenida', Sim.CUSTO.avenida, 'Arraste por cima de uma rua para alargar. Cabe três vezes mais gente', '<path d="M3 23L8 3h10l5 20z" fill="#5a6165"/><path d="M12 3h2l1 20h-4z" fill="#5fa655"/>'],
-  ['tunel', 'Túnel', Sim.CUSTO.tunel, 'Clique num ponto amarelo: o jogo fura até o outro lado do morro. Preço por casa', '<path d="M2 22C4 8 9 3 13 3s9 5 11 19z" fill="#5fa36c"/><path d="M8 22v-6a5 5 0 0110 0v6z" fill="#23262b"/>'],
-  ['ponte', 'Ponte', Sim.CUSTO.ponte, 'Clique num ponto amarelo: a ponte vai até a outra margem. Preço por casa', '<path d="M1 20h24v4H1z" fill="#3b95c9"/><path d="M4 20V9m18 11V9" stroke="#8a7f6a" stroke-width="2.4"/><path d="M1 14h24" stroke="#4f5558" stroke-width="3"/><path d="M1 12Q4 11 4 7q9 9 18 0 0 4 3 5" fill="none" stroke="#d8452f" stroke-width="1.8"/>'],
+  ['tunel', 'Túnel', Sim.CUSTO.tunel, 'Clique num ponto amarelo para furar até o outro lado do morro, ou arraste de onde entra até onde sai, mesmo em outro bairro. Até 80 casas. Preço por casa', '<path d="M2 22C4 8 9 3 13 3s9 5 11 19z" fill="#5fa36c"/><path d="M8 22v-6a5 5 0 0110 0v6z" fill="#23262b"/>'],
+  ['ponte', 'Ponte', Sim.CUSTO.ponte, 'Clique num ponto amarelo ou arraste por cima da água: a ponte vai até a outra margem, com até 60 casas. Preço por casa', '<path d="M1 20h24v4H1z" fill="#3b95c9"/><path d="M4 20V9m18 11V9" stroke="#8a7f6a" stroke-width="2.4"/><path d="M1 14h24" stroke="#4f5558" stroke-width="3"/><path d="M1 12Q4 11 4 7q9 9 18 0 0 4 3 5" fill="none" stroke="#d8452f" stroke-width="1.8"/>'],
   ['barca', 'Barca', Sim.CUSTO.barca, 'Clique num ponto amarelo: a barca leva gente até a outra margem, mais longe que a ponte', '<path d="M1 19q3-2 6 0t6 0 6 0 6 0v5H1z" fill="#3b95c9"/><path d="M3 14h20l-3 5H6z" fill="#1f8f8a"/><path d="M7 9h11v5H7z" fill="#fffdf6" stroke="#12312f"/><path d="M6 7h13v2H6z" fill="#ee7a3b"/>'],
   0,
   ...Sim.LINHAS.slice(1).map((L, i) => [L.id, L.nome, L.custo, [`Clique numa rua para pôr a parada. Paradas a até ${L.passo} casas de rua se ligam sozinhas`, `Clique numa rua para pôr a parada. Leva o dobro do bonde. Paradas a até ${L.passo} casas de rua se ligam`, `Estação em cima de uma rua. Passa por baixo de tudo, até de morro: estações a até ${L.passo} casas se ligam`][i], ['<path d="M4 8h18v10H4z" fill="#e8b93a"/><path d="M3 6h20v3H3z" fill="#6d4a2c"/><path d="M7 10h3v4H7zM12 10h3v4h-3zM17 10h3v4h-3z" fill="#fff7e6"/><circle cx="8" cy="20" r="2.2" fill="#3b3f45"/><circle cx="18" cy="20" r="2.2" fill="#3b3f45"/>', '<rect x="3" y="5" width="20" height="14" rx="3" fill="#3f86c4"/><path d="M5 8h16v5H5z" fill="#fff7e6"/><circle cx="8" cy="20" r="2.5" fill="#3b3f45"/><circle cx="18" cy="20" r="2.5" fill="#3b3f45"/>', '<circle cx="13" cy="13" r="10" fill="#1f7a53"/><path d="M8 18V8l5 6 5-6v10" fill="none" stroke="#fff" stroke-width="2.6"/>'][i]]),
@@ -65,8 +65,14 @@ function bocaPerto(k) {
   if (!D.tuneis || k < 0) return -1; if (D.tuneis.has(k)) return k;
   let m = -1, dist = ferramenta === 'obra' ? 3.2 : 2; for (const q of D.tuneis.keys()) { const d = Math.hypot(q % n - k % n, (q / n | 0) - (k / n | 0)); if (d < dist) { dist = d; m = q; } } return m;
 }
+// Arrastando, quem joga escolhe a saída: vale a linha reta mais próxima do dedo ou do mouse. Ponte e barca seguem sozinhas até a outra margem.
+function saida(a, b) {
+  const dx = b % n - a % n, dy = (b / n | 0) - (a / n | 0), horiz = Math.abs(dx) >= Math.abs(dy), d = horiz ? Math.abs(dx) : Math.abs(dy), p = horiz ? Math.sign(dx) : n * Math.sign(dy); if (d < 3) return -1;
+  if (ferramenta === 'tunel') return a + p * d;
+  let k = a + p; const fica = () => k >= 0 && k < n * n && (!horiz || (k / n | 0) === (a / n | 0)); if (!fica() || !e.ter.agua[k]) return a + p * d; while (fica() && e.ter.agua[k]) k += p; return fica() ? k : a + p * d;
+}
 // Sem arrastar, o túnel sai do ponto amarelo mais perto do mouse até a outra ponta.
-function pontas(a, b) { if (ferramenta === 'obra') { const q = Sim.obra(e, qualObra, b, false).ok ? b : bocaPerto(b); return q < 0 ? [b, b] : [q, q]; } if (!passagem() || a !== b) return [a, b]; const q = bocaPerto(a); return q < 0 ? [a, b] : [q, D.tuneis.get(q).b]; }
+function pontas(a, b) { if (ferramenta === 'obra') { const q = Sim.obra(e, qualObra, b, false).ok ? b : bocaPerto(b); return q < 0 ? [b, b] : [q, q]; } if (!passagem()) return [a, b]; const s = saida(a, b); if (s >= 0) return [a, s]; const q = bocaPerto(a); return q < 0 ? [a, b] : [q, D.tuneis.get(q).b]; }
 document.querySelectorAll('.dem button').forEach(b => { b.onclick = () => escolher(b.dataset.z); });
 function velocidade(v) { vel = v; if (v) { velAntes = v; try { localStorage.setItem(CHAVE + ':vel', v); } catch (x) { /* sem memória no navegador: vale só agora */ } } document.querySelectorAll('[data-vel]').forEach(b => b.classList.toggle('on', +b.dataset.vel === v)); }
 document.querySelectorAll('[data-vel]').forEach(b => { b.onclick = () => velocidade(+b.dataset.vel); });
@@ -115,7 +121,7 @@ function casasDe(a, b) {
 }
 function prever(a, b) {
   [a, b] = pontas(a, b); D.par = passagem() && a !== b ? [a, b] : null;
-  if (passagem() && a === b) { D.previa = null; D.sujo = true; return dica(D.tuneis.size ? 'Clique num ponto amarelo' : ferramenta !== 'tunel' ? 'Nenhuma travessia entre bairros abertos: abra um bairro do outro lado da água' : 'Não achei lugar para túnel'); }
+  if (passagem() && a === b) { D.previa = null; D.sujo = true; return dica(ferramenta === 'tunel' ? 'Clique num ponto amarelo ou arraste da entrada até a saída' : D.tuneis.size ? 'Clique num ponto amarelo' : ferramenta !== 'tunel' ? 'Nenhuma travessia entre bairros abertos: abra um bairro do outro lado da água' : 'Não achei lugar para túnel'); }
   const L = casasDe(a, b), ok = new Set(); let custo = 0, motivo = '';
   if (passagem()) { const r = Sim[ferramenta](e, a, b, false); custo = r.custo; motivo = r.motivo; if (r.ok) L.forEach(k => ok.add(k)); }
   else if (ferramenta === 'obra') { const r = Sim.obra(e, qualObra, b, false), o = obraDe(qualObra); D.previa = { set: new Set(L), ok: new Set(r.ok ? L : []) }; D.sujo = true; return dica(r.ok ? `${o.nome}: ${fmt(r.custo)}${r.predios ? `, já com ${r.predios} ${r.predios > 1 ? 'prédios desapropriados' : 'prédio desapropriado'}` : ''}` : !D.tuneis.size ? semLugar(o) : r.custo ? `Falta dinheiro: aqui custa ${fmt(r.custo)}` : `${r.motivo}. Clique perto de um ponto amarelo`, !r.ok); }

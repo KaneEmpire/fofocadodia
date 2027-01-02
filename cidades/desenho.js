@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const TW = 64, TH = 32, KZ = 0.5;                    // tamanho da casa e pixels por metro no zoom 1
-const ZOOMS = [0.35, 0.5, 0.75, 1, 1.5, 2, 3];
+const ZOOMS = { [-2]: 0.14, [-1]: 0.22, 0: 0.35, 1: 0.5, 2: 0.75, 3: 1, 4: 1.5, 5: 2, 6: 3, 7: 4 }, LONGE = -2, PERTO = 7;   // os dois negativos mostram a cidade grande inteira
 const D = globalThis.Desenho = { zi: 2, rot: 0, cx: 0, cy: 0, sujo: true, camada: '', servico: '', area: null, previa: null, tuneis: null, par: null, plantar: null, sel: -1, ms: 0, desenhadas: 0 };
 let cena, ctx, ar, actx, W, H, dpr = 1, n, mapa, T, prof, ruido, cidade;
 const Z = () => ZOOMS[D.zi];
@@ -47,7 +47,7 @@ D.achar = function (mx, my) {                          // casa sob o ponteiro (a
 const quad = (u, v) => [[PX(u, v), PY(u, v, alt(u, v))], [PX(u + 1, v), PY(u + 1, v, alt(u + 1, v))],
   [PX(u + 1, v + 1), PY(u + 1, v + 1, alt(u + 1, v + 1))], [PX(u, v + 1), PY(u, v + 1, alt(u, v + 1))]];
 D.zoom = function (passo, mx = W / 2, my = H / 2) {
-  const a = Z(); D.zi = Math.max(0, Math.min(ZOOMS.length - 1, D.zi + passo)); const f = Z() / a;
+  const a = Z(); D.zi = Math.max(LONGE, Math.min(PERTO, D.zi + passo)); const f = Z() / a;
   D.cx = (D.cx + mx - W / 2) * f - (mx - W / 2); D.cy = (D.cy + my - H / 2) * f - (my - H / 2); D.sujo = true;
 };
 D.girar = function (s) {
@@ -313,8 +313,9 @@ D.quadro = function () {
     const u0 = Math.max(0, s - n + 1, Math.floor((s + dMin) / 2)), u1 = Math.min(n - 1, s, Math.ceil((s + dMax) / 2));
     const yb = (s * TH / 2) * z - D.cy + H / 2; if (yb < -80 * z) continue; if (yb - 360 * z > H) break;
     for (let u = u0; u <= u1; u++) {
-      const v = s - u, k = casa(u, v); const livre = T.agua[k] || Sim.aberto(e, k), pronto = F && !F.repinta[k] && (!livre || F.mata[k] === e.mata[k]), marca = k === D.sel || pv && pv.set.has(k);
+      const v = s - u, k = casa(u, v); const livre = T.agua[k] || Sim.aberto(e, k), pronto = F && (D.zi < 0 || !F.repinta[k]) && (!livre || F.mata[k] === e.mata[k]), marca = k === D.sel || pv && pv.set.has(k);
       if (pronto && !marca && (!livre || T.agua[k] && !plano && !e.serv[k] && !pontes.has(k))) continue;
+      if (D.zi < 0 && pronto && !marca && !plano && !(e.rua[k] || e.zona[k] || e.serv[k] || e.nivel[k] || e.muro[k]) && !pontes.has(k)) continue;   // bem de longe, mata e terreno vazio já estão na imagem do fundo
       const p = quad(u, v);
       if (Math.min(p[0][1], p[1][1], p[3][1], p[2][1]) - 200 * z > H || p[2][1] < -TH * z && p[0][1] < -TH * z) continue;
       q++;
@@ -356,7 +357,7 @@ D.quadro = function () {
   if (D.camada === 'historia') for (let k = 0; k < n * n; k++) if (e.tombo[k]) { const [x, y] = D.centro(k); if (x > -20 && y > -20 && x < W + 20 && y < H + 40) medalha(x, y - 8 * e.nivel[k] * z - 4 * z, Math.max(5, 9 * z)); }
   if (e.info.transito.paradas.size && z >= .5) for (const k of e.info.transito.paradas.keys()) if (D.camada === 'transito') { const [x, y] = D.centro(k); if (x > -20 && y > -20 && x < W + 20 && y < H + 60) { const [u, v] = gira(k % n, k / n | 0, n - 1); parada(e, k, quad(u, v)); } }
   for (let k = 0; k < n * n; k++) if (e.trinca[k]) {     // quadra rachada: placa de alerta por cima de tudo
-    const [x, y0] = D.centro(k), r = Math.max(9, 12 * z), y = y0 - 26 * z; if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+    const [x, y0] = D.centro(k), r = D.zi < 0 ? 6 : Math.max(9, 12 * z), y = y0 - 26 * z; if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
     ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y + r * .8); ctx.lineTo(x - r, y + r * .8); ctx.closePath(); ctx.fillStyle = '#ffd23c'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#a22b13'; ctx.stroke(); ctx.lineWidth = 1;
     ctx.fillStyle = '#a22b13'; ctx.font = `800 ${r * 1.25}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('!', x, y + r * .6);
   }

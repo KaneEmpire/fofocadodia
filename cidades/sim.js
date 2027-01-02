@@ -395,8 +395,8 @@ function tunel(e, a, b, aplicar) {
     if (e.serv[k] || e.nivel[k]) return nao('Boca do túnel ocupada');
     if (T.incl[k] > INCL_RUA) return nao('Boca do túnel íngreme demais');
   }
-  const teto = Math.max(T.alt[a], T.alt[b]);
-  for (const k of L.slice(1, -1)) if (T.agua[k] || T.alt[k] < teto + 4) return nao('Falta morro por cima desse trecho');
+  if (L.length > TUNEL_MAX) return nao(`Longe demais: o túnel vai até ${TUNEL_MAX} casas`);
+  if (L.slice(1, -1).some(k => T.agua[k])) return nao('O túnel não passa por baixo da água: use Ponte');   // passa por baixo de morro, rua e prédio
   if (e.tuneis.some(t => (t.a === a && t.b === b) || (t.a === b && t.b === a))) return nao('Esse túnel já existe');
   const custo = Math.round(CUSTO.tunel * L.length * (Tec.tem(e, 'tatuzao') ? 0.7 : 1));
   if (custo > e.caixa) return { ok: false, custo, motivo: 'Falta dinheiro' };
@@ -407,7 +407,7 @@ function tunel(e, a, b, aplicar) {
   return { ok: true, custo };
 }
 // Ponte: reta, de terra a terra, só água no meio. Fica na mesma lista dos túneis, com p = 1, e por isso leva rua, luz e água.
-const PONTE_MAX = 26;
+const PONTE_MAX = 60, TUNEL_MAX = 80;   // em casas
 const casasPontes = (e, barcas) => { const r = new Map(); for (const u of e.tuneis) if (u.p === 1 || u.p === 3 || barcas && u.p) casasTunel(e, u.a, u.b).forEach((k, i, L) => { if (i && i < L.length - 1) r.set(k, { u, i: i - 1, de: L.length - 2 }); }); return r; };
 function ponte(e, a, b, aplicar) {
   const nao = motivo => ({ ok: false, custo: 0, motivo }), L = casasTunel(e, a, b), T = e.ter;
@@ -500,9 +500,11 @@ function lugaresTunel(e) {
   const anota = (a, b, d) => { const q = r.get(a); if (!q || d < q.d) r.set(a, { b, d }); };
   for (let a = 0; a < n * n; a++) {
     if (T.agua[a] || T.incl[a] > INCL_SERVICO) continue;
-    for (const p of [1, n]) for (let d = 3; d <= 24; d++) {
-      const b = a + p * d; if (b >= n * n || (p === 1 && (b / n | 0) !== (a / n | 0))) break;
+    for (const p of [1, n]) for (let d = 3; d <= 40; d++) {        // só por baixo de morro: a primeira saída do outro lado
+      const c = a + p * (d - 1), b = c + p; if (c >= n * n || T.agua[c] || T.alt[c] < T.alt[a] + 4 || d === 3 && T.alt[a + p] < T.alt[a] + 4) break;
+      if (b >= n * n || (p === 1 && (b / n | 0) !== (a / n | 0))) break;
       if (T.agua[b] || T.incl[b] > INCL_SERVICO) continue;
+      let morro = true; for (let i = 1; i < d && morro; i++) morro = T.alt[a + p * i] >= T.alt[b] + 4; if (!morro) continue;
       const q = tunel(e, a, b, false); if (q.ok || q.motivo === 'Falta dinheiro') { anota(a, b, d); anota(b, a, d); break; }
     }
   }
@@ -913,7 +915,7 @@ function carregar(texto) {
   return s;
 }
 const contaPontos = (e, tipo) => e.ponto.reduce((s, q) => s + (q === tipo), 0);
-globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, PONTE_MAX, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, recalcular, salvar, carregar, emprestimo, conselho, PROGRAMAS, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, ano, eraAtual, terreno, viz4,
+globalThis.Sim = { encolher, esticar, CAMPOS, TOMBO, LEITOS, antigos, destombar, OBRAS, OBRA, JEITOS, MIN_JEITO, ACONTECE, CAP_SOLAR, quadra, obra, podeObra, REFORMAS, podeReformar, reformar, obraEm, temObra, demolirObra, lugaresObra, perfilBairro, conferirJeitos, decidir, sortearEvento, vale, contaPontos, PONTOS, LINHAS, nova, agir, tunel, casasTunel, lugaresTunel, EXTRAS, AGRADA, temBairro, LESTE, TRAVESSIA, temTravessia, podeTravessia, rioniteroi, ACORDOS, temFronteira, acordo, fazerAcordo, ponte, barca, BARCA_MAX, CAP_EOLICA, casasPontes, lugaresPonte, PONTE_MAX, TUNEL_MAX, MANUT, pesquisar, alcanceDe, capUsina, capSolar, aguaPorMata, passar, recalcular, salvar, carregar, emprestimo, conselho, PROGRAMAS, programa, custoPrograma, incendio, area, POSTOS, ALCANCE, BAIRROS, TODOS, aberto, quantosAbertos, precoBairro, podeAbrir, abrirBairro, NIVEIS, TIPOS, tipoDe, escolherTipo, EMPRESTIMO, nivelMax, encostaRisco, riscos, RISCO, PERIGO, chuva, matasPerto, ano, eraAtual, terreno, viz4,
   ERAS, CUSTO, POP, EMP, R, C, I, USINA, REPRESA, PRACA, AGUA_POR_MATA, CAP_USINA };
 if (typeof module !== 'undefined') module.exports = globalThis.Sim;
 })();
