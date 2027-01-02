@@ -240,7 +240,7 @@ function faixaObra(e, { o, u, v, i }, tu, tv) {
   const h = o.id === 'eolica' ? 1 : o.id === 'mirante' ? hs.reduce((s, q) => s + q, 0) / 16 : Math.max(2, ...hs), z = Z(), B = (a, b, q) => [PX(a, b), PY(a, b, q)], c = o.id === 'mirante' ? ['#8d8a72', '#6f6c58'] : ['#d9cdb4', '#b3a58b'];
   if (o.id === 'eolica'); else if (i <= 2) pinta([B(tu, tv + 1, h), B(tu + 1, tv + 1, h), B(tu + 1, tv + 1, Math.min(h, alt(tu + 1, tv + 1))), B(tu, tv + 1, Math.min(h, alt(tu, tv + 1)))], c[0], c[0]);
   if (o.id !== 'eolica' && i >= 2) pinta([B(tu + 1, tv, h), B(tu + 1, tv + 1, h), B(tu + 1, tv + 1, Math.min(h, alt(tu + 1, tv + 1))), B(tu + 1, tv, Math.min(h, alt(tu + 1, tv)))], c[1], c[1]);
-  const [x, y] = B(u + 2, v + 2, h), s = sprite('obra-' + o.id + (o.id === 'terminal' ? Sim.ano(e) < 1940 ? '-0' : Sim.ano(e) < 1990 ? '-1' : '-2' : ''), 2.98), m = q => Math.round((x + q * TW / 2 * z) * dpr);
+  const [x, y] = B(u + 2, v + 2, h), s = sprite('obra-' + o.id + (Sim.OBRAS.find(q => q.id === o.id).eras ? Sim.ano(e) < 1950 ? '-0' : '-1' : o.id === 'terminal' ? Sim.ano(e) < 1940 ? '-0' : Sim.ano(e) < 1990 ? '-1' : '-2' : ''), 2.98), m = q => Math.round((x + q * TW / 2 * z) * dpr);
   if (!s) { pinta([B(tu, tv, h), B(tu + 1, tv, h), B(tu + 1, tv + 1, h), B(tu, tv + 1, h)], '#c9b8a0'); return; }
   const esq = Math.round((x - s.ax) * dpr), de = i ? Math.max(0, m([-3, -2, -1, 1, 2][i]) - esq) : 0, ate = i < 4 ? m([-2, -1, 1, 2, 3][i]) - esq : s.c.width, l = Math.min(s.c.width, ate) - de;
   if (l > 0) ctx.drawImage(s.c, de, 0, l, s.c.height, (esq + de) / dpr, Math.round((y - s.ay) * dpr) / dpr, l / dpr, s.c.height / dpr);
@@ -268,10 +268,10 @@ function corCamada(e, k) {
   }
   if (c === 'historia') return e.nivel[k] ? ['#8e5bb5', '#2f9c95', '#e08a3c', '#7d93a8'][e.era[k]] : null;
   if (c === 'povo' && D.servico) {                       // um serviço só: atendido, sem atendimento e a área do posto escolhido
-    if (e.serv[k] === Sim.POSTOS[D.servico]) return '#fffdf6'; if (!e.zona[k] || e.zona[k] !== 1 && !(D.area && D.area.has(k))) return null;
-    return D.area && D.area.has(k) ? '#2b8fd6' : e.zona[k] !== 1 ? null : f[D.servico][k] ? '#4fa866' : '#c8322b';
+    if (e.serv[k] === Sim.POSTOS[D.servico] || e.serv[k] === Sim.OBRA && Sim.obraEm(e, k).id === Sim.GRANDES[D.servico]) return '#fffdf6'; const minha = D.area && D.area.has(k), casa = e.zona[k] === 1 && e.nivel[k];
+    return minha ? casa ? '#2b8fd6' : 'rgba(43,143,214,.5)' : casa ? f[D.servico][k] ? '#4fa866' : '#c8322b' : D.cobre && D.cobre[k] ? 'rgba(52,178,92,.42)' : e.zona[k] === 1 ? 'rgba(200,50,43,.45)' : null;
   }
-  if (c === 'povo') { if (e.serv[k] > 3 && e.serv[k] !== Sim.OBRA) return '#fffdf6'; if (e.zona[k] !== 1) return null; return ['#c8322b', '#ee8a3a', '#e9cf4a', '#4fa866'][f.escola[k] + f.saude[k] + f.bombeiro[k]]; }
+  if (c === 'povo') { if (e.serv[k] > 3 && e.serv[k] !== Sim.OBRA) return '#fffdf6'; if (e.zona[k] === 1 && e.nivel[k]) return ['#c8322b', '#ee8a3a', '#e9cf4a', '#4fa866'][f.escola[k] + f.saude[k] + f.bombeiro[k]]; return [e.zona[k] === 1 ? 'rgba(200,50,43,.45)' : null, 'rgba(238,138,58,.42)', 'rgba(233,207,74,.45)', 'rgba(52,178,92,.42)'][D.cobre ? D.cobre[k] : 0]; }
   if (c === 'transito') return e.rua[k] ? corLotacao(f.transito.lot[k]) : D.area && D.area.has(k) ? '#2b8fd6' : e.zona[k] === 1 && f.acesso[k] >= 0 && f.transito.perto[f.acesso[k]] ? '#9cc4e6' : null;
   if (!e.zona[k] && !e.serv[k]) return null;
   if (c === 'luz') return f.luz[k] ? 'rgba(255,206,64,.72)' : 'rgba(170,30,40,.7)';
@@ -489,12 +489,24 @@ D.mini = function (c) {
     let q = T.agua[k] ? [38, 132, 180] : T.tipo[k] === '2' ? [240, 220, 170] : T.tipo[k] === '4' ? [140, 126, 120] : e.mata[k] ? [52, 118, 66] : [158, 196, 112];
     if (e.rua[k]) { q = [70, 74, 78]; if (D.camada === 'transito') { const v = e.info.transito.lot[k]; q = v > Transito.PARADA ? [230, 50, 40] : v > Transito.CHEIA ? [250, 200, 60] : [110, 230, 130]; } } else if (e.serv[k]) q = [190, 60, 160]; else if (e.zona[k]) { q = [[0, 0, 0], [84, 205, 106], [70, 170, 240], [250, 190, 60]][e.zona[k]]; if (!e.nivel[k]) q = q.map(x => x * .75); }
     if (!T.agua[k] && !Sim.aberto(e, k)) q = q.map(x => x * .55 + 50);
-    if (D.camada === 'nomes' && !T.agua[k] && [k + 1, k + n].some(x => x < n * n && !T.agua[x] && T.regiao[x] !== T.regiao[k])) q = [255, 210, 60];
+    if ((D.camada === 'nomes' || c.id === 'grande') && !T.agua[k] && [k % n < n - 1 ? k + 1 : k, k + n].some(x => x < n * n && !T.agua[x] && T.regiao[x] !== T.regiao[k])) q = [255, 210, 60];
     if (pontes.has(k)) q = [70, 74, 78]; if (D.tuneis && D.tuneis.has(k)) q = [255, 210, 60];
     im.data.set([...q, 255], k * 4);
   }
   const o = document.createElement('canvas'); o.width = o.height = n; o.getContext('2d').putImageData(im, 0, 0);
   g.imageSmoothingEnabled = false; g.drawImage(o, 0, 0, c.width, c.height);
   const k = D.achar(W / 2, H / 2); if (k >= 0) { const f = c.width / n; g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect((k % n) * f - 9, (k / n | 0) * f - 9, 18, 18); }
+};
+// Mapa grande: o mapinha com o nome de cada bairro no lugar livre mais perto dele. Devolve as etiquetas, para o clique.
+D.mapao = function (c) {
+  D.mini(c); const g = c.getContext('2d'), f = c.width / n, px = c.width / (c.clientWidth || 600), alt = 21 * px, postos = []; g.font = `700 ${13 * px}px "Segoe UI",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const voltas = [[0, 0]]; for (let r = 12; r <= 150; r += 9) for (let a = 0; a < 16; a++) voltas.push([Math.cos(a * Math.PI / 8) * r * px * 1.5, Math.sin(a * Math.PI / 8) * r * px]); voltas.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+  Sim.BAIRROS.map((b, r) => ({ r, nome: b.nome, x: (T.meio[r] % n + .5) * f, y: ((T.meio[r] / n | 0) + .5) * f, l: g.measureText(b.nome).width + 12 * px })).sort((a, b) => T.planas[b.r] - T.planas[a.r]).forEach(q => {
+    const livre = ([dx, dy]) => { const x = q.x + dx, y = q.y + dy; return x - q.l / 2 > 2 && x + q.l / 2 < c.width - 2 && y - alt / 2 > 2 && y + alt / 2 < c.height - 2 && !postos.some(p => Math.abs(p.x - x) < (p.l + q.l) / 2 + 2 * px && Math.abs(p.y - y) < alt + 2 * px); };
+    const [dx, dy] = voltas.find(livre) || [0, 0]; postos.push({ r: q.r, x: q.x + dx, y: q.y + dy, l: q.l, a: alt, ox: q.x, oy: q.y });
+  });
+  for (const p of postos) if (Math.hypot(p.x - p.ox, p.y - p.oy) > 14 * px) { g.strokeStyle = '#fffdf6'; g.lineWidth = 2 * px; g.beginPath(); g.moveTo(p.ox, p.oy); g.lineTo(p.x, p.y); g.stroke(); g.fillStyle = '#fffdf6'; g.beginPath(); g.arc(p.ox, p.oy, 3.5 * px, 0, 7); g.fill(); }
+  for (const p of postos) { const ab = Sim.temBairro(cidade, p.r); g.beginPath(); g.roundRect(p.x - p.l / 2, p.y - alt / 2, p.l, alt, 6 * px); g.fillStyle = ab ? '#fffdf6' : '#d3d8d0e0'; g.fill(); g.strokeStyle = ab ? '#12312f' : '#12312f55'; g.lineWidth = px; g.stroke(); g.fillStyle = '#12312f'; g.fillText(Sim.BAIRROS[p.r].nome, p.x, p.y); }
+  return postos;
 };
 })();

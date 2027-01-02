@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Jogo de construir cidade no Rio de Janeiro, em português, com vista isométrica. O jogador abre ruas, marca moradia, comércio e indústria, cuida de água, energia, encostas, serviços, trânsito e bairros, de 1900 em diante. Funciona com mouse ou toque, no computador e no tablet.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="estilo.css?v=3e8be6a2">
+<link rel="stylesheet" href="estilo.css?v=8d5d1aa8">
 </head>
 <body>
 <canvas id="cena"></canvas><canvas id="ar"></canvas>
@@ -53,7 +53,7 @@
   <div id="povo" hidden></div>
   <div id="jornal" aria-live="polite"></div>
   <div class="mapabox">
-    <canvas id="mini" width="350" height="350"></canvas>
+    <div class="minimapa"><canvas id="mini" width="350" height="350"></canvas><button id="ampliar" title="Abrir o mapa grande, com o nome dos bairros">Ampliar</button></div>
     <div class="visao"><button id="giraE" title="Girar (Q)">⟲</button><button id="menos" title="Afastar (-)">−</button><button id="mais" title="Aproximar (+)">+</button><button id="giraD" title="Girar (E)">⟳</button></div>
   </div>
   <div id="servicos" hidden>
@@ -91,6 +91,12 @@
   <div class="linha"><select id="dif" class="bt" aria-label="Dificuldade"></select><button id="nova" class="bt perigo">Começar de novo</button></div>
   <details><summary>Créditos do relevo</summary><p class="nota">produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. O mapa é uma versão simplificada do relevo e não serve como planta. Desenhos dos prédios gerados por IA (ChatGPT).</p></details>
   <form method="dialog"><button class="bt">Voltar à cidade</button></form>
+</dialog>
+
+<dialog id="mapao">
+  <form method="dialog"><button class="bt" aria-label="Fechar o mapa">Fechar</button></form>
+  <p>Clique num bairro para ir até lá</p>
+  <canvas id="grande" width="1338" height="1338"></canvas>
 </dialog>
 
 <dialog id="bairros">
@@ -152,12 +158,12 @@
 <script src="metas.js?v=9e67e084"></script>
 <script src="tecnologia.js?v=bc91e2b4"></script>
 <script src="transito.js?v=bd1e5d5e"></script>
-<script src="sim.js?v=003f176e"></script>
+<script src="sim.js?v=a0c3b822"></script>
 <script src="ligar.js?v=2bfe8985"></script>
 <script src="desfazer.js?v=d0d9a519"></script>
-<script src="arte/arte.js?v=0541eb7f"></script>
-<script src="desenho.js?v=b6a308a9"></script>
+<script src="arte/arte.js?v=145142cd"></script>
+<script src="desenho.js?v=fe645a37"></script>
 <script src="som.js?v=166d470d"></script>
-<script src="jogo.js?v=794401b3"></script>
+<script src="jogo.js?v=03c3cc53"></script>
 </body>
 </html>

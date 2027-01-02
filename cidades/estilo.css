@@ -88,3 +88,7 @@ dialog form{margin-top:16px;text-align:right}
 @media(max-height:805px){.toque #dock button{height:43px}.toque #dock svg{width:22px;height:22px}}@media(max-height:742px){.toque #dock button{height:41px}}@media(max-height:715px){.toque #dock button{height:40px}}
 .plano{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin:8px 0;border:1px solid var(--fio);border-radius:12px}.plano.ok{border:2px solid #23703a}.plano p{margin:3px 0}.plano i{font-style:normal;font-weight:600;color:#23703a}.plano .bt{flex:none}#ligar label select{margin-left:6px}#viagens .bt{margin-top:6px}
 #desfaz{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);min-height:46px;padding:0 18px;background:var(--creme);box-shadow:0 4px 0 #12312f30;z-index:5}#desfaz[hidden],#confirma:not([hidden])~#desfaz{display:none}
+#legServicos .toda{grid-column:1/-1}
+@media(max-height:900px){#direita:has(#servicos:not([hidden])) #jornal button:nth-child(n+2){display:none}}
+.minimapa{position:relative;display:flex}#ampliar{position:absolute;right:5px;bottom:5px;padding:4px 9px;border-radius:8px;background:var(--creme);color:var(--tinta);font-size:12px;font-weight:700;box-shadow:0 1px 4px #12312f80}.toque #ampliar{min-height:34px}
+#mapao{width:max-content;max-width:98vw;max-height:98vh;padding:10px 12px}#mapao form{float:right;margin:0}#mapao p{margin:7px 0 10px;font-weight:600}#grande{display:block;width:min(94vw,calc(98vh - 90px));aspect-ratio:1;border-radius:10px;cursor:pointer}
